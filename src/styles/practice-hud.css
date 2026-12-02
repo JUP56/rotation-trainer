@@ -183,3 +183,16 @@ button.pri{background:var(--arc);color:#fff;border-color:transparent}
 button.btn:disabled{opacity:.5;cursor:not-allowed}
 .stats{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0}.stats div{font-size:13px;color:var(--mut)}.stats b{display:block;font-size:24px;color:var(--ink);font-family:Cinzel,serif}
 .timer{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin-top:10px}.timer i{display:block;height:100%;background:var(--fire);width:100%}
+/* tutor panel: progress pips, one prompt line, the answer with its button icon and key */
+.tuthd{display:flex;align-items:center;justify-content:space-between;gap:10px}.tuthd h3{margin:0}
+.tpips{display:flex;gap:3px;flex:none}.tpips i{width:14px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--mut) 30%,transparent)}.tpips i.on{background:var(--ok)}.tpips i.cur{background:#e0a800}
+.tprompt{margin:8px 0 2px;font-size:15px}
+.tutpanel kbd{font:600 11px/1 "IBM Plex Sans",sans-serif;border:1px solid currentColor;border-radius:4px;padding:2px 4px;opacity:.75;margin-left:4px;vertical-align:1px}
+.tsteps li.done{opacity:.62}.tsteps li.done:hover{opacity:1}
+.tall{margin-top:8px;font-size:14px}.tall summary{cursor:pointer;color:var(--mut);min-height:28px}
+.tfinal.gok{border-color:var(--ok)}.tfinal.gno{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--panel))}
+.tguess{margin:0 0 8px;font-weight:700}.tfinal.gok .tguess{color:var(--ok)}.tfinal.gno .tguess{color:var(--bad)}
+.tans{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start}.tans p{margin:4px 0 0}.tans b{font-size:16px}
+.tans .aic{position:relative;display:block;width:44px;height:44px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px #000,0 0 0 3px #e0a800}.tans .aic svg{width:100%;height:100%;display:block}
+.tbtns{margin-top:10px}.tbtns .btn.pri kbd{opacity:.85}
+.tfoot{margin:8px 0 0;font-size:13px;color:var(--mut)}.tlink{all:unset;cursor:pointer;color:var(--arc);text-decoration:underline;text-underline-offset:2px}.tlink:focus-visible{outline:2px solid var(--arc)}

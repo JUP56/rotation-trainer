@@ -3,6 +3,7 @@ import './styles/practice-hud.css';
 import './styles/tabs.css';
 import './styles/forever.css';
 import './styles/retail.css';
+import './styles/keybinds.css';
 import { labelStackTables } from './core/stackTables';
 import { lsGet, lsSet } from './core/storage';
 import { GAMES, SPECS } from './specs/registry';

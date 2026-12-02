@@ -14,8 +14,10 @@ src/
   engine/
     retail.js              shared retail engine: fight sim, HUD, practice, tutor, map, tabs
     forever.js             shared Forever engine (the parts Mage and Rogue had in common)
+    tutor.ts               tutor mode's panel: groups routine checks, draws steps and the answer
   input/
-    keybinds.ts            per-spec key bindings, saved in localStorage
+    keybinds.ts            per-spec key bindings, saved in localStorage; key names ("Shift+1", bar label "s1")
+    keybindMode.ts         Quick Keybind Mode (hover a button, press a key) and mouse-button/wheel casting
   render/
     domFx.js               spell effects drawn with DOM + CSS (projectiles, bursts, novas, floating text)
     types.ts               FxRenderer: the calls any effects renderer must provide
@@ -51,8 +53,21 @@ scoring, tutor mode, hints, the spell map and the reference tabs. It knows no
 spell names; it only reads what the spec returns.
 
 **Input.** `input/keybinds.ts` starts from each spell's default key and
-applies the player's saved changes (`<ns>keys` in localStorage). The engine
-asks it which action a key press means and shows its keys on the action bar.
+applies the player's saved changes (`<ns>keys` in localStorage). Bindings
+belong to bar buttons: an action with no button that shares a default key
+with one (Prismatic Bolt on Arcane Blast's button) follows that button's key.
+Keys are stored as `SHIFT+1`, `CTRL+Q`, `ALT+E`, `BUTTON4` or `MWHEELUP`; the
+bar shows the game's short form (`s1`, `M4`, `MwU`). `input/keybindMode.ts`
+adds the "Key bindings" button and Quick Keybind Mode (hover a button and
+press a key, mouse button or wheel; clashes unbind the other button, with
+Undo and Reset), and lets mouse-button and wheel bindings cast while the
+pointer is on the practice screen. Both engines use it.
+
+**Tutor.** A spec's `tutorSteps(state)` lists the checks in priority order
+(`{area, q, a, mk, act, sh}`); `engine/tutor.ts` folds routine checks into a
+"Quick checks" line (a step's `sh` is its short form, `null` keeps it on its
+own line) and draws the panel: a guess prompt, one check per Enter, then the
+answer with its button and key.
 
 **Render.** Spell effects go through four calls (`bolt`, `burst`, `nova`,
 `floatText`, described by `FxRenderer` in `render/types.ts`). Today they're
@@ -68,7 +83,7 @@ animations listen to it instead of being wired into the engine.
 
 | Goal | Where |
 |---|---|
-| Keybind customization | `input/keybinds.ts` already stores per-spec bindings, including `SHIFT+1`-style combos. It needs a settings screen that calls `set()` and redraws the bar. |
+| Keybind customization | Done: Quick Keybind Mode in `input/keybindMode.ts`. |
 | Better spell animations, player avatar | A canvas implementation of `FxRenderer`, listening to `bus` events. |
 | More combat-like sim | `engine/retail.js` loop (`simNext`/`coreStep`) plus each spec's `simStep`. |
 | Retail and Forever for everyone | Each spec has a `game` in `specs/registry.ts`. Forever trainers still have their own copies of the engine (see below). |

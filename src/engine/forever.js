@@ -1,6 +1,9 @@
 import { iconWith, auraWith } from '../core/icons.js';
 import { gameIcon } from '../core/gameIcons';
 import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util.js';
+import { createKeybinds, actionForKey, keyOfEvent, keyShort, keyLabel } from '../input/keybinds';
+import { mountKeybindMode, listenPointerBinds } from '../input/keybindMode';
+import { compactSteps, markFocus, tutorHTML } from './tutor';
 
 /**
  * foreverTrainer: the practice engine shared by the WoW Forever specs. A spec module
@@ -15,9 +18,9 @@ const fmtCd=t=>t>=60?Math.ceil(t/60)+'m':String(Math.ceil(t));
 const setLV=v=>{LV=Math.min(60,Math.max(10,v));renderTrees()};
 const talAt=b=>{const[ti,ri,i]=b.dataset.t.split('-').map(Number);return[TREES[ti],TREES[ti].t[ri][i],ri]};
 
-const E = { tick, spIcon, aura, mapHTML, fightProg, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML, icon, get FIGHT() { return FIGHT; }, set FIGHT(v) { FIGHT = v; }, get cur() { return cur; }, set cur(v) { cur = v; }, get MODE() { return MODE; }, get FTN() { return FTN; }, get fmtCd() { return fmtCd; }, get GLOW() { return GLOW; }, set GLOW(v) { GLOW = v; }, get lastHud() { return lastHud; }, set lastHud(v) { lastHud = v; }, get gcdRaf() { return gcdRaf; }, set gcdRaf(v) { gcdRaf = v; }, get DY() { return DY; }, get SPRITE() { return SPRITE; }, get sess() { return sess; }, get histN() { return histN; }, set histN(v) { histN = v; }, get TI() { return TI; }, set TI(v) { TI = v; }, get TS() { return TS; }, set TS(v) { TS = v; }, get answered() { return answered; }, set answered(v) { answered = v; }, get autoT() { return autoT; }, set autoT(v) { autoT = v; }, get missOpen() { return missOpen; }, set missOpen(v) { missOpen = v; }, get progCache() { return progCache; }, set progCache(v) { progCache = v; }, get tShown() { return tShown; }, set tShown(v) { tShown = v; }, get hintMode() { return hintMode; }, set hintMode(v) { hintMode = v; }, get hintN() { return hintN; }, set hintN(v) { hintN = v; }, get hintUsed() { return hintUsed; }, set hintUsed(v) { hintUsed = v; }, get lastRes() { return lastRes; }, set lastRes(v) { lastRes = v; }, get tRaf() { return tRaf; }, get gcdOn() { return gcdOn; }, get tStart() { return tStart; }, set tStart(v) { tStart = v; }, get autoPaused() { return autoPaused; }, set autoPaused(v) { autoPaused = v; }, get life() { return life; }, get sStreak() { return sStreak; }, get AUTO() { return AUTO; }, get mapSt() { return mapSt; }, set mapSt(v) { mapSt = v; }, get FOCUSN() { return FOCUSN; }, get wsel() { return wsel; }, get wRaf() { return wRaf; }, set wRaf(v) { wRaf = v; }, get CMP() { return CMP; }, set CMP(v) { CMP = v; }, get SC() { return SC; }, get CNT() { return CNT; } };
+const E = { tick, tutorShow, tutSteps, spIcon, aura, mapHTML, fightProg, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML, icon, get FIGHT() { return FIGHT; }, set FIGHT(v) { FIGHT = v; }, get cur() { return cur; }, set cur(v) { cur = v; }, get MODE() { return MODE; }, get FTN() { return FTN; }, get fmtCd() { return fmtCd; }, get GLOW() { return GLOW; }, set GLOW(v) { GLOW = v; }, get lastHud() { return lastHud; }, set lastHud(v) { lastHud = v; }, get gcdRaf() { return gcdRaf; }, set gcdRaf(v) { gcdRaf = v; }, get DY() { return DY; }, get SPRITE() { return SPRITE; }, get sess() { return sess; }, get histN() { return histN; }, set histN(v) { histN = v; }, get TI() { return TI; }, set TI(v) { TI = v; }, get TS() { return TS; }, set TS(v) { TS = v; }, get answered() { return answered; }, set answered(v) { answered = v; }, get autoT() { return autoT; }, set autoT(v) { autoT = v; }, get missOpen() { return missOpen; }, set missOpen(v) { missOpen = v; }, get progCache() { return progCache; }, set progCache(v) { progCache = v; }, get tShown() { return tShown; }, set tShown(v) { tShown = v; }, get hintMode() { return hintMode; }, set hintMode(v) { hintMode = v; }, get hintN() { return hintN; }, set hintN(v) { hintN = v; }, get hintUsed() { return hintUsed; }, set hintUsed(v) { hintUsed = v; }, get lastRes() { return lastRes; }, set lastRes(v) { lastRes = v; }, get tRaf() { return tRaf; }, get gcdOn() { return gcdOn; }, get tStart() { return tStart; }, set tStart(v) { tStart = v; }, get autoPaused() { return autoPaused; }, set autoPaused(v) { autoPaused = v; }, get life() { return life; }, get sStreak() { return sStreak; }, get AUTO() { return AUTO; }, get mapSt() { return mapSt; }, set mapSt(v) { mapSt = v; }, get FOCUSN() { return FOCUSN; }, get wsel() { return wsel; }, get wRaf() { return wRaf; }, set wRaf(v) { wRaf = v; }, get CMP() { return CMP; }, set CMP(v) { CMP = v; }, get SC() { return SC; }, get CNT() { return CNT; } };
 const S = defineSpec(V, E);
-const { ICONS, HOOKS, tag, tlv, VARS, decide, SP, NS, DEF_ST, AGL, BAR1, slot, BAR2, GLY, showMini, renderHistory, tutorShow, fxAnswer, nextState, renderMap, answer, hintsFor, renderHints, renderWin, ORDER, TREES, LWHY, EFF, whyOf, LAD, PUR, renderSB, ST, ORDTXT, ICOL, RATE, renderCmp, exItems, renderCons, SRC } = S;
+const { ICONS, HOOKS, tag, tlv, VARS, decide, SP, NS, DEF_ST, AGL, BAR1, slot, BAR2, GLY, showMini, renderHistory, fxAnswer, nextState, renderMap, answer, hintsFor, renderHints, renderWin, ORDER, TREES, LWHY, EFF, whyOf, LAD, PUR, renderSB, ST, ORDTXT, ICOL, RATE, renderCmp, exItems, renderCons, SRC } = S;
 /* ---------- map ---------- */
 function mapHTML(st,xv,yv,small,mask){
  const X=VARS[xv],Y=VARS[yv]; const cols=X.v.length;
@@ -30,6 +33,10 @@ function mapHTML(st,xv,yv,small,mask){
   h+=`<div class="cell${me?' me':''}" data-x="${x}" data-y="${y}"${me?' data-me="1"':''} style="background:${SP[a].c};color:${SP[a].t}" title="${SP[a].n}">${small&&a.length>2?a.slice(0,2):a}</div>`})});
  return h+'</div>';
 }
+// Spell keys: the spec's defaults plus any the player has rebound (input/keybinds.ts).
+const KB = createKeybinds(NS, Object.fromEntries(Object.entries(SP).map(([k, s]) => [k, s.k])), [...BAR1, ...BAR2]);
+const syncKeys = () => { for (const k in SP) SP[k].k = keyShort(KB.keyOf(k)); };
+syncKeys();
 let mapSt=store.get(NS+'map',{...DEF_ST});
 HOOKS[5]?.();
 const FTN={raid:'Raid boss',dungeon:'Dungeon',world:'Open world'};
@@ -46,7 +53,8 @@ if(sess.log.length){FIGHT=store.get(NS+'fight',null);if(!FIGHT||FIGHT.over||!FIG
 let gcdOn=false,tStart=0,tRaf=0,hintMode=false,hintN=0,hintUsed=0;
 const GCD_MS=4000;
 function spIcon(k){const c=SP[k].c;return`<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="ag-${k}" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.55)}"/></radialGradient></defs><rect width="40" height="40" fill="url(#ag-${k})"/>${AGL[k]}</svg>${gameIcon(ICONS,SP[k].n)}`}
-$('actbar').innerHTML=BAR1.map(k=>slot([k,SP[k]])).join('');$('actbar2').innerHTML=BAR2.map(k=>slot([k,SP[k]])).join('');
+function drawBars(){$('actbar').innerHTML=BAR1.map(k=>slot([k,SP[k]])).join('');$('actbar2').innerHTML=BAR2.map(k=>slot([k,SP[k]])).join('');document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-label',`${SP[b.dataset.a].n}, ${KB.keyOf(b.dataset.a)?'key '+keyLabel(KB.keyOf(b.dataset.a)):'no key bound'}`))}
+drawBars();
 function icon(g,c1,c2){return iconWith(GLY,g,c1,c2)}
 function aura(on,g,c1,c2,name,tm,n){return auraWith(icon,on,g,c1,c2,name,tm,n,gameIcon(ICONS,name))}
 let GLOW=store.get(NS+'glow',true)!==false,gcdRaf=0;
@@ -67,13 +75,22 @@ function renderStats(){
  $('prog').innerHTML=Array.from({length:n+(answered?0:1)},(_,i)=>{const x=L[i];return`<i class="${x?(x.ok?(x.hints?'hint':'ok'):'no'):'cur'}"></i>`}).join('');
 }
 let MODE=store.get(NS+'mode','practice')==='tutor'?'tutor':'practice',TS=null,TI=0;
-function tutorPick(a){
- const[right]=decide(cur);TI=TS.length;tutorShow();fxAnswer(a,right,a===right);
- document.querySelectorAll('.act').forEach(b=>{b.classList.toggle('good',b.dataset.a===right);b.classList.toggle('bad',b.dataset.a===a&&a!==right)});
- $('tutBody').insertAdjacentHTML('afterbegin',`<p style="margin:0 0 6px"><b class="${a===right?'ok':'no'}" style="color:var(--${a===right?'ok':'bad'})">${a===right?'Your guess was right.':'Your guess: '+SP[a].n+'.'}</b> Here's the full walkthrough.</p>`);
+let TDETAIL=store.get('tutDetail',false),TG=null,TT={n:0,ok:0};
+const ruleText=S.ruleTx||(r=>S.RULE[r]);
+function tutSteps(){return compactSteps(S.tutorSteps(cur),TDETAIL)}
+function tutorShow(all){
+ if(all)TI=TS.length;if(!TI)TG=null;const fin=TI>=TS.length,[right,rule]=decide(cur);
+ markFocus(TS,TI);
+ $('tutBody').innerHTML=tutorHTML({steps:TS,ti:TI,right,ruleText:ruleText(rule),name:a=>SP[a].n,icon:spIcon,key:a=>KB.keyOf(a)?keyLabel(KB.keyOf(a)):'',mapName:S.MAPN,detail:TDETAIL,guess:TG,tally:TT});
+ if(fin){answered=true;document.querySelectorAll('.act').forEach(b=>{b.classList.toggle('good',b.dataset.a===right);b.classList.toggle('bad',!!TG&&b.dataset.a===TG&&TG!==right)});$('mini').innerHTML=mapHTML(cur,S.MX,S.MY,true);$('mini').hidden=false;$('miniCap').hidden=true;$('miniCard').hidden=false}
+ const li=$('tutBody').querySelector('li.cur')||$('tutBody').querySelector('.tfinal');if(li&&TI)li.scrollIntoView({block:'nearest'});
 }
-$('tutBody').addEventListener('click',e=>{if(MODE!=='tutor')return;const id=e.target.id;
- if(id==='tStep'){TI++;tutorShow()}else if(id==='tAll')tutorShow(true);else if(id==='tNext')nextState();else if(id==='tMap'){mapSt={...cur};location.hash='map';if(location.hash==='#map')renderMap()}});
+function tutorPick(a){
+ const[right]=decide(cur);if(TI<TS.length){TT.n++;if(a===right)TT.ok++}
+ TG=a;TI=TS.length;tutorShow();fxAnswer(a,right,a===right);
+}
+$('tutBody').addEventListener('click',e=>{if(MODE!=='tutor')return;const id=e.target.closest('button')?.id;
+ if(id==='tStep'){TI++;tutorShow()}else if(id==='tAll')tutorShow(true);else if(id==='tNext')nextState();else if(id==='tDet'){TDETAIL=!TDETAIL;store.set('tutDetail',TDETAIL);TS=tutSteps();TI=TS.length;tutorShow()}else if(id==='tMap'){mapSt={...cur};location.hash='map';if(location.hash==='#map')renderMap()}});
 const wideQ=matchMedia('(min-width:901px)');
 function placeTut(){const p=$('tutCard');if(wideQ.matches){const col=$('sessCard').parentElement;if(p.parentElement!==col){col.prepend(p)}p.classList.remove('inline')}else{const anchor=$('hudTop');if(p.previousElementSibling!==anchor)anchor.after(p);p.classList.add('inline')}}
 wideQ.addEventListener('change',placeTut);
@@ -126,11 +143,17 @@ document.addEventListener('keydown',e=>{
  if(!(onP||onM)||e.target.closest('select,input'))return;
  if(!$('results').hidden)return;
  if(missOpen){if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();closeMiss()}else e.preventDefault();return}
+ // A bound combo on a trainer key (Shift+H, Shift+Space) casts rather than hinting or continuing.
+ const combo=(e.shiftKey||e.ctrlKey||e.altKey)?KB.actionFor(keyOfEvent(e)):undefined;if(combo&&SP[combo]){e.preventDefault();answer(combo);return}
  if(MODE==='tutor'&&onP&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(TI>=TS.length)nextState();else{TI++;tutorShow()}return}
  if(e.key==='Enter'||e.key===' '){if(answered){e.preventDefault();nextState()}return}
  const k=e.key.toUpperCase();if(k==='H'&&onP&&!answered){e.preventDefault();showHint();return}
- const hit=Object.entries(SP).find(([,s])=>s.k===k);if(hit){e.preventDefault();answer(hit[0])}
+ const act=actionForKey(KB,e);if(act&&SP[act]){e.preventDefault();answer(act)}
 });
+/* key bindings: quick keybind mode, plus mouse-button and wheel binds while practising */
+function drawKeys(){$('keys').innerHTML=Object.entries(SP).map(([k,x])=>`<span><kbd>${keyLabel(KB.keyOf(k))}</kbd>${x.n}</span>`).join('')+'<span><kbd>H</kbd>Hint (before answering)</span><span><kbd>Enter</kbd>Continue / OK</span>'}
+const KBM=mountKeybindMode({KB,nameOf:a=>SP[a].n,anchor:$('glowBtn'),panelBefore:$('hudTop'),redraw(){syncKeys();drawBars();if(cur)S.paintBars(cur);drawKeys()},onOpen(){if(!answered&&gcdOn){cancelAnimationFrame(tRaf);$('timerW').hidden=true}}});
+listenPointerBinds(KB,()=>$('practice-v').classList.contains('on')&&$('results').hidden?$('drill'):null,a=>{if(missOpen||!SP[a])return false;answer(a);return true},KBM);
 /* ---------- big map ---------- */
 const opts=Object.entries(VARS).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
 $('xv').innerHTML=opts;$('yv').innerHTML=opts;$('legend').innerHTML=legendHTML();
@@ -179,7 +202,7 @@ $('trees').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;
  const th=tip.offsetHeight;tip.style.top=(r.top-th-8>8?r.top-th-8:r.bottom+8)+'px'});
 $('trees').addEventListener('pointerleave',()=>tip.hidden=true);addEventListener('scroll',()=>tip.hidden=true,{passive:true});
 $('ladder').innerHTML=LAD.map(([c,q,a])=>`<div class="rung" style="--rc:${c}"><b>${q}</b><div class="sp">${a}</div></div>`).join('');
-$('keys').innerHTML=Object.entries(SP).map(([k,x])=>`<span><kbd>${x.k}</kbd>${x.n}</span>`).join('')+'<span><kbd>H</kbd>Hint (before answering)</span><span><kbd>Enter</kbd>Continue / OK</span>';
+drawKeys();
 function sbList(list,el){
  const g={};list.forEach(x=>(g[x[0]]=g[x[0]]||[]).push(x));
  const nextL=Object.keys(g).map(Number).filter(l=>l>S.SBL).sort((a,b)=>a-b)[0];

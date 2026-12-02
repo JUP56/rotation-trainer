@@ -2,8 +2,10 @@ import { iconWith, auraWith } from '../core/icons.js';
 import { gameIcon } from '../core/gameIcons';
 import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util.js';
 import { floatText, burst, bolt, nova } from '../render/domFx.js';
-import { createKeybinds, keyOfEvent } from '../input/keybinds';
+import { createKeybinds, actionForKey, keyOfEvent, keyShort, keyLabel } from '../input/keybinds';
+import { mountKeybindMode, listenPointerBinds } from '../input/keybindMode';
 import { bus } from '../core/events';
+import { compactSteps, markFocus, tutorHTML } from './tutor';
 
 /**
  * The practice engine shared by every retail spec: fight simulation, HUD,
@@ -16,8 +18,10 @@ const E = { baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura, get 
 const { ICONS, RULE, NUDGE, VARS, decide, SP, NS, DEF_ST, MX, MY, onTargetDeath, onNewPack, simStep, newFight, view, CAT, AGL, GLY, BAR1, BAR2, DEB, morph, onCd, CDMAX, chargeOf, blockOf, glowOf, NOGCD, ERR, spellFx, cdTimes, renderRes, tutorSteps, mapAct, descState, hintsFor, BOOL, genState, CLS, TUT, LAD, ROT, WINS, RESN, resPath, TAL, SPELLS, ST, BP, STNOTE, THEORY, CHART, CONS, SRC , BAR_COLS } = defineSpec(V, E);
 
 // Spell keys: the spec's defaults plus any the player has rebound (input/keybinds.ts).
-const KB = createKeybinds(NS, Object.fromEntries(Object.entries(SP).map(([k, s]) => [k, s.k])));
-for (const k in SP) SP[k].k = KB.keyOf(k);
+// The bars show the game's short form ("s1" for Shift+1); lists and labels use keyLabel.
+const KB = createKeybinds(NS, Object.fromEntries(Object.entries(SP).map(([k, s]) => [k, s.k])), [...BAR1, ...BAR2]);
+const syncKeys = () => { for (const k in SP) SP[k].k = keyShort(KB.keyOf(k)); };
+syncKeys();
 
 const ruleTx=r=>RULE[r];
 const nudge=r=>NUDGE[r];
@@ -139,8 +143,8 @@ function renderSAO(L){
 }
 function icon(g,c1,c2){return iconWith(GLY,g,c1,c2)}
 function aura(on,g,c1,c2,name,tm,n){return auraWith(icon,on,g,c1,c2,name,tm,n,gameIcon(ICONS,name))}
-$('actbar').innerHTML=BAR1.map(k=>slot([k,SP[k]])).join('');
-if(BAR_COLS)$('actbar').style.setProperty('--n',BAR_COLS);$('actbar2').innerHTML=BAR2.map(k=>slot([k,SP[k]])).join('');
+function drawBars(){$('actbar').innerHTML=BAR1.map(k=>slot([k,SP[k]])).join('');$('actbar2').innerHTML=BAR2.map(k=>slot([k,SP[k]])).join('');document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-label',`${SP[b.dataset.a].n}, ${KB.keyOf(b.dataset.a)?'key '+keyLabel(KB.keyOf(b.dataset.a)):'no key bound'}`))}
+drawBars();if(BAR_COLS)$('actbar').style.setProperty('--n',BAR_COLS);
 let GLOW=store.get(NS+'glow',true)!==false,gcdRaf=0,lastHud=null;
 const fmtCd=t=>t>=60?Math.ceil(t/60)+'m':String(Math.ceil(t));
 const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n,k])=>{const v=s[k]||0,fresh=lastHud&&lastHud.fid===s.fid&&!(lastHud[k]>0)&&v>0;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${v?': '+v+' s left':' (not on the target)'}"><span class="ic">${icon(g,c1,c2)}${gameIcon(ICONS,n)}</span><b>${v?v:''}</b></span>`}).join('')}</span>`;
@@ -229,34 +233,21 @@ function renderStats(){
  $('prog').innerHTML=Array.from({length:n+(answered?0:1)},(_,i)=>{const x=L[i];return`<i class="${x?(x.ok?(x.hints?'hint':'ok'):'no'):'cur'}"></i>`}).join('');
 }
 let MODE=store.get(NS+'mode','practice')==='tutor'?'tutor':'practice',TS=null,TI=0;
-let TDETAIL=store.get('tutDetail',false);
-function tutCompact(L){
- if(TDETAIL)return L;const out=[];let grp=null;const strip=t=>t.replace(/^(Yes|No|Not this one): /,'').replace(/\.\s*$/,'');
- const short=t=>{const q=t.q;if(q==='Are you in danger?')return t.mk==='y'?null:'not in danger';if(q==='Does anything need interrupting?')return t.mk==='y'?null:(/^No/.test(t.a)?'nothing to interrupt':'enemy casting, but your interrupt is on cooldown');if(q==='Do you have to move?')return t.mk==='y'?null:'no need to move';if(q==='Do you have mana?')return 'mana '+strip(t.a);return q.replace(/\?$/,'')+': '+strip(t.a)};
- const flush=()=>{if(grp){out.push(grp.kind==='c'?{area:grp.area,q:'Quick checks:',a:grp.items.join(' · ')+'.',mk:'i'}:{area:grp.area,q:'Ruled out:',a:grp.items.join(' · ')+'.',mk:'n'});grp=null}};
- L.forEach(t=>{const info=!t.act&&!/^Not this one/.test(t.a);const sh=info?short(t):null;
-  if(t.act||(info&&sh===null)){flush();out.push(t);return}
-  const kind=info?'c':'r';let item=sh;if(!info){const lab=t.q.replace(/\?$/,''),core=lab.replace(/ up$/,'');let why=strip(t.a);const i=why.toLowerCase().indexOf(core.toLowerCase());if(i>=0)why=(why.slice(0,i)+why.slice(i+core.length)).replace(/^\s*(is|are)\s+/,'').replace(/\s{2,}/g,' ').trim();item=why?`${lab} (${why})`:lab}
-  if(!grp||grp.kind!==kind){flush();grp={kind,items:[],area:[]}}grp.items.push(item);grp.area.push(...t.area)});
- flush();return out}
+let TDETAIL=store.get('tutDetail',false),TG=null,TT={n:0,ok:0};
+const tutSteps=()=>compactSteps(tutorSteps(cur),TDETAIL);
 function tutorShow(all){
- if(all)TI=TS.length;const fin=TI>=TS.length,[right,rule]=decide(cur);
- document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
- const curStep=TS[Math.min(TI,TS.length)-1];if(curStep&&!fin)curStep.area.forEach(id=>$(id)&&$(id).classList.add('focus'));
- const mk={y:'✓',n:'–',i:'i'};
- $('tutBody').innerHTML=`<h3>Tutor: let's read this state</h3><ol class="tsteps">${TS.slice(0,TI).map((t,i)=>`<li class="${i===TI-1&&!fin?'cur':''}"><span class="mk ${t.mk}">${mk[t.mk]}</span><span><b>${t.q}</b> ${t.a}</span></li>`).join('')}</ol>`+
-  (fin?`<div class="tfinal"><b>Cast: <span class="tag" style="background:${SP[right].c};color:${SP[right].t}">${right}</span> ${SP[right].n}</b><p style="margin:6px 0 0">${ruleTx(rule)}</p></div>`:(TI?'':'<p class="lbl">Press Next step to start. Each step outlines the part of the screen it looks at.</p>'))+
-  `<div class="row" style="margin-top:10px">${fin?'<button class="btn pri" id="tNext">Next state</button><button class="btn" id="tMap">Open this state on the spell map</button><button class="btn" id="tDet">'+(TDETAIL?'Group the checks':'Show every check')+'</button>':`<button class="btn pri" id="tStep">Next step (${TI+1} of ${TS.length+1})</button><button class="btn" id="tAll">Show all steps</button>`}</div>`;
- if(fin){answered=true;document.querySelectorAll('.act').forEach(b=>b.classList.toggle('good',b.dataset.a===right));$('mini').innerHTML=mapHTML(cur,MX,MY,true);$('mini').hidden=false;$('miniCap').hidden=true;$('miniCard').hidden=false}
+ if(all)TI=TS.length;if(!TI)TG=null;const fin=TI>=TS.length,[right,rule]=decide(cur);
+ markFocus(TS,TI);
+ $('tutBody').innerHTML=tutorHTML({steps:TS,ti:TI,right,ruleText:ruleTx(rule),name:a=>SP[a].n,icon:spIcon,key:a=>KB.keyOf(a)?keyLabel(KB.keyOf(a)):'',mapName:'spell map',detail:TDETAIL,guess:TG,tally:TT});
+ if(fin){answered=true;document.querySelectorAll('.act').forEach(b=>{b.classList.toggle('good',b.dataset.a===right);b.classList.toggle('bad',!!TG&&b.dataset.a===TG&&TG!==right)});$('mini').innerHTML=mapHTML(cur,MX,MY,true);$('mini').hidden=false;$('miniCap').hidden=true;$('miniCard').hidden=false}
  const li=$('tutBody').querySelector('li.cur')||$('tutBody').querySelector('.tfinal');if(li&&TI)li.scrollIntoView({block:'nearest'});
 }
 function tutorPick(a){
- const[right]=decide(cur);TI=TS.length;tutorShow();fxAnswer(a,right,a===right);
- document.querySelectorAll('.act').forEach(b=>{b.classList.toggle('good',b.dataset.a===right);b.classList.toggle('bad',b.dataset.a===a&&a!==right)});
- $('tutBody').insertAdjacentHTML('afterbegin',`<p style="margin:0 0 6px"><b class="${a===right?'ok':'no'}" style="color:var(--${a===right?'ok':'bad'})">${a===right?'Your guess was right.':'Your guess: '+SP[a].n+'.'}</b> Here's the full walkthrough.</p>`);
+ const[right]=decide(cur);if(TI<TS.length){TT.n++;if(a===right)TT.ok++}
+ TG=a;TI=TS.length;tutorShow();fxAnswer(a,right,a===right);
 }
-$('tutBody').addEventListener('click',e=>{if(MODE!=='tutor')return;const id=e.target.id;
- if(id==='tStep'){TI++;tutorShow()}else if(id==='tAll')tutorShow(true);else if(id==='tNext')nextState();else if(id==='tDet'){TDETAIL=!TDETAIL;store.set('tutDetail',TDETAIL);TS=tutCompact(tutorSteps(cur));TI=TS.length;tutorShow()}else if(id==='tMap'){mapSt={...cur};location.hash='map';if(location.hash==='#map')renderMap()}});
+$('tutBody').addEventListener('click',e=>{if(MODE!=='tutor')return;const id=e.target.closest('button')?.id;
+ if(id==='tStep'){TI++;tutorShow()}else if(id==='tAll')tutorShow(true);else if(id==='tNext')nextState();else if(id==='tDet'){TDETAIL=!TDETAIL;store.set('tutDetail',TDETAIL);TS=tutSteps();TI=TS.length;tutorShow()}else if(id==='tMap'){mapSt={...cur};location.hash='map';if(location.hash==='#map')renderMap()}});
 const wideQ=matchMedia('(min-width:901px)');
 function placeTut(){const p=$('tutCard');if(wideQ.matches){const col=$('sessCard').parentElement;if(p.parentElement!==col){col.prepend(p)}p.classList.remove('inline')}else{const anchor=$('hudTop');if(p.previousElementSibling!==anchor)anchor.after(p);p.classList.add('inline')}}
 wideQ.addEventListener('change',placeTut);
@@ -293,7 +284,7 @@ $('autoBtn').onclick=()=>{AUTO=!AUTO;store.set(NS+'auto',AUTO);$('autoBtn').text
 function nextState(){
  document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
  if(MODE==='tutor'){cur=simNext();answered=false;renderHUD(cur);bus.emit('state',{state:cur});document.querySelectorAll('.act').forEach(b=>b.classList.remove('good','bad'));
-  $('mini').hidden=true;$('miniCap').hidden=false;$('miniCard').hidden=true;$('progT').textContent='Tutor mode · not scored';TS=tutCompact(tutorSteps(cur));TI=0;tutorShow();return}
+  $('mini').hidden=true;$('miniCap').hidden=false;$('miniCard').hidden=true;$('progT').textContent='Tutor mode · not scored';TS=tutSteps();TI=0;tutorShow();return}
  if(sess.log.length&&FIGHT&&FIGHT.over){showResults();return}
  if(sess.log.length===0&&!(FIGHT&&FIGHT.adv))FIGHT=null;cur=simNext();
  if(FIGHT.over&&sess.log.length){showResults();return}
@@ -379,11 +370,17 @@ document.addEventListener('keydown',e=>{
  if(!(onP||onM)||e.target.closest('select,input'))return;
  if(!$('results').hidden)return;
  if(missOpen){if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();closeMiss()}else e.preventDefault();return}
+ // A bound combo on a trainer key (Shift+H, Shift+Space) casts rather than hinting or continuing.
+ const combo=(e.shiftKey||e.ctrlKey||e.altKey)?KB.actionFor(keyOfEvent(e)):undefined;if(combo&&SP[combo]){e.preventDefault();answer(combo);return}
  if(MODE==='tutor'&&onP&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(TI>=TS.length)nextState();else{TI++;tutorShow()}return}
  if(e.key==='Enter'||e.key===' '){if(answered){e.preventDefault();nextState()}return}
  const k=e.key.toUpperCase();if(k==='H'&&onP&&!answered){e.preventDefault();showHint();return}
- const act=KB.actionFor(keyOfEvent(e))??(!e.ctrlKey&&!e.altKey&&!e.metaKey?KB.actionFor(k):undefined);if(act&&SP[act]){e.preventDefault();answer(act)}
+ const act=actionForKey(KB,e);if(act&&SP[act]){e.preventDefault();answer(act)}
 });
+/* key bindings: quick keybind mode, plus mouse-button and wheel binds while practising */
+function drawKeys(){$('keys').innerHTML=Object.entries(SP).map(([k,x])=>`<span><kbd>${keyLabel(KB.keyOf(k))}</kbd>${x.n}</span>`).join('')+'<span><kbd>H</kbd>Hint (before answering)</span><span><kbd>Enter</kbd>Continue / OK</span>'}
+const KBM=mountKeybindMode({KB,nameOf:a=>SP[a].n,anchor:$('glowBtn'),panelBefore:$('hudTop'),redraw(){syncKeys();drawBars();if(cur)paintBars(cur);drawKeys()},onOpen(){if(!answered&&gcdOn){cancelAnimationFrame(tRaf);$('timerW').hidden=true}}});
+listenPointerBinds(KB,()=>$('practice-v').classList.contains('on')&&$('results').hidden?$('drill'):null,a=>{if(missOpen||!SP[a])return false;answer(a);return true},KBM);
 /* ---------- big map ---------- */
 const opts=Object.entries(VARS).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
 $('xv').innerHTML=opts;$('yv').innerHTML=opts;$('legend').innerHTML=legendHTML();
@@ -422,7 +419,7 @@ $('bigmap').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c
 $('randMap').onclick=()=>{mapSt=genState();renderMap()};
 $('pips').addEventListener('click',e=>{const p=e.target.closest('.np:not(.dying)');if(!p||p.classList.contains('tgt')||missOpen)return;if(MODE!=='tutor'&&answered)return;
  if(!pickTarget(p.dataset.id))return;cur=view(FIGHT);renderHUD(cur);
- if(MODE==='tutor'){TS=tutCompact(tutorSteps(cur));TI=0;tutorShow()}});
+ if(MODE==='tutor'){TS=tutSteps();TI=0;tutorShow()}});
 /* ---------- retail tabs: header, tutorial, rotation, window, build, spellbook, stats, theory, consumables, sources ---------- */
 $('clsTitle').textContent=CLS.title;$('clsSub').textContent=CLS.sub;$('clsTag').innerHTML=CLS.tag;$('winTabA').textContent=CLS.winTab;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
@@ -430,7 +427,7 @@ $('tutRead').innerHTML=TUT.read.map(([h,p])=>`<div class="card"><h4>${h}</h4><p>
 $('tutOrder').textContent=TUT.order;
 $('tutFights').innerHTML=`Each session is one continuous fight that lasts until every enemy is dead; every state follows from the last as if you pressed the right spell. Choose from: ${Object.values(FOC).map(n=>`<b>${n}</b>`).join(', ')}. Every session starts at full health${CLS.res==='Mana'?' and full mana':' (Maelstrom starts empty, as on a real pull)'} with every cooldown ready${CLS.res==='Mana'?', Time Warp included':''}, so each one opens with the opener. Packs and adds die quickly, so watch the "target lives" badge.`;
 $('ladder').innerHTML=LAD.map(([c,q,ks,a])=>`<div class="rung" style="--rc:${c}"><b>${q}</b><div class="sp">${ks.map(tag).join(' ')} ${a}</div></div>`).join('');
-$('keys').innerHTML=Object.entries(SP).map(([k,x])=>`<span><kbd>${x.k}</kbd>${x.n}</span>`).join('')+'<span><kbd>H</kbd>Hint (before answering)</span><span><kbd>Enter</kbd>Continue / OK</span>';
+drawKeys();
 $('rotIntro').innerHTML=ROT.intro;$('rotNote').textContent=ROT.note;
 $('rotGrid').innerHTML=ROT.lists.map(([h,rows],i)=>`<div class="card${i===ROT.lists.length-1?' rotmain':''}"><h3>${h}</h3><ol class="prio">${rows.map(([k,t,n])=>`<li>${tag(k)}<b>${t}</b>${n?`<small>${n}</small>`:''}</li>`).join('')}</ol></div>`).join('');
 if(CLS.res==='Mana'){$('mpBar').classList.add('mp')}else{$('mpBar').classList.add('ms');$('cpRow').hidden=true;$('salvo').hidden=true}

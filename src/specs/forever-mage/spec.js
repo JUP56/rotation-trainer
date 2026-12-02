@@ -8,11 +8,12 @@ import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
  * engine runs at fixed points (see src/engine/forever.js).
  */
 export function defineMage(V, E) {
-const { tick, spIcon, aura, mapHTML, fightProg, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML } = E;
+const { tick, tutorShow, tutSteps, spIcon, aura, mapHTML, fightProg, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML } = E;
 const HOOKS = {};
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const tlv=n=>ORDER.indexOf(n)+10;
 const NS='mf.';
+const MX='stacks',MY='mana',MAPN='spell map';
 const SP={
  AB:{n:'Arcane Blast',k:'1',c:'#7c4dff',t:'#fff'}, AM:{n:'Arcane Missiles',k:'2',c:'#c026d3',t:'#fff'},
  AW:{n:'Arcane Wrath',k:'3',c:'#3730a3',t:'#fff'}, FB:{n:'Fire Blast',k:'4',c:'#ea580c',t:'#fff'},
@@ -367,17 +368,17 @@ function showMini(i){const x=E.sess.log[i];if(!x)return;$('mini').innerHTML=mapH
 function tutorSteps(o){
  const s={...o};if(s.win<=0||s.stacks<=0){s.stacks=0;s.win=0}
  const aoe=s.targets>=3,L=[];
- const add=(area,q,a,mk)=>L.push({area,q,a,mk});
- const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n');return ok};
+ const add=(area,q,a,mk,act,sh)=>L.push({area,q,a,mk,act,sh});
+ const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const done=()=>L;
  const danger=s.hp<35&&s.hit;
- add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit: survive first.':'Not under 35% while being hit, so keep going.'),danger?'y':'n');if(danger)return done();
- add(['chips'],'Are you moving?',s.moving?(aoe?'Yes, through a pack: Arcane Explosion is instant.':s.fb?'Yes, on one target: Fire Blast is your instant and it\'s ready.':'Yes, and Fire Blast is on cooldown: nothing is worth casting.'):'No, so you can cast normally.',s.moving?'y':'n');if(s.moving)return done();
+ add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit: survive first.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return done();
+ add(['chips'],'Are you moving?',s.moving?(aoe?'Yes, through a pack: Arcane Explosion is instant.':s.fb?'Yes, on one target: Fire Blast is your instant and it\'s ready.':'Yes, and Fire Blast is on cooldown: nothing is worth casting.'):'No, so you can cast normally.',s.moving?'y':'n',s.moving?(aoe?'AE':s.fb?'FB':'MOVE'):null);if(s.moving)return done();
  const evo=s.mana<12&&s.evo&&(s.stacks===0||aoe),gem=!evo&&s.mana<40&&s.gem;
- add(['mpBar','slot-EV','slot-GEM'],'Is mana an emergency?',evo?`Mana ${s.mana}%, Evocation ready, ${aoe?'and you\'re in AoE':'and no window running'}: channel Evocation.`:gem?`Mana ${s.mana}% is under 40% and the Mana Gem is ready: use it (off the GCD).`:`Mana ${s.mana}%. `+(s.mana<12?'Nearly empty, but Evocation isn\'t usable right now.':s.mana<40?'Under 40%, but the Mana Gem is on cooldown.':'No emergency.'),evo||gem?'y':'n');if(evo||gem)return done();
- add(['tgtF'],'How many enemies?',aoe?`${s.targets}: 3 or more, so the AoE rules apply.`:`${s.targets}: the single-target rules apply.`,'i');
+ add(['mpBar','slot-EV','slot-GEM'],'Is mana an emergency?',evo?`Mana ${s.mana}%, Evocation ready, ${aoe?'and you\'re in AoE':'and no window running'}: channel Evocation.`:gem?`Mana ${s.mana}% is under 40% and the Mana Gem is ready: use it (off the GCD).`:`Mana ${s.mana}%. `+(s.mana<12?'Nearly empty, but Evocation isn\'t usable right now.':s.mana<40?'Under 40%, but the Mana Gem is on cooldown.':'No emergency.'),evo||gem?'y':'n',evo?'EV':gem?'GEM':null,s.mana<12?`mana ${s.mana}%, Evocation not usable`:s.mana<40?`mana ${s.mana}%, Mana Gem on cooldown`:`mana ${s.mana}%`);if(evo||gem)return done();
+ add(['tgtF'],'How many enemies?',aoe?`${s.targets}: 3 or more, so the AoE rules apply.`:`${s.targets}: the single-target rules apply.`,'i',null,aoe?null:`${s.targets} ${s.targets===1?'enemy':'enemies'}, single target`);
  if(aoe){chk(s.cc,'AE',['auras'],'Clearcasting is up, so spend it on Arcane Explosion',['no Clearcasting'],'Clearcasting to spend?')||chk(s.targets>=5&&!s.fs&&s.mana>=40,'FS',['tgtF','chips','mpBar'],'5+ enemies, none burning and enough mana',[s.targets<5&&'fewer than 5 enemies',s.fs&&'Flamestrike is already burning',s.mana<40&&'mana under 40%'])||chk(true,'AE',['tgtF'],'spam Arcane Explosion',[],'Otherwise?');return done()}
- add(['auras'],'Is an Arcane Blast window running?',s.stacks?`Yes: ${s.stacks} stack${s.stacks>1?'s':''}, ${s.win} s left.`:'No: the Arcane Blast icon is empty.','i');
+ add(['auras'],'Is an Arcane Blast window running?',s.stacks?`Yes: ${s.stacks} stack${s.stacks>1?'s':''}, ${s.win} s left.`:'No: the Arcane Blast icon is empty.','i',null,null);
  if(!s.stacks){
   if(s.mana<30&&!s.cc){add(['mpBar','auras'],'Can you afford to open one?',`No: mana is ${s.mana}% and there's no Clearcasting. Look for cheap options instead.`,'n');
    chk(s.mb,'AM',['auras'],'Missile Barrage makes the Missiles free',['no Missile Barrage'])||chk(s.hu===3,'PY',['auras'],'3 Heating Up makes Pyroblast a 1.5 s cast',[`Heating Up is ${s.hu} of 3`])||chk(s.fb,'FB',['slot-FB'],'Fire Blast is cheap and ready',['Fire Blast is on cooldown'])||chk(true,'FBR',['mpBar'],'rank 1 Frostbolt is nearly free and can proc Missile Barrage',[],'Otherwise?');}
@@ -401,17 +402,6 @@ function tutorSteps(o){
  for(const c of C){if(chk(...c))break}
  return done();
 }
-function tutorShow(all){
- if(all)E.TI=E.TS.length;const fin=E.TI>=E.TS.length,[right,rule]=decide(E.cur);
- document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
- const curStep=E.TS[Math.min(E.TI,E.TS.length)-1];if(curStep&&!fin)curStep.area.forEach(id=>$(id)&&$(id).classList.add('focus'));
- const mk={y:'✓',n:'–',i:'i'};
- $('tutBody').innerHTML=`<h3>Tutor: let's read this state</h3><ol class="tsteps">${E.TS.slice(0,E.TI).map((t,i)=>`<li class="${i===E.TI-1&&!fin?'cur':''}"><span class="mk ${t.mk}">${mk[t.mk]}</span><span><b>${t.q}</b> ${t.a}</span></li>`).join('')}</ol>`+
-  (fin?`<div class="tfinal"><b>Cast: <span class="tag" style="background:${SP[right].c};color:${SP[right].t}">${right}</span> ${SP[right].n}</b><p style="margin:6px 0 0">${RULE[rule]}</p></div>`:(E.TI?'':'<p class="lbl">Press Next step to start. Each step outlines the part of the screen it looks at.</p>'))+
-  `<div class="row" style="margin-top:10px">${fin?'<button class="btn pri" id="tNext">Next state</button><button class="btn" id="tMap">Open this state on the spell map</button>':`<button class="btn pri" id="tStep">Next step (${E.TI+1} of ${E.TS.length+1})</button><button class="btn" id="tAll">Show all steps</button>`}</div>`;
- if(fin){E.answered=true;document.querySelectorAll('.act').forEach(b=>b.classList.toggle('good',b.dataset.a===right));$('mini').innerHTML=mapHTML(E.cur,'stacks','mana',true);$('mini').hidden=false;$('miniCap').hidden=true;$('miniCard').hidden=false}
- const li=$('tutBody').querySelector('li.cur')||$('tutBody').querySelector('.tfinal');if(li&&E.TI)li.scrollIntoView({block:'nearest'});
-}
 function showMiss(a,right,rule){
  clearTimeout(E.autoT);E.autoT=0;cancelAnimationFrame(E.gcdRaf);E.missOpen=true;
  const ic=k=>`<span class="aic">${spIcon(k)}</span>`;
@@ -421,7 +411,7 @@ function showMiss(a,right,rule){
 function nextState(){
  document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
  if(E.MODE==='tutor'){E.cur=simNext();E.answered=false;renderHUD(E.cur);document.querySelectorAll('.act').forEach(b=>b.classList.remove('good','bad'));
-  $('mini').hidden=true;$('miniCap').hidden=false;$('miniCard').hidden=true;$('progT').textContent='Tutor mode · not scored';E.TS=tutorSteps(E.cur);E.TI=0;tutorShow();return}
+  $('mini').hidden=true;$('miniCap').hidden=false;$('miniCard').hidden=true;$('progT').textContent='Tutor mode · not scored';E.TS=tutSteps();E.TI=0;tutorShow();return}
  if(E.sess.log.length&&E.FIGHT&&E.FIGHT.over){showResults();return}
  if(E.sess.log.length===0&&!(E.FIGHT&&E.FIGHT.adv))E.FIGHT=null;E.cur=simNext();
  if(E.FIGHT.over&&E.sess.log.length){showResults();return}
@@ -922,5 +912,5 @@ HOOKS[119] = () => {
 };
 
 const ICONS = iconData.icons;
-return { ICONS, HOOKS, tag, tlv, NS, SP, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, view, DMG, simStep, advance, simNext, genState, SESSION_N, CAT, catOf, descState, AGL, slot, BAR1, BAR2, GLY, CDK, cdTimes, paintBars, gcdSweep, floatText, fxAnswer, spellFx, renderPlates, renderHUD, renderHistory, showMini, tutorSteps, tutorShow, showMiss, nextState, answer, showResults, renderMap, renderHints, WIN, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, TRAV, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
+return { ICONS, HOOKS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, view, DMG, simStep, advance, simNext, genState, SESSION_N, CAT, catOf, descState, AGL, slot, BAR1, BAR2, GLY, CDK, cdTimes, paintBars, gcdSweep, floatText, fxAnswer, spellFx, renderPlates, renderHUD, renderHistory, showMini, tutorSteps, MAPN, showMiss, nextState, answer, showResults, renderMap, renderHints, WIN, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, TRAV, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
 }

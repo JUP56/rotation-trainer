@@ -9,7 +9,7 @@ import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
  * engine runs at fixed points (see src/engine/forever.js).
  */
 export function defineRogue(V, E) {
-const { spIcon, icon, aura, mapHTML, fightProg, tick, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML } = E;
+const { tutorShow, tutSteps, spIcon, icon, aura, mapHTML, fightProg, tick, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML } = E;
 const HOOKS = {};
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const tlv=n=>ORDER.indexOf(n)+10;
@@ -126,7 +126,7 @@ const VARS={
 };
 const BOOL={dm:'Death Mark ready',gs:'Ghostly Strike ready',shk:'Shank ready',pre:'Premeditation ready',tea:'Thistle Tea ready',kick:'Kick ready',st:'In Stealth',moving:'Out of range',hit:'Taking damage',cast:'Enemy casting'};
 /* ---------- map ---------- */
-const MX='cp',MY='energy';
+const MX='cp',MY='energy',MAPN='ability map';
 /* ---------- state ---------- */
 const DEF_ST={cp:3,energy:60,snd:12,rup:10,gar:14,hemo:8,gw:0,dmA:0,ttd:90,hp:90,targets:1,st:false,dm:true,gs:false,shk:false,pre:false,tea:true,kick:true,moving:false,hit:false,cast:false}; let ax=store.get(NS+'ax',{x:MX,y:MY});
 /* ---------- combat simulator: each state follows from the last ---------- */
@@ -396,22 +396,22 @@ function showMini(i){const x=E.sess.log[i];if(!x)return;$('mini').innerHTML=mapH
  document.querySelectorAll('#hist li').forEach(l=>l.classList.toggle('sel',+l.dataset.i===i))}
 function tutorSteps(o){
  const s={...o},L=[];
- const add=(area,q,a,mk,act)=>L.push({area,q,a,mk,act});
+ const add=(area,q,a,mk,act,sh)=>L.push({area,q,a,mk,act,sh});
  const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const afford=a=>{if(s.energy>=COST[a]){add(['mpBar'],'Can you afford it?',`Yes: ${COST[a]} energy, and you have ${s.energy}.`,'y',a);return L}
   add(['mpBar'],'Can you afford it?',`No: ${SP[a].n} costs ${COST[a]} energy and you have ${s.energy}. Pool energy instead of pressing something weaker; it comes back at 10 per second.`,'n','POOL');return L};
  const danger=s.hp<35&&s.hit;
  add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit: Evasion and Feint first.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return L;
- add(['chips'],'Are you in melee range?',s.moving?'No: the target is out of reach, so every melee ability would fail. Get back to it.':'Yes.',s.moving?'n':'y',s.moving?'MOVE':null);if(s.moving)return L;
+ add(['chips'],'Are you in melee range?',s.moving?'No: the target is out of reach, so every melee ability would fail. Get back to it.':'Yes.',s.moving?'n':'y',s.moving?'MOVE':null,'in melee range');if(s.moving)return L;
  const kick=s.cast&&s.kick&&s.energy>=25;
- add(['chips','slot-KICK'],'Does anything need interrupting?',!s.cast?'No: the enemy isn\'t casting.':kick?'Yes: the enemy is casting and Kick is ready (off the GCD, 25 energy).':!s.kick?'The enemy is casting, but Kick is on cooldown. Carry on.':`The enemy is casting, but you only have ${s.energy} energy; Kick needs 25. Carry on.`,kick?'y':s.cast?'n':'i',kick?'KICK':null);if(kick)return L;
- add(['auras'],'Are you still in Stealth?',s.st?'Yes: this is the opener.':'No: you\'re in the fight.','i');
+ add(['chips','slot-KICK'],'Does anything need interrupting?',!s.cast?'No: the enemy isn\'t casting.':kick?'Yes: the enemy is casting and Kick is ready (off the GCD, 25 energy).':!s.kick?'The enemy is casting, but Kick is on cooldown. Carry on.':`The enemy is casting, but you only have ${s.energy} energy; Kick needs 25. Carry on.`,kick?'y':s.cast?'n':'i',kick?'KICK':null,!s.cast?'nothing to interrupt':!s.kick?'enemy casting, Kick on cooldown':'enemy casting, too little energy for Kick');if(kick)return L;
+ add(['auras'],'Are you still in Stealth?',s.st?'Yes: this is the opener.':'No: you\'re in the fight.','i',null,s.st?null:'out of Stealth');
  if(s.st){
   if(chk(s.pre&&s.cp<=3,'PRE',['slot-PRE','cpRow'],'it\'s ready, gives 2 combo points and doesn\'t break Stealth',[!s.pre&&'Premeditation is on cooldown',s.pre&&s.cp>3&&'you already have 4+ combo points'],'Premeditation first?'))return L;
-  add(['ttdB'],'Will the target live 9 s or more?',s.ttd>=9?`Yes (~${s.ttd} s): a bleed will finish ticking, so Garrote.`:`No (~${s.ttd} s): a bleed wouldn't finish, so Ambush for the upfront hit.`,'i');
+  add(['ttdB'],'Will the target live 9 s or more?',s.ttd>=9?`Yes (~${s.ttd} s): a bleed will finish ticking, so Garrote.`:`No (~${s.ttd} s): a bleed wouldn't finish, so Ambush for the upfront hit.`,'i',null,null);
   return afford(s.ttd>=9?'GAR':'AMB');
  }
- if(s.dmA>0){add(['tgtDeb'],'Is Death Mark storing damage?',`Yes: ${s.dmA} s left. Everything you do now is stored.`,'i');
+ if(s.dmA>0){add(['tgtDeb'],'Is Death Mark storing damage?',`Yes: ${s.dmA} s left. Everything you do now is stored.`,'i',null,null);
   if(chk(s.tea&&s.energy<40,'TEA',['slot-TEA','mpBar'],'you\'re under 40 energy inside the Mark and Tea is ready',[!s.tea&&'Thistle Tea is on cooldown',s.tea&&s.energy>=40&&`you still have ${s.energy} energy`],'Thistle Tea?'))return L}
  if(chk(s.snd<2&&s.cp>=1,'SND',['auras','cpRow'],'it\'s down or under 2 s and you have points to spend',[s.snd>=2&&`it has ${s.snd} s left`,s.snd<2&&s.cp<1&&'no combo points to spend'],'Slice and Dice down?'))return afford('SND');
  if(chk(s.shk&&s.cp<=3,'SHK',['slot-SHK','cpRow'],'it\'s ready and you\'re at 3 points or fewer',[!s.shk&&'Shank is on cooldown',s.shk&&s.cp>3&&`you're at ${s.cp} points, so its 2 points would be wasted`],'Shank?'))return afford('SHK');
@@ -431,17 +431,6 @@ function tutorSteps(o){
  if(chk(s.gs&&s.ttd>=9&&(s.gar<6||s.dmA>0),'GS',['slot-GS','tgtDeb'],s.dmA>0?'Death Mark is storing, so open a window for Ambush':'Garrote is missing or low, so open a window to reapply it',[!s.gs&&'Ghostly Strike is on cooldown',s.gs&&s.ttd<9&&'the target dies too soon',s.gs&&s.ttd>=9&&!(s.gar<6||s.dmA>0)&&`Garrote has ${s.gar} s and Death Mark isn't storing`],'Ghostly Strike?'))return afford('GS');
  chk(true,'HEM',['tgtDeb'],s.hemo<3?'build a point and refresh the Hemorrhage debuff':'build a point',[],'Otherwise?');return afford('HEM');
 }
-function tutorShow(all){
- if(all)E.TI=E.TS.length;const fin=E.TI>=E.TS.length,[right,rule]=decide(E.cur);
- document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
- const curStep=E.TS[Math.min(E.TI,E.TS.length)-1];if(curStep&&!fin)curStep.area.forEach(id=>$(id)&&$(id).classList.add('focus'));
- const mk={y:'✓',n:'–',i:'i'};
- $('tutBody').innerHTML=`<h3>Tutor: let's read this state</h3><ol class="tsteps">${E.TS.slice(0,E.TI).map((t,i)=>`<li class="${i===E.TI-1&&!fin?'cur':''}"><span class="mk ${t.mk}">${mk[t.mk]}</span><span><b>${t.q}</b> ${t.a}</span></li>`).join('')}</ol>`+
-  (fin?`<div class="tfinal"><b>Cast: <span class="tag" style="background:${SP[right].c};color:${SP[right].t}">${right}</span> ${SP[right].n}</b><p style="margin:6px 0 0">${ruleTx(rule)}</p></div>`:(E.TI?'':'<p class="lbl">Press Next step to start. Each step outlines the part of the screen it looks at.</p>'))+
-  `<div class="row" style="margin-top:10px">${fin?'<button class="btn pri" id="tNext">Next state</button><button class="btn" id="tMap">Open this state on the ability map</button>':`<button class="btn pri" id="tStep">Next step (${E.TI+1} of ${E.TS.length+1})</button><button class="btn" id="tAll">Show all steps</button>`}</div>`;
- if(fin){E.answered=true;document.querySelectorAll('.act').forEach(b=>b.classList.toggle('good',b.dataset.a===right));$('mini').innerHTML=mapHTML(E.cur,MX,MY,true);$('mini').hidden=false;$('miniCap').hidden=true;$('miniCard').hidden=false}
- const li=$('tutBody').querySelector('li.cur')||$('tutBody').querySelector('.tfinal');if(li&&E.TI)li.scrollIntoView({block:'nearest'});
-}
 function showMiss(a,right,rule){
  clearTimeout(E.autoT);E.autoT=0;cancelAnimationFrame(E.gcdRaf);E.missOpen=true;
  const ic=k=>`<span class="aic">${spIcon(k)}</span>`;
@@ -451,7 +440,7 @@ function showMiss(a,right,rule){
 function nextState(){
  document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
  if(E.MODE==='tutor'){E.cur=simNext();E.answered=false;renderHUD(E.cur);document.querySelectorAll('.act').forEach(b=>b.classList.remove('good','bad'));
-  $('mini').hidden=true;$('miniCap').hidden=false;$('miniCard').hidden=true;$('progT').textContent='Tutor mode · not scored';E.TS=tutorSteps(E.cur);E.TI=0;tutorShow();return}
+  $('mini').hidden=true;$('miniCap').hidden=false;$('miniCard').hidden=true;$('progT').textContent='Tutor mode · not scored';E.TS=tutSteps();E.TI=0;tutorShow();return}
  if(E.sess.log.length&&E.FIGHT&&E.FIGHT.over){showResults();return}
  if(E.sess.log.length===0&&!(E.FIGHT&&E.FIGHT.adv))E.FIGHT=null;E.cur=simNext();
  if(E.FIGHT.over&&E.sess.log.length){showResults();return}
@@ -933,5 +922,5 @@ HOOKS[119] = () => {
 };
 
 const ICONS = iconData.icons;
-return { ICONS, HOOKS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, advance, simNext, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, slot, BAR1, BAR2, GLY, DEB, debHTML, CDK, cdTimes, blockOf, paintBars, gcdSweep, floatText, ERR, fxAnswer, spellFx, renderPlates, SIT, renderHUD, renderHistory, showMini, tutorSteps, tutorShow, showMiss, nextState, answer, showResults, renderMap, renderHints, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
+return { ICONS, HOOKS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, advance, simNext, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, slot, BAR1, BAR2, GLY, DEB, debHTML, CDK, cdTimes, blockOf, paintBars, gcdSweep, floatText, ERR, fxAnswer, spellFx, renderPlates, SIT, renderHUD, renderHistory, showMini, tutorSteps, MAPN, showMiss, nextState, answer, showResults, renderMap, renderHints, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
 }

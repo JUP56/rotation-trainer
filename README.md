@@ -19,7 +19,7 @@ npm test           # build, then replay every spec and compare with the baseline
 
 `npm test` drives the built page in Chrome (via `playwright-core`; it uses your
 installed Google Chrome, or set `PW_CHROME_PATH` to a Chrome/Chromium binary).
-It plays 45 practice answers, a hint and several tutor steps on all six specs,
+It plays 45 practice answers, a hint, several tutor steps and a tutor guess, and rebinds keys in Quick Keybind Mode on all six specs,
 using seeded randomness and a fake clock, It also clicks every control on the reference tabs, and checks every screen
 against `tests/reference.html`, the page as it should behave. If a change is
 meant to alter what the page shows, look over the diff, then copy the new
