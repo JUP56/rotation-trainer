@@ -1,7 +1,7 @@
 // Golden-master test: drives a built trainer page with seeded randomness and a
 // fake clock, and records what the page shows after every step: each tab, 45
 // practice answers (right and wrong, with the miss popup), a hint and a few
-// tutor steps, for all six specs. tests/compare.mjs diffs two recordings.
+// tutor steps, for every spec. tests/compare.mjs diffs two recordings.
 //
 //   node tests/golden.mjs <page.html> <out.json> [specId]
 //
@@ -14,7 +14,7 @@ import { chromium } from 'playwright-core';
 import fs from 'fs';
 import path from 'path';
 const [,, file, out, onlySpec] = process.argv;
-const SPECS = (onlySpec ? [onlySpec] : ['mage','rogue','arM','arR','elM','elR']);
+const SPECS = (onlySpec ? [onlySpec] : ['mage','rogue','arM','arR','elM','elR','dvM','dvR']);
 const TABS = ['tutorial','rotation','practice','map','window','build','spells','stats','theory','consumables','sources'];
 const browser = await chromium.launch({ channel: process.env.PW_CHROME_PATH ? undefined : 'chrome', executablePath: process.env.PW_CHROME_PATH, args: ['--no-sandbox'] });
 const res = {};
