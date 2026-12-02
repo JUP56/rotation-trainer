@@ -6,9 +6,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "golden": "node tests/golden.mjs dist/index.html tests/out.json && node tests/compare.mjs tests/baseline.json tests/out.json"
+    "test": "npm run build && node tests/golden.mjs dist/index.html tests/out.json && node tests/compare.mjs tests/baseline.json tests/out.json",
+    "test:baseline": "node tests/golden.mjs tests/legacy-index.html tests/baseline.json"
   },
   "devDependencies": {
+    "acorn": "^8.19.0",
+    "acorn-walk": "^8.3.5",
     "playwright-core": "^1.65.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",

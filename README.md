@@ -1,0 +1,28 @@
+# Rotation Trainer
+
+A WoW rotation trainer for WoW Forever (Arcane/Fire Mage, Subtlety Rogue) and
+Retail Midnight (Arcane Mage, Elemental Shaman). It's a plain webpage: the build
+makes **one self-contained `dist/index.html`** you can open from disk, host
+anywhere, or publish as the trainer's artifact page. There's no server and no
+game engine.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```sh
+npm install
+npm run dev        # live-reloading dev server: open the URL it prints
+npm run build      # writes dist/index.html (the single page to share or publish)
+npm test           # build, then replay every spec and compare with the baseline
+```
+
+`npm test` drives the built page in Chrome (via `playwright-core`; it uses your
+installed Google Chrome, or set `PW_CHROME_PATH` to a Chrome/Chromium binary).
+It plays 45 practice answers, a hint and several tutor steps on all six specs,
+using seeded randomness and a fake clock, and checks every screen against
+`tests/baseline.json`. If a change is meant to alter what the page shows,
+regenerate the baseline on purpose and look over the diff.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is laid out and where
+new features go.

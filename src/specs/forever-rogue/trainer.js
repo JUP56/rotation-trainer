@@ -1,7 +1,7 @@
 import { iconWith, auraWith } from '../../core/icons.js';
 
 export function ROGUE(){
-{
+const NS='sr.';
 const SP={
  HEM:{n:'Hemorrhage',k:'1',c:'#e11d48',t:'#fff'}, SHK:{n:'Shank',k:'2',c:'#a16207',t:'#fff'},
  GAR:{n:'Garrote',k:'3',c:'#7f1d1d',t:'#fff'}, AMB:{n:'Ambush',k:'4',c:'#312e81',t:'#fff'},
@@ -134,7 +134,7 @@ const legendHTML=()=>Object.entries(SP).map(([k,s])=>`<span><i style="background
 
 /* ---------- state ---------- */
 const DEF_ST={cp:3,energy:60,snd:12,rup:10,gar:14,hemo:8,gw:0,dmA:0,ttd:90,hp:90,targets:1,st:false,dm:true,gs:false,shk:false,pre:false,tea:true,kick:true,moving:false,hit:false,cast:false};
-let mapSt=store.get('sr.map',{...DEF_ST}); let ax=store.get('sr.ax',{x:MX,y:MY});
+let mapSt=store.get(NS+'map',{...DEF_ST}); let ax=store.get(NS+'ax',{x:MX,y:MY});
 if(!VARS[ax.x]||!VARS[ax.y])ax={x:MX,y:MY};
 
 /* ---------- combat simulator: each state follows from the last ---------- */
@@ -240,13 +240,13 @@ function simStep(f,a,rule){
  const txt=a==='POOL'?`Pooled energy (${dt} s)`:`${SP[a].n}${dt>0?` (${dt} s)`:' (off the GCD)'}`;
  f.log=`Last: ${txt}${notes.length?' · '+notes.join(' · '):''}`;
 }
-function advance(){if(FIGHT&&cur&&!FIGHT.adv&&!FIGHT.over){const[a,r]=decide(cur);simStep(FIGHT,a,r);FIGHT.adv=1;if(MODE==='practice')store.set('sr.fight',FIGHT)}}
+function advance(){if(FIGHT&&cur&&!FIGHT.adv&&!FIGHT.over){const[a,r]=decide(cur);simStep(FIGHT,a,r);FIGHT.adv=1;if(MODE==='practice')store.set(NS+'fight',FIGHT)}}
 function simNext(){
  const fo=$('focus').value;let won='';
  if(FIGHT&&FIGHT.over&&MODE==='tutor'){won=`${FTN[FIGHT.focus]} cleared in ${Math.round(FIGHT.t)} s. `;FIGHT=null}
  if(!FIGHT||FIGHT.focus!==fo){FIGHT=newFight(fo);if(won)FIGHT.log=won+'A new fight begins.'}
  else if(!FIGHT.adv){const[a,r]=decide(cur);simStep(FIGHT,a,r)}
- FIGHT.adv=0;if(MODE==='practice')store.set('sr.fight',FIGHT);
+ FIGHT.adv=0;if(MODE==='practice')store.set(NS+'fight',FIGHT);
  $('clog').textContent=`${FIGHT.n?Math.round(FIGHT.t)+' s into the fight · ':''}${FIGHT.log}`;
  return view(FIGHT);
 }
@@ -280,10 +280,10 @@ function descState(s){const a=[];
  const r=[['dm','Death Mark'],['gs','Ghostly Strike'],['shk','Shank'],['pre','Premeditation'],['tea','Thistle Tea'],['kick','Kick']].filter(([k])=>s[k]).map(x=>x[1]);
  a.push(r.length?'ready: '+r.join(', '):'nothing off cooldown');return a.join(' · ');}
 
-let cur=null,answered=false,tShown=0,sess=store.get('sr.sess',{log:[]}),life=store.get('sr.life',{best:0,sessions:0,top:0});
+let cur=null,answered=false,tShown=0,sess=store.get(NS+'sess',{log:[]}),life=store.get(NS+'life',{best:0,sessions:0,top:0});
 if(!Array.isArray(sess.log)||sess.done)sess={log:[]};
-{const ff=$('focus');const sv=store.get('sr.fo','raid');if(['raid','dungeon','world'].includes(sv))ff.value=sv}
-if(sess.log.length){FIGHT=store.get('sr.fight',null);if(!FIGHT||FIGHT.over||!FIGHT.x){sess={log:[]};FIGHT=null}else{FIGHT.adv=1;$('focus').value=FIGHT.focus}}
+{const ff=$('focus');const sv=store.get(NS+'fo','raid');if(['raid','dungeon','world'].includes(sv))ff.value=sv}
+if(sess.log.length){FIGHT=store.get(NS+'fight',null);if(!FIGHT||FIGHT.over||!FIGHT.x){sess={log:[]};FIGHT=null}else{FIGHT.adv=1;$('focus').value=FIGHT.focus}}
 const sStreak=()=>{let n=0;for(let i=sess.log.length-1;i>=0&&sess.log[i].ok;i--)n++;return n};
 let gcdOn=false,tStart=0,tRaf=0,hintMode=false,hintN=0,hintUsed=0;
 const GCD_MS=4000;
@@ -325,7 +325,7 @@ const DEB=[['rup','#ff6b6b','#7f1d1d','Rupture'],['gar','#fca5a5','#450a0a','Gar
 const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n])=>{const k=g==='dm'?'dmA':g,v=s[k]||0,fresh=lastHud&&lastHud.fid===s.fid&&!(lastHud[k]>0)&&v>0;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${v?': '+v+' s left':' (not on the target)'}"><span class="ic">${icon(g,c1,c2)}</span><b>${v?v:''}</b></span>`}).join('')}</span>`;
 /* ---------- game-style effects ---------- */
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
-let GLOW=store.get('sr.glow',true)!==false,gcdRaf=0;
+let GLOW=store.get(NS+'glow',true)!==false,gcdRaf=0;
 const CDK={SHK:'shk',PRE:'pre',GS:'gs',DM:'dm',TEA:'tea',KICK:'kick'};
 const fmtCd=t=>t>=60?Math.ceil(t/60)+'m':String(Math.ceil(t));
 function cdTimes(){return{SHK:1+R()*8,PRE:5+R()*110,GS:1+R()*18,DM:1+R()*8,TEA:20+R()*270,KICK:1+R()*8}}
@@ -368,7 +368,7 @@ function fxAnswer(a,right,ok){
 }
 let lastHud=null;
 $('glowBtn').textContent='Ability glows: '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',GLOW);
-$('glowBtn').onclick=()=>{GLOW=!GLOW;store.set('sr.glow',GLOW);$('glowBtn').textContent='Ability glows: '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',GLOW);if(cur)paintBars(cur)};
+$('glowBtn').onclick=()=>{GLOW=!GLOW;store.set(NS+'glow',GLOW);$('glowBtn').textContent='Ability glows: '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',GLOW);if(cur)paintBars(cur)};
 const SPRITE='<svg class="spr" viewBox="0 0 60 62" aria-hidden="true"><defs><radialGradient id="enG" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#7a6c8f"/><stop offset=".6" stop-color="#40354f"/><stop offset="1" stop-color="#211a2b"/></radialGradient></defs><ellipse cx="30" cy="58" rx="18" ry="3.6" fill="#000" opacity=".5"/><path d="M15 56c-3-14 1-27 15-29 14 2 18 15 15 29z" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#2c2338" stroke-width="5" stroke-linecap="round"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#0b0812" stroke-width="1.2" stroke-linecap="round" opacity=".6"/><circle cx="30" cy="22" r="11" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M22 15l-5-10 9 7zM38 15l5-10-9 7z" fill="#d9ccb0" stroke="#0b0812" stroke-width="1"/><ellipse cx="25.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><ellipse cx="34.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><path d="M24 29q6 3 12 0" fill="none" stroke="#0b0812" stroke-width="1.4" stroke-linecap="round"/><path d="M20 30c3-2 7-3 10-3" fill="none" stroke="#fff" stroke-width="1.2" opacity=".18" stroke-linecap="round"/></svg>';
 function spellFx(a){
  if(RM.matches)return;const plates=[...document.querySelectorAll('#pips .np:not(.dying)')];if(!plates.length)return;
@@ -443,7 +443,7 @@ function renderStats(){
  $('weak').innerHTML=m.length?'<ul class="tight">'+m.slice(-3).reverse().map(x=>`<li>${x.pick?`Picked ${SP[x.pick].n}`:'Too slow'}; answer was <b>${SP[x.right].n}</b></li>`).join('')+'</ul>'+(m.length>3?`<span class="lbl">+${m.length-3} more in your results</span>`:''):'Nothing yet.';
  const n=L.length;$('progT').textContent=FIGHT&&FIGHT.over&&n?`Fight over · ${n} states`:`${FIGHT?FTN[FIGHT.focus]:'Fight'} · state ${n+(answered?0:1)}${FIGHT?' · '+(progCache||fightProg(FIGHT)):''}`;
  $('prog').innerHTML=Array.from({length:n+(answered?0:1)},(_,i)=>{const x=L[i];return`<i class="${x?(x.ok?(x.hints?'hint':'ok'):'no'):'cur'}"></i>`}).join('');
-}let MODE=store.get('sr.mode','practice')==='tutor'?'tutor':'practice',TS=null,TI=0;
+}let MODE=store.get(NS+'mode','practice')==='tutor'?'tutor':'practice',TS=null,TI=0;
 function tutorSteps(o){
  const s={...o},L=[];
  const add=(area,q,a,mk,act)=>L.push({area,q,a,mk,act});
@@ -502,13 +502,13 @@ $('tutBody').addEventListener('click',e=>{if(MODE!=='tutor')return;const id=e.ta
 const wideQ=matchMedia('(min-width:901px)');
 function placeTut(){const p=$('tutCard');if(wideQ.matches){const col=$('sessCard').parentElement;if(p.parentElement!==col){col.prepend(p)}p.classList.remove('inline')}else{const anchor=$('hudTop');if(p.previousElementSibling!==anchor)anchor.after(p);p.classList.add('inline')}}
 wideQ.addEventListener('change',placeTut);
-function setMode(m){MODE=m;store.set('sr.mode',m);document.querySelectorAll('#modeTg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+function setMode(m){MODE=m;store.set(NS+'mode',m);document.querySelectorAll('#modeTg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
  const t=m==='tutor';clearTimeout(autoT);missOpen=false;$('missPop').hidden=true;lastRes=null;$('autoWrap').innerHTML='';$('autoBtn').hidden=t;$('drill').classList.toggle('tutoring',t);placeTut();$('tutCard').hidden=!t;$('sessCard').hidden=t;$('histCard').hidden=t;$('miniTitle').textContent='Where this state sits';$('fb').hidden=true;$('miniCard').hidden=t;$('prog').hidden=t;$('pracBtns').hidden=true;$('toMap').hidden=t;$('gcdBtn').hidden=t;
  if(t){$('hintBox').hidden=true;cancelAnimationFrame(tRaf);$('timerW').hidden=true}
- if(t)FIGHT=null;else{FIGHT=sess.log.length?store.get('sr.fight',null):null;if(FIGHT)FIGHT.adv=1}
+ if(t)FIGHT=null;else{FIGHT=sess.log.length?store.get(NS+'fight',null):null;if(FIGHT)FIGHT.adv=1}
  answered=true;nextState();}
 $('modeTg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==MODE)setMode(b.dataset.m)});
-let AUTO=store.get('sr.auto',true)!==false,autoT=0,lastRes=null,autoPaused=false;
+let AUTO=store.get(NS+'auto',true)!==false,autoT=0,lastRes=null,autoPaused=false;
 function syncNext(){const show=MODE==='practice'&&answered&&$('results').hidden&&!missOpen&&(!AUTO||autoPaused||!autoT);$('pracBtns').hidden=!show}
 
 let missOpen=false;
@@ -532,7 +532,7 @@ function startAuto(ms){
 }
 $('histCard').addEventListener('mouseenter',()=>{if(!autoT||MODE!=='practice'||!answered)return;clearTimeout(autoT);autoT=0;autoPaused=true;syncNext();const n=$('autoWrap').querySelector('.autonote');if(n)n.textContent='Paused while you read. Press Next state or Enter to continue.';const b=$('autoWrap').querySelector('.autobar');if(b)b.classList.add('paused')});
 $('autoBtn').textContent='Auto-advance: '+(AUTO?'on':'off');$('autoBtn').setAttribute('aria-pressed',AUTO);
-$('autoBtn').onclick=()=>{AUTO=!AUTO;store.set('sr.auto',AUTO);$('autoBtn').textContent='Auto-advance: '+(AUTO?'on':'off');$('autoBtn').setAttribute('aria-pressed',AUTO);if(!AUTO){clearTimeout(autoT);autoT=0}syncNext()};
+$('autoBtn').onclick=()=>{AUTO=!AUTO;store.set(NS+'auto',AUTO);$('autoBtn').textContent='Auto-advance: '+(AUTO?'on':'off');$('autoBtn').setAttribute('aria-pressed',AUTO);if(!AUTO){clearTimeout(autoT);autoT=0}syncNext()};
 function nextState(){
  document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
  if(MODE==='tutor'){cur=simNext();answered=false;renderHUD(cur);document.querySelectorAll('.act').forEach(b=>b.classList.remove('good','bad'));
@@ -555,7 +555,7 @@ function answer(a){
  if(answered||!cur)return;answered=true;cancelAnimationFrame(tRaf);
  const[right,rule]=decide(cur);const ok=a===right;
  sess.log.push({s:{...cur},right,rule,pick:a,ok,hints:hintUsed,ms:Math.round(performance.now()-tShown)});
- life.best=Math.max(life.best,sStreak());store.set('sr.sess',sess);store.set('sr.life',life);renderStats();if(ok)fxAnswer(a,right,ok);
+ life.best=Math.max(life.best,sStreak());store.set(NS+'sess',sess);store.set(NS+'life',life);renderStats();if(ok)fxAnswer(a,right,ok);
  advance();renderStats();if(FIGHT&&FIGHT.over)$('next').textContent='See my results';
  lastRes={ok,a,right,rule};
  document.querySelectorAll('.act').forEach(b=>{if(b.dataset.a===right)b.classList.add('good');else if(b.dataset.a===a)b.classList.add('bad')});
@@ -572,15 +572,15 @@ function answer(a){
 $('actbar').addEventListener('click',e=>{if(missOpen)return;const b=e.target.closest('.act');if(b)answer(b.dataset.a)});
 $('actbar2').addEventListener('click',e=>{if(missOpen)return;const b=e.target.closest('.act');if(b)answer(b.dataset.a)});
 $('next').onclick=()=>{if(missOpen){closeMiss();return}nextState()};
-$('focus').addEventListener('change',()=>{store.set('sr.fo',$('focus').value);FIGHT=null;if(MODE==='practice')newSession();else nextState()});
+$('focus').addEventListener('change',()=>{store.set(NS+'fo',$('focus').value);FIGHT=null;if(MODE==='practice')newSession();else nextState()});
 $('reset').onclick=()=>{const b=$('reset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Click again to confirm';setTimeout(()=>{b.dataset.c='';b.textContent='Restart session'},3000);return}
  b.dataset.c='';b.textContent='Restart session';newSession();$('resetMsg').textContent='New session started.';setTimeout(()=>$('resetMsg').textContent='',2500)};
-function newSession(focus){sess={log:[]};FIGHT=null;lastRes=null;clearTimeout(autoT);store.set('sr.sess',sess);store.set('sr.fight',null);if(focus){$('focus').value=focus;store.set('sr.fo',focus)}$('results').hidden=true;$('drill').hidden=false;answered=true;nextState();scrollTo({top:0})}
+function newSession(focus){sess={log:[]};FIGHT=null;lastRes=null;clearTimeout(autoT);store.set(NS+'sess',sess);store.set(NS+'fight',null);if(focus){$('focus').value=focus;store.set(NS+'fo',focus)}$('results').hidden=true;$('drill').hidden=false;answered=true;nextState();scrollTo({top:0})}
 function showResults(){
  clearTimeout(autoT);autoT=0;
  const L=sess.log,ok=L.filter(x=>x.ok).length,pct=Math.round(ok/L.length*100),hinted=L.filter(x=>x.hints).length,slow=L.filter(x=>!x.pick).length;
  const avg=(L.reduce((a,x)=>a+x.ms,0)/L.length/1000).toFixed(1);
- if(!sess.done){sess.done=1;life.sessions++;life.top=Math.max(life.top,ok);store.set('sr.life',life);store.set('sr.sess',sess)}
+ if(!sess.done){sess.done=1;life.sessions++;life.top=Math.max(life.top,ok);store.set(NS+'life',life);store.set(NS+'sess',sess)}
  const V=pct>=90?['Raid ready','You read almost every state correctly. Turn on the GCD timer or switch fight type to keep it sharp.']:pct>=75?['Solid','The core loop is there. Clean up the categories below and you\'re raid ready.']:pct>=50?['Getting there','You know the basics. The categories in red are costing you the most; drill them next.']:['Keep drilling','Use hints freely next session, and read the tips below before you start.'];
  const C=Object.entries(CAT).map(([k,c])=>{const xs=L.filter(x=>catOf(x.rule)===k);return{k,c,n:xs.length,ok:xs.filter(x=>x.ok&&!x.hints).length,h:xs.filter(x=>x.ok&&x.hints).length,miss:xs.filter(x=>!x.ok)}}).filter(x=>x.n);
  const good=C.filter(x=>!x.miss.length);const bad=C.filter(x=>x.miss.length).sort((a,b)=>b.miss.length/b.n-a.miss.length/a.n||b.miss.length-a.miss.length);
@@ -639,7 +639,7 @@ function renderMap(){
  $('toggles').innerHTML=Object.entries(BOOL).map(([k,l])=>`<button data-b="${k}" aria-pressed="${!!mapSt[k]}"${hintMode?' disabled':''}>${l}</button>`).join('');
  $('randMap').disabled=hintMode;$('lockNote').hidden=!hintMode;
  if(hintMode)renderHints();else{$('cellPeek').hidden=true;if($('why').querySelector('.hintflag')){$('why').className='fb';$('why').innerHTML='<h3>Tap a cell</h3><p class="lbl">The rule that decides it shows here.</p>'}}
- store.set('sr.map',mapSt);store.set('sr.ax',ax);
+ store.set(NS+'map',mapSt);store.set(NS+'ax',ax);
 }
 function renderHints(){
  const H=hintsFor(cur);
@@ -654,7 +654,7 @@ $('why').addEventListener('click',e=>{
  if(e.target.id==='backNext'){nextState();location.hash='practice';return}
  const b=e.target.closest('.hintbar .act');if(b&&hintMode)answer(b.dataset.a)});
 $('xv').onchange=e=>{ax.x=e.target.value;renderMap()};$('yv').onchange=e=>{ax.y=e.target.value;renderMap()};
-$('sliders').addEventListener('input',e=>{if(hintMode)return;const k=e.target.id.slice(2);mapSt[k]=+e.target.value;$('v-'+k).textContent=mapSt[k];$('bigmap').innerHTML=mapHTML(mapSt,ax.x,ax.y,false);store.set('sr.map',mapSt)});
+$('sliders').addEventListener('input',e=>{if(hintMode)return;const k=e.target.id.slice(2);mapSt[k]=+e.target.value;$('v-'+k).textContent=mapSt[k];$('bigmap').innerHTML=mapHTML(mapSt,ax.x,ax.y,false);store.set(NS+'map',mapSt)});
 $('toggles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||hintMode)return;mapSt[b.dataset.b]=!mapSt[b.dataset.b];renderMap()});
 $('bigmap').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;
  if(hintMode){if(c.dataset.me){c.animate?.([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],250);return}
@@ -825,7 +825,7 @@ const LWHY={
  'Efficient Strikes':'Cheaper Hemorrhage.',
  'Precision':'+3% hit for raids. Leveling mobs barely dodge or miss, so it waits until last.'
 };
-let LV=Math.min(60,Math.max(10,+store.get('sr.lvl',60)||60));
+let LV=Math.min(60,Math.max(10,+store.get(NS+'lvl',60)||60));
 function ptsAt(lv){const c={};ORDER.slice(0,lv-9).forEach(n=>c[n]=(c[n]||0)+1);return c}
 function renderTrees(){
  const c=ptsAt(LV),nw=ORDER[LV-10];
@@ -836,7 +836,7 @@ function renderTrees(){
  const tree=TREES.find(T=>T.t.flat().some(x=>x[0]===nw));
  $('lvlNew').innerHTML=`<span class="newtag">NEW</span><span><b>${nw} ${c[nw]}/${tree.t.flat().find(x=>x[0]===nw)[2]}</b> <span class="lbl">(${tree.n})</span> · ${LWHY[nw]}</span>`;
  document.querySelectorAll('.lvlorder button').forEach(b=>b.classList.toggle('on',+b.dataset.l<=LV&&LV<=+b.dataset.e));
- store.set('sr.lvl',LV);
+ store.set(NS+'lvl',LV);
 }
 const setLV=v=>{LV=Math.min(60,Math.max(10,v));renderTrees()};
 $('lvl').addEventListener('input',e=>setLV(+e.target.value));
@@ -920,7 +920,7 @@ const OPT=[
  [34,'Blind','util','Takes one mob out of a fight. Needs Blinding Powder.'],
  [40,'Safe Fall','util','Less falling damage.']
 ];
-let SBL=Math.min(60,Math.max(1,+store.get('sr.sbl',60)||60));
+let SBL=Math.min(60,Math.max(1,+store.get(NS+'sbl',60)||60));
 function sbList(list,el){
  const g={};list.forEach(x=>(g[x[0]]=g[x[0]]||[]).push(x));
  const nextL=Object.keys(g).map(Number).filter(l=>l>SBL).sort((a,b)=>a-b)[0];
@@ -933,7 +933,7 @@ function renderSB(){
  const now=REQ.filter(x=>x[0]===SBL).map(x=>x[1]);
  const nxt=nR?REQ.filter(x=>x[0]===nR).map(x=>x[1]):[];
  $('sbNext').innerHTML=(now.length?`<b>New at ${SBL}:</b> ${now.join(', ')}. `:'')+(nR?`<b>Next required at ${nR}:</b> ${nxt.join(', ')}.`:'<b>You have every required ability.</b>')+(SBL%2===0||now.length?' Don\'t forget new ranks of the abilities and poisons you already use.':'');
- store.set('sr.sbl',SBL);
+ store.set(NS+'sbl',SBL);
 }
 $('sbLegend').innerHTML=Object.values(PUR).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')+'<span><i style="background:#e0a800"></i>Talent (from your talent point)</span>';
 $('sbLv').addEventListener('input',e=>{SBL=+e.target.value;renderSB()});
@@ -957,7 +957,7 @@ $('statOrder').innerHTML=ORDTXT.map(([k,n],i)=>`<span class="o" style="--sc:${SC
 $('statCards').innerHTML=ST.map(x=>`<div class="stc" style="--sc:${x.c}"><h3>${x.n}<small>≈ ${x.w.raid}${x.u?' per 1'+x.u:x.k==='wdps'?' per 1 DPS':''} AP</small></h3><p>${x.what}</p><p class="why">${x.why}</p></div>`).join('');
 const RATE={hit:10,crit:14,haste:10,exp:10};
 const ICOL=['#e11d48','#ca8a04','#0d9488','#7c3aed'];
-let CMP=store.get('sr.cmp',null);
+let CMP=store.get(NS+'cmp',null);
 const exItems=()=>[{n:'Ring A (Agility + Hit)',s:{agi:12,hit:1}},{n:'Ring B (Attack Power + Crit)',s:{ap:30,crit:1}}];
 if(!CMP||!Array.isArray(CMP.items))CMP={preset:'raid',hit:3,cap:8,unit:'pct',w:Object.fromEntries(ST.map(x=>[x.k,x.w.raid])),rate:{...RATE},items:exItems()};
 function itemHTML(it,i){return`<div class="itm" style="--ic:${ICOL[i%4]}" data-i="${i}"><div class="ih"><label style="flex:1">Item ${i+1}<input data-f="n" value="${(it.n||'').replace(/"/g,'&quot;')}" placeholder="Name"></label>${CMP.items.length>2?`<button class="x" data-rm="${i}" aria-label="Remove item ${i+1}">✕</button>`:''}</div>
@@ -990,7 +990,7 @@ function renderCmp(full){
   $('cmpWhy').innerHTML=(pro.length?`<p><b>Where it pulls ahead:</b> ${pro.map(e=>`${e.x.n} (+${e.d.toFixed(1)})`).join(', ')}.</p>`:'')+(con.length&&b?`<p><b>What ${b.n} does better:</b> ${con.map(e=>`${e.x.n} (+${(-e.d).toFixed(1)})`).join(', ')}.</p>`:'')+
    (capped?'<p class="lbl">You\'re already at the hit you need for abilities, so hit on these items only counts a third (poisons and white hits).</p>':'')+
    `<p class="lbl">Numbers are attack power equivalents using the ${CMP.preset==='raid'?'raid boss':'leveling'} weights. Shared stats cancel out, so only the differences decide.</p>`;}
- store.set('sr.cmp',CMP);
+ store.set(NS+'cmp',CMP);
 }
 $('cmpItems').addEventListener('input',e=>{const t=e.target,c=t.closest('.itm');if(!c)return;const it=CMP.items[+c.dataset.i];
  if(t.dataset.f==='n')it.n=t.value;else{const v=t.value===''?undefined:+t.value;if(v===undefined||isNaN(v))delete it.s[t.dataset.f];else it.s[t.dataset.f]=Math.max(0,v)}renderCmp()});
@@ -1102,6 +1102,6 @@ function route(){const v=['tutorial','rotation','practice','map','window','build
  if(v==='map')renderMap();}
 addEventListener('hashchange',route);
 renderStats();setMode(MODE);renderWin();route();
-}
+
 
 }

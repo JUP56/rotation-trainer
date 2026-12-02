@@ -1,11 +1,20 @@
-// Golden-master: drive a trainer build with seeded randomness + fake clock and dump DOM snapshots.
+// Golden-master test: drives a built trainer page with seeded randomness and a
+// fake clock, and records what the page shows after every step: each tab, 45
+// practice answers (right and wrong, with the miss popup), a hint and a few
+// tutor steps, for all six specs. tests/compare.mjs diffs two recordings.
+//
+//   node tests/golden.mjs <page.html> <out.json> [specId]
+//
+// tests/baseline.json is the recording of the original single-file page
+// (tests/legacy-index.html). A refactor should leave it unchanged; a feature
+// that changes what the page shows should regenerate it on purpose.
 import { chromium } from 'playwright-core';
 import fs from 'fs';
 import path from 'path';
 const [,, file, out, onlySpec] = process.argv;
 const SPECS = (onlySpec ? [onlySpec] : ['mage','rogue','arM','arR','elM','elR']);
 const TABS = ['tutorial','rotation','practice','map','window','build','spells','stats','theory','consumables','sources'];
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome', args: ['--no-sandbox'] });
+const browser = await chromium.launch({ channel: process.env.PW_CHROME_PATH ? undefined : 'chrome', executablePath: process.env.PW_CHROME_PATH, args: ['--no-sandbox'] });
 const res = {};
 const errors = [];
 for (const spec of SPECS) {
@@ -28,6 +37,7 @@ for (const spec of SPECS) {
   for (const t of TABS) { await page.evaluate(t => location.hash = t, t); await page.clock.runFor(400); R['tab:'+t] = await snap(); }
   await page.evaluate(() => location.hash = 'practice'); await page.clock.runFor(400);
   const keys = await page.evaluate(() => [...document.querySelectorAll('.slot kbd')].map(k => k.textContent.trim()).filter(Boolean));
+  if (!keys.length) throw new Error(spec + ': no action bar keys found (page failed to start?)');
   R.keys = keys.join(',');
   for (let i = 0; i < 45; i++) {
     if (i === 3) { await page.keyboard.press('h'); await page.clock.runFor(200); R['hint'+i] = await snap(); }
@@ -45,4 +55,5 @@ for (const spec of SPECS) {
 }
 await browser.close();
 fs.writeFileSync(out, JSON.stringify(res));
-console.log('errors:', errors.length, errors.slice(0,5));
+console.log('page errors:', errors.length, errors.slice(0,5));
+if (errors.length) process.exit(1);
