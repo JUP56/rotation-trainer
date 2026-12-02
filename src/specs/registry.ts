@@ -27,7 +27,7 @@ export const GAMES: [GameId, string][] = [['forever', 'WoW Forever'], ['retail',
 
 /** Adding a spec = one entry here plus its folder under src/specs. */
 export const SPECS: SpecDef[] = [
-  { id: 'mage', game: 'forever', template: mageTpl, name: 'Mage · Arcane/Fire', title: 'Arcane/Fire Rotation Trainer', mount: () => foreverTrainer('', defineMage) },
+  { id: 'mage', game: 'forever', template: mageTpl, name: 'Mage · Arcane/Fire', title: 'Rotation Trainer', mount: () => foreverTrainer('', defineMage) },
   { id: 'rogue', game: 'forever', template: rogueTpl, name: 'Rogue · Subtlety', title: 'Subtlety Rogue Rotation Trainer', mount: () => foreverTrainer('', defineRogue) },
   { id: 'arM', game: 'retail', template: retailTpl, name: 'Arcane Mage · Sunfury M+', title: 'Arcane Mage (Sunfury M+) Trainer', mount: () => retailTrainer('m', defineArcane) },
   { id: 'arR', game: 'retail', template: retailTpl, name: 'Arcane Mage · Sunfury Raid', title: 'Arcane Mage (Sunfury Raid) Trainer', mount: () => retailTrainer('r', defineArcane) },
