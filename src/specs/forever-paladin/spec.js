@@ -15,7 +15,6 @@ export function definePaladin(V, E) {
 const { tutorShow, tutSteps, spIcon, icon, aura, mapHTML, fightProg, tick, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML } = E;
 const HOOKS = {};
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
-const tlv=n=>(ORDER.indexOf(n)+10)||1;
 const NS='pl.';
 const SP={
  SOC:{n:'Seal of Command',k:'1',c:'#b45309',t:'#fff'}, SOR:{n:'Seal of Righteousness',k:'2',c:'#ca8a04',t:'#1b1428'},
@@ -32,6 +31,7 @@ const COST={SOC:12,SOR:12,SOTC:8,JUD:6,HS:9,CON:18,HOW:6,EXO:9,HOJ:8,HL:20,MP:0,
 const MELEE=['HS','HOW','HOJ'];
 const RULE={
  def:'Health under 35% while you\'re being hit: survive first. Divine Shield is the priority defensive (Warcraft Tavern): Divine Protection and Blessing of Protection stop you attacking, and all three cause Forbearance. Then a Healthstone or potion.',
+ defHL:'Health under 35% and you\'re being hit, but Divine Shield is on cooldown (it causes Forbearance and is long): heal through it with Holy Light while you still have mana.',
  heal:'Health under half and nothing is hitting you: Holy Light now. While leveling, mana is an extension of your health bar (Icy Veins), so spending it to stay alive beats resting. It isn\'t an option while you\'re still being hit hard: that\'s the Survive rule.',
  move:'You\'re out of melee range: Holy Strike and Hammer of Wrath won\'t work. Get back to the target; your swing timer and seals do nothing while you\'re away.',
  hoj:'The enemy is casting and Hammer of Justice is ready: stun it to stop the cast. A landed cast usually costs the group more than one global cooldown of damage.',
@@ -40,7 +40,7 @@ const RULE={
  judC:'Seal of the Crusader is up before the pull: open the fight with Judgement of the Crusader. In Forever, Judgement no longer consumes the Seal, so Command goes back up afterwards without losing the debuff.',
  socOpen:'Short fight (target lives under 40 s): skip Seal of the Crusader and put up Seal of Command, your main Seal, before the pull.',
  judOpen:'Seal of Command is up and the pull is about to start: open with Judgement. It no longer consumes the Seal in Forever, so it\'s free value.',
- soc:'No Seal up: Seal of Command, your default (Warcraft Tavern, wowtbc.gg). It scales with Spell Power and weapon damage, and judging it deals a chunk of Holy damage. Judgement no longer consumes it, so you only recast when it has gone.',
+ soc:'Neither Seal of Command nor Seal of Righteousness is up (Seal of the Crusader doesn\'t count: its Judgement is on the target now): Seal of Command, your default (Warcraft Tavern, wowtbc.gg). It scales with Spell Power and weapon damage, and judging it deals a chunk of Holy damage. Judgement no longer consumes it, so you only recast when it has gone.',
  uw:'3 Unsealed Wrath stacks: swap to Seal of Righteousness for your next swing (Warcraft Tavern; wowtbc.gg calls the same swap "twisting"). Then put Seal of Command back up.',
  jud:'Judgement is ready: cast it on cooldown. It no longer consumes your Seal, and Sanctified Judgement can refund part of the Seal\'s mana cost, so it pays for itself.',
  conAoe:'Two or more enemies and no Consecration under them: Consecration first. It deals moderate damage to the first 4 enemies that enter it and very low damage to the rest (Blizzard\'s deep dive), so it\'s your AoE button.',
@@ -55,7 +55,7 @@ const ruleTx=r=>{if(!r.startsWith('low:'))return RULE[r];const k=r.slice(4);
 function decide(o){
  const s={...o};
  const need=(a,r)=>s.mana>=COST[a]?[a,r]:['AA','low:'+a];
- if(s.hp<35&&s.hit) return['DEF','def'];
+ if(s.hp<35&&s.hit){if(s.ds)return['DEF','def'];if(s.mana>=COST.HL)return['HL','defHL']}
  if(s.hp<50&&!s.hit&&s.mana>=COST.HL) return['HL','heal'];
  if(s.moving) return['MOVE','move'];
  if(s.cast&&s.hoj&&s.mana>=COST.HOJ) return['HOJ','hoj'];
@@ -76,6 +76,7 @@ function decide(o){
 }
 const NUDGE={
  def:'Your health is under 35% and you\'re being hit. Damage can wait.',
+ defHL:'Your health is under 35% and you\'re being hit, but your bubble is on cooldown. Mana can still buy health.',
  heal:'Your health is under half and nothing is hitting you. What does mana buy you right now?',
  move:'Look at the Situation row. Can your melee buttons reach the target right now?',
  hoj:'The enemy is casting something, and you have a stun that stops a cast.',
@@ -84,7 +85,7 @@ const NUDGE={
  judC:'You have the debuff Seal up before the pull. What turns it into the debuff?',
  socOpen:'The pull hasn\'t started and the target won\'t live long. Which is your main Seal?',
  judOpen:'Your main Seal is up and the pull is about to start. What opens it?',
- soc:'Check your buff bar: you have no Seal up.',
+ soc:'Check your buff bar: is Seal of Command (or the Righteousness swap) up? Seal of the Crusader doesn\'t count.',
  uw:'Check the Unsealed Wrath stacks on your buff bar. What do they ask you to do with your Seal?',
  jud:'Look at the cooldowns: one button is ready that doesn\'t cost your Seal anymore.',
  conAoe:'There is more than one enemy and nothing burning under them.',
@@ -111,20 +112,20 @@ const VARS={
  ttd:{l:'Target lives (s)',v:[3,5,8,10,15,30,40,60,90]},
  hp:{l:'Health %',v:[100,80,60,40,30,20,10]}
 };
-const BOOL={soc:'Seal of Command up',sor:'Seal of Righteousness up',sotc:'Seal of the Crusader up',jud:'Judgement ready',hs:'Holy Strike ready',how:'Hammer of Wrath usable',exo:'Exorcism usable',hoj:'Hammer of Justice ready',mp:'Mana Potion ready',st:'Before the pull',moving:'Out of range',hit:'Taking damage',cast:'Enemy casting'};
+const BOOL={ds:'Divine Shield ready',soc:'Seal of Command up',sor:'Seal of Righteousness up',sotc:'Seal of the Crusader up',jud:'Judgement ready',hs:'Holy Strike ready',how:'Hammer of Wrath usable',exo:'Exorcism usable',hoj:'Hammer of Justice ready',mp:'Mana Potion ready',st:'Before the pull',moving:'Out of range',hit:'Taking damage',cast:'Enemy casting'};
 /* ---------- map ---------- */
 const MX='uw',MY='mana',MAPN='ability map';
 /* ---------- state ---------- */
-const DEF_ST={mana:70,uw:0,con:0,ttd:90,hp:90,targets:1,st:false,soc:true,sor:false,sotc:false,jud:false,hs:false,how:false,exo:false,hoj:true,mp:true,moving:false,hit:false,cast:false}; let ax=store.get(NS+'ax',{x:MX,y:MY});
+const DEF_ST={mana:70,uw:0,con:0,ttd:90,hp:90,targets:1,st:false,soc:true,sor:false,sotc:false,jud:false,hs:false,how:false,exo:false,hoj:true,ds:true,mp:true,moving:false,hit:false,cast:false}; let ax=store.get(NS+'ax',{x:MX,y:MY});
 /* ---------- combat simulator: each state follows from the last ---------- */
 // Cooldown lengths are model assumptions, not sourced (see the note at the top of this file).
-const CDMAX={JUD:10,HS:10,HOW:6,EXO:15,HOJ:60,MP:120};
+const CDMAX={JUD:10,HS:10,HOW:6,EXO:15,HOJ:60,MP:120,DEF:300};
 const EV_RATE={raid:{mv:.04,hit:.06,cast:.03},dungeon:{mv:.05,hit:.1,cast:.1},world:{mv:.06,hit:.09,cast:.09}};
 function newFight(focus){
  if(!EV_RATE[focus])focus='raid';
  const f={focus,t:0,n:0,adv:0,over:0,log:'You\'re at full mana before the pull, with no Seal up. The pull starts with you.'};
  const x={hp:Math.round(rr(65,100)),m:100,uw:0,uwf:0,con:0,seal:'none',st:true,moving:false,hit:false,cast:false,
-  cd:{JUD:0,HS:0,HOW:0,EXO:R()<.5?0:rr(3,14),HOJ:0,MP:R()<.25?rr(30,110):0}};
+  cd:{JUD:0,HS:0,HOW:0,EXO:R()<.5?0:rr(3,14),HOJ:0,DEF:R()<.15?rr(30,280):0,MP:R()<.25?rr(30,110):0}};
  f.id=Math.random();f.mid=0;f.kills=0;
  const mob=n=>({id:++f.mid,n,hp:n==='Boss'?100:rr(90,100),u:R()<.3});
  if(focus==='raid'){x.mobs=[{...mob('Boss'),boss:1,u:R()<.3}]}
@@ -138,7 +139,7 @@ const sec=v=>Math.max(0,Math.ceil(v-.05));
 function view(f){const x=f.x,T=x.mobs[0];
  return{mana:Math.floor(x.m),uw:x.uw,con:sec(x.con),soc:x.seal==='SOC',sor:x.seal==='SOR',sotc:x.seal==='SOTC',
  ttd:T?Math.max(1,Math.round(T.hp/rateOf(f,T))):0,hp:Math.round(x.hp),targets:x.targets,st:x.st,
- jud:x.cd.JUD<=0,hs:x.cd.HS<=0,how:x.cd.HOW<=0&&!!T&&T.hp<20,exo:x.cd.EXO<=0&&!!T&&!!T.u,hoj:x.cd.HOJ<=0,mp:x.cd.MP<=0,moving:x.moving,hit:x.hit,cast:x.cast,
+ jud:x.cd.JUD<=0,hs:x.cd.HS<=0,how:x.cd.HOW<=0&&!!T&&T.hp<20,exo:x.cd.EXO<=0&&!!T&&!!T.u,hoj:x.cd.HOJ<=0,ds:x.cd.DEF<=0,mp:x.cd.MP<=0,moving:x.moving,hit:x.hit,cast:x.cast,
  cdT:Object.fromEntries(Object.entries(x.cd).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const SC_B=.27,SC_D=1.1,SC_W=2.2;
 const DMG=['JUD','HS','CON','HOW','EXO'];
@@ -148,7 +149,7 @@ function simStep(f,a,rule){
  const dt={MP:0,MOVE:2,AA:2}[a]??1;
  // Unsealed Wrath: the swing after a Righteousness swap spends the stacks and the Seal (model assumption)
  let burst=0;
- if(x.seal==='SOR'&&a!=='SOR'&&!x.st){burst=2.2;x.uw=0;x.uwf=0;x.seal='none';notes.push('Unsealed Wrath fired and the Seal is spent')}
+ if(x.seal==='SOR'&&a!=='SOR'&&!x.st&&dt>0&&!x.moving&&a!=='DEF'&&a!=='MOVE'){burst=2.2;x.uw=0;x.uwf=0;x.seal='none';notes.push('Unsealed Wrath fired and the Seal is spent')}
  x.m-=COST[a]||0;
  if(CDMAX[a])x.cd[a]=CDMAX[a];
  let direct={JUD:.9,HS:1.2,HOW:1.6,EXO:T&&T.u?1.8:1.1}[a]||0;
@@ -220,13 +221,13 @@ function genState(){
  s.uw=s.soc?pick([0,0,1,2,3,3]):pick([0,0,1]);s.con=pick([0,0,0,3,6,8]);
  s.ttd=pick([4,6,8,10,15,30,45,60,90,90]);s.hp=ch(.15)?pick([15,25,30,45]):pick([50,70,85,100]);
  s.targets=ch(.6)?1:rnd(2,5);s.st=ch(.08);
- s.jud=ch(.35);s.hs=ch(.4);s.how=ch(.12);s.exo=ch(.12);s.hoj=ch(.5);s.mp=ch(.3);
+ s.jud=ch(.35);s.hs=ch(.4);s.how=ch(.12);s.exo=ch(.12);s.hoj=ch(.5);s.ds=ch(.6);s.mp=ch(.3);
  s.moving=ch(.06);s.hit=ch(.25);s.cast=ch(.08);
  return s;
 }
 /* ---------- practice ---------- */
 const CAT={
- safe:{n:'Survival, range and stuns',r:['def','heal','move','hoj'],f:'world',tip:'Check the Situation row and your health bar first. Under 35% while being hit: Divine Shield. Under half and not being hit: Holy Light. Out of range: just get back. Enemy casting with Hammer of Justice ready: stun it.'},
+ safe:{n:'Survival, range and stuns',r:['def','defHL','heal','move','hoj'],f:'world',tip:'Check the Situation row and your health bar first. Under 35% while being hit: Divine Shield, or Holy Light if the bubble is down. Under half and not being hit: Holy Light. Out of range: just get back. Enemy casting with Hammer of Justice ready: stun it.'},
  open:{n:'Openers',r:['sotc','judC','socOpen','judOpen'],f:'raid',tip:'Before the pull: Seal of the Crusader then Judgement on a boss or elite that will live 40 s+, otherwise Seal of Command and open with Judgement.'},
  seals:{n:'Seals and Unsealed Wrath',r:['soc','uw'],f:'raid',tip:'Seal of Command whenever no Seal is up. At 3 Unsealed Wrath stacks swap to Seal of Righteousness for one swing, then Command again.'},
  cycle:{n:'Judgement, Holy Strike and the finishers',r:['jud','how','hs','exo'],f:'raid',tip:'Judgement on cooldown first, Hammer of Wrath under 20% health, Holy Strike when ready, Exorcism only on Undead and Demons.'},
@@ -240,7 +241,7 @@ function descState(s){const a=[];
  a.push(s.soc?'Seal of Command':s.sor?'Seal of Righteousness':s.sotc?'Seal of the Crusader':'no Seal');
  a.push(`Unsealed Wrath ${s.uw}`,`Consecration ${s.con?s.con+' s':'off'}`);
  if(s.hp<50)a.push(`health ${s.hp}%`);if(s.moving)a.push('out of range');if(s.hit)a.push('taking damage');if(s.cast)a.push('enemy casting');
- const r=[['jud','Judgement'],['hs','Holy Strike'],['how','Hammer of Wrath'],['exo','Exorcism'],['hoj','Hammer of Justice'],['mp','Mana Potion']].filter(([k])=>s[k]).map(x=>x[1]);
+ const r=[['jud','Judgement'],['hs','Holy Strike'],['how','Hammer of Wrath'],['exo','Exorcism'],['hoj','Hammer of Justice'],['ds','Divine Shield'],['mp','Mana Potion']].filter(([k])=>s[k]).map(x=>x[1]);
  a.push(r.length?'ready: '+r.join(', '):'nothing off cooldown');return a.join(' · ');}
 const hammer=(c='#fff')=>`<rect x="8" y="5" width="24" height="11" rx="2.5" fill="${c}"/><rect x="18" y="16" width="4.4" height="19" rx="1.6" fill="${c}"/>`;
 const sword=(c='#fff')=>`<path d="M20 3l4.5 6.5V26h-9V9.5z" fill="${c}"/><rect x="11" y="26" width="18" height="3.4" rx="1.6" fill="${c}"/><rect x="18" y="29" width="4.4" height="8" rx="1.4" fill="${c}"/>`;
@@ -250,7 +251,7 @@ const AGL={
  SOC:sword()+rays(31,9,4,7.5,6,'#fde68a',1.8),
  SOR:sword()+`<circle cx="20" cy="20" r="16" fill="none" stroke="#fff" stroke-width="1.8" opacity=".6"/>`,
  SOTC:cross(),
- JUD:hammer()+rays(20,30,7,11,7,'#fde68a',2).replace(/stroke-linecap/g,'stroke-linecap'),
+ JUD:hammer()+rays(20,30,7,11,7,'#fde68a',2),
  HS:sword()+'<path d="M5 12l9 4M4 20l8 2M7 28l8-1" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>',
  CON:'<ellipse cx="20" cy="29" rx="15" ry="7" fill="none" stroke="#fff" stroke-width="2.4"/><ellipse cx="20" cy="29" rx="8" ry="3.4" fill="#fff" opacity=".6"/>'+rays(20,19,5,12,8,'#fff',2.2),
  HOW:hammer()+'<path d="M10 5c-2-3 1-4 0-2M30 5c2-3-1-4 0-2M20 4c-2-3 1-3 0-2" stroke="#fed7aa" stroke-width="2" fill="none" stroke-linecap="round"/>',
@@ -271,9 +272,9 @@ const GLY={
 };
 const DEB=[['con','#86efac','#14532d','Consecration']];
 const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n])=>{const k=g,v=s[k]||0,fresh=E.lastHud&&E.lastHud.fid===s.fid&&!(E.lastHud[k]>0)&&v>0;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${v?': '+v+' s left':' (not under the target)'}"><span class="ic">${icon(g,c1,c2)}${gameIcon(ICONS,n)}</span><b>${v?v:''}</b></span>`}).join('')}</span>`;
-const CDK={JUD:'jud',HS:'hs',HOW:'how',EXO:'exo',HOJ:'hoj',MP:'mp'};
-const FLAGCD=['JUD','HS','HOJ','MP'];
-function cdTimes(){return{JUD:1+R()*9,HS:1+R()*9,HOW:1+R()*5,EXO:1+R()*14,HOJ:5+R()*55,MP:20+R()*100}}
+const CDK={JUD:'jud',HS:'hs',HOW:'how',EXO:'exo',HOJ:'hoj',DEF:'ds',MP:'mp'};
+const FLAGCD=['JUD','HS','HOJ','DEF','MP'];
+function cdTimes(){return{JUD:1+R()*9,HS:1+R()*9,HOW:1+R()*5,EXO:1+R()*14,HOJ:5+R()*55,DEF:20+R()*270,MP:20+R()*100}}
 function blockOf(k,s){
  if(FLAGCD.includes(k)&&!s[CDK[k]])return'cd';
  if((k==='HOW'||k==='EXO')&&!s[CDK[k]])return s.cdT&&s.cdT[k]>0.05?'cd':'cond';
@@ -376,8 +377,8 @@ function tutorSteps(o){
  const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const afford=a=>{if(s.mana>=COST[a]){add(['mpBar'],'Can you afford it?',`Yes: about ${COST[a]}% of your mana in this model, and you have ${s.mana}%.`,'y',a);return L}
   add(['mpBar'],'Can you afford it?',`No: ${SP[a].n} costs about ${COST[a]}% of your mana in this model and you have ${s.mana}%. Swing instead of pressing something weaker that also costs mana.`,'n','AA');return L};
- const danger=s.hp<35&&s.hit;
- add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit: Divine Shield first.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return L;
+ const danger=s.hp<35&&s.hit,bubble=danger&&s.ds,healThru=danger&&!s.ds&&s.mana>=COST.HL;
+ add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(bubble?'Under 35% while being hit: Divine Shield first.':healThru?'Under 35% while being hit, but Divine Shield is on cooldown: heal through it with Holy Light.':danger?'Under 35% and being hit, but the bubble is on cooldown and you have no mana for Holy Light, so keep attacking.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',bubble?'DEF':healThru?'HL':null);if(bubble||healThru)return L;
  if(chk(s.hp<50&&!s.hit&&s.mana>=COST.HL,'HL',['hpBar','mpBar'],'under half health with nothing hitting you, and mana to spare',[s.hp>=50&&`health is ${s.hp}%`,s.hp<50&&s.hit&&'you\'re still being hit',s.hp<50&&!s.hit&&s.mana<COST.HL&&`only ${s.mana}% mana`],'Heal?'))return L;
  add(['chips'],'Are you in melee range?',s.moving?'No: the target is out of reach, so Holy Strike and your swings fail. Get back to it.':'Yes.',s.moving?'n':'y',s.moving?'MOVE':null,'in melee range');if(s.moving)return L;
  const stun=s.cast&&s.hoj&&s.mana>=COST.HOJ;
@@ -392,7 +393,7 @@ function tutorSteps(o){
   if(!s.soc)return afford('SOC');
   add(['auras'],'Is Seal of Command up?','Yes: open with Judgement.','y',null);return afford('JUD');
  }
- if(chk(!s.soc&&!s.sor,'SOC',['auras'],'no Seal is up',[s.soc&&'Seal of Command is up',s.sor&&'Seal of Righteousness is up'],'Is a Seal up?'))return afford('SOC');
+ if(chk(!s.soc&&!s.sor,'SOC',['auras'],s.sotc?'only Seal of the Crusader is up, and its Judgement is already on the target':'no Seal is up',[s.soc&&'Seal of Command is up',s.sor&&'Seal of Righteousness is up'],'Seal of Command or Righteousness up?'))return afford('SOC');
  if(chk(s.soc&&s.uw>=3,'SOR',['auras','cpRow'],'Seal of Command is up and Unsealed Wrath is at 3 stacks',[s.uw<3&&`Unsealed Wrath has ${s.uw} of 3 stacks`,!s.soc&&'Seal of Command isn\'t the active Seal'],'Swap to Righteousness?'))return afford('SOR');
  if(chk(s.jud,'JUD',['slot-JUD'],'it\'s ready; it no longer consumes your Seal',['Judgement is on cooldown'],'Judgement?'))return afford('JUD');
  if(chk(s.targets>=2&&s.con<=0&&s.ttd>=8,'CON',['pips','tgtDeb'],`${s.targets} enemies and nothing burning under them`,[s.targets<2&&'only one enemy',s.targets>=2&&s.con>0&&`Consecration has ${s.con} s left`,s.targets>=2&&s.con<=0&&s.ttd<8&&'the target dies too soon'],'Consecration for the pack?'))return afford('CON');
@@ -496,30 +497,26 @@ const WIN={
  std:[['JUD',0,1,'Judgement on cooldown. It no longer consumes the Seal, and Sanctified Judgement can refund part of the Seal\'s cost.'],
   ['HS',1,2,'Holy Strike: instant Holy damage from 50% of weapon damage; Sacred Arbiter adds 20% and refreshes every Judgement on the target.'],
   ['CON',2,3,'Consecration, if it has fallen off and mana is healthy (Warcraft Tavern: "maintain Consecration").'],
-  ['AA',3,5,'Nothing is ready: swing. Seal of Command rides on the swings and, in this model, builds Unsealed Wrath stacks.'],
-  ['SOR',5,6,'3 Unsealed Wrath stacks: swap to Seal of Righteousness for the next swing.'],
-  ['AA',6,8,'The swing fires Unsealed Wrath and spends the Seal.'],
-  ['SOC',8,9,'Seal of Command back up; Judgement and Holy Strike are coming off cooldown.'],
-  ['AA',9,10,'Swing until Judgement is ready.'],
-  ['JUD',10,11,'Judgement again, 10 s after the first (model cooldown).'],
-  ['HS',11,12,'Holy Strike again.']],
+  ['AA',3,7,'Nothing is ready: swing. Seal of Command rides on the swings and, in this model, builds one Unsealed Wrath stack per swing (about every 2.5 s).'],
+  ['SOR',7,8,'3 Unsealed Wrath stacks: swap to Seal of Righteousness for the next swing.'],
+  ['AA',8,10,'The swing fires Unsealed Wrath and spends the Seal. Judgement and Holy Strike come off cooldown at 10 s.'],
+  ['SOC',10,11,'No Seal up: Seal of Command goes first, even though Judgement is ready.'],
+  ['JUD',11,12,'Judgement, one second late because the Seal came first.']],
  aoe:[['CON',0,1,'Two or more enemies and nothing burning under them: Consecration first (moderate damage to the first 4 enemies, Blizzard).'],
   ['JUD',1,2,'Judgement on the target everyone is hitting.'],
   ['HS',2,3,'Holy Strike.'],
-  ['AA',3,5,'Swing and build stacks.'],
-  ['SOR',5,6,'3 stacks: swap to Righteousness for one swing.'],
-  ['AA',6,8,'The swing fires Unsealed Wrath.'],
-  ['SOC',8,9,'Seal of Command back up.'],
-  ['CON',9,10,'Consecration has run out (8 s in this model): put it back under the pack.'],
-  ['JUD',10,11,'Judgement again.'],
-  ['HS',11,12,'Holy Strike again.']]
+  ['AA',3,7,'Swing and build stacks.'],
+  ['SOR',7,8,'3 stacks: swap to Righteousness for one swing.'],
+  ['AA',8,10,'The swing fires Unsealed Wrath. Consecration ran out at 8 s.'],
+  ['SOC',10,11,'No Seal up: Seal of Command first.'],
+  ['JUD',11,12,'Judgement again, then Consecration, then Holy Strike.']]
 };
 function manaPath(L,m0){const P=[[0,m0]];let m=m0,t=0;const go=t1=>{if(t1>t){m=Math.min(100,m+(t1-t)*1.6);t=t1;P.push([t,m])}};
  P.pre=[];L.forEach(([a,t0,t1],i)=>{go(t0);P.pre[i]=Math.round(m);m-=COST[a]||0;if(a==='JUD')m+=5;m=Math.max(0,m);P.push([t,m])});go(WL);return P}
 function renderWin(){
  const L=WIN[E.wsel];
  $('tl').innerHTML=L.map(([a,t0,t1])=>`<div class="blk" style="left:${t0/WL*100}%;width:${(t1-t0)/WL*100}%;background:${SP[a].c};color:${SP[a].t}" title="${SP[a].n}">${a}</div>`).join('');
- const segs=[[0,5,'Cooldowns, then swings','#475569'],[5,9,'The Righteousness swap','#b45309'],[9,WL,'Next cycle','#334155']];
+ const segs=[[0,7,'Cooldowns, then swings','#475569'],[7,10,'The Righteousness swap','#b45309'],[10,WL,'Next cycle','#334155']];
  $('stk').innerHTML=segs.map(([a,b,n,c])=>`<div style="width:${(b-a)/WL*100}%;background:${c}">${n}</div>`).join('');
  $('ticks').innerHTML=[0,2,4,6,8,10,12].map(t=>`<span style="left:${t/WL*100}%">${t}s</span>`).join('');
  const P=manaPath(L,70);
@@ -714,7 +711,7 @@ $('randMap').onclick=()=>{E.mapSt=genState();renderMap()};
 
 // runs after shared step 103
 HOOKS[103] = () => {
-$('statCards').innerHTML=ST.map(x=>`<div class="stc" style="--sc:${x.c}"><h3>${x.n}<small>≈ ${x.w.raid}${x.u?' per 1'+x.u:x.k==='wdps'?' per 1 DPS':''} AP</small></h3><p>${x.what}</p><p class="why">${x.why}</p></div>`).join('');
+$('statCards').innerHTML=ST.map(x=>`<div class="stc" style="--sc:${x.c}"><h3>${x.n}<small>≈ ${x.w.raid}${x.u?' per 1'+x.u:''} AP</small></h3><p>${x.what}</p><p class="why">${x.why}</p></div>`).join('');
 };
 
 // runs after shared step 104
@@ -773,5 +770,5 @@ HOOKS[119] = () => {
 };
 
 const ICONS = iconData.icons;
-return { ICONS, HOOKS, tag, tlv, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, advance, simNext, genState, CAT, catOf, descState, AGL, slot, BAR1, BAR2, GLY, DEB, debHTML, CDK, cdTimes, blockOf, paintBars, gcdSweep, floatText, ERR, fxAnswer, spellFx, renderPlates, SIT, renderHUD, renderHistory, showMini, tutorSteps, MAPN, showMiss, nextState, answer, showResults, renderMap, renderHints, WL, WIN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
+return { ICONS, HOOKS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, advance, simNext, genState, CAT, catOf, descState, AGL, slot, BAR1, BAR2, GLY, DEB, debHTML, CDK, cdTimes, blockOf, paintBars, gcdSweep, floatText, ERR, fxAnswer, spellFx, renderPlates, SIT, renderHUD, renderHistory, showMini, tutorSteps, MAPN, showMiss, nextState, answer, showResults, renderMap, renderHints, WL, WIN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
 }

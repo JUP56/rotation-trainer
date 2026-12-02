@@ -6,6 +6,12 @@
 @media(max-width:700px){.hdright{align-items:flex-start;width:100%}.specpick{width:100%}.specpick select{flex:1}}
 body.swapping main,body.swapping nav{opacity:.35;transition:opacity .12s}
 /* ---------- rogue theme ---------- */
+:root[data-spec=paladin]{--bg:light-dark(#f6f1e6,#14110a);--panel:light-dark(#fff,#1d1910);--panel2:light-dark(#faf4e4,#27210f);--line:light-dark(#e6dcc0,#3b3318);--arc:light-dark(#b45309,#fbbf24);--fire:light-dark(#b91c1c,#f87171)}
+:root[data-spec=paladin] header.top{background:linear-gradient(180deg,light-dark(#f3e6bd,#2a2210),transparent)}
+:root[data-spec=paladin] .buildtag b{color:light-dark(#b45309,#fbbf24)}
+:root[data-spec=paladin] .hudtop{background:radial-gradient(ellipse at 50% 30%,#2a2412 0%,#120f08 70%)}
+:root[data-spec=paladin] .hist:empty::before{content:"Pick an ability for each state (click it or press its key). Each answer and the reason behind it will appear here."}
+:root[data-spec=paladin] .rbar.en>i{background:linear-gradient(#7dd3fc,#2563eb)}
 :root[data-spec=rogue]{--bg:light-dark(#f1eef0,#0f0c10);--panel:light-dark(#fff,#19141a);--panel2:light-dark(#f7f2f4,#221b23);--line:light-dark(#e0d6db,#352a36);--arc:light-dark(#be123c,#fb7185);--fire:light-dark(#a16207,#facc15)}
 :root[data-spec=rogue] header.top{background:linear-gradient(180deg,light-dark(#f2dde3,#24121a),transparent)}
 .buildtag .ta{color:#16a34a}.buildtag .tc{color:light-dark(#a16207,#facc15)}
