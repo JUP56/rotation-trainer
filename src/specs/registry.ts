@@ -4,6 +4,7 @@ import { defineRogue } from './forever-rogue/spec.js';
 import { retailTrainer } from '../engine/retail.js';
 import { defineArcane } from './retail-arcane/spec.js';
 import { defineElemental } from './retail-elemental/spec.js';
+import { defineDevourer } from './retail-devourer/spec.js';
 import mageTpl from './forever-mage/template.html?raw';
 import rogueTpl from './forever-rogue/template.html?raw';
 import retailTpl from './retail-template.html?raw';
@@ -33,4 +34,6 @@ export const SPECS: SpecDef[] = [
   { id: 'arR', game: 'retail', template: retailTpl, name: 'Arcane Mage · Sunfury Raid', title: 'Arcane Mage (Sunfury Raid) Trainer', mount: () => retailTrainer('r', defineArcane) },
   { id: 'elM', game: 'retail', template: retailTpl, name: 'Elemental Shaman · Farseer M+', title: 'Elemental Shaman (Farseer M+) Trainer', mount: () => retailTrainer('m', defineElemental) },
   { id: 'elR', game: 'retail', template: retailTpl, name: 'Elemental Shaman · Farseer Raid', title: 'Elemental Shaman (Farseer Raid) Trainer', mount: () => retailTrainer('r', defineElemental) },
+  { id: 'dvM', game: 'retail', template: retailTpl, name: 'Devourer Demon Hunter · Annihilator M+', title: 'Devourer Demon Hunter (Annihilator M+) Trainer', mount: () => retailTrainer('m', defineDevourer) },
+  { id: 'dvR', game: 'retail', template: retailTpl, name: 'Devourer Demon Hunter · Annihilator Raid', title: 'Devourer Demon Hunter (Annihilator Raid) Trainer', mount: () => retailTrainer('r', defineDevourer) },
 ];

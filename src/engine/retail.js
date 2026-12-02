@@ -6,6 +6,7 @@ import { createKeybinds, actionForKey, keyOfEvent, keyShort, keyLabel } from '..
 import { mountKeybindMode, listenPointerBinds } from '../input/keybindMode';
 import { bus } from '../core/events';
 import { compactSteps, markFocus, tutorHTML } from './tutor';
+import { loadGcd, nextGcd, gcdLabel } from './gcdTimer';
 
 /**
  * The practice engine shared by every retail spec: fight simulation, HUD,
@@ -209,8 +210,7 @@ if(!Array.isArray(sess.log)||sess.done)sess={log:[]};
 {const ff=$('focus');const sv=store.get(NS+'fo',FDEF);if(FOC[sv])ff.value=sv}
 if(sess.log.length){FIGHT=store.get(NS+'fight',null);if(!FIGHT||FIGHT.over||!FIGHT.x){sess={log:[]};FIGHT=null}else{FIGHT.adv=1;$('focus').value=FIGHT.focus}}
 const sStreak=()=>{let n=0;for(let i=sess.log.length-1;i>=0&&sess.log[i].ok;i--)n++;return n};
-let gcdOn=false,tStart=0,tRaf=0,hintMode=false,hintN=0,hintUsed=0;
-const GCD_MS=4000;
+let gcdMs=loadGcd(),gcdOn=gcdMs>0,tStart=0,tRaf=0,hintMode=false,hintN=0,hintUsed=0;
 let histN=0,progCache='';
 function renderHistory(){
  const L=sess.log,el=$('hist');if(!el)return;
@@ -297,7 +297,7 @@ function nextState(){
  cancelAnimationFrame(tRaf);if(gcdOn){tStart=performance.now();$('timerW').hidden=false;tick()}else $('timerW').hidden=true;
  $('next').textContent='Next state';autoPaused=false;renderStats();syncNext();
 }
-function tick(){const p=1-(performance.now()-tStart)/GCD_MS;$('timerI').style.width=Math.max(0,p*100)+'%';if(answered)return;if(p<=0){answer(null);return}tRaf=requestAnimationFrame(tick)}
+function tick(){const p=1-(performance.now()-tStart)/gcdMs;$('timerI').style.width=Math.max(0,p*100)+'%';if(answered)return;if(p<=0){answer(null);return}tRaf=requestAnimationFrame(tick)}
 function answer(a){
  if(typeof mapAct==='function')a=mapAct(a,cur);
  if(MODE==='tutor'){if(cur&&a)tutorPick(a);return}
@@ -354,7 +354,8 @@ function showResults(){
  {const sc=$('results').querySelector('.score');if(sc&&!RM.matches){const tgt=ok,st=performance.now(),D=900,sm=sc.querySelector('small').outerHTML;const f=n=>{const p=Math.min(1,(n-st)/D),v=Math.round(tgt*(1-(1-p)**3));sc.innerHTML=v+sm;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}}cancelAnimationFrame(tRaf);scrollTo({top:0});
 }
 $('results').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='again')newSession();else if(b.dataset.f)newSession(b.dataset.f)});$('focus').onchange=nextState;
-$('gcdBtn').onclick=()=>{gcdOn=!gcdOn;$('gcdBtn').textContent='GCD timer: '+(gcdOn?'4 s':'off');$('gcdBtn').setAttribute('aria-pressed',gcdOn);nextState()};
+const syncGcd=()=>{$('gcdBtn').textContent=gcdLabel(gcdMs);$('gcdBtn').setAttribute('aria-pressed',gcdOn);$('gcdBtn').title='How long you get per state: off, 1 s (the in-game global cooldown), 2 s or 4 s'};syncGcd();
+$('gcdBtn').onclick=()=>{gcdMs=nextGcd(gcdMs);gcdOn=gcdMs>0;syncGcd();nextState()};
 function showHint(){
  if(!cur||answered)return;const H=hintsFor(cur);if(hintN>=H.length)return;
  hintN++;hintUsed=hintN;cancelAnimationFrame(tRaf);$('timerW').hidden=true;
@@ -433,7 +434,7 @@ $('rotGrid').innerHTML=ROT.lists.map(([h,rows],i)=>`<div class="card${i===ROT.li
 if(CLS.res==='Mana'){$('mpBar').classList.add('mp')}else{$('mpBar').classList.add('ms');$('cpRow').hidden=true;$('salvo').hidden=true}
 /* window */
 let wsel=Object.keys(WINS)[0];
-$('winH').textContent=CLS.winTab;$('winP').innerHTML=CLS.res==='Mana'?'Wowhead\'s Sunfury opener, then Touch of the Magi on its own between Surges. Press Play to watch it, or read the table.':'Method\'s single-target and AoE openers into Ascendance. Press Play to watch them, or read the table.';
+$('winH').textContent=CLS.winTab;$('winP').innerHTML=CLS.winIntro?CLS.winIntro:CLS.res==='Mana'?'Wowhead\'s Sunfury opener, then Touch of the Magi on its own between Surges. Press Play to watch it, or read the table.':'Method\'s single-target and AoE openers into Ascendance. Press Play to watch them, or read the table.';
 $('winPick').innerHTML=Object.entries(WINS).map(([k,w],i)=>`<button data-w="${k}" aria-pressed="${i===0}">${w.n}</button>`).join('');
 $('resH').textContent=RESN;
 function renderWin(){

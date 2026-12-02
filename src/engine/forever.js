@@ -4,6 +4,7 @@ import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util.js';
 import { createKeybinds, actionForKey, keyOfEvent, keyShort, keyLabel } from '../input/keybinds';
 import { mountKeybindMode, listenPointerBinds } from '../input/keybindMode';
 import { compactSteps, markFocus, tutorHTML } from './tutor';
+import { loadGcd, nextGcd, gcdLabel } from './gcdTimer';
 
 /**
  * foreverTrainer: the practice engine shared by the WoW Forever specs. A spec module
@@ -50,8 +51,7 @@ let cur=null,answered=false,tShown=0,sess=store.get(NS+'sess',{log:[]}),life=sto
 if(!Array.isArray(sess.log)||sess.done)sess={log:[]};
 {const ff=$('focus');const sv=store.get(NS+'fo','raid');if(['raid','dungeon','world'].includes(sv))ff.value=sv}
 if(sess.log.length){FIGHT=store.get(NS+'fight',null);if(!FIGHT||FIGHT.over||!FIGHT.x){sess={log:[]};FIGHT=null}else{FIGHT.adv=1;$('focus').value=FIGHT.focus}}
-let gcdOn=false,tStart=0,tRaf=0,hintMode=false,hintN=0,hintUsed=0;
-const GCD_MS=4000;
+let gcdMs=loadGcd(),gcdOn=gcdMs>0,tStart=0,tRaf=0,hintMode=false,hintN=0,hintUsed=0;
 function spIcon(k){const c=SP[k].c;return`<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="ag-${k}" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.55)}"/></radialGradient></defs><rect width="40" height="40" fill="url(#ag-${k})"/>${AGL[k]}</svg>${gameIcon(ICONS,SP[k].n)}`}
 function drawBars(){$('actbar').innerHTML=BAR1.map(k=>slot([k,SP[k]])).join('');$('actbar2').innerHTML=BAR2.map(k=>slot([k,SP[k]])).join('');document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-label',`${SP[b.dataset.a].n}, ${KB.keyOf(b.dataset.a)?'key '+keyLabel(KB.keyOf(b.dataset.a)):'no key bound'}`))}
 drawBars();
@@ -118,7 +118,7 @@ function startAuto(ms){
 $('histCard').addEventListener('mouseenter',()=>{if(!autoT||MODE!=='practice'||!answered)return;clearTimeout(autoT);autoT=0;autoPaused=true;syncNext();const n=$('autoWrap').querySelector('.autonote');if(n)n.textContent='Paused while you read. Press Next state or Enter to continue.';const b=$('autoWrap').querySelector('.autobar');if(b)b.classList.add('paused')});
 $('autoBtn').textContent='Auto-advance: '+(AUTO?'on':'off');$('autoBtn').setAttribute('aria-pressed',AUTO);
 $('autoBtn').onclick=()=>{AUTO=!AUTO;store.set(NS+'auto',AUTO);$('autoBtn').textContent='Auto-advance: '+(AUTO?'on':'off');$('autoBtn').setAttribute('aria-pressed',AUTO);if(!AUTO){clearTimeout(autoT);autoT=0}syncNext()};
-function tick(){const p=1-(performance.now()-tStart)/GCD_MS;$('timerI').style.width=Math.max(0,p*100)+'%';if(answered)return;if(p<=0){answer(null);return}tRaf=requestAnimationFrame(tick)}
+function tick(){const p=1-(performance.now()-tStart)/gcdMs;$('timerI').style.width=Math.max(0,p*100)+'%';if(answered)return;if(p<=0){answer(null);return}tRaf=requestAnimationFrame(tick)}
 $('actbar').addEventListener('click',e=>{if(missOpen)return;const b=e.target.closest('.act');if(b)answer(b.dataset.a)});
 $('actbar2').addEventListener('click',e=>{if(missOpen)return;const b=e.target.closest('.act');if(b)answer(b.dataset.a)});
 $('next').onclick=()=>{if(missOpen){closeMiss();return}nextState()};
@@ -127,7 +127,8 @@ $('reset').onclick=()=>{const b=$('reset');if(b.dataset.c!=='1'){b.dataset.c='1'
  b.dataset.c='';b.textContent='Restart session';newSession();$('resetMsg').textContent='New session started.';setTimeout(()=>$('resetMsg').textContent='',2500)};
 function newSession(focus){sess={log:[]};FIGHT=null;lastRes=null;clearTimeout(autoT);store.set(NS+'sess',sess);store.set(NS+'fight',null);if(focus){$('focus').value=focus;store.set(NS+'fo',focus)}$('results').hidden=true;$('drill').hidden=false;answered=true;nextState();scrollTo({top:0})}
 $('results').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='again')newSession();else if(b.dataset.f)newSession(b.dataset.f)});$('focus').onchange=nextState;
-$('gcdBtn').onclick=()=>{gcdOn=!gcdOn;$('gcdBtn').textContent='GCD timer: '+(gcdOn?'4 s':'off');$('gcdBtn').setAttribute('aria-pressed',gcdOn);nextState()};
+const syncGcd=()=>{$('gcdBtn').textContent=gcdLabel(gcdMs);$('gcdBtn').setAttribute('aria-pressed',gcdOn);$('gcdBtn').title='How long you get per state: off, 1 s (the in-game global cooldown), 2 s or 4 s'};syncGcd();
+$('gcdBtn').onclick=()=>{gcdMs=nextGcd(gcdMs);gcdOn=gcdMs>0;syncGcd();nextState()};
 function showHint(){
  if(!cur||answered)return;const H=hintsFor(cur);if(hintN>=H.length)return;
  hintN++;hintUsed=hintN;cancelAnimationFrame(tRaf);$('timerW').hidden=true;

@@ -9,10 +9,12 @@ src/
     retail-template.html   page markup shared by every retail spec
     retail-arcane/spec.js     Arcane Mage: spells, priority rules, combat model, tab content
     retail-elemental/spec.js  Elemental Shaman: same shape
+    retail-devourer/spec.js   Devourer Demon Hunter (Annihilator): same shape
     forever-mage/          WoW Forever Arcane/Fire Mage (template + spec.js)
     forever-rogue/         WoW Forever Subtlety Rogue (template + spec.js)
   engine/
     retail.js              shared retail engine: fight sim, HUD, practice, tutor, map, tabs
+    gcdTimer.ts            the practice timer settings (off, 1 s game speed, 2 s, 4 s), saved in localStorage
     forever.js             shared Forever engine (the parts Mage and Rogue had in common)
     tutor.ts               tutor mode's panel: groups routine checks, draws steps and the answer
   input/

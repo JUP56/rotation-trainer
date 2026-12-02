@@ -1,0 +1,85 @@
+{
+ "namespace": "static-us",
+ "icons": {
+  "Consume": {
+   "id": 473662,
+   "file": 7554200,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7554200.jpg"
+  },
+  "Devour": {
+   "id": 1217610,
+   "file": 7554204,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/inv_12_dh_void_ability_feast.jpg"
+  },
+  "Reap": {
+   "id": 1226019,
+   "file": 7554210,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7554210.jpg"
+  },
+  "Cull": {
+   "id": 1245453,
+   "file": 7554202,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/inv_12_dh_void_ability_empoweredreap.jpg"
+  },
+  "Eradicate": {
+   "id": 1226033,
+   "file": 7554203,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7554203.jpg"
+  },
+  "Void Ray": {
+   "id": 473728,
+   "file": 7554220,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7554220.jpg"
+  },
+  "Collapsing Star": {
+   "id": 1221167,
+   "file": 7554199,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7554199.jpg"
+  },
+  "Void Metamorphosis": {
+   "id": 1217605,
+   "file": 7135881,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7135881.jpg"
+  },
+  "Soul Immolation": {
+   "id": 1241937,
+   "file": 7554219,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7554219.jpg"
+  },
+  "Disrupt": {
+   "id": 183752,
+   "file": 7554162,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7554162.jpg"
+  },
+  "Survive: Blur": {
+   "id": 198589,
+   "file": 1305150,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/1305150.jpg"
+  },
+  "Soulburst": {
+   "id": 1297432,
+   "file": 136194,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/spell_shadow_shadesofdarkness.jpg"
+  },
+  "Moment of Craving": {
+   "id": 1238488,
+   "file": 7554208,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7554208.jpg"
+  },
+  "Voidfall": {
+   "id": 1253304,
+   "file": 7554218,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7554218.jpg"
+  },
+  "Emptiness": {
+   "id": 1242492,
+   "file": 4913234,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/4913234.jpg"
+  },
+  "Catastrophe": {
+   "id": 1256676,
+   "file": 2065615,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/inv_netherportal.jpg"
+  }
+ }
+}
