@@ -1,4 +1,5 @@
 import { iconWith, auraWith } from '../core/icons.js';
+import { gameIcon } from '../core/gameIcons';
 import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util.js';
 
 /**
@@ -16,7 +17,7 @@ const talAt=b=>{const[ti,ri,i]=b.dataset.t.split('-').map(Number);return[TREES[t
 
 const E = { tick, spIcon, aura, mapHTML, fightProg, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML, icon, get FIGHT() { return FIGHT; }, set FIGHT(v) { FIGHT = v; }, get cur() { return cur; }, set cur(v) { cur = v; }, get MODE() { return MODE; }, get FTN() { return FTN; }, get fmtCd() { return fmtCd; }, get GLOW() { return GLOW; }, set GLOW(v) { GLOW = v; }, get lastHud() { return lastHud; }, set lastHud(v) { lastHud = v; }, get gcdRaf() { return gcdRaf; }, set gcdRaf(v) { gcdRaf = v; }, get DY() { return DY; }, get SPRITE() { return SPRITE; }, get sess() { return sess; }, get histN() { return histN; }, set histN(v) { histN = v; }, get TI() { return TI; }, set TI(v) { TI = v; }, get TS() { return TS; }, set TS(v) { TS = v; }, get answered() { return answered; }, set answered(v) { answered = v; }, get autoT() { return autoT; }, set autoT(v) { autoT = v; }, get missOpen() { return missOpen; }, set missOpen(v) { missOpen = v; }, get progCache() { return progCache; }, set progCache(v) { progCache = v; }, get tShown() { return tShown; }, set tShown(v) { tShown = v; }, get hintMode() { return hintMode; }, set hintMode(v) { hintMode = v; }, get hintN() { return hintN; }, set hintN(v) { hintN = v; }, get hintUsed() { return hintUsed; }, set hintUsed(v) { hintUsed = v; }, get lastRes() { return lastRes; }, set lastRes(v) { lastRes = v; }, get tRaf() { return tRaf; }, get gcdOn() { return gcdOn; }, get tStart() { return tStart; }, set tStart(v) { tStart = v; }, get autoPaused() { return autoPaused; }, set autoPaused(v) { autoPaused = v; }, get life() { return life; }, get sStreak() { return sStreak; }, get AUTO() { return AUTO; }, get mapSt() { return mapSt; }, set mapSt(v) { mapSt = v; }, get FOCUSN() { return FOCUSN; }, get wsel() { return wsel; }, get wRaf() { return wRaf; }, set wRaf(v) { wRaf = v; }, get CMP() { return CMP; }, set CMP(v) { CMP = v; }, get SC() { return SC; }, get CNT() { return CNT; } };
 const S = defineSpec(V, E);
-const { HOOKS, tag, tlv, VARS, decide, SP, NS, DEF_ST, AGL, BAR1, slot, BAR2, GLY, showMini, renderHistory, tutorShow, fxAnswer, nextState, renderMap, answer, hintsFor, renderHints, renderWin, ORDER, TREES, LWHY, EFF, whyOf, LAD, PUR, renderSB, ST, ORDTXT, ICOL, RATE, renderCmp, exItems, renderCons, SRC } = S;
+const { ICONS, HOOKS, tag, tlv, VARS, decide, SP, NS, DEF_ST, AGL, BAR1, slot, BAR2, GLY, showMini, renderHistory, tutorShow, fxAnswer, nextState, renderMap, answer, hintsFor, renderHints, renderWin, ORDER, TREES, LWHY, EFF, whyOf, LAD, PUR, renderSB, ST, ORDTXT, ICOL, RATE, renderCmp, exItems, renderCons, SRC } = S;
 /* ---------- map ---------- */
 function mapHTML(st,xv,yv,small,mask){
  const X=VARS[xv],Y=VARS[yv]; const cols=X.v.length;
@@ -44,10 +45,10 @@ if(!Array.isArray(sess.log)||sess.done)sess={log:[]};
 if(sess.log.length){FIGHT=store.get(NS+'fight',null);if(!FIGHT||FIGHT.over||!FIGHT.x){sess={log:[]};FIGHT=null}else{FIGHT.adv=1;$('focus').value=FIGHT.focus}}
 let gcdOn=false,tStart=0,tRaf=0,hintMode=false,hintN=0,hintUsed=0;
 const GCD_MS=4000;
-function spIcon(k){const c=SP[k].c;return`<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="ag-${k}" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.55)}"/></radialGradient></defs><rect width="40" height="40" fill="url(#ag-${k})"/>${AGL[k]}</svg>`}
+function spIcon(k){const c=SP[k].c;return`<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="ag-${k}" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.55)}"/></radialGradient></defs><rect width="40" height="40" fill="url(#ag-${k})"/>${AGL[k]}</svg>${gameIcon(ICONS,SP[k].n)}`}
 $('actbar').innerHTML=BAR1.map(k=>slot([k,SP[k]])).join('');$('actbar2').innerHTML=BAR2.map(k=>slot([k,SP[k]])).join('');
 function icon(g,c1,c2){return iconWith(GLY,g,c1,c2)}
-function aura(on,g,c1,c2,name,tm,n){return auraWith(icon,on,g,c1,c2,name,tm,n)}
+function aura(on,g,c1,c2,name,tm,n){return auraWith(icon,on,g,c1,c2,name,tm,n,gameIcon(ICONS,name))}
 let GLOW=store.get(NS+'glow',true)!==false,gcdRaf=0;
 HOOKS[26]?.();
 let lastHud=null;

@@ -1,3 +1,4 @@
+import iconData from './icons.json';
 import { $, rnd, ch, pick, R, sec, RM } from '../../core/util.js';
 
 /**
@@ -368,5 +369,6 @@ const CHART={title:'Maelstrom through the single-target opener',max:MSC,ticks:[0
 /** Columns in the main action bar (0 = the stylesheet default). */
 const BAR_COLS=0;
 
-return { BAR_COLS, NS, MSC, EBC, EQC, SP, COST, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, ZAP, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, onCd, chargeOf, CASTS, blockOf, glowOf, ERR, NOGCD, spellFx, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART };
+const ICONS = iconData.icons;
+return { ICONS, BAR_COLS, NS, MSC, EBC, EQC, SP, COST, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, ZAP, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, onCd, chargeOf, CASTS, blockOf, glowOf, ERR, NOGCD, spellFx, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART };
 }

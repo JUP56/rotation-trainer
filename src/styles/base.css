@@ -26,3 +26,6 @@ section[data-view]{display:none}section[data-view].on{display:block}
 .grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
 @media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .lbl{font-size:13px;color:var(--mut)}
+/* real game icons (core/gameIcons.ts) cover the drawn SVG; zoomed a little to crop the icon's baked-in border */
+.gi{position:absolute;inset:0;background:#000 center/116% no-repeat;border-radius:inherit;pointer-events:none}
+.db .ic{display:block}

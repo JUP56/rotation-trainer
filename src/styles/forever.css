@@ -40,9 +40,9 @@ body.swapping main,body.swapping nav{opacity:.35;transition:opacity .12s}
 .np.casting .spr{filter:drop-shadow(0 0 5px #a78bfa) drop-shadow(0 2px 2px #0009)}
 /* action bar: costs, not enough energy, not usable */
 .slot .cost{position:absolute;left:3px;bottom:2px;z-index:1;font:800 11px/1 "IBM Plex Sans",sans-serif;font-style:normal;color:#fff3b0;text-shadow:0 0 3px #000,0 0 2px #000,0 0 2px #000}
-.slot.nores .aic svg{filter:saturate(.35) brightness(.55) sepia(.4) hue-rotate(185deg)}
+.slot.nores .aic svg,.slot.nores .aic .gi{filter:saturate(.35) brightness(.55) sepia(.4) hue-rotate(185deg)}
 .slot.nores .cost{color:#93c5fd}
-.slot.nouse .aic svg{filter:grayscale(.85) brightness(.45)}
+.slot.nouse .aic svg,.slot.nouse .aic .gi{filter:grayscale(.85) brightness(.45)}
 /* rogue hit effects */
 .b-slash{background:transparent;--r:-35deg;--sc:#ff4d5e}
 .b-slash::before{content:"";position:absolute;left:2px;right:2px;top:50%;height:5px;margin-top:-2.5px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff 30%,var(--sc) 70%,transparent);box-shadow:0 0 8px var(--sc);transform:rotate(var(--r)) scaleX(0);animation:slashIn .38s ease-out forwards}
