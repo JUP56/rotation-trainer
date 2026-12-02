@@ -174,7 +174,13 @@ $('winPick').addEventListener('click',e=>{stopPlay();const b=e.target.closest('b
 HOOKS[76]?.();
 let LV=Math.min(60,Math.max(10,+store.get(NS+'lvl',60)||60));
 function ptsAt(lv){const c={};ORDER.slice(0,lv-9).forEach(n=>c[n]=(c[n]||0)+1);return c}
+// A spec with no leveling order (no source gives the ranks) lists its talents without ranks or a level slider.
+const LEVELING=ORDER.length>0;
+function renderPlainTrees(){
+ $('trees').innerHTML=TREES.map((T,ti)=>`<div class="card tree" style="--c:${T.c}"><h3 style="color:${T.c}">${T.n}<span>${T.t.flat().filter(x=>x[1]).length} talents in the build</span></h3>`+T.t.map((row,ri)=>`<div class="lbl" style="margin-top:6px">${(T.labels&&T.labels[ri])||'Tier '+(ri+1)}</div><div class="tier">`+row.map((x,i)=>`<button class="tal${x[1]?' on full':''}" data-t="${ti}-${ri}-${i}">${x[0]}</button>`).join('')+'</div>').join('')+'</div>').join('');
+}
 function renderTrees(){
+ if(!LEVELING){renderPlainTrees();return}
  const c=ptsAt(LV),nw=ORDER[LV-10];
  $('trees').innerHTML=TREES.map((T,ti)=>{const sum=T.t.flat().reduce((a,x)=>a+(c[x[0]]||0),0);
  return`<div class="card tree" style="--c:${T.c}"><h3 style="color:${T.c}">${T.n}<span>${sum} pts</span></h3>`+
@@ -185,20 +191,20 @@ function renderTrees(){
  document.querySelectorAll('.lvlorder button').forEach(b=>b.classList.toggle('on',+b.dataset.l<=LV&&LV<=+b.dataset.e));
  store.set(NS+'lvl',LV);
 }
-$('lvl').addEventListener('input',e=>setLV(+e.target.value));
-$('lvlPrev').onclick=()=>setLV(LV-1);$('lvlNext').onclick=()=>setLV(LV+1);$('lvlFull').onclick=()=>setLV(60);
-{const runs=[];ORDER.forEach((n,i)=>{const l=i+10,r=runs[runs.length-1];if(r&&r.n===n&&r.b===l-1)r.b=l;else runs.push({n,a:l,b:l})});
+if(LEVELING){$('lvl').addEventListener('input',e=>setLV(+e.target.value));
+$('lvlPrev').onclick=()=>setLV(LV-1);$('lvlNext').onclick=()=>setLV(LV+1);$('lvlFull').onclick=()=>setLV(60);}
+if(LEVELING){const runs=[];ORDER.forEach((n,i)=>{const l=i+10,r=runs[runs.length-1];if(r&&r.n===n&&r.b===l-1)r.b=l;else runs.push({n,a:l,b:l})});
  const ranks={};$('lvlList').innerHTML=runs.map(r=>{const from=(ranks[r.n]||0)+1;ranks[r.n]=(ranks[r.n]||0)+(r.b-r.a+1);
   return`<button data-l="${r.a}" data-e="${r.b}"><span class="lv">${r.a===r.b?r.a:r.a+'–'+r.b}</span><span>${r.n} ${from===ranks[r.n]?ranks[r.n]:from+'–'+ranks[r.n]}</span></button>`}).join('')}
-$('lvlList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLV(+b.dataset.l)});
+if(LEVELING)$('lvlList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLV(+b.dataset.l)});
 renderTrees();
 const tip=$('tip');
 $('trees').addEventListener('click',e=>{const b=e.target.closest('.tal');if(!b)return;const[T,x,ri]=talAt(b);
  document.querySelectorAll('.tal').forEach(t=>t.classList.toggle('sel',t===b));tip.hidden=true;
- const lvR=ptsAt(LV)[x[0]]||0;$('tnote').innerHTML=`<h3 style="color:${T.c}">${x[0]} · ${x[1]}/${x[2]} in the final build</h3>${LV<60?`<p class="lbl">At level ${LV}: ${lvR}/${x[2]}</p>`:''}<p class="lbl">${T.n} · tier ${ri+1} · needs ${ri*5} points in ${T.n}</p><p><b>What it does.</b> ${EFF[x[0]]||'—'}</p><p><b>${x[1]?'Why it\'s in':'Why it\'s out'}.</b> ${whyOf(x)}</p>`;
+ const lvR=LEVELING?ptsAt(LV)[x[0]]||0:0;$('tnote').innerHTML=`<h3 style="color:${T.c}">${x[0]}${LEVELING?` · ${x[1]}/${x[2]} in the final build`:''}</h3>${LEVELING&&LV<60?`<p class="lbl">At level ${LV}: ${lvR}/${x[2]}</p>`:''}<p class="lbl">${LEVELING?`${T.n} · tier ${ri+1} · needs ${ri*5} points in ${T.n}`:`${T.n} · ${(T.labels&&T.labels[ri])||'tier '+(ri+1)}`}</p><p><b>What it does.</b> ${EFF[x[0]]||'—'}</p><p><b>${x[1]?'Why it\'s in':'Why it\'s out'}.</b> ${whyOf(x)}</p>`;
  if(matchMedia('(max-width:900px)').matches)$('tnote').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'})});
 $('trees').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('.tal');if(!b){tip.hidden=true;return}const[T,x]=talAt(b);
- tip.innerHTML=`<b style="color:${T.c}">${x[0]}</b> <span class="lbl">${x[1]}/${x[2]}</span><p>${EFF[x[0]]||''}</p><p class="lbl">${x[1]?'In the build':'Skipped'}: ${whyOf(x)}</p>`;tip.hidden=false;
+ tip.innerHTML=`<b style="color:${T.c}">${x[0]}</b> ${LEVELING?`<span class="lbl">${x[1]}/${x[2]}</span>`:''}<p>${EFF[x[0]]||''}</p><p class="lbl">${x[1]?'In the build':'Skipped'}: ${whyOf(x)}</p>`;tip.hidden=false;
  const r=b.getBoundingClientRect(),w=Math.min(320,innerWidth-24);tip.style.width=w+'px';let l=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12);tip.style.left=l+'px';
  const th=tip.offsetHeight;tip.style.top=(r.top-th-8>8?r.top-th-8:r.bottom+8)+'px'});
 $('trees').addEventListener('pointerleave',()=>tip.hidden=true);addEventListener('scroll',()=>tip.hidden=true,{passive:true});
