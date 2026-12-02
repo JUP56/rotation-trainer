@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import fs from 'node:fs';
@@ -10,7 +11,7 @@ const ICONS = path.resolve(import.meta.dirname, 'src/assets/icons');
  *  page's stylesheet so nothing has to be added to the page at runtime.
  *  `virtual:game-icons`: the list of icon file ids that have a rule. */
 function gameIcons(): Plugin {
-  const files = (): string[] => fs.existsSync(ICONS) ? fs.readdirSync(ICONS).filter((f: string) => /^\d+\.jpg$/.test(f)).sort() : [];
+  const files = (): string[] => fs.existsSync(ICONS) ? fs.readdirSync(ICONS).filter((f: string) => /^[1-9]\d*\.jpg$/.test(f)).sort() : [];
   return {
     name: 'game-icons',
     resolveId(id) { return id === 'virtual:game-icons' || id === 'virtual:game-icons.css' ? '\0' + id : null; },
