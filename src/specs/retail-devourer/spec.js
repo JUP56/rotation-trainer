@@ -29,7 +29,7 @@ const RULE={
  sbV:'Soulburst is up: Devour now. It\'s instant and explodes, and it\'s first on Method\'s list in demon form too.',
  immOut:'Void Metamorphosis just ended: Soul Immolation. Method casts it as you drop out of demon form (30 Fury and 3 souls start the next build-up). It\'s off the global cooldown.',
  vrPre:'Several enemies, you have the 50 souls for Void Metamorphosis and 100 Fury: Void Ray first. Method\'s AoE list fires one last Void Ray before transforming, so Eradicate is ready inside.',
- vm:'You have 50 souls: Void Metamorphosis. Entering it refills your Fury, gives 3 Voidfall stacks and resets Reap (Mass Acceleration). Line up potion and trinkets with it.',
+ vm:'You have 50 souls: Void Metamorphosis. Entering it refills your Fury, gives 3 Voidfall stacks and resets Reap (Mass Acceleration), and top logs have a Collapsing Star ready within about 3 s. Line up potion and trinkets with it.',
  reap:'4+ souls nearby or 3 Voidfall stacks, and Reap has a charge: Reap. It collects the souls (more Reap damage with Soulshaper) and at 3 stacks calls down all three Voidfall meteors.',
  eradAoe:'Several enemies: Eradicate with 8–10 souls nearby, or with 4+ souls and 3 Voidfall stacks. Its cone hits everything in front of you (Method\'s AoE rule).',
  imm:'Outside demon form and Soul Immolation is ready: use it. 30 Fury plus 12 more over 5 s and 3 souls. Top logs press it about once a minute and a half, right after demon form and again on its second charge.',
@@ -132,7 +132,7 @@ function simStep(f,a,rule){
   if(x.sb){x.sb=false;st+=1.5*amp;aoe+=1.5*amp;gain(2);x.erad=true;notes.push('Soulburst: 2 souls and Moment of Craving')}
  }
  if(REAPS.includes(a)){
-  x.reap--;if(x.reap<1&&x.reapT<=0)x.reapT=8/hs;
+  x.reap--;if(x.reapT<=0)x.reapT=8/hs;
   const g=Math.min(Math.floor(x.frag),x.erad?10:4);x.frag-=g;x.souls+=g;x.fury+=10;
   st=(a==='CULL'?1.6:1.2)*(1+.08*g)*amp;if(a==='ERAD'){aoe=st*.8;cap=5}
   if(x.vf>=3){x.vf=0;st+=2.4*amp;aoe+=2.0*amp;x.cat=8;gain(1);notes.push('three Voidfall meteors (Meteoric Fall), World Killer gives a soul')}
@@ -150,7 +150,7 @@ function simStep(f,a,rule){
   x.souls-=CSS;st=4*amp*(1+.2*x.stars);aoe=2*amp*(1+.2*x.stars);x.stars++;gain(3);drainMul=.4;
   if(!x.dm){x.dm=true;aoe+=1.5;st+=1;notes.push('Dark Matter: a meteor shower')}
  }
- if(a==='VM'){x.vm=true;x.vmT=0;x.fury=FMAX;x.souls=0;x.vf=3;x.reap=2;x.reapT=0;x.emp=0;x.stars=0;x.dm=false;x.vrCd=0;notes.push('Void Metamorphosis: full Fury, 3 Voidfall stacks, Reap reset');nova('nova')}
+ if(a==='VM'){x.vm=true;x.vmT=0;x.fury=FMAX;x.souls=CSS;x.vf=3;x.reap=2;x.reapT=0;x.emp=0;x.stars=0;x.dm=false;x.vrCd=0;notes.push('Void Metamorphosis: full Fury, 3 Voidfall stacks, Reap reset');nova('nova')}
  if(a==='IMM'){x.imm--;if(x.immT<=0)x.immT=CDMAX.IMM;x.immA=5;x.fury+=30;x.hp=Math.min(100,x.hp+8)}
  if(a==='DIS'){x.cd.DIS=CDMAX.DIS;if(x.cast)notes.push('interrupted');x.cast=false}
  if(a==='DEF'){x.cd.DEF=CDMAX.DEF;x.hit=false}
@@ -269,9 +269,9 @@ function tutorSteps(o){
   if(aoe&&chk(s.souls>=VMS&&s.fury>=100&&!s.moving,'VR',['salvo','mpBar'],'you\'re about to transform: fire Void Ray first',[s.souls<VMS&&`only ${s.souls} souls`,s.souls>=VMS&&s.fury<100&&`only ${s.fury} Fury`,s.moving&&'you have to move'],'Void Ray before transforming?'))return L;
   if(chk(s.souls>=VMS,'VM',['salvo','slot-VM'],'50 souls',[`${s.souls} of ${VMS} souls`],'Void Metamorphosis?'))return L;
   add(['tgtL'],'How many enemies?',aoe?`${s.targets}: AoE list.`:`${s.targets}: single-target list.`,'i');
-  if(aoe){if(chk(aoeReap,RP,['cpRow','slot-REAP'],'enough souls on the ground for Eradicate',[!rOk&&'no Reap charge',rOk&&!(s.erad&&s.frag>=8)&&!(s.vf>=3&&s.frag>=4)&&`${s.frag} souls on the ground, Voidfall ${s.vf}`],'Eradicate?'))return L}
-  else if(chk(rOk&&big,RP,['cpRow','slot-REAP'],s.vf>=3?'3 Voidfall stacks':'4+ souls on the ground',[!rOk&&'no Reap charge',rOk&&!big&&`${s.frag} souls on the ground and ${s.vf} Voidfall`],'Reap?'))return L;
-  if(chk(s.immR,'IMM',['slot-IMM'],'it\'s ready',['it\'s on cooldown'],'Soul Immolation?'))return L;
+  if(aoe){if(chk(aoeReap,RP,['cpRow','slot-'+RP],'enough souls on the ground for Eradicate',[!rOk&&'no Reap charge',rOk&&!(s.erad&&s.frag>=8)&&!(s.vf>=3&&s.frag>=4)&&`${s.frag} souls on the ground, Voidfall ${s.vf}`],'Eradicate?'))return L}
+  else if(chk(rOk&&big,RP,['cpRow','slot-'+RP],s.vf>=3?'3 Voidfall stacks':'4+ souls on the ground',[!rOk&&'no Reap charge',rOk&&!big&&`${s.frag} souls on the ground and ${s.vf} Voidfall`],'Reap?'))return L;
+  if(chk(s.immR&&!(s.immA>0),'IMM',['slot-IMM'],'it\'s ready',[!s.immR&&'it\'s on cooldown',s.immA>0&&'it\'s already burning'],'Soul Immolation?'))return L;
   if(chk(s.fury>=100&&!s.moving,'VR',['mpBar'],'100+ Fury',[s.fury<100&&`${s.fury} Fury`,s.fury>=100&&s.moving&&'you have to move'],'Void Ray?'))return L;
   chk(true,C,['mpBar'],'your builder, and it works on the move',[],'Otherwise?');return L;
  }
@@ -280,12 +280,12 @@ function tutorSteps(o){
   if(chk(s.souls>=35&&!s.moving,'CS',['salvo'],'35+ souls: spend before the 40 cap',[s.souls<35&&`${s.souls} souls stored`,s.souls>=35&&s.moving&&'you have to move'],'Near the soul cap?'))return L;
   if(chk(s.sb,C,['sao'],'Soulburst: instant Devour',['no Soulburst'],'Soulburst?'))return L;
   if(chk(s.souls>=CSS&&!s.moving,'CS',['salvo'],'30+ souls',[s.souls<CSS&&`${s.souls} souls stored`,s.souls>=CSS&&s.moving&&'you have to move'],'Collapsing Star?'))return L;
-  if(chk(aoeReap,RP,['cpRow','slot-REAP'],'enough souls on the ground',[!rOk&&'no charge',rOk&&`${s.frag} souls on the ground, Voidfall ${s.vf}`],'Eradicate?'))return L;
+  if(chk(aoeReap,RP,['cpRow','slot-'+RP],'enough souls on the ground',[!rOk&&'no charge',rOk&&`${s.frag} souls on the ground, Voidfall ${s.vf}`],'Eradicate?'))return L;
   if(chk(s.vrR&&!s.moving,'VR',['slot-VR'],'it\'s off cooldown',[!s.vrR&&'on cooldown',s.vrR&&s.moving&&'you have to move'],'Void Ray?'))return L;
   chk(true,'DEV',['mpBar'],'your filler',[],'Otherwise?');return L;
  }
  if(chk(s.sb,C,['sao'],'Soulburst: instant Devour',['no Soulburst'],'Soulburst?'))return L;
- if(chk(rOk&&big,RP,['cpRow','slot-REAP'],s.vf>=3?'3 Voidfall stacks':'4+ souls on the ground',[!rOk&&'no Reap charge',rOk&&!big&&`${s.frag} souls on the ground and ${s.vf} Voidfall`],'Cull?'))return L;
+ if(chk(rOk&&big,RP,['cpRow','slot-'+RP],s.vf>=3?'3 Voidfall stacks':'4+ souls on the ground',[!rOk&&'no Reap charge',rOk&&!big&&`${s.frag} souls on the ground and ${s.vf} Voidfall`],'Cull?'))return L;
  if(chk(s.souls>=35&&!s.moving,'CS',['salvo'],'35+ souls stored',[s.souls<35&&`${s.souls} souls stored`,s.souls>=35&&s.moving&&'you have to move'],'Collapsing Star at 35?'))return L;
  if(chk(s.vrR&&!s.moving,'VR',['slot-VR'],'it\'s off cooldown and pauses the drain',[!s.vrR&&'on cooldown',s.vrR&&s.moving&&'you have to move'],'Void Ray?'))return L;
  if(chk(s.souls>=CSS&&!s.moving,'CS',['salvo'],'30+ souls',[s.souls<CSS&&`${s.souls} souls stored`,s.souls>=CSS&&s.moving&&'you have to move'],'Collapsing Star?'))return L;
@@ -294,9 +294,10 @@ function tutorSteps(o){
 /* ---------- Devourer (retail) tab content ---------- */
 const CLS={
  title:'Devourer Demon Hunter Rotation Trainer',
- sub:V==='m'?'World of Warcraft: Midnight · patch 12.1.7 · Method\'s Annihilator priority, Mythic+':'World of Warcraft: Midnight · patch 12.1.7 · Method\'s Annihilator priority, raid',
+ sub:`World of Warcraft: Midnight · patch 12.1.7 · Method\'s Annihilator priority (written for 12.1.5), ${V==='m'?'Mythic+':'raid'}`,
  tag:`<b>Annihilator</b> · ${V==='m'?'Mythic+':'Raid'}`,
  res:'Fury',winTab:'Demon Form Window',
+ startNote:' with 30 Fury and about half the souls for Void Metamorphosis (you\'ve built up before the pull)',
  winIntro:'Method\'s Annihilator opener into Void Metamorphosis, and entering demon form on a pack. Press Play to watch them, or read the table.'
 };
 const TUT={

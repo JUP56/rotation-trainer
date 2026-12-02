@@ -1,7 +1,7 @@
 # Working on this repo
 
 - `npm test` must pass before every commit. It builds `dist/index.html`, replays
-  all six specs on it and on `tests/reference.html`, and compares every screen.
+  every spec on it and on `tests/reference.html`, and compares every screen.
   A refactor must match exactly. A feature that changes what the page shows
   updates `tests/reference.html` (copy of the new build) in the same commit, and
   the commit message says why.
