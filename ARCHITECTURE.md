@@ -9,10 +9,11 @@ src/
     retail-template.html   page markup shared by every retail spec
     retail-arcane/spec.js     Arcane Mage: spells, priority rules, combat model, tab content
     retail-elemental/spec.js  Elemental Shaman: same shape
-    forever-mage/          WoW Forever Arcane/Fire Mage (template + trainer)
-    forever-rogue/         WoW Forever Subtlety Rogue (template + trainer)
+    forever-mage/          WoW Forever Arcane/Fire Mage (template + spec.js)
+    forever-rogue/         WoW Forever Subtlety Rogue (template + spec.js)
   engine/
     retail.js              shared retail engine: fight sim, HUD, practice, tutor, map, tabs
+    forever.js             shared Forever engine (the parts Mage and Rogue had in common)
   input/
     keybinds.ts            per-spec key bindings, saved in localStorage
   render/
@@ -27,8 +28,7 @@ src/
   styles/                  base, practice HUD, tabs, Forever themes, Retail HUD
 tests/
   golden.mjs, compare.mjs  before/after replay test (npm test)
-  baseline.json            what the original single-file page showed
-  legacy-index.html        the original single-file page, for reference
+  reference.html           the page as it should behave (today: the original single-file page)
 ```
 
 ## Layers
@@ -74,11 +74,13 @@ animations listen to it instead of being wired into the engine.
 
 ## Still to do
 
-- **Forever trainers aren't on a shared engine yet.** The Forever Mage and Rogue
-  trainers are separate modules, but each still carries its own copy of the
-  practice engine. Unlike the retail pair, their specs also change engine state
-  directly, so they need a hand-written Forever engine (or a move onto the
-  retail one) rather than a mechanical split.
+- **The Forever engine is thinner than the retail one.** `engine/forever.js` holds
+  only the code Mage and Rogue had word-for-word in common. Their practice loops
+  had drifted apart (different wording, small rule tweaks), so each spec still
+  carries its own near-copy of several engine functions, and spec set-up steps
+  run as `HOOKS` at fixed points. Fold those near-copies into the engine one at a
+  time, with `npm test` after each. Longer term, moving Forever onto the retail
+  engine would leave a single engine.
 - **Most of the code is still JavaScript.** New layers are TypeScript. The
   ported engine and specs are `.js` and get typed bit by bit: start with the
   spec data shapes (`SP`, `VARS`, `TAL`).

@@ -5,9 +5,11 @@
 //
 //   node tests/golden.mjs <page.html> <out.json> [specId]
 //
-// tests/baseline.json is the recording of the original single-file page
-// (tests/legacy-index.html). A refactor should leave it unchanged; a feature
-// that changes what the page shows should regenerate it on purpose.
+// `npm test` records tests/reference.html (the page as it should behave) and
+// the fresh build, then compares them. Recordings are large, so they aren't
+// committed. A refactor must match the reference exactly. When a change is
+// meant to alter what the page shows, check the diff, then copy the new
+// dist/index.html over tests/reference.html in the same commit.
 import { chromium } from 'playwright-core';
 import fs from 'fs';
 import path from 'path';
@@ -30,11 +32,27 @@ for (const spec of SPECS) {
   await page.goto('file://' + path.resolve(file));
   await page.clock.runFor(500);
   const snap = async () => page.evaluate(() => {
-    const b = document.body.cloneNode(true); b.querySelectorAll('template,script,#fct > *,.fxb,.nova,.mvolley,.proj').forEach(e => e.remove()); b.querySelectorAll('#thSvg').forEach(e=>{e.innerHTML='';e.removeAttribute('viewBox')}); b.querySelectorAll('svg[style]').forEach(e=>e.removeAttribute('style')); b.querySelectorAll('[class]').forEach(e=>{for(const c of ['hit','bling','press','pop','fresh','chg','cdready','justready','gain','spent','enter','new'])e.classList.remove(c)});
+    const b = document.body.cloneNode(true); b.querySelectorAll('template,script,#fct > *,.fxb,.nova,.mvolley,.proj,.playhead').forEach(e => e.remove()); b.querySelectorAll('#thSvg').forEach(e=>{e.innerHTML='';e.removeAttribute('viewBox')}); b.querySelectorAll('svg[style]').forEach(e=>e.removeAttribute('style')); b.querySelectorAll('[class]').forEach(e=>{for(const c of ['hit','bling','press','pop','fresh','chg','cdready','justready','gain','spent','enter','new','now']) e.classList.remove(c)});
     return b.innerHTML.replace(/\s+/g,' ').replace(/>\s+</g,'><').trim();
   });
   const R = res[spec] = {};
   for (const t of TABS) { await page.evaluate(t => location.hash = t, t); await page.clock.runFor(400); R['tab:'+t] = await snap(); }
+  // Click through every control on the reference tabs (buttons, sliders, selects).
+  for (const t of ['map','window','build','spells','stats','consumables','rotation','theory']) {
+    await page.evaluate(t => location.hash = t, t); await page.clock.runFor(300);
+    const n = await page.evaluate(t => document.querySelectorAll(`#${t}-v button:not(#winPlay), #${t}-v .cell, #${t}-v input[type=range], #${t}-v select`).length, t);
+    for (let i = 0; i < Math.min(n, 60); i++) {
+      await page.evaluate(([t, i]) => {
+        const el = document.querySelectorAll(`#${t}-v button:not(#winPlay), #${t}-v .cell, #${t}-v input[type=range], #${t}-v select`)[i];
+        if (!el) return;
+        if (el.matches('input[type=range]')) { el.value = String(Math.round((+el.min + +el.max) / 3)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+        else if (el.matches('select')) { el.selectedIndex = (el.selectedIndex + 1) % el.options.length; el.dispatchEvent(new Event('change', { bubbles: true })); }
+        else el.click();
+      }, [t, i]);
+      await page.clock.runFor(250);
+      R[`click:${t}:${i}`] = await snap();
+    }
+  }
   await page.evaluate(() => location.hash = 'practice'); await page.clock.runFor(400);
   const keys = await page.evaluate(() => [...document.querySelectorAll('.slot kbd')].map(k => k.textContent.trim()).filter(Boolean));
   if (!keys.length) throw new Error(spec + ': no action bar keys found (page failed to start?)');

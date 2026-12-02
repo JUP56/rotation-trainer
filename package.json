@@ -6,8 +6,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && node tests/golden.mjs dist/index.html tests/out.json && node tests/compare.mjs tests/baseline.json tests/out.json",
-    "test:baseline": "node tests/golden.mjs tests/legacy-index.html tests/baseline.json"
+    "test": "npm run build && node tests/golden.mjs tests/reference.html tests/baseline.json && node tests/golden.mjs dist/index.html tests/out.json && node tests/compare.mjs tests/baseline.json tests/out.json"
   },
   "devDependencies": {
     "acorn": "^8.19.0",
