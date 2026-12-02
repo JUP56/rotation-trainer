@@ -1,0 +1,32 @@
+{
+ "namespace": "static-forever-us",
+ "fallback": [
+  "static-us"
+ ],
+ "icons": {
+  "Shred": {
+   "id": 5221,
+   "file": 136231,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136231.jpg",
+   "namespace": "static-us"
+  },
+  "Ferocious Bite": {
+   "id": 22568,
+   "file": 132127,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132127.jpg",
+   "namespace": "static-us"
+  },
+  "Cat Form": {
+   "id": 768,
+   "file": 132115,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/132115.jpg"
+  },
+  "Omen of Clarity (free cast)": {
+   "spell": "Omen of Clarity",
+   "id": 16864,
+   "file": 136017,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136017.jpg",
+   "namespace": "static-us"
+  }
+ }
+}

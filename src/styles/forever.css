@@ -81,3 +81,9 @@ body.swapping main,body.swapping nav{opacity:.35;transition:opacity .12s}
 :root[data-spec=hunter] .buildtag b{color:light-dark(#4d7c0f,#a3e635)}
 :root[data-spec=hunter] .hudtop{background:radial-gradient(ellipse at 50% 30%,#1d2812 0%,#0b0f08 70%)}
 :root[data-spec=hunter] .hist:empty::before{content:"Pick an ability for each state (click it or press its key). Each answer and the reason behind it will appear here."}
+:root[data-spec=druid]{--bg:light-dark(#f5efe6,#150f09);--panel:light-dark(#fff,#1e1710);--panel2:light-dark(#f8eede,#291f14);--line:light-dark(#e8d8c0,#3d2f1d);--arc:light-dark(#c2410c,#fb923c);--fire:light-dark(#4d7c0f,#a3e635)}
+:root[data-spec=druid] header.top{background:linear-gradient(180deg,light-dark(#f4dcbf,#2b1a0d),transparent)}
+:root[data-spec=druid] .buildtag b{color:light-dark(#c2410c,#fb923c)}
+:root[data-spec=druid] .hudtop{background:radial-gradient(ellipse at 50% 30%,#2a1d10 0%,#120d08 70%)}
+:root[data-spec=druid] .hist:empty::before{content:"Pick an ability for each state (click it or press its key). Each answer and the reason behind it will appear here."}
+.rbar.mana>i{background:linear-gradient(#7dd3fc,#2563eb)}
