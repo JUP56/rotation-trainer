@@ -160,9 +160,9 @@ function simStep(f,a,rule){
  const n=x.cp,bleed=x.rake>0||x.rip>0?1.12:1;
  // direct damage (in "% of a boss" units before scaling)
  const crit=R()<CRIT;
- let direct={RAKE:2,CLAW:2.4,SHRED:4.2,BITE:2+n*1.8+Math.max(0,x.e-(freeCast?0:0))*.04}[a]||0;
+ let direct={RAKE:2,CLAW:2.4,SHRED:4.2,BITE:2+n*1.8+x.e*.04}[a]||0;
  if(DMG.includes(a))direct*=bleed*(crit?1.7:1);
- if(['RAKE','CLAW','SHRED'].includes(a)){x.cp=Math.min(5,x.cp+1+(crit?1:0));if(crit&&x.cp<5||crit)notes.push('critical strike: Blood Frenzy added a combo point')}
+ if(['RAKE','CLAW','SHRED'].includes(a)){x.cp=Math.min(5,x.cp+1+(crit?1:0));if(crit)notes.push('critical strike: Blood Frenzy added a combo point')}
  if(a==='RAKE')x.rake=9;
  if(a==='RIP'){x.rip=12;x.ripF=.35+.18*n;x.cp=0}
  if(a==='BITE')x.cp=0;
@@ -171,7 +171,6 @@ function simStep(f,a,rule){
  if(a==='DEF'){x.hit=false;x.hp=Math.min(100,x.hp+35)}
  if(a==='MOVE')x.moving=false;
  if(MELEE.includes(a)&&x.st)x.st=false;
- if(a==='FF'&&x.st&&x.mobs.length&&false)x.st=false;
  x.e=Math.max(0,Math.min(100,x.e));x.m=Math.max(0,Math.min(100,x.m));
  // Omen of Clarity: my proc chance, and the game files' once-per-10-s limit
  if(MELEE.includes(a)&&!x.oc&&x.ocT<=0&&R()<OMEN_P){x.oc=true;x.ocT=10;notes.push('Omen of Clarity: your next ability is free')}
