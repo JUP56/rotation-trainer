@@ -76,3 +76,8 @@ body.swapping main,body.swapping nav{opacity:.35;transition:opacity .12s}
 
 :root[data-spec=rogue] .hist:empty::before{content:"Pick an ability for each state (click it or press its key). Each answer and the reason behind it will appear here."}
 @media(max-width:600px){:root:not([data-spec=mage]) .tgtf{justify-self:stretch}:root[data-game=retail] .auras{gap:4px}:root[data-game=retail] .buff{width:54px}:root[data-game=retail] .buff .nm{font-size:10px}.ttdb{font-size:11px;padding:5px 8px}}
+:root[data-spec=hunter]{--bg:light-dark(#eef3e8,#0e140b);--panel:light-dark(#fff,#161d11);--panel2:light-dark(#e6efdc,#1d2716);--line:light-dark(#cfdcbf,#2c3a20);--arc:light-dark(#4d7c0f,#a3e635);--fire:light-dark(#b45309,#fb923c)}
+:root[data-spec=hunter] header.top{background:linear-gradient(180deg,light-dark(#dbe8c6,#1a2412),transparent)}
+:root[data-spec=hunter] .buildtag b{color:light-dark(#4d7c0f,#a3e635)}
+:root[data-spec=hunter] .hudtop{background:radial-gradient(ellipse at 50% 30%,#1d2812 0%,#0b0f08 70%)}
+:root[data-spec=hunter] .hist:empty::before{content:"Pick an ability for each state (click it or press its key). Each answer and the reason behind it will appear here."}

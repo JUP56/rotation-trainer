@@ -1,0 +1,316 @@
+<header class="top"><div class="band">
+  <div><h1>Beast Mastery Hunter Rotation Trainer</h1>
+  <p class="sub">WoW Forever · level 60 · the popular 31/20/0 Summon Hawk and Bestial Wrath build · beta-era guides, see the Sources tab</p></div>
+  <div class="hdright"><div class="pickrow"><label class="specpick"><span>Game</span><select id="gameSel" aria-label="Choose the game version"></select></label><label class="specpick"><span>Class &amp; spec</span><select id="specSel" aria-label="Choose a class and spec"></select></label></div>
+  <div class="buildtag"><b>31</b> Beast Mastery · <span class="ta">20</span> Marksmanship · <span class="tc">0</span> Survival</div></div>
+</div></header>
+<nav><div class="scroll" id="tabs">
+  <a href="#tutorial">Tutorial</a><a href="#rotation">Rotation</a><a href="#practice">Practice</a><a href="#map">Ability map</a><a href="#window">Hawk Cycle</a><a href="#build">Talent build</a><a href="#spells">Abilities</a><a href="#stats">Stats</a><a href="#theory">Min-Max Theory</a><a href="#consumables">Consumables</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<!-- TUTORIAL -->
+<section data-view="tutorial" class="band">
+  <h2>How the Practice tab works</h2>
+  <div class="disc" role="note"><b>Read this first.</b> Forever's level 60 raids are new. The priority order comes from Icy Veins, Warcraft Tavern and wowtbc.gg, the build is what most Beast Mastery Hunters run (Blizzard's character data), and the cooldowns and cast times are the game files'. The mana bar, regeneration, damage numbers and how often enemies make you move are my own assumptions, and the Sources tab says which is which.</div>
+  <p>Each round freezes one moment of a fight. You read the screen, press the ability you'd use, and get told why it was right or wrong. Do enough rounds and the decisions turn into reflex.</p>
+  <div class="row" style="margin:6px 0 18px"><a class="btn pri linkbtn" href="#practice">Start practicing</a></div>
+
+  <h3>1 · Read the screen</h3>
+  <div class="tut">
+    <div class="card"><h4>Health, mana and hawks</h4><p>Health (green) sits above mana (blue), centered under your buff bar, and two pips under the mana bar are your Summon Hawks: lit means that hawk is out. Both lit means you have the two the build keeps up. Hover the pips for the seconds left on the shortest one. Mana is a real limit for a hunter, so a nearly empty bar changes what you can press.</p></div>
+    <div class="card"><h4>Your target and its debuffs</h4><p>Each enemy gets a nameplate across the top, with your target marked by a gold arrow. The target's plate shows <b>Hunter's Mark</b> and <b>Serpent Sting</b> (with seconds left) when they're on it. The badge on the right estimates how long the target will live, which decides how you open and whether a long cooldown is worth using.</p></div>
+    <div class="card"><h4>Your buffs</h4><p>Above your health bar: <b>Aspect of the Hawk</b> (always up in this trainer), <b>Rapid Fire</b> and <b>Bestial Wrath</b> with seconds left while they run. Faded and gray means you don't have it.</p></div>
+    <div class="card"><h4>Cooldowns</h4><p>Shown right on the action bar, like in game: an ability on cooldown is darkened with a sweep and a countdown, and one that just came off cooldown flashes gold. <b>Aimed Shot and Multi-Shot share one cooldown, and so do Summon Hawk and Arcane Shot</b>, so pressing one darkens its partner. Dimmed blue means you can't afford it; dimmed gray means you can't use it while moving (Aimed Shot, Volley and Mend Pet). Costs aren't printed on the buttons because they're model numbers.</p></div>
+    <div class="card"><h4>Situation</h4><p>Have to move, Taking damage and Pet hurt. A lit, coloured box means it's happening right now; a faded dashed box means it isn't. Moving stops Auto Shot (it needs you standing still for 0.5 s), so only your instants work while you move.</p></div>
+    <div class="card"><h4>Action bar</h4><p>12 abilities in two rows of 6 under your bars, and Mend Pet, Mana Potion, Auto Shot (wait), Feign Death and Just move in a utility bar to the right (below on a phone). <b>Auto Shot (wait)</b> is a real answer: when nothing is ready or you can't afford it, letting Auto Shot work beats pressing something weaker. The <b>Ability glows</b> button is a trainer aid: Bestial Wrath and Rapid Fire glow when they are ready.</p></div>
+  </div>
+
+  <h3 style="margin-top:22px">2 · Check it in this order</h3>
+  <p>The trainer's answers follow this ladder. Stop at the first rung that applies.</p>
+  <div class="ladder" id="ladder"></div>
+
+  <h3 style="margin-top:22px">3 · Answer, then learn</h3>
+  <p><b>Practice mode</b> is a scored session that lasts the whole fight. <b>Tutor mode</b> (the toggle at the top of the Practice tab) walks you through each state one check at a time, outlining the part of the screen each step looks at, and isn't scored.</p>
+  <div class="tut">
+    <div class="card"><h4>Pick an ability</h4><p>Click a button or press its key. <b>Right:</b> it plays on the target and, with <b>Auto-advance</b> on, the next state loads about 1 s later. <b>Wrong (or too slow):</b> everything pauses and a tooltip shows what you picked, what to press instead and why. If you press something you can't use, you get the game's own error ("Not enough mana", "Can't do that while moving"). Press <b>OK</b> (or Enter) and the correct ability plays, then the fight carries on. Every answer is kept in <b>Cast history</b> on the right (below the board on a phone); hover over it to pause auto-advance.</p></div>
+    <div class="card"><h4>See where it sits</h4><p>After you answer, "Where this state sits" shows a small map of Serpent Sting time × mana with your state marked. "Open this state on the ability map" loads it into the full Ability map, where you can change any condition and watch the answer move.</p></div>
+    <div class="card"><h4>Stuck? Ask for a hint</h4><p>Before you answer, the button reads <b>Give me a hint</b> (or press <kbd>H</kbd>). Up to five hints, from general to specific, never naming the ability. Hints pause the GCD timer, and the result notes how many you used.</p></div>
+  </div>
+
+  <h3 style="margin-top:22px">4 · Drill settings and tracking</h3>
+  <div class="tut">
+    <div class="card"><h4>Fight type</h4><p>Each session is one continuous fight that lasts until every enemy is dead. You start before the pull at full mana with the target unmarked and your pet idle, then every state follows from the last as if you pressed the correct ability: mana regenerates, cooldowns tick, hawks fly off and Serpent Sting runs down. <b>Raid</b> is a boss with the odd add. <b>Dungeon</b> is two or three packs of short-lived mobs. <b>Open world</b> is a few enemies at a time with more joining and more damage coming your way.</p></div>
+    <div class="card"><h4>GCD timer</h4><p>Gives you a set time per state: 1 s, the in-game global cooldown, or 2 s or 4 s while you learn (click it to change). Running out counts as a miss ("Too slow"). Turn it on once you're accurate, to build speed.</p></div>
+    <div class="card"><h4>Sessions</h4><p>A session ends when the fight does. The bar under the title adds a square per state, green, gold (correct with hints) or red, and the line above it shows the fight's progress. After the last enemy dies, <b>See my results</b> shows your score, how you did in each area, what to work on (with a button to drill it) and every miss explained. <b>Restart session</b> (click twice) or changing the fight type starts over.</p></div>
+  </div>
+
+  <h3 style="margin-top:22px">Keys</h3>
+  <div class="keygrid" id="keys"></div>
+
+  <h3 style="margin-top:22px">A routine that works</h3>
+  <p>Start on <b>Raid boss</b> in Tutor mode until the two shared cooldowns feel natural, then switch to Practice. Move on to <b>Dungeon</b> (Multi-Shot, Explosive Trap and Volley on packs) and <b>Open world</b> (survival, pet care and moving), then turn the GCD timer on. When a rule keeps showing up in What to work on, open one of those states on the ability map and move the sliders until you can see where the answer flips.</p>
+</section>
+
+<!-- SPELLS -->
+<section data-view="spells" class="band">
+  <h2>Abilities: what to buy at the trainer</h2>
+  <p>Every ability this build needs while leveling, in the order you get it, then the optional ones to pick up when it suits you. <b>Buy every new rank of the abilities marked Required.</b> Summon Hawk and Bestial Wrath come from your talent points.</p>
+  <div class="card sbctl">
+    <label class="sblvl"><span class="lbl">My level</span><b id="sbLvT">60</b><input type="range" id="sbLv" min="1" max="60" value="60"></label>
+    <div class="sbnext" id="sbNext"></div>
+  </div>
+  <div class="legend" id="sbLegend" style="margin:12px 0 4px"></div>
+  <h3 style="margin-top:18px">Required</h3>
+  <div class="sbtl" id="sbReq"></div>
+  <h3 style="margin-top:26px">Optional and nice to have</h3>
+  <p class="lbl">Not needed for the rotation or to stay alive, but useful. Pick these up whenever you have spare gold.</p>
+  <div class="sbtl" id="sbOpt"></div>
+  <p class="lbl" style="margin-top:14px">Levels come from the Forever game files. Your trainer's list is the final word.</p>
+</section>
+
+<!-- STATS -->
+<section data-view="stats" class="band">
+  <h2>Stats: what to look for on gear</h2>
+  <div class="disc" role="note"><b>Disclaimer: my own rough weights, not a sourced priority.</b> Warcraft Tavern says its numbers are provisional until level 60 testing, and Icy Veins and Warcraft Tavern disagree on whether Hit or Agility comes first. Agility at 2 ranged attack power per point and Careful Aim (Intellect becomes attack power one for one) are sourced; the "≈ AP" numbers on each card and the weights in the gear comparison are on-paper estimates. For a close call, trust a sim or your own testing.</div>
+  <p>A Beast Mastery Hunter lives on Agility, hit, a good ranged weapon (the main source of your own damage, Warcraft Tavern) and enough Intellect for mana and for Careful Aim, which turns it into attack power. Your pet scales with your gear in Forever (Blizzard), so everything you wear helps it too.</p>
+  <div class="statorder" id="statOrder"></div>
+  <div class="stgrid" id="statCards"></div>
+  <p class="lbl">Icy Veins (for level 20 gear) puts ranged weapon damage first, then Hit, Agility, Crit, Spirit, Intellect and Stamina. Warcraft Tavern puts Agility first and says Hit is 9% against a level 63 boss at 300 weapon skill, 6% at 305 (provisional).</p>
+
+  <h2 style="margin-top:30px">Compare gear for one slot</h2>
+  <p>Type in the stats from each item's tooltip. Every stat is converted into <b>attack power equivalents</b> (how much attack power it's worth), then added up. The bars show where each item's value comes from. The weights are estimates: see the disclaimer at the top of this tab.</p>
+  <div class="card cmpset">
+    <div class="tg" id="cmpPreset"><button data-p="raid" aria-pressed="true">Raid boss weights</button><button data-p="lvl" aria-pressed="false">Leveling / questing weights</button></div>
+    <div class="cmprow">
+      <label>Your hit % without either item<input type="number" id="cmpHit" min="0" max="30" step="0.5" value="3"></label>
+      <label>Hit you need %<input type="number" id="cmpCap" min="0" max="30" step="0.5" value="8"></label>
+      <label>Tooltips show hit/crit as<select id="cmpUnit"><option value="pct">Percent (+1% hit)</option><option value="rat">Rating (+10 hit rating)</option></select></label>
+    </div>
+    <details><summary>Edit the stat weights (attack power per point)</summary><div class="wgrid" id="wGrid"></div><p class="lbl">See the disclaimer at the top of this tab. The rating conversions are only used when "Rating" is selected; 10 hit and 14 crit rating per 1% are the values used for the other Forever specs here and I haven't checked them for Hunters. Hit above what you need still counts a third.</p></details>
+  </div>
+  <div class="cmpitems" id="cmpItems"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="cmpAdd">Add another item</button><button class="btn" id="cmpEx">Load the Agility + Hit vs Attack Power + Crit example</button></div>
+  <div class="card" style="margin-top:14px"><h3 id="cmpVerdict">Result</h3><div id="cmpBars"></div><div id="cmpWhy" style="margin-top:10px"></div></div>
+</section>
+
+<!-- THEORY -->
+<section data-view="theory" class="band theory">
+  <h2>Min-max theory: why the rotation works</h2>
+  <div class="disc" role="note"><b>Theorycraft, not tested fact.</b> This is reasoning from the Forever game files, Blizzard's deep dive and the guides on the Sources tab. Where something depends on a mechanic no source explains, it's marked <span class="test">Test in game</span>. Treat those as hypotheses until you or your guild confirm them.</div>
+  <div class="scroll thnav" id="thNav"><a href="#th-model">The core idea</a><a href="#th-cds">Two shared cooldowns</a><a href="#th-pet">Pet and hawks</a><a href="#th-cd">Cooldowns</a><a href="#th-mana">Mana</a><a href="#th-aoe">Groups of enemies</a><a href="#th-unk">What I don't know</a></div>
+
+  <div class="thsec" id="th-model"><h3>The core idea: stand still, keep Auto Shot going, and spend the two shared cooldowns</h3>
+  <p>Icy Veins' first goal is to maximize Auto Shots: stand still at least half a second whenever one is ready (Blizzard added that delay in the October beta notes). Everything else is a short list of upkeep (Hunter's Mark, Serpent Sting, two hawks) and two six second cooldown windows. Every decision asks: <b>am I allowed to stand still, is something running out, and which of the two windows is open?</b></p>
+  <div class="card" id="thFig"><svg id="thSvg" style="display:block;width:100%;height:300px" role="img" aria-label="Mana over one 18 second hawk cycle, one target and three or more enemies"></svg></div>
+  <p class="lbl">Mana through the two example cycles on the Hawk Cycle tab. These are the model's rough numbers, not measured costs. The shape is the point: Aimed Shot and Volley take big bites, Auto Shot costs nothing, and the waiting between windows is what lets mana recover.</p></div>
+
+  <div class="thsec" id="th-cds"><h3>Two shared cooldowns, one decision each</h3>
+  <ul class="tight"><li><b>Aimed Shot and Multi-Shot</b> share a 6 s cooldown (Blizzard). On one target it's Aimed Shot; on a pack Multi-Shot replaces it.</li>
+  <li><b>Summon Hawk and Arcane Shot</b> share a 6 s cooldown. Both sources agree on the rule: keep two hawks up, and when both have 6 s or more left, press Arcane Shot in the window instead. A hawk lasts 18 s, so two hawks plus a 6 s window repeat on an 18 s cycle: hawk, hawk, Arcane Shot (see the Hawk Cycle tab).</li>
+  <li>Warcraft Tavern says "6 seconds or more", Icy Veins "more than 6". With a 6 s cooldown and 18 s hawks it only matters when the older hawk has exactly 6 s left. This page follows Warcraft Tavern. <span class="test">Test in game</span></li></ul></div>
+
+  <div class="thsec" id="th-pet"><h3>Pet and hawks are most of the build</h3>
+  <p>Unleashed Fury (+15% pet and hawk damage), Ferocity, Frenzy, Focused Fire and Bestial Wrath all make the pet and hawks hit harder, which is why the level 60 build puts 31 points in Beast Mastery. Summon Hawk is a talent in Forever (Blizzard), deals 32 plus 5% of ranged attack power on cast, and keeps attacking for 18 s. Hotfixes on December 1 raised the hawks' melee damage by about 80% (Blizzard), so older guides may undersell them.</p>
+  <p>That's why Mend Pet is in the rotation and why "send the pet in first" is step two of Icy Veins' list: damage you do before the pet is on the target is damage the pet's talents aren't helping.</p></div>
+
+  <div class="thsec" id="th-cd"><h3>Cooldowns</h3>
+  <ul class="tight"><li><b>Bestial Wrath</b> gives the pet +50% damage for 18 s every 2 minutes and costs 12% of base mana; Icy Veins calls it the main cooldown, Warcraft Tavern says use it on cooldown. The trainer waits for the pet to be on a target that will live 10 s+ (my threshold).</li>
+  <li><b>Rapid Fire</b>: +40% ranged and melee attack speed for 15 s, 5 minutes; Rapid Killing (2/2) takes 2 minutes off. wowtbc.gg says to line it up with Bestial Wrath and on-use items; the trainer uses it on a target that will live 15 s+ (my threshold).</li>
+  <li><b>Intimidation</b> is in the build as the road to Bestial Wrath. It stuns for 3 s on the pet's next hit; the trainer has no rule for it because none of the guides says when to press it.</li></ul></div>
+
+  <div class="thsec" id="th-mana"><h3>Mana</h3>
+  <p>Auto Shot is free; every other shot costs mana. Aimed Shot (310 at rank 6) and Volley (490) are the big ones, Arcane Shot and Summon Hawk are 11% of base mana. Bestial Discipline keeps half your mana regeneration running while you cast, Efficiency (not in this build) takes 15% off Shots, and wowtbc.gg lists Dark and Demonic Runes. No guide gives a regeneration number, so the trainer's bar size and regeneration are my own assumptions. When the right button costs more than you have, the trainer says to let Auto Shot work. <span class="test">Test in game</span></p></div>
+
+  <div class="thsec" id="th-aoe"><h3>Groups of enemies</h3>
+  <p>Icy Veins splits it at 2 to 7 targets and 8 or more. From two enemies up Multi-Shot replaces Aimed Shot and Explosive Trap goes on the ground; Volley is last in the list and Multi-Shot is what you press on the move. Past about 7, drop everything but the trap, Volley and Multi-Shot. The trainer stops at five enemies, so the 8+ list isn't in it.</p></div>
+
+  <div class="thsec" id="th-unk"><h3>What I don't know</h3>
+  <ul class="tight"><li>The mana bar's size, regeneration, and every damage number: the trainer's own.</li>
+  <li>Whether Frost and Fire traps share one cooldown: Blizzard says they're separate, Icy Veins says one for all. The trainer lets Immolation and Explosive share one.</li>
+  <li>When to press Intimidation, and whether to Serpent Sting every target in a pack (Warcraft Tavern's AoE list says so; the trainer only stings single targets).</li>
+  <li>Stat priorities: Icy Veins and Warcraft Tavern disagree, and Warcraft Tavern says its numbers are provisional.</li>
+  <li>Beta-era notes: Icy Veins' own changelog dates conflict, so its lists may predate launch, and Blizzard says details may still change. The Marksmanship talent split is my pick of the popular build, and Warcraft Tavern swaps Trueshot Aura for a fifth Mortal Shots if the raid has a Marksmanship Hunter.</li></ul></div>
+</section>
+
+<!-- CONSUMABLES -->
+<section data-view="consumables" class="band">
+  <h2>Consumables: what to stock up on</h2>
+  <div class="disc" role="note"><b>Check before you buy in bulk.</b> This list is short on purpose: it's what wowtbc.gg names for Beast Mastery plus the rune. I could not confirm the Forever effects of several of them, so read the tooltip first.</div>
+  <div class="card stack-sum" id="cnSum"></div>
+  <div class="tg" id="cnTier" style="margin:14px 0 4px"><button data-t="all" aria-pressed="true">Everything</button><button data-t="core" aria-pressed="false">Every raid</button><button data-t="prog" aria-pressed="false">Hard bosses</button><button data-t="sit" aria-pressed="false">Situational</button><button data-t="lvl" aria-pressed="false">Leveling</button></div>
+  <div id="cnList"></div>
+  <h3 style="margin-top:22px">When to use them in the rotation</h3>
+  <ul class="tight">
+   <li><b>Before the pull:</b> food and any flask or elixir.</li>
+   <li><b>With your cooldowns:</b> Rapid Fire and Bestial Wrath together, with on-use items (wowtbc.gg).</li>
+   <li><b>Under 20% mana:</b> a Mana Potion or Rune (off the GCD).</li>
+   <li><b>When things go wrong:</b> Feign Death first, then a healing potion.</li>
+  </ul>
+  <p class="lbl">Sources: <a href="https://wowtbc.gg/warcraftforever/class-guides/beast-mastery-hunter/">wowtbc.gg: Beast Mastery Hunter</a> · <a href="https://www.warcrafttavern.com/forever/guides/beast-mastery-hunter/">Warcraft Tavern: Beast Mastery Hunter</a></p>
+</section>
+
+<!-- SOURCES -->
+<section data-view="sources" class="band">
+  <h2>Sources</h2>
+  <p>Everything on this page came from the sources below or from my own theorycrafting on top of them. They are Forever guides written around the beta and early launch, and Blizzard says Hunter details may still change. Where two guides disagree, the page says so.</p>
+  <div class="srcgrid" id="srcList"></div>
+  <div class="card" style="margin-top:16px"><h3>My own theorycraft (not from a source)</h3><ul class="tight"><li>The size of the mana bar (about 3,000 points, to turn each cost into a percentage), mana regeneration, and the Mana Potion's size and 2 minute cooldown.</li><li>Every damage number in the simulator: Auto Shot, the pet, the hawks, Serpent Sting and the traps, and how often enemies make you move or hit you.</li><li>The decision thresholds behind Practice, the Ability map and the hints: Bestial Wrath on a target living 10 s+, Rapid Fire on 15 s+, Serpent Sting on 8 s+, Hunter's Mark on 15 s+, a trap on 10 s+ before the pull, Mend Pet under half health, the potion under 20% mana.</li><li>The leveling order on the Talent build tab (built to fit the popular build and the talent row rules) and every reason given for a talent being out.</li><li>The stat weights on the Stats tab, except Agility at 2 ranged attack power per point and Careful Aim.</li><li>That Immolation and Explosive Trap share one 30 s cooldown, that recasting Summon Hawk with two out replaces the older hawk, and that Aspect of the Hawk is always on.</li></ul></div>
+</section>
+
+<!-- ROTATION -->
+<section data-view="rotation" class="band">
+  <h2>The rotation at a glance</h2>
+  <p>Before the pull: <b>Hunter's Mark</b>, send the <b>pet</b>, put a <b>trap</b> on the ground and pre-cast <b>Aimed Shot</b>. Then keep <b>Serpent Sting</b> up, keep <b>two Summon Hawks</b> out, press <b>Aimed Shot</b> on cooldown, and <b>Arcane Shot</b> in the hawk window when both hawks have 6 s or more. Use <b>Bestial Wrath</b> and <b>Rapid Fire</b> when they're ready, and stand still for Auto Shots.</p>
+  <p class="lbl">Work down each list and press the first line that applies. Icy Veins, Warcraft Tavern and wowtbc.gg agree on the shape and differ on small things (where the cooldowns sit, "6 or more" or "more than 6" seconds); this page follows Warcraft Tavern and Icy Veins and says where it guessed. See <a href="#window">Hawk Cycle</a> for a worked example, <a href="#map">Ability map</a> to see how the answer changes, <a href="#theory">Min-Max Theory</a> for the reasoning, and <a href="#sources">Sources</a> for what is and isn't sourced.</p>
+  <div class="rotgrid">
+    <div class="card"><h3>Always check first</h3><ol class="prio" id="rotPre"></ol></div>
+    <div class="card"><h3>Before the pull (the opener)</h3><ol class="prio" id="rotAoe"></ol></div>
+    <div class="card"><h3>Upkeep and cooldowns</h3><ol class="prio" id="rotOpen"></ol></div>
+    <div class="card rotmain"><h3>Otherwise, top to bottom</h3><ol class="prio" id="rotWin"></ol></div>
+  </div>
+  <p class="lbl" style="margin-top:12px">More than one enemy? Multi-Shot replaces Aimed Shot (they share a cooldown), then Explosive Trap, then Summon Hawk or Arcane Shot, and Volley last (Icy Veins).</p>
+</section>
+<!-- PRACTICE -->
+<section data-view="practice" class="band">
+  <div id="results" hidden></div>
+  <div class="grid2" id="drill">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
+        <div><h2 style="margin:0">What do you press?</h2><div class="lbl" id="progT" style="margin-top:2px">State 1</div></div>
+        <div class="tg modes" id="modeTg" style="margin:0"><button data-m="practice" aria-pressed="true">Practice</button><button data-m="tutor" aria-pressed="false">Tutor</button></div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <div class="row ctlrow">
+          <select id="focus" class="sm" aria-label="Fight type"><option value="raid">Raid boss</option><option value="dungeon">Dungeon packs</option><option value="world">Open world (1–5)</option></select>
+          <button class="btn sm" id="gcdBtn" aria-pressed="false">GCD timer: off</button>
+          <button class="btn sm" id="autoBtn" aria-pressed="true" title="Move on to the next state automatically after you answer">Auto-advance: on</button>
+          <button class="btn sm" id="glowBtn" aria-pressed="true" title="A trainer aid, not something the game does: Bestial Wrath and Rapid Fire glow when they are ready">Ability glows: on</button>
+        </div>
+      </div>
+      <div class="prog" id="prog" aria-hidden="true"></div>
+      <div class="hintrow"><div class="clog" id="clog" role="status"></div><button class="btn sm" id="toMap">Give me a hint</button></div>
+      <div class="fb hintbox" id="hintBox" hidden></div>
+      <div class="cdhead" style="margin-top:12px"><span class="lbl" style="font-weight:600;color:var(--ink)">Situation</span><span class="cdkey">lit up = happening right now</span></div>
+      <div class="sits" id="chips"></div>
+      <div class="hudtop" id="hudTop"><div class="fct" id="fct" aria-live="polite"></div>
+        <div class="miss-pop" id="missPop" role="alertdialog" aria-modal="false" aria-labelledby="missT" hidden></div>
+        <div class="tgtf" id="tgtF"><div class="ecount" id="tgtL">1 enemy</div><div class="ttdb" id="ttdB"></div><div class="plates" id="pips"></div></div>
+        <div class="prdgrid"><div aria-hidden="true"></div>
+        <div class="prd">
+          <div class="buffbar" id="auras" aria-label="Buff bar"></div>
+          <div class="rbar hp" id="hpBar"><i id="hpI"></i><span id="hpT"></span></div>
+          <div class="rbar en" id="mpBar"><i id="mpI"></i><span id="mpT"></span></div>
+          <div class="cprow" id="cpRow" aria-label="Hawks active"></div>
+          <div class="actbar cdmain" id="actbar" aria-label="Abilities"></div>
+        </div>
+        <div class="actbar cdutil" id="actbar2" aria-label="Utility"></div>
+        </div>
+      </div>
+      <div id="cds" hidden></div>
+      <div class="timer" id="timerW" hidden><i id="timerI"></i></div>
+      <div id="autoWrap" class="autowrap"></div>
+      <div class="fb" id="fb"><h3>Read the state, then pick an ability</h3><p class="lbl">Click a button or use the number/letter keys shown on each one. Enter or Space loads the next state.</p></div>
+      <div class="row" id="pracBtns" style="margin-top:10px" hidden><button class="btn pri" id="next">Next state</button></div>
+    </div>
+    <div>
+      <div class="card tutpanel" id="tutCard" hidden>
+        <div id="tutBody"></div>
+      </div>
+      <div class="card" id="sessCard">
+        <h3>This session</h3>
+        <div class="stats"><div><b id="sN">0/20</b>answered</div><div><b id="sAcc">–</b>accuracy</div><div><b id="sStr">0</b>streak</div><div><b id="sBest">0</b>best streak ever</div></div>
+        <div id="weak" hidden></div>
+        <div class="row" style="margin-top:4px"><button class="btn sm" id="reset">Restart session</button><span class="lbl" id="resetMsg" role="status"></span></div>
+      </div>
+      <div class="card" id="histCard" style="margin-top:16px">
+        <h3>Cast history</h3>
+        <p class="lbl" style="margin:0 0 6px">Why each answer was right or wrong, newest at the bottom. Click an entry to see it on the map below.</p>
+        <ol class="hist" id="hist"></ol>
+      </div>
+      <div class="card" id="miniCard" style="margin-top:16px">
+        <h3 id="miniTitle">Where this state sits</h3>
+        <p class="lbl" id="miniCap">Answer first; the map appears after you pick, with this state marked.</p>
+        <div id="mini" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section data-view="map" class="band">
+  <h2>The ability map</h2>
+  <p>Every cell is a game state; its colour is the ability to press there. Pick the two conditions you want on the axes, set everything else with the sliders and toggles, and watch the regions move. Tap a cell to read why.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="row"><label class="lbl">Across <select id="xv"></select></label><label class="lbl">Down <select id="yv"></select></label></div>
+      <div id="bigmap" style="margin-top:12px"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card">
+      <h3>Everything else about this moment</h3>
+      <div class="ctl" id="sliders"></div>
+      <div class="tg" id="toggles"></div>
+      <p class="lbl" id="lockNote" hidden>Locked to your practice state until you answer.</p>
+      <p class="fb" id="cellPeek" hidden style="min-height:0;font-size:14px"></p>
+      <div class="fb" id="why" style="margin-top:16px"><h3>Tap a cell</h3><p class="lbl">The rule that decides it shows here.</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="randMap">Random state</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- WINDOW -->
+<section data-view="window" class="band">
+  <h2>The hawk cycle</h2>
+  <div class="disc" role="note"><b>An illustration, not a measurement.</b> The cooldowns (6 s shared windows, 18 s hawks, 15 s Serpent Sting, 2 s Aimed Shot cast) are the game files'. The mana costs and regeneration are my model, and Auto Shot waits are drawn as 1 s blocks. The order of the buttons is Icy Veins' and Warcraft Tavern's.</div>
+  <p>Aimed Shot and Multi-Shot share one 6 s cooldown, and Summon Hawk and Arcane Shot share another. With 18 s hawks, keeping two out repeats on an 18 s cycle: hawk, hawk, then an Arcane Shot while both are up. Bestial Wrath and Rapid Fire go in whenever they're ready; they're off the global cooldown, so they aren't drawn here.</p>
+  <div class="row" style="align-items:center;gap:12px"><div class="tg" id="winPick" style="margin:0"><button aria-pressed="true" data-w="std">One target</button><button aria-pressed="false" data-w="aoe">3+ enemies</button></div><button class="btn pri" id="winPlay">▶ Play cycle</button></div>
+  <div class="card" style="margin-top:12px">
+    <div class="castbar" id="castbar"><i id="cbI"></i><span id="cbT">Press Play to watch the cycle</span></div>
+    <div class="tl" id="tl"></div>
+    <div class="stk" id="stk"></div>
+    <div class="ticks" id="ticks"></div>
+    <p class="lbl" id="tlNote" style="margin:6px 0 0">Each block is one 1 s global cooldown, a 2 s Aimed Shot cast or a wait for Auto Shot. Mana assumes 70 at the start and the model's rough costs.</p>
+    <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Time</th><th>Press</th><th>Mana before</th><th>Why here</th></tr></thead><tbody id="wtab"></tbody></table></div>
+  </div>
+  <div class="phase">
+    <div class="card" style="--c:#4d7c0f"><h3>1 · Sting and first hawk</h3><p>Serpent Sting, then Summon Hawk, then Aimed Shot while the hawk cooldown runs.</p></div>
+    <div class="card" style="--c:#b45309"><h3>2 · Second hawk</h3><p>When the shared cooldown returns, the second hawk goes up, then another Aimed Shot.</p></div>
+    <div class="card" style="--c:#7c3aed"><h3>3 · Arcane Shot</h3><p>Both hawks are up with 6 s or more on the older one: Arcane Shot, and Serpent Sting again when it runs out.</p></div>
+  </div>
+</section>
+
+<!-- BUILD -->
+<section data-view="build" class="band">
+  <h2>The build: 31 / 20 / 0</h2>
+  <div class="disc" role="note"><b>The most popular build, with an order I made.</b> At level 60, 52% of Beast Mastery Hunters run exactly this split (Blizzard's character data, counted by thott.bot on 2026-12-02), and Warcraft Tavern's build is also 31/20/0. The ranks are theirs. The leveling order is mine: it fits that build and the talent row rules, and I checked it against the popular builds at levels 15 to 55.</div>
+  <p>31 points in <strong>Beast Mastery</strong> down to <strong>Bestial Wrath</strong>, with <strong>Deadly Aspects</strong>, <strong>Focused Fire</strong>, <strong>Unleashed Fury</strong>, <strong>Ferocity</strong>, <strong>Summon Hawk</strong>, <strong>Bestial Discipline</strong> and <strong>Frenzy</strong> on the way. 20 in <strong>Marksmanship</strong> for <strong>Lethal Attacks</strong>, <strong>Careful Aim</strong>, <strong>Rapid Killing</strong>, <strong>Improved Stings</strong>, <strong>Trueshot Aura</strong> and <strong>Mortal Shots</strong>. Hover a talent for a quick summary, or tap it for what it does and why.</p>
+  <div class="card lvl">
+    <div class="lvlhead"><label for="lvl"><span class="lbl">Leveling: drag to a level</span><b id="lvlT">Level 60</b></label>
+      <div class="row"><button class="btn" id="lvlPrev" aria-label="Previous level">◀</button><button class="btn" id="lvlNext" aria-label="Next level">▶</button><button class="btn" id="lvlFull">Full build</button></div></div>
+    <input type="range" id="lvl" min="10" max="60" step="1" value="60" aria-describedby="lvlNew">
+    <div class="lvlticks"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div>
+    <div class="lvlnew" id="lvlNew"></div>
+  </div>
+  
+  <div class="trees" id="trees"></div>
+  <details class="card" style="margin-top:14px" open><summary>Full leveling order (tap a row to jump the slider there)</summary><div class="lvlorder" id="lvlList"></div></details>
+  <div class="card note" id="tnote"><h3>Hover or tap a talent</h3><p class="lbl">Hover for a quick summary; click or tap for what it does and why it's in or out of the build.</p></div>
+  <div id="tip" role="tooltip" hidden></div>
+  <h3 style="margin-top:22px">How this compares with the published builds</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Source</th><th>Split</th><th>What differs</th></tr></thead><tbody>
+    <tr><td><a href="https://www.warcrafttavern.com/forever/guides/beast-mastery-hunter/">Warcraft Tavern</a></td><td class="n">31/20/0</td><td>The same split. Swaps: Improved Revive Pet for Endurance Training, a fifth Mortal Shots for Trueshot Aura if the raid has a Marksmanship Hunter, Endurance Training or Improved Revive Pet for Summon Hawk if your hawks die early.</td></tr>
+    <tr><td><a href="https://thott.bot">Blizzard's character data</a></td><td class="n">31/20/0 (52%)</td><td>The build this trainer teaches. The other popular ones differ by a few points: Improved Revive Pet or Pathfinding instead of Endurance Training, Hawk Eye or Efficiency instead of Improved Stings.</td></tr>
+    <tr><td><a href="https://www.icy-veins.com/wow-forever/beast-mastery-hunter-ranged-dps-pve-guide">Icy Veins</a></td><td class="n">Level 20 build</td><td>Deadly Aspects first, then Focused Fire or Lethal Attacks, Pathfinding after Deadly Aspects. Summon Hawk at 25.</td></tr>
+    <tr><td><a href="https://wowtbc.gg/warcraftforever/class-guides/beast-mastery-hunter/">wowtbc.gg</a></td><td class="n">No names</td><td>Its talent grid shows only ranks, so I couldn't read it.</td></tr>
+  </tbody></table></div>
+  <details><summary>Assumptions and what's been confirmed</summary>
+    <ul class="tight">
+      <li>Confirmed by the game files: every talent's text and rank count on this tab, the level each ability is learned, and the cooldowns, cast times and mana costs the Practice tab uses.</li>
+      <li>Confirmed by Blizzard's character data: the ranks (31/20/0) at level 60 and the popular builds at the levels I checked.</li>
+      <li>Confirmed by guides: the priority list on the Rotation tab, Summon Hawk and Bestial Wrath as the core, Trueshot Aura and Mortal Shots as the swap.</li>
+      <li>Mine: the leveling order, the reasons given for talents being out, and every number in the simulator.</li>
+    </ul></details>
+</section>
+</main>
+
