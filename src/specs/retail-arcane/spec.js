@@ -1,3 +1,4 @@
+import iconData from './icons.json';
 import { $, rnd, ch, pick, R, rr, sec, RM } from '../../core/util.js';
 
 /**
@@ -363,5 +364,6 @@ const CHART={title:'Arcane Salvo through the Arcane Surge opener',max:25,ticks:[
 /** Columns in the main action bar (0 = the stylesheet default). */
 const BAR_COLS=BAR1.length;
 
-return { BAR_COLS, NS, SP, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, CDMAP, cdTimes, onCd, blockOf, glowOf, ERR, NOGCD, spellFx, morph, mapAct, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, salvoStep, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART };
+const ICONS = iconData.icons;
+return { ICONS, BAR_COLS, NS, SP, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, CDMAP, cdTimes, onCd, blockOf, glowOf, ERR, NOGCD, spellFx, morph, mapAct, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, salvoStep, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART };
 }

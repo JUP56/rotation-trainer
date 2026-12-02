@@ -1,0 +1,79 @@
+{
+ "namespace": "static-us",
+ "icons": {
+  "Arcane Blast": {
+   "id": 30451,
+   "file": 135735,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135735.jpg"
+  },
+  "Arcane Missiles": {
+   "id": 5143,
+   "file": 136096,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136096.jpg"
+  },
+  "Arcane Barrage": {
+   "id": 44425,
+   "file": 236205,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/236205.jpg"
+  },
+  "Arcane Orb": {
+   "id": 153626,
+   "file": 1033906,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/1033906.jpg"
+  },
+  "Prismatic Bolt": {
+   "id": 1295923,
+   "file": 7514185,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7514185.jpg"
+  },
+  "Barrage → Touch macro": {
+   "spell": "Touch of the Magi",
+   "id": 321507,
+   "file": 6035311,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/6035311.jpg"
+  },
+  "Arcane Surge": {
+   "id": 365350,
+   "file": 4667417,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/4667417.jpg"
+  },
+  "Arcane Explosion": {
+   "id": 1449,
+   "file": 136116,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136116.jpg"
+  },
+  "Time Warp": {
+   "id": 80353,
+   "file": 458224,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/458224.jpg"
+  },
+  "Counterspell": {
+   "id": 2139,
+   "file": 135856,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135856.jpg"
+  },
+  "Survive: Prismatic Barrier + defensive": {
+   "spell": "Prismatic Barrier",
+   "id": 235450,
+   "file": 135991,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135991.jpg"
+  },
+  "Just move (Shimmer)": {
+   "spell": "Shimmer",
+   "id": 212653,
+   "file": 135739,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135739.jpg"
+  },
+  "Arcane Salvo": {
+   "id": 384452,
+   "file": 7439202,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7439202.jpg"
+  },
+  "Cumulative Power": {},
+  "Touch of the Magi": {
+   "id": 321507,
+   "file": 6035311,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/6035311.jpg"
+  }
+ }
+}

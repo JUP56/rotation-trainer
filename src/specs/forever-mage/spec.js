@@ -1,3 +1,4 @@
+import iconData from './icons.json';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
 
 /**
@@ -920,5 +921,6 @@ HOOKS[119] = () => {
  L('rotWin',[['AP','Arcane Power','4 stacks, 6+ s left, at least 45% mana. Off the GCD.'],['AM PY','Out of mana for more Blasts','Under 30% mana and no Clearcasting: fire free Barrage Missiles, or Pyroblast at 3 Heating Up, right away.'],['AM','Arcane Missiles','Missile Barrage up and 2+ stacks.'],['PY','Pyroblast','3 Heating Up and 3+ stacks (1.5 s cast).'],['POM','Presence of Mind → Pyroblast','4 stacks.'],['FB','Fire Blast','Off cooldown and Heating Up under 3.'],['AW','Arcane Wrath','Clearcasting at 4 stacks.'],['AB','Arcane Blast','Under 4 stacks, 1.5 s+ left, at least 30% mana or Clearcasting.'],['AW','Arcane Wrath','3+ stacks, 3+ s left.'],['AB','Arcane Blast','Clearcasting at 4 stacks (free).'],['SC','Scorch','2 Heating Up: fish for the 3rd.'],['SC FBR','Filler','Scorch; rank 1 Frostbolt if mana is under 20%.']]);}
 };
 
-return { HOOKS, tag, tlv, NS, SP, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, view, DMG, simStep, advance, simNext, genState, SESSION_N, CAT, catOf, descState, AGL, slot, BAR1, BAR2, GLY, CDK, cdTimes, paintBars, gcdSweep, floatText, fxAnswer, spellFx, renderPlates, renderHUD, renderHistory, showMini, tutorSteps, tutorShow, showMiss, nextState, answer, showResults, renderMap, renderHints, WIN, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, TRAV, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
+const ICONS = iconData.icons;
+return { ICONS, HOOKS, tag, tlv, NS, SP, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, view, DMG, simStep, advance, simNext, genState, SESSION_N, CAT, catOf, descState, AGL, slot, BAR1, BAR2, GLY, CDK, cdTimes, paintBars, gcdSweep, floatText, fxAnswer, spellFx, renderPlates, renderHUD, renderHistory, showMini, tutorSteps, tutorShow, showMiss, nextState, answer, showResults, renderMap, renderHints, WIN, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, TRAV, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
 }

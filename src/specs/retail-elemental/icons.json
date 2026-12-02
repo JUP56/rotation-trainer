@@ -1,0 +1,87 @@
+{
+ "namespace": "static-us",
+ "icons": {
+  "Lightning Bolt": {
+   "id": 188196,
+   "file": 136048,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136048.jpg"
+  },
+  "Lava Burst": {
+   "id": 51505,
+   "file": 237582,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/237582.jpg"
+  },
+  "Elemental Blast": {
+   "id": 117014,
+   "file": 651244,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/651244.jpg"
+  },
+  "Voltaic Blaze": {
+   "id": 470057,
+   "file": 4638593,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/4638593.jpg"
+  },
+  "Flame Shock": {
+   "id": 470411,
+   "file": 135813,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135813.jpg"
+  },
+  "Chain Lightning": {
+   "id": 188443,
+   "file": 136015,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136015.jpg"
+  },
+  "Earthquake": {
+   "id": 61882,
+   "file": 451165,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/451165.jpg"
+  },
+  "Stormkeeper": {
+   "id": 191634,
+   "file": 839977,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/839977.jpg"
+  },
+  "Ancestral Swiftness": {
+   "id": 443454,
+   "file": 5927625,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/5927625.jpg"
+  },
+  "Ascendance": {
+   "id": 114050,
+   "file": 8026697,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/8026697.jpg"
+  },
+  "Earth Shock": {
+   "id": 8042,
+   "file": 136026,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136026.jpg"
+  },
+  "Spiritwalker's Grace": {
+   "id": 79206,
+   "file": 451170,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/451170.jpg"
+  },
+  "Wind Shear": {
+   "id": 57994,
+   "file": 136018,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136018.jpg"
+  },
+  "Survive: Astral Shift": {
+   "spell": "Astral Shift",
+   "id": 108271,
+   "file": 538565,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/538565.jpg"
+  },
+  "Master of the Elements": {
+   "id": 16166,
+   "file": 136027,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136027.jpg"
+  },
+  "Ancestors": {
+   "spell": "Call of the Ancestors",
+   "id": 443450,
+   "file": 2021574,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/2021574.jpg"
+  }
+ }
+}

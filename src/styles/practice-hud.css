@@ -85,7 +85,7 @@
 .slot .aic{isolation:isolate}
 .slot .cdo{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:6px}
 .slot .cdt{position:absolute;inset:0;z-index:1;display:grid;place-items:center;font:800 17px/1 "IBM Plex Sans",sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000;pointer-events:none}
-.slot.oncd .aic svg{filter:saturate(.35) brightness(.75)}
+.slot.oncd .aic svg,.slot.oncd .aic .gi{filter:saturate(.35) brightness(.75)}
 .slot .pg{position:absolute;inset:-1px;z-index:1;border-radius:7px;pointer-events:none;opacity:0}
 .slot.proc .pg{opacity:1;box-shadow:inset 0 0 0 2px #ffe27a,inset 0 0 10px 2px #ffcf3a;animation:procGlow 1.1s ease-in-out infinite}
 .slot.proc .aic{box-shadow:0 0 0 2px #000,0 0 0 3px #e0a800,0 0 12px 3px #ffcf3a99}
@@ -173,7 +173,7 @@ section[data-view].on{animation:viewIn .22s ease-out}@keyframes viewIn{from{opac
 .slot .anm{font:600 11px/1.15 "IBM Plex Sans",sans-serif;text-align:center;color:#d9d0ee;max-width:66px}
 .act.slot:hover{filter:none}.act.slot:hover .aic{box-shadow:0 0 0 2px #000,0 0 0 3px #e0a800,0 3px 6px #000a}.act.slot:active .aic{transform:scale(.94)}
 .act.slot.good{box-shadow:none}.act.slot.good .aic{box-shadow:0 0 0 2px #000,0 0 0 4px #34d399,0 0 14px 3px #34d399aa}
-.act.slot.bad{box-shadow:none}.act.slot.bad .aic{box-shadow:0 0 0 2px #000,0 0 0 4px #f87171,0 0 14px 3px #f87171aa}.act.slot.bad .aic svg{filter:grayscale(.6) brightness(.7)}
+.act.slot.bad{box-shadow:none}.act.slot.bad .aic{box-shadow:0 0 0 2px #000,0 0 0 4px #f87171,0 0 14px 3px #f87171aa}.act.slot.bad .aic svg,.act.slot.bad .aic .gi{filter:grayscale(.6) brightness(.7)}
 .act.slot:focus-visible{outline:none}.act.slot:focus-visible .aic{box-shadow:0 0 0 2px #000,0 0 0 4px #fff}
 .fb{margin-top:14px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);min-height:84px}
 .fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--bad)}.fb h3 .ok{color:var(--ok)}.fb h3 .no{color:var(--bad)}

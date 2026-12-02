@@ -1,0 +1,104 @@
+{
+ "namespace": "static-forever-us",
+ "icons": {
+  "Arcane Blast": {
+   "id": 400574,
+   "file": 135735,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/135735.jpg"
+  },
+  "Arcane Missiles": {
+   "id": 5143,
+   "file": 136096,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136096.jpg",
+   "namespace": "static-us"
+  },
+  "Arcane Wrath": {
+   "id": 1326079,
+   "file": 236222,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/236222.jpg"
+  },
+  "Fire Blast": {
+   "id": 108853,
+   "file": 135807,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135807.jpg",
+   "namespace": "static-us"
+  },
+  "Pyroblast": {
+   "id": 11366,
+   "file": 135808,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/135808.jpg"
+  },
+  "PoM → Pyroblast": {
+   "spell": "Presence of Mind",
+   "id": 12043,
+   "file": 136031,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/136031.jpg"
+  },
+  "Arcane Power": {
+   "id": 12042,
+   "file": 136048,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/136048.jpg"
+  },
+  "Scorch": {
+   "id": 2948,
+   "file": 135827,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135827.jpg",
+   "namespace": "static-us"
+  },
+  "Arcane Explosion": {
+   "id": 1449,
+   "file": 136116,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136116.jpg",
+   "namespace": "static-us"
+  },
+  "Flamestrike": {
+   "id": 2120,
+   "file": 135826,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135826.jpg",
+   "namespace": "static-us"
+  },
+  "Evocation": {
+   "id": 12051,
+   "file": 136075,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136075.jpg",
+   "namespace": "static-us"
+  },
+  "Mana Gem": {
+   "id": 759,
+   "file": 134132,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/134132.jpg",
+   "namespace": "static-us"
+  },
+  "Frostbolt (R1)": {
+   "id": 116,
+   "file": 135846,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135846.jpg",
+   "namespace": "static-us"
+  },
+  "Survive: Nova + Blink": {
+   "id": 122,
+   "file": 135848,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135848.jpg",
+   "namespace": "static-us"
+  },
+  "Heating Up": {
+   "id": 400624,
+   "file": 135809,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/135809.jpg"
+  },
+  "Clearcasting": {
+   "id": 16870,
+   "file": 136170,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136170.jpg",
+   "namespace": "static-us"
+  },
+  "Missile Barrage": {
+   "id": 400588,
+   "file": 236221,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/236221.jpg"
+  }
+ },
+ "fallback": [
+  "static-us"
+ ]
+}

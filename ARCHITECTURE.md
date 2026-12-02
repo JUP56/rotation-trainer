@@ -20,12 +20,16 @@ src/
     domFx.js               spell effects drawn with DOM + CSS (projectiles, bursts, novas, floating text)
     types.ts               FxRenderer: the calls any effects renderer must provide
   core/
+    gameIcons.ts           real spell icons drawn over the SVG ones
     util.js                $, store, random helpers
     storage.ts             localStorage that never throws
     events.ts              typed event bus (state shown, answer given)
     icons.js               buff/aura icon builders
     stackTables.ts         phone layout for tables
   styles/                  base, practice HUD, tabs, Forever themes, Retail HUD
+scripts/
+  fetch-icons.ts           looks up spell icons via Blizzard's Game Data API (see Game icons)
+src/assets/icons/          the icon images the build inlines
 tests/
   golden.mjs, compare.mjs  before/after replay test (npm test)
   reference.html           the page as it should behave (today: the original single-file page)
@@ -70,7 +74,30 @@ animations listen to it instead of being wired into the engine.
 | Retail and Forever for everyone | Each spec has a `game` in `specs/registry.ts`. Forever trainers still have their own copies of the engine (see below). |
 | Talent string import, level / known talents | The specs' `TAL` and spell data are where a parsed build or level filter plugs in. `decide` and the action bar should read "known spells" from one place rather than assuming the full build. |
 | UI customization | Same pattern as keybinds: a per-spec settings object in localStorage (bar layout, icon size, scale), applied as CSS variables. |
-| Game icons | Load icons by name from Blizzard's official Game Data API media endpoints at runtime, rather than bundling game files; `spIcon`/`AGL` in each spec are the single place icons are drawn. |
+| Game icons | Done: see **Game icons** below. |
+
+## Game icons
+
+Real spell icons come from Blizzard's official Game Data API (no game files).
+`scripts/fetch-icons.ts` reads each `src/specs/<spec>/icons.json`, which maps a
+name the page shows (action button, buff, debuff) to a spell, looks the spell up
+in the spec's namespace (`static-us` for retail, `static-forever-us` for
+Forever, falling back to retail for baseline spells the Forever data doesn't
+list), and writes back the spell id, icon file id and public
+render.worldofwarcraft.com URL. It also saves the 56 px images to
+`src/assets/icons/`. The published page can't load images from other sites, so
+`core/gameIcons.ts` inlines those images and draws them as an `<i class="gi">`
+on top of the drawn SVG icon; a name with no icon keeps the SVG.
+
+Run it after adding a spell or buff (credentials in an untracked `.env.local`:
+`BLIZZARD_CLIENT_ID`, `BLIZZARD_CLIENT_SECRET`):
+
+```
+NODE_USE_ENV_PROXY=1 node scripts/fetch-icons.ts   # add --refresh to redo every entry
+```
+
+Blizzard's spell search misses many spells, so pin `"id"` in icons.json when a
+name isn't found or picks the wrong icon.
 
 ## Still to do
 

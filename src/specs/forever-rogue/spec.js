@@ -1,3 +1,5 @@
+import iconData from './icons.json';
+import { gameIcon } from '../../core/gameIcons';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
 
 /**
@@ -290,7 +292,7 @@ const GLY={
  rup:AGL.RUP,gar:AGL.GAR,hemo:drop(20,8,2.1)+drop(9,22,1)+drop(31,22,1),dm:SKULL('#4a044e')
 };
 const DEB=[['rup','#ff6b6b','#7f1d1d','Rupture'],['gar','#fca5a5','#450a0a','Garrote'],['hemo','#fb7185','#881337','Hemorrhage'],['dm','#f0abfc','#3b0764','Death Mark']];
-const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n])=>{const k=g==='dm'?'dmA':g,v=s[k]||0,fresh=E.lastHud&&E.lastHud.fid===s.fid&&!(E.lastHud[k]>0)&&v>0;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${v?': '+v+' s left':' (not on the target)'}"><span class="ic">${icon(g,c1,c2)}</span><b>${v?v:''}</b></span>`}).join('')}</span>`;
+const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n])=>{const k=g==='dm'?'dmA':g,v=s[k]||0,fresh=E.lastHud&&E.lastHud.fid===s.fid&&!(E.lastHud[k]>0)&&v>0;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${v?': '+v+' s left':' (not on the target)'}"><span class="ic">${icon(g,c1,c2)}${gameIcon(ICONS,n)}</span><b>${v?v:''}</b></span>`}).join('')}</span>`;
 const CDK={SHK:'shk',PRE:'pre',GS:'gs',DM:'dm',TEA:'tea',KICK:'kick'};
 function cdTimes(){return{SHK:1+R()*8,PRE:5+R()*110,GS:1+R()*18,DM:1+R()*8,TEA:20+R()*270,KICK:1+R()*8}}
 function blockOf(k,s){
@@ -930,5 +932,6 @@ HOOKS[119] = () => {
  L('rotWin',[['TEA','Thistle Tea','Death Mark storing and you\'re under 40 energy. Off the GCD.'],['SND','Slice and Dice','Down (or under 2 s) and you have at least 1 point.'],['SHK','Shank','Ready and at 3 points or fewer: 2 points, +20 energy net.'],['PRE','Premeditation','Ready and at 3 points or fewer.'],['GAR','Garrote (Ghostly window)','Window open and Garrote under 6 s.'],['AMB','Ambush (Ghostly window)','Window open and Garrote healthy. Pool for the 60 energy if needed.'],['GS','Ghostly Strike','Garrote under 6 s, or Death Mark storing.'],['HEM','Hemorrhage','Your builder. Keeps the +15% bleed debuff up.'],['POOL','Pool energy','When the right press costs more than you have, wait. Don\'t fill with something weaker.']]);}
 };
 
-return { HOOKS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, advance, simNext, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, slot, BAR1, BAR2, GLY, DEB, debHTML, CDK, cdTimes, blockOf, paintBars, gcdSweep, floatText, ERR, fxAnswer, spellFx, renderPlates, SIT, renderHUD, renderHistory, showMini, tutorSteps, tutorShow, showMiss, nextState, answer, showResults, renderMap, renderHints, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
+const ICONS = iconData.icons;
+return { ICONS, HOOKS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, advance, simNext, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, slot, BAR1, BAR2, GLY, DEB, debHTML, CDK, cdTimes, blockOf, paintBars, gcdSweep, floatText, ERR, fxAnswer, spellFx, renderPlates, SIT, renderHUD, renderHistory, showMini, tutorSteps, tutorShow, showMiss, nextState, answer, showResults, renderMap, renderHints, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
 }
