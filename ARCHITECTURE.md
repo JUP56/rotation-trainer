@@ -86,8 +86,11 @@ Forever, falling back to retail for baseline spells the Forever data doesn't
 list), and writes back the spell id, icon file id and public
 render.worldofwarcraft.com URL. It also saves the 56 px images to
 `src/assets/icons/`. The published page can't load images from other sites, so
-`core/gameIcons.ts` inlines those images and draws them as an `<i class="gi">`
-on top of the drawn SVG icon; a name with no icon keeps the SVG.
+the build turns each image into a `.gi-<file id>` CSS rule with the image
+inlined (`vite.config.ts`), and `core/gameIcons.ts` draws an `<i class="gi">`
+on top of the drawn SVG icon. The layer is transparent until its image paints,
+so if an image is blocked the drawn icon shows, and a name with no icon keeps
+the SVG.
 
 Run it after adding a spell or buff (credentials in an untracked `.env.local`:
 `BLIZZARD_CLIENT_ID`, `BLIZZARD_CLIENT_SECRET`):
