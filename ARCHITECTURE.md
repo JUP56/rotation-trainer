@@ -12,10 +12,11 @@ src/
     retail-devourer/spec.js   Devourer Demon Hunter (Annihilator): same shape
     forever-mage/          WoW Forever Arcane/Fire Mage (template + spec.js)
     forever-rogue/         WoW Forever Subtlety Rogue (template + spec.js)
+    forever-paladin/       WoW Forever Retribution Paladin (template + spec.js). Its sources give no talent ranks, so it exports an empty ORDER and the talent tab lists talents without ranks or a level slider
   engine/
     retail.js              shared retail engine: fight sim, HUD, practice, tutor, map, tabs
     gcdTimer.ts            the practice timer settings (off, 1 s game speed, 2 s, 4 s), saved in localStorage
-    forever.js             shared Forever engine (the parts Mage and Rogue had in common)
+    forever.js             shared Forever engine (the parts the Forever specs have in common)
     tutor.ts               tutor mode's panel: groups routine checks, draws steps and the answer
   input/
     keybinds.ts            per-spec key bindings, saved in localStorage; key names ("Shift+1", bar label "s1")

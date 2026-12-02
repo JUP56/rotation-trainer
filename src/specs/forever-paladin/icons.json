@@ -1,0 +1,68 @@
+{
+ "namespace": "static-forever-us",
+ "fallback": [
+  "static-us"
+ ],
+ "icons": {
+  "Seal of Command": {
+   "id": 20375,
+   "file": 132347,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/132347.jpg"
+  },
+  "Seal of Righteousness": {},
+  "Seal of the Crusader": {
+   "id": 385728,
+   "file": 135924,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135924.jpg",
+   "namespace": "static-us"
+  },
+  "Judgement": {
+   "id": 20271,
+   "file": 135959,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135959.jpg",
+   "namespace": "static-us"
+  },
+  "Holy Strike": {},
+  "Consecration": {
+   "id": 26573,
+   "file": 135926,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135926.jpg",
+   "namespace": "static-us"
+  },
+  "Hammer of Wrath": {
+   "id": 24275,
+   "file": 7439209,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7439209.jpg",
+   "namespace": "static-us"
+  },
+  "Exorcism": {
+   "id": 1328661,
+   "file": 135903,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135903.jpg",
+   "namespace": "static-us"
+  },
+  "Hammer of Justice": {
+   "id": 853,
+   "file": 135963,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135963.jpg",
+   "namespace": "static-us"
+  },
+  "Holy Light": {
+   "id": 635,
+   "file": 135920,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/135920.jpg"
+  },
+  "Survive: Divine Shield": {
+   "spell": "Divine Shield",
+   "id": 642,
+   "file": 524354,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/524354.jpg",
+   "namespace": "static-us"
+  },
+  "Unsealed Wrath": {
+   "id": 1310735,
+   "file": 135878,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/135878.jpg"
+  }
+ }
+}
