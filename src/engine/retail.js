@@ -2,7 +2,7 @@ import { iconWith, auraWith } from '../core/icons.js';
 import { gameIcon } from '../core/gameIcons';
 import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util.js';
 import { floatText, burst, bolt, nova } from '../render/domFx.js';
-import { createKeybinds, actionForKey, keyShort, keyLabel } from '../input/keybinds';
+import { createKeybinds, actionForKey, keyOfEvent, keyShort, keyLabel } from '../input/keybinds';
 import { mountKeybindMode, listenPointerBinds } from '../input/keybindMode';
 import { bus } from '../core/events';
 import { compactSteps, markFocus, tutorHTML } from './tutor';
@@ -238,7 +238,7 @@ const tutSteps=()=>compactSteps(tutorSteps(cur),TDETAIL);
 function tutorShow(all){
  if(all)TI=TS.length;if(!TI)TG=null;const fin=TI>=TS.length,[right,rule]=decide(cur);
  markFocus(TS,TI);
- $('tutBody').innerHTML=tutorHTML({steps:TS,ti:TI,right,ruleText:ruleTx(rule),name:a=>SP[a].n,icon:spIcon,key:a=>keyLabel(KB.keyOf(a)),mapName:'spell map',detail:TDETAIL,guess:TG,tally:TT});
+ $('tutBody').innerHTML=tutorHTML({steps:TS,ti:TI,right,ruleText:ruleTx(rule),name:a=>SP[a].n,icon:spIcon,key:a=>KB.keyOf(a)?keyLabel(KB.keyOf(a)):'',mapName:'spell map',detail:TDETAIL,guess:TG,tally:TT});
  if(fin){answered=true;document.querySelectorAll('.act').forEach(b=>{b.classList.toggle('good',b.dataset.a===right);b.classList.toggle('bad',!!TG&&b.dataset.a===TG&&TG!==right)});$('mini').innerHTML=mapHTML(cur,MX,MY,true);$('mini').hidden=false;$('miniCap').hidden=true;$('miniCard').hidden=false}
  const li=$('tutBody').querySelector('li.cur')||$('tutBody').querySelector('.tfinal');if(li&&TI)li.scrollIntoView({block:'nearest'});
 }
@@ -370,6 +370,8 @@ document.addEventListener('keydown',e=>{
  if(!(onP||onM)||e.target.closest('select,input'))return;
  if(!$('results').hidden)return;
  if(missOpen){if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();closeMiss()}else e.preventDefault();return}
+ // A bound combo on a trainer key (Shift+H, Shift+Space) casts rather than hinting or continuing.
+ const combo=(e.shiftKey||e.ctrlKey||e.altKey)?KB.actionFor(keyOfEvent(e)):undefined;if(combo&&SP[combo]){e.preventDefault();answer(combo);return}
  if(MODE==='tutor'&&onP&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(TI>=TS.length)nextState();else{TI++;tutorShow()}return}
  if(e.key==='Enter'||e.key===' '){if(answered){e.preventDefault();nextState()}return}
  const k=e.key.toUpperCase();if(k==='H'&&onP&&!answered){e.preventDefault();showHint();return}
@@ -377,8 +379,8 @@ document.addEventListener('keydown',e=>{
 });
 /* key bindings: quick keybind mode, plus mouse-button and wheel binds while practising */
 function drawKeys(){$('keys').innerHTML=Object.entries(SP).map(([k,x])=>`<span><kbd>${keyLabel(KB.keyOf(k))}</kbd>${x.n}</span>`).join('')+'<span><kbd>H</kbd>Hint (before answering)</span><span><kbd>Enter</kbd>Continue / OK</span>'}
-mountKeybindMode({KB,nameOf:a=>SP[a].n,anchor:$('glowBtn'),panelBefore:$('hudTop'),redraw(){syncKeys();drawBars();if(cur)paintBars(cur);drawKeys()},onOpen(){if(!answered&&gcdOn){cancelAnimationFrame(tRaf);$('timerW').hidden=true}}});
-listenPointerBinds(KB,()=>$('practice-v').classList.contains('on')&&$('results').hidden?$('drill'):null,a=>{if(missOpen||!SP[a])return false;answer(a);return true});
+const KBM=mountKeybindMode({KB,nameOf:a=>SP[a].n,anchor:$('glowBtn'),panelBefore:$('hudTop'),redraw(){syncKeys();drawBars();if(cur)paintBars(cur);drawKeys()},onOpen(){if(!answered&&gcdOn){cancelAnimationFrame(tRaf);$('timerW').hidden=true}}});
+listenPointerBinds(KB,()=>$('practice-v').classList.contains('on')&&$('results').hidden?$('drill'):null,a=>{if(missOpen||!SP[a])return false;answer(a);return true},KBM);
 /* ---------- big map ---------- */
 const opts=Object.entries(VARS).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
 $('xv').innerHTML=opts;$('yv').innerHTML=opts;$('legend').innerHTML=legendHTML();

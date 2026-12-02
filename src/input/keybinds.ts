@@ -10,6 +10,9 @@ export const RESERVED_KEYS = ['H', 'ENTER', ' ', 'ESCAPE', 'TAB'];
 const BROWSER_KEYS = /^(CTRL\+(SHIFT\+)?[WTN1-9]|CTRL\+(SHIFT\+)?TAB|CTRL\+PAGE(UP|DOWN)|ALT\+F4|F11|ALT\+(ARROWLEFT|ARROWRIGHT))$/;
 
 const MODS = ['CTRL', 'ALT', 'SHIFT'];
+/** Punctuation by physical key, so Shift+' is SHIFT+' rather than SHIFT+". */
+const PUNCT: Record<string, string> = { Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Backquote: '`', Comma: ',', Period: '.', Slash: '/' };
+const esc = (t: string) => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const modsOf = (e: MouseEvent | KeyboardEvent) =>
   [e.ctrlKey && 'CTRL', e.altKey && 'ALT', e.shiftKey && 'SHIFT'].filter(Boolean) as string[];
 
@@ -22,7 +25,7 @@ const modsOf = (e: MouseEvent | KeyboardEvent) =>
 export function keyOfEvent(e: KeyboardEvent): string {
   const mods = modsOf(e);
   if (!mods.length || e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt') return e.key.toUpperCase();
-  const base = /^Digit\d$/.test(e.code) ? e.code.slice(5) : /^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : e.key.toUpperCase();
+  const base = /^Digit\d$/.test(e.code) ? e.code.slice(5) : /^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : PUNCT[e.code] ?? e.key.toUpperCase();
   return [...mods, base].join('+');
 }
 
@@ -52,14 +55,14 @@ const NAMES: Record<string, [string, string]> = {
 /** A binding as the player reads it in a list: "Shift+1", "Mouse 4", "Ctrl+Wheel up". */
 export function keyLabel(k: string): string {
   if (!k) return 'Unbound';
-  return k.split('+').map(p => MODS.includes(p) ? p[0] + p.slice(1).toLowerCase() : NAMES[p]?.[0] ?? p).join('+');
+  return esc(k.split('+').map(p => MODS.includes(p) ? p[0] + p.slice(1).toLowerCase() : NAMES[p]?.[0] ?? p).join('+'));
 }
 
 /** A binding as the action bar shows it, game style: "s1", "cQ", "aE", "M4", "sMwU". */
 export function keyShort(k: string): string {
   if (!k) return '';
   const parts = k.split('+'), base = parts.pop()!;
-  return parts.map(p => p[0].toLowerCase()).join('') + (NAMES[base]?.[1] ?? base);
+  return esc(parts.map(p => p[0].toLowerCase()).join('') + (NAMES[base]?.[1] ?? base));
 }
 
 /** Why a key can't be bound, or '' if it can. */
@@ -114,6 +117,8 @@ export function createKeybinds(ns: string, defaults: Record<string, string>, slo
   let overrides: Record<string, string> = {};
   try { overrides = JSON.parse(lsGet(storeKey) || '{}') || {}; } catch { overrides = {}; }
   if (typeof overrides !== 'object' || Array.isArray(overrides)) overrides = {};
+  // Keep only what set() could have written: short printable key strings for known actions.
+  for (const a of Object.keys(overrides)) if (!(a in defaults) || typeof overrides[a] !== 'string' || !/^[\x20-\x7e]{0,40}$/.test(overrides[a])) delete overrides[a];
   const listeners: (() => void)[] = [];
   const current = (): Record<string, string> => {
     const c: Record<string, string> = {};

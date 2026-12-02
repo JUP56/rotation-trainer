@@ -135,8 +135,8 @@ export function mountKeybindMode(o: KeybindModeOptions): KeybindMode {
  * returns true if it used it, so the browser's own action (back, autoscroll,
  * scrolling) is blocked only then.
  */
-export function listenPointerBinds(KB: Keybinds, area: () => HTMLElement | null, press: (action: string) => boolean): void {
-  const within = (e: Event) => { const a = area(), t = e.target as HTMLElement | null; return !!(a && t && a.contains(t) && !t.closest('a,input,select,textarea,#kbPanel')); };
+export function listenPointerBinds(KB: Keybinds, area: () => HTMLElement | null, press: (action: string) => boolean, mode?: KeybindMode): void {
+  const within = (e: Event) => { if (mode?.isOpen()) return false; const a = area(), t = e.target as HTMLElement | null; return !!(a && t && a.contains(t) && !t.closest('a,input,select,textarea,#kbPanel')); };
   let used = false;
   addEventListener('mousedown', e => {
     used = false;
