@@ -13,6 +13,7 @@ src/
     forever-mage/          WoW Forever Arcane/Fire Mage (template + spec.js)
     forever-rogue/         WoW Forever Subtlety Rogue (template + spec.js)
     forever-paladin/       WoW Forever Retribution Paladin (template + spec.js). Its sources give no talent ranks, so it exports an empty ORDER and the talent tab lists talents without ranks or a level slider
+    forever-hunter/        WoW Forever Beast Mastery Hunter 31/20/0 (template + spec.js), with a real leveling order and a level slider
   engine/
     retail.js              shared retail engine: fight sim, HUD, practice, tutor, map, tabs
     gcdTimer.ts            the practice timer settings (off, 1 s game speed, 2 s, 4 s), saved in localStorage
