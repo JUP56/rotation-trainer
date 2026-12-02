@@ -1,0 +1,28 @@
+/* VOICE: a raid-night training dummy — focused, game-literate, no fluff
+   IDEA: the in-game HUD + action bar, plus a "spell map" that behaves like a printed field chart
+   PICTURE: the live decision map / HUD is the picture; each cell is the spell you'd cast
+   COLOUR and TYPE: arcane violet + fire orange on deep night; Cinzel titles, Plex Sans body
+   LAYOUT: sticky tab row; Practice opens mid-drill; map, window timeline and build follow */
+:root{color-scheme:light dark;--bg:light-dark(#efeaf6,#100c18);--panel:light-dark(#fff,#1a1427);--panel2:light-dark(#f6f2fc,#221a33);--ink:light-dark(#1b1428,#ece6f7);--mut:light-dark(#5d5470,#a79cbd);--line:light-dark(#dcd3ea,#33284a);--arc:light-dark(#6d3df0,#a78bfa);--fire:light-dark(#c2410c,#fb923c);--ok:light-dark(#0f7a4a,#34d399);--bad:light-dark(#b42318,#f87171)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(24px,3vw,34px)}h2{font-size:clamp(21px,2.2vw,28px);margin-bottom:8px}h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:70ch}
+.band{padding:clamp(14px,2.2vw,28px) max(3vw,14px);max-width:1280px;margin:0 auto}
+header.top{background:linear-gradient(180deg,light-dark(#e3d9f7,#1d1430),transparent);border-bottom:1px solid var(--line)}
+.top .band{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:10px}
+.sub{color:var(--mut);font-size:14px;margin:3px 0 0}
+.buildtag{font-family:Cinzel,serif;font-size:17px}.buildtag b{color:var(--arc)}.buildtag i{font-style:normal;color:var(--fire)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:2px;max-width:1280px;margin:0 auto;padding:4px max(3vw,14px)}
+nav a{flex:none;padding:9px 11px;border-radius:8px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14.5px;min-height:40px;display:inline-flex;align-items:center}
+nav a[aria-current]{background:var(--panel);color:var(--ink);box-shadow:inset 0 -3px 0 var(--arc)}
+.scroll{overflow-x:auto}
+section[data-view]{display:none}section[data-view].on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.lbl{font-size:13px;color:var(--mut)}

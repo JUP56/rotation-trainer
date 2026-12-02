@@ -1,0 +1,92 @@
+/* ---------- game picker ---------- */
+.pickrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){.pickrow{flex-direction:column;width:100%}.pickrow .specpick{width:100%}.pickrow .specpick span{min-width:84px}}
+:root[data-game=retail] header.top{background:linear-gradient(180deg,light-dark(#e3e6f6,#121428),transparent)}
+:root[data-spec^=el]{--arc:light-dark(#1d4ed8,#60a5fa);--fire:light-dark(#c2410c,#fb923c)}
+/* ---------- retail HUD ---------- */
+.resrow{display:flex;justify-content:center;align-items:center;gap:12px;margin:3px 0 1px}
+.resrow .cprow{margin:0}
+.cprow i.arc.on{background:radial-gradient(circle at 38% 32%,#fff 0 12%,#e9b8ff 38%,#7c3aed 85%);box-shadow:0 0 0 1.5px #000,0 0 7px #c084fccc}
+.cprow.full i.arc.on{animation:arcFull 1.4s ease-in-out infinite;background:radial-gradient(circle at 38% 32%,#fff 0 14%,#f0abfc 40%,#9333ea 85%)}
+@keyframes arcFull{0%,100%{box-shadow:0 0 0 1.5px #000,0 0 6px #c084fc88}50%{box-shadow:0 0 0 1.5px #000,0 0 13px #e879f9ee}}
+.salvo{display:flex;align-items:center;gap:6px;font:700 11px/1 "IBM Plex Sans",sans-serif;color:#e9d5ff}
+.salvo .lbl2{opacity:.85}.salvo b{min-width:20px;font-size:14px;color:#fff;text-align:right}
+.salvo .sv{position:relative;display:block;width:96px;height:9px;border-radius:5px;background:#1b1324;box-shadow:0 0 0 1px #000,inset 0 1px 2px #000a;overflow:hidden}
+.salvo .sv i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#60a5fa,#c084fc,#f472b6);transition:width .3s}
+.salvo .sv em{position:absolute;top:-1px;bottom:-1px;width:2px;background:#fde68a;opacity:.9}
+.salvo.cap b{color:#fda4af}.salvo.cap .sv{box-shadow:0 0 0 1px #000,0 0 8px #f472b6}
+.rbar.ms>i{background:linear-gradient(#a78bfa,#4338ca)}.rbar.ms{position:relative}
+.rbar.ms .mk{display:block;position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(31.43% - 1px),#fde68acc calc(31.43% - 1px) calc(31.43% + 1px),transparent calc(31.43% + 1px) calc(45.71% - 1px),#fde68acc calc(45.71% - 1px) calc(45.71% + 1px),transparent calc(45.71% + 1px));pointer-events:none}
+.rbar .mk{display:none}.rbar.ms .mk{display:block}
+.rbar.ms.capnear{box-shadow:0 0 0 1px #000,0 0 10px #a78bfa}
+/* ---------- talent build cards ---------- */
+.rbuild{display:grid;gap:14px}
+.tnodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}
+.tn{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2);display:flex;flex-direction:column;gap:4px}
+.tn.on{border-color:color-mix(in srgb,var(--arc) 55%,var(--line))}
+.tn b{font-size:14.5px}.tn span{font-size:13.5px;color:var(--mut)}
+.tn.ch s{font-size:12.5px;color:var(--mut);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mut) 60%,transparent)}
+/* ---------- retail spell effects ---------- */
+.nova{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;border:3px solid #e9b8ff;box-shadow:0 0 14px #c084fc;animation:novaOut .85s ease-out forwards;z-index:2}
+.nova.storm{border-color:#a5b4fc;box-shadow:0 0 14px #6366f1}.nova.spirit{border-color:#99f6e4;box-shadow:0 0 14px #14b8a6}.nova.lavanova{border-color:#fdba74;box-shadow:0 0 16px #ea580c}
+@keyframes novaOut{0%{transform:scale(.4);opacity:1}100%{transform:scale(7);opacity:0}}
+.b-arc.sm{width:34px;height:34px;margin:-17px 0 0 -17px}
+.proj.bar{width:10px;height:10px;margin:-5px 0 0 -5px;background:radial-gradient(circle,#fff 0 30%,#93c5fd 60%,transparent 75%);box-shadow:0 0 9px 2px #3b82f6}
+.proj.orb{width:22px;height:22px;margin:-11px 0 0 -11px;background:radial-gradient(circle,#fff 0 18%,#67e8f9 45%,#0891b2 68%,transparent 74%);box-shadow:0 0 14px 4px #22d3ee88}
+.proj.prism{width:18px;height:18px;margin:-9px 0 0 -9px;background:conic-gradient(#f472b6,#fde68a,#67e8f9,#a78bfa,#f472b6);border-radius:30%;box-shadow:0 0 14px 4px #f9a8d4aa}
+.b-prism{background:conic-gradient(from 0deg,#f472b6aa,#fde68aaa,#67e8f9aa,#a78bfaaa,#f472b6aa);-webkit-mask:radial-gradient(circle,#000 0 40%,transparent 70%);mask:radial-gradient(circle,#000 0 40%,transparent 70%);animation:fxSpin .7s ease-out forwards}
+.b-prism.sm{width:40px;height:40px;margin:-20px 0 0 -20px}
+.b-zap{background:transparent}
+.b-zap::before{content:"";position:absolute;left:50%;top:-40px;width:22px;height:110px;margin-left:-11px;background:linear-gradient(#fff,#93c5fd 40%,#3b82f6);clip-path:polygon(60% 0,20% 45%,48% 45%,25% 100%,85% 38%,55% 38%,80% 0);filter:drop-shadow(0 0 6px #60a5fa);animation:zap .35s ease-out forwards}
+@keyframes zap{0%{opacity:0;transform:scaleY(.3);transform-origin:top}30%{opacity:1;transform:scaleY(1)}100%{opacity:0}}
+.proj.lava{width:16px;height:16px;margin:-8px 0 0 -8px;background:radial-gradient(circle,#fff7ed 0 15%,#fb923c 45%,#c2410c 70%,transparent 76%);box-shadow:0 0 12px 4px #ea580c99}
+.b-lava{background:radial-gradient(circle,#fff 0 8%,#fdba74 25%,#ea580c 45%,#7c2d1288 60%,transparent 72%);animation:fxPop .55s ease-out forwards}
+.proj.eblast{width:20px;height:20px;margin:-10px 0 0 -10px;background:conic-gradient(#fb923c,#38bdf8,#a3e635,#fb923c);border-radius:50%;box-shadow:0 0 14px 4px #a78bfa99}
+.b-eblast{background:conic-gradient(#fb923caa,#38bdf8aa,#a3e635aa,#fb923caa);-webkit-mask:radial-gradient(circle,#000 0 35%,transparent 70%);mask:radial-gradient(circle,#000 0 35%,transparent 70%);animation:fxSpin .7s ease-out forwards}
+.proj.rock{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:30%;background:#a8a29e;box-shadow:0 0 6px #57534e}
+.b-rock{background:radial-gradient(circle,#e7e5e4 0 15%,#a8a29e 35%,#57534e99 55%,transparent 70%);animation:fxPop .45s ease-out forwards}
+.b-flame{background:radial-gradient(ellipse at 50% 70%,#fff7ed 0 10%,#fb923c 30%,#dc262699 50%,transparent 70%);animation:fxPop .7s ease-out forwards}
+.b-quake{top:auto;bottom:-8px;height:16px;width:90px;margin:0 0 0 -45px;border-radius:50%;background:radial-gradient(ellipse,#fde68a 0 20%,#a16207aa 50%,transparent 72%);animation:fxNova .9s ease-out forwards}
+
+.tcode{display:flex;gap:8px;align-items:center;margin:8px 0}.tcode code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:11px;padding:6px 8px;border-radius:6px;background:rgba(127,127,127,.15);user-select:all}.tcode button{flex:none}
+/* retail HUD: spells and buffs in one column, utility on the right */
+:root[data-game=retail] .prdgrid{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+:root[data-game=retail] .prdgrid>div:first-child{display:none}
+:root[data-game=retail] .prd{justify-self:stretch}
+:root[data-game=retail] .buffbar{flex-wrap:wrap;gap:6px 2px;width:100%;min-height:0}
+:root[data-game=retail] .buff{width:62px}
+:root[data-game=retail] .buff .nm{font-size:10px}
+:root[data-game=retail] .actbar.cdmain{grid-template-columns:repeat(var(--n,6),minmax(0,1fr))}
+:root[data-game=retail] .actbar.cdutil{align-self:start}
+:root[data-game=retail] .actbar.cdutil .slot .anm{max-width:84px;text-align:center}
+@media(max-width:600px){:root[data-game=retail] .prdgrid{grid-template-columns:minmax(0,1fr)}:root[data-game=retail] .actbar.cdmain{grid-template-columns:repeat(min(var(--n,6),5),minmax(0,1fr))}:root[data-game=retail] .buff{width:54px}}
+
+/* spell activation overlays */
+.sao{display:none}
+:root[data-game=retail] .prd{position:relative;padding-top:70px}
+:root[data-game=retail] .buffbar,:root[data-game=retail] .prd .rbar{position:relative;z-index:1}
+:root[data-game=retail] .sao{display:grid;position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,420px);height:156px;grid-template-columns:34px 40px minmax(0,1fr) 40px 34px;gap:0 2px;pointer-events:none;z-index:0}
+.sao-s{margin-top:40px;opacity:0;transition:opacity .2s}.sao-lo,.sao-ro{margin-top:30px}
+.sao-s svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #e879f9aa)}
+.sao-r{transform:scaleX(-1)}
+.sao-s.on{opacity:1;animation:saoPulse 1.6s ease-in-out infinite}
+.sao-c{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.sao-t{width:190px;height:50px;opacity:0;transition:opacity .2s}
+.sao-t.on{opacity:1;animation:saoPulse 1.6s ease-in-out infinite}
+.sao-t svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #e879f9aa)}
+.sao-lab{font:700 11px/1.2 "IBM Plex Sans",sans-serif;color:#f5f0ff;text-shadow:0 1px 2px #000;text-align:center;min-height:14px;white-space:nowrap}
+.sao-s.pop,.sao-t.pop{animation:saoPop .35s ease-out,saoPulse 1.6s ease-in-out .35s infinite}
+@keyframes saoPulse{50%{opacity:.62}}
+@keyframes saoPop{0%{opacity:0;transform:scale(1.35)}100%{opacity:1}}
+.sao-r.pop{animation:saoPopR .35s ease-out,saoPulse 1.6s ease-in-out .35s infinite}
+@keyframes saoPopR{0%{opacity:0;transform:scaleX(-1.35) scaleY(1.35)}100%{opacity:1;transform:scaleX(-1)}}
+@media(prefers-reduced-motion:reduce){.sao-s.on,.sao-t.on,.sao-s.pop,.sao-t.pop,.sao-r.pop{animation:none}}
+@media(max-width:600px){:root[data-game=retail] .sao{grid-template-columns:24px 28px minmax(0,1fr) 28px 24px}.sao-t{width:160px;height:42px}}
+
+/* retail Arcane Missiles: wave volleys at every target */
+.proj.misv{width:6px;height:18px;margin:-9px 0 0 -3px;border-radius:6px;background:linear-gradient(0deg,transparent,#f0abfc 40%,#fff);box-shadow:0 0 8px 2px #c026d3aa}
+.mvolley{position:absolute;width:120px;height:40px;margin:-20px 0 0 -60px;border-radius:50%;background:radial-gradient(ellipse,#f0abfc88,transparent 70%);animation:mvol 1s ease-out forwards;pointer-events:none}
+@keyframes mvol{0%,85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
+
+:root[data-game=retail] .np{cursor:pointer}:root[data-game=retail] .np.tgt{cursor:default}:root[data-game=retail] .np:not(.tgt):hover .hb{box-shadow:0 0 0 1px #000,0 0 0 2px #fff8}
+

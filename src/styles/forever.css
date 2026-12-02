@@ -1,0 +1,72 @@
+/* ---------- spec picker ---------- */
+.hdright{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.specpick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);font-weight:600}
+.specpick select{font:600 14px "IBM Plex Sans",sans-serif;min-height:38px;padding:6px 34px 6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--ink);appearance:none;cursor:pointer;box-shadow:0 1px 2px #0001}
+.specpick select:hover{border-color:var(--arc)}
+@media(max-width:700px){.hdright{align-items:flex-start;width:100%}.specpick{width:100%}.specpick select{flex:1}}
+body.swapping main,body.swapping nav{opacity:.35;transition:opacity .12s}
+/* ---------- rogue theme ---------- */
+:root[data-spec=rogue]{--bg:light-dark(#f1eef0,#0f0c10);--panel:light-dark(#fff,#19141a);--panel2:light-dark(#f7f2f4,#221b23);--line:light-dark(#e0d6db,#352a36);--arc:light-dark(#be123c,#fb7185);--fire:light-dark(#a16207,#facc15)}
+:root[data-spec=rogue] header.top{background:linear-gradient(180deg,light-dark(#f2dde3,#24121a),transparent)}
+.buildtag .ta{color:#16a34a}.buildtag .tc{color:light-dark(#a16207,#facc15)}
+:root[data-spec=rogue] .buildtag b{color:light-dark(#6d28d9,#a78bfa)}
+:root[data-spec=rogue] .hudtop{background:radial-gradient(ellipse at 50% 30%,#2a1f28 0%,#120d12 70%)}
+/* energy bar + combo points */
+.rbar.en{height:16px}.rbar.en>span{line-height:16px;font-size:11px}.rbar.en>i{background:linear-gradient(#ffe766,#d4a106)}
+.rbar.en>span{color:#fff}
+.cprow{display:flex;justify-content:center;gap:7px;margin:3px 0 1px}
+.cprow i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a2b33,#150e13);box-shadow:0 0 0 1.5px #000,inset 0 1px 2px #000c}
+.cprow i.on{background:radial-gradient(circle at 38% 32%,#fff4c2 0 12%,#ffcf3a 38%,#c2410c 85%);box-shadow:0 0 0 1.5px #000,0 0 6px #ffb84a99}
+.cprow.full i.on{background:radial-gradient(circle at 38% 32%,#fff 0 12%,#ff8a8a 38%,#b91c1c 85%);box-shadow:0 0 0 1.5px #000,0 0 9px #ff4d5ecc;animation:cpFull 1.4s ease-in-out infinite}
+.cprow i.gain{animation:cpGain .45s ease-out backwards}.cprow i.spent{animation:cpSpend .5s ease-out}
+@keyframes cpGain{0%{transform:scale(1.8);filter:brightness(2.2);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:none}}
+@keyframes cpSpend{0%{background:#ffcf3a;transform:scale(1.2);box-shadow:0 0 12px #ffcf3a}100%{transform:none}}
+@keyframes cpFull{0%,100%{box-shadow:0 0 0 1.5px #000,0 0 6px #ff4d5e88}50%{box-shadow:0 0 0 1.5px #000,0 0 12px #ff4d5eee}}
+/* target lives badge */
+.ttdb{position:absolute;top:0;right:2px;font:600 12px/1 "IBM Plex Sans",sans-serif;color:#e7e3ee;background:#2a2230;border:1px solid #000;border-radius:999px;padding:5px 10px;box-shadow:0 1px 3px #0008}
+.ttdb b{color:#fff}.ttdb.t2{background:#5a3d0c;color:#ffe9b0}.ttdb.t1{background:#5a1016;color:#ffd7d7}
+.ttdb:empty{display:none}
+/* debuffs on the target nameplate */
+.debs{display:flex;gap:2px;margin-top:2px}
+.db{position:relative;width:24px;height:24px;border-radius:3px;box-shadow:0 0 0 1px #000}
+.db .ic svg{display:block;width:24px;height:24px;border-radius:3px}
+.db b{position:absolute;left:0;right:0;bottom:-1px;text-align:center;font:800 11px/1 "IBM Plex Sans",sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
+.db.off .ic{filter:grayscale(1) brightness(.35)}.db.off{box-shadow:0 0 0 1px #0008;opacity:.7}
+.db.fresh{animation:debIn .45s ease-out}@keyframes debIn{0%{transform:scale(1.6);filter:brightness(2.4)}100%{transform:none}}
+.castb{position:relative;display:block;width:100%;height:10px;margin-top:2px;background:#1b1022;box-shadow:0 0 0 1px #000;border-radius:2px;overflow:hidden}
+.castb i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#c4b5fd,#7c3aed);animation:castFill 3s linear forwards}
+.castb b{position:relative;display:block;font:700 8px/10px "IBM Plex Sans",sans-serif;color:#fff;text-align:center;text-shadow:0 0 2px #000}
+@keyframes castFill{to{width:92%}}
+.np.casting .spr{filter:drop-shadow(0 0 5px #a78bfa) drop-shadow(0 2px 2px #0009)}
+/* action bar: costs, not enough energy, not usable */
+.slot .cost{position:absolute;left:3px;bottom:2px;z-index:1;font:800 11px/1 "IBM Plex Sans",sans-serif;font-style:normal;color:#fff3b0;text-shadow:0 0 3px #000,0 0 2px #000,0 0 2px #000}
+.slot.nores .aic svg{filter:saturate(.35) brightness(.55) sepia(.4) hue-rotate(185deg)}
+.slot.nores .cost{color:#93c5fd}
+.slot.nouse .aic svg{filter:grayscale(.85) brightness(.45)}
+/* rogue hit effects */
+.b-slash{background:transparent;--r:-35deg;--sc:#ff4d5e}
+.b-slash::before{content:"";position:absolute;left:2px;right:2px;top:50%;height:5px;margin-top:-2.5px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff 30%,var(--sc) 70%,transparent);box-shadow:0 0 8px var(--sc);transform:rotate(var(--r)) scaleX(0);animation:slashIn .38s ease-out forwards}
+@keyframes slashIn{0%{transform:rotate(var(--r)) scaleX(0);opacity:1}55%{transform:rotate(var(--r)) scaleX(1);opacity:1}100%{transform:rotate(var(--r)) scaleX(1.08);opacity:0}}
+.b-hemo{--sc:#e11d48;--r:-30deg}
+.b-rup{--sc:#b91c1c;--r:-50deg}.b-rup::before{height:7px}
+.b-ghost{--sc:#a78bfa;--r:-25deg}.b-ghost::before{filter:blur(1px);height:9px;background:linear-gradient(90deg,transparent,#f5f3ff 30%,#a78bfa 70%,transparent)}
+.b-amb1{--sc:#818cf8;--r:-40deg}.b-amb2{--sc:#818cf8;--r:40deg}.b-amb1::before,.b-amb2::before{height:6px}
+.b-ev1{--sc:#fb923c;--r:-38deg}.b-ev2{--sc:#facc15;--r:-38deg;transform:translateY(10px)}.b-ev1::before,.b-ev2::before{height:7px}
+.b-blood{background:transparent}.b-blood::before,.b-blood::after{content:"";position:absolute;width:7px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#dc2626;box-shadow:0 0 3px #7f1d1d;top:45%;left:42%;animation:bloodDrop .8s ease-in forwards}
+.b-blood::after{left:60%;width:5px;height:7px;animation-delay:.12s}.b-blood.b2::before{left:30%}
+@keyframes bloodDrop{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1;transform:translate(0,-6px) scale(1)}100%{transform:translate(4px,26px) scale(.8);opacity:0}}
+.b-stab{background:transparent}.b-stab::before{content:"";position:absolute;left:-6px;top:52%;width:44px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,#fde68a 40%,#fff);box-shadow:0 0 8px #facc15;animation:stab .3s ease-out forwards}
+@keyframes stab{0%{transform:translateX(-14px);opacity:0}50%{transform:translateX(10px);opacity:1}100%{transform:translateX(14px);opacity:0}}
+.b-garrote{background:transparent;border:3px dashed #fca5a5;box-shadow:0 0 10px #dc2626,inset 0 0 8px #dc2626;animation:garIn .6s ease-out forwards}
+@keyframes garIn{0%{transform:scale(1.5) rotate(0);opacity:0}40%{opacity:1}100%{transform:scale(.55) rotate(140deg);opacity:0}}
+.b-shadow{background:radial-gradient(circle,#1e1b4bcc 0 25%,#312e8188 45%,transparent 70%);animation:fxPop .6s ease-out forwards}
+.b-kick{background:radial-gradient(circle,#fff 0 10%,#fde047 25%,#0ea5e988 45%,transparent 68%);animation:fxPop .4s ease-out forwards}
+.b-mark{background:transparent;border:2px solid #f0abfc;box-shadow:0 0 12px #c026d3,inset 0 0 10px #a21caf;animation:fxSpin .9s ease-out forwards}
+.b-mark::after{content:"";position:absolute;inset:12px;border-radius:50%;border:2px dashed #f5d0fe;animation:fxSpin .9s ease-out reverse forwards}
+.b-boom{width:110px;height:110px;margin:-55px 0 0 -55px;background:radial-gradient(circle,#fff 0 8%,#f0abfc 22%,#a21caf 42%,#4a044e99 58%,transparent 72%);animation:fxPop 1s ease-out forwards}
+.b-boom::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #f0abfc;animation:fxRing .9s ease-out forwards}
+.proj.mark{width:16px;height:16px;margin:-8px 0 0 -8px;background:radial-gradient(circle,#fff 0 20%,#f0abfc 45%,#a21caf 70%,transparent 76%);box-shadow:0 0 12px 4px #a21caf99}
+.ft.dmft{color:#f5d0fe;text-shadow:0 0 6px #a21caf,0 1px 2px #000}
+
+:root[data-spec=rogue] .hist:empty::before{content:"Pick an ability for each state (click it or press its key). Each answer and the reason behind it will appear here."}
+@media(max-width:600px){:root:not([data-spec=mage]) .tgtf{justify-self:stretch}:root[data-game=retail] .auras{gap:4px}:root[data-game=retail] .buff{width:54px}:root[data-game=retail] .buff .nm{font-size:10px}.ttdb{font-size:11px;padding:5px 8px}}
