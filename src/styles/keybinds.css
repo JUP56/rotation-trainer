@@ -1,0 +1,17 @@
+/* Quick keybind mode: like the game's, the bars get a tint and the hovered button a gold frame. */
+body.kbmode .slot .aic{box-shadow:0 0 0 2px #000,0 0 0 3px #8a6d1f;cursor:pointer}
+body.kbmode .slot .aic::after{content:"";position:absolute;inset:0;background:rgba(224,168,0,.16);pointer-events:none;z-index:2}
+body.kbmode .slot.kbsel .aic{box-shadow:0 0 0 2px #000,0 0 0 4px #ffd34d,0 0 14px 3px rgba(255,211,77,.7)}
+body.kbmode .slot.kbsel .aic::after{background:rgba(255,211,77,.3)}
+body.kbmode .slot kbd{color:#ffe7a1;z-index:3}
+.slot kbd{max-width:calc(100% - 6px);overflow:hidden;white-space:nowrap}
+.kbpanel{margin:0 0 10px;scroll-margin-top:72px;box-sizing:border-box;padding:12px 14px;border-radius:10px;background:#15101e;color:#ece6f7;border:2px solid #b8912b;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1px #000;font-size:14px}
+.kbpanel .kbhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kbpanel .kbhd b{font:700 16px/1.2 Cinzel,serif;color:#ffd34d;letter-spacing:.02em}
+.kbpanel .kbx{all:unset;cursor:pointer;width:26px;height:26px;text-align:center;line-height:26px;border-radius:6px;color:#cfc7e0}
+.kbpanel .kbx:hover{background:#2a2238}.kbpanel .kbx:focus-visible{outline:2px solid #ffd34d}
+.kbpanel .kbtip{margin:6px 0;color:#b9b1cc;font-size:13px;line-height:1.4}
+.kbpanel .kbmsg{margin:6px 0 10px;min-height:1.4em;line-height:1.4}.kbpanel .kbmsg b{color:#fff}.kbpanel .kbmsg.bad{color:#ff9a9a}
+.kbpanel .kbrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.kbpanel .btn{background:#2a2238;color:#ece6f7;border-color:#4a3f5e}.kbpanel .btn:hover{background:#352b47}.kbpanel .btn.pri{background:#8a6d1f;border-color:#b8912b;color:#fff}.kbpanel .btn:disabled{opacity:.45;cursor:default}
+#kbBtn[aria-pressed=true]{border-color:#b8912b;box-shadow:0 0 0 2px rgba(224,168,0,.35)}

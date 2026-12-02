@@ -64,10 +64,27 @@ for (const spec of SPECS) {
     await page.clock.runFor(1600); R['p'+i+'a'] = await snap();
     await page.keyboard.press('Enter'); await page.clock.runFor(2500); R['p'+i+'b'] = await snap();
   }
-  // tutor mode
+  // tutor mode (from a fresh session if the fight ended, since the results screen hides the mode toggle)
+  if (await page.evaluate(() => !document.getElementById("results").hidden)) { await page.click("#again"); await page.clock.runFor(800); }
   const tb = await page.$('#modeTg button:not([aria-pressed=true])');
   if (tb) { await tb.evaluate(b => b.click()); await page.clock.runFor(800); R.tutor0 = await snap();
-    for (let i = 0; i < 6; i++) { await page.keyboard.press('Enter'); await page.clock.runFor(800); R['tutor'+(i+1)] = await snap(); } }
+    for (let i = 0; i < 6; i++) { await page.keyboard.press('Enter'); await page.clock.runFor(800); R['tutor'+(i+1)] = await snap(); }
+    // a guess before stepping through, on a fresh state
+    if (await page.$('#tNext')) { await page.keyboard.press('Enter'); await page.clock.runFor(800); }
+    await page.keyboard.press(keys[1].length === 1 ? keys[1].toLowerCase() : keys[1]); await page.clock.runFor(1600); R.tutorGuess = await snap(); }
+  // quick keybind mode: rebind by hovering and pressing, a clash, a mouse button, undo, then use the new key
+  if (await page.$('#kbBtn')) {
+    const slot = async i => { const all = await page.$$('.slot'); await all[i].hover(); };
+    await page.click('#kbBtn'); await page.clock.runFor(200); R.kb0 = await snap();
+    await slot(1); await page.keyboard.press('Shift+1'); await page.clock.runFor(200); R.kb1 = await snap();
+    await slot(2); await page.keyboard.press(keys[0].length === 1 ? keys[0].toLowerCase() : keys[0]); await page.clock.runFor(200); R.kb2 = await snap();
+    await slot(3); await page.mouse.down({ button: 'middle' }); await page.mouse.up({ button: 'middle' }); await page.clock.runFor(200); R.kb3 = await snap();
+    await slot(4); await page.keyboard.press('h'); await page.clock.runFor(200); R.kb4 = await snap();
+    await page.click('[data-kb=undo]'); await page.clock.runFor(200); R.kb5 = await snap();
+    await page.keyboard.press('Escape'); await page.clock.runFor(200); R.kb6 = await snap();
+    await page.keyboard.press('Enter'); await page.clock.runFor(800);
+    await page.keyboard.press('Shift+1'); await page.clock.runFor(1600); R.kb7 = await snap();
+  }
   R.ls = (await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])))).replace(/\\"ms\\":\d+/g,'ms');
   await ctx.close();
 }
