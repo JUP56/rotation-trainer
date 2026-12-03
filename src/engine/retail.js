@@ -178,7 +178,7 @@ const INTR=/^(Counterspell|Wind Shear|Disrupt)/;
 function combatText(a,ok){
  const np=document.querySelector('.np.tgt .sprw');if(!np||RM.matches)return;
  const box=$('hudTop').getBoundingClientRect(),r=np.getBoundingClientRect(),intr=INTR.test(SP[a].n);
- if(!intr&&!ok)return;
+ if(!ok)return;
  const crit=!intr&&Math.random()<.25,el=document.createElement('div');
  el.className='ct '+(intr?'intr':crit?'crit':'dmg');
  el.textContent=intr?'Interrupted':(((CAST[a]||1)+1)*(18+Math.random()*10)*(crit?2:1)).toFixed(1)+'K'+(crit?'!':'');
