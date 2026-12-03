@@ -2,6 +2,8 @@ import { iconWith, auraWith } from '../core/icons.js';
 import { gameIcon } from '../core/gameIcons';
 import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util.js';
 import { floatText, burst, bolt, nova } from '../render/domFx.js';
+import { mountTooltips } from '../render/tooltip';
+import { targetFrameHTML } from '../render/unitFrames';
 import { createKeybinds, actionForKey, keyOfEvent, keyShort, keyLabel } from '../input/keybinds';
 import { mountKeybindMode, listenPointerBinds } from '../input/keybindMode';
 import { bus } from '../core/events';
@@ -16,7 +18,7 @@ import { loadGcd, nextGcd, gcdLabel } from './gcdTimer';
  */
 export function retailTrainer(V, defineSpec) {
 const E = { baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura, get slot() { return slot; }, get SIT() { return SIT; }, get cur() { return cur; }, get lastHud() { return lastHud; }, get nudge() { return nudge; } };
-const { ICONS, RULE, NUDGE, VARS, decide, SP, NS, DEF_ST, MX, MY, onTargetDeath, onNewPack, simStep, newFight, view, CAT, AGL, GLY, BAR1, BAR2, DEB, morph, onCd, CDMAX, chargeOf, blockOf, glowOf, NOGCD, ERR, spellFx, cdTimes, renderRes, tutorSteps, mapAct, descState, hintsFor, BOOL, genState, CLS, TUT, LAD, ROT, WINS, RESN, resPath, TAL, SPELLS, ST, BP, STNOTE, THEORY, CHART, CONS, SRC , BAR_COLS } = defineSpec(V, E);
+const { ICONS, CAST, RULE, NUDGE, VARS, decide, SP, NS, DEF_ST, MX, MY, onTargetDeath, onNewPack, simStep, newFight, view, CAT, AGL, GLY, BAR1, BAR2, DEB, morph, onCd, CDMAX, chargeOf, blockOf, glowOf, NOGCD, ERR, spellFx, cdTimes, renderRes, tutorSteps, mapAct, descState, hintsFor, BOOL, genState, CLS, TUT, LAD, ROT, WINS, RESN, resPath, TAL, SPELLS, ST, BP, STNOTE, THEORY, CHART, CONS, SRC , BAR_COLS } = defineSpec(V, E);
 
 // Spell keys: the spec's defaults plus any the player has rebound (input/keybinds.ts).
 // The bars show the game's short form ("s1" for Shift+1); lists and labels use keyLabel.
@@ -113,7 +115,7 @@ function pickTarget(id){if(!FIGHT||FIGHT.over)return false;const ms=FIGHT.x.mobs
 const catOf=r=>Object.keys(CAT).find(k=>CAT[k].r.includes(r));
 const shade=(h,p)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=p<0?0:255,t=Math.abs(p);r=Math.round(r+(f-r)*t);g=Math.round(g+(f-g)*t);b=Math.round(b+(f-b)*t);return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)};
 function spIcon(k){const c=SP[k].c;return`<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="ag-${k}" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.55)}"/></radialGradient></defs><rect width="40" height="40" fill="url(#ag-${k})"/>${AGL[k]}</svg>${gameIcon(ICONS,SP[k].n)}`}
-const slot=([k,s])=>`<button class="act slot" id="slot-${k}" data-a="${k}" title="${s.n} (${s.k})" aria-label="${s.n}, key ${s.k}"><span class="aic">${spIcon(k)}<span class="cdo"></span><span class="cdt"></span><span class="pg"></span><span class="bl"></span><kbd>${s.k}</kbd><em class="cost"></em></span><span class="anm">${s.n}</span></button>`;
+const slot=([k,s])=>`<button class="act slot" id="slot-${k}" data-a="${k}" aria-label="${s.n}, key ${s.k}"><span class="aic">${spIcon(k)}<span class="cdo"></span><span class="cdt"></span><span class="pg"></span><span class="bl"></span><span class="gsp"></span><kbd>${s.k}</kbd><em class="cost"></em></span><span class="anm">${s.n}</span></button>`;
 /* our version of the game's spell activation overlays: arcs flanking the player bars, a dome on top */
 const SAO_IN=(id,c1,c2,n)=>`<svg viewBox="0 0 40 110" aria-hidden="true"><defs><linearGradient id="si-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}" stop-opacity=".2"/><stop offset=".5" stop-color="${c1}"/><stop offset="1" stop-color="${c2}" stop-opacity=".2"/></linearGradient></defs>
  <path d="M36 2C10 22 3 40 3 55s7 33 33 53C22 86 19 70 19 55s3-31 17-53z" fill="url(#si-${id})"/>
@@ -145,6 +147,9 @@ function renderSAO(L){
 function icon(g,c1,c2){return iconWith(GLY,g,c1,c2)}
 function aura(on,g,c1,c2,name,tm,n){return auraWith(icon,on,g,c1,c2,name,tm,n,gameIcon(ICONS,name))}
 function drawBars(){$('actbar').innerHTML=BAR1.map(k=>slot([k,SP[k]])).join('');$('actbar2').innerHTML=BAR2.map(k=>slot([k,SP[k]])).join('');document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-label',`${SP[b.dataset.a].n}, ${KB.keyOf(b.dataset.a)?'key '+keyLabel(KB.keyOf(b.dataset.a)):'no key bound'}`))}
+$('plN').textContent=CLS.cls;$('plI').textContent=CLS.cls[0];$('plF').style.setProperty('--cls',CLS.col);
+const tipOf=el=>{const k=el.dataset.a,s=SP[k];if(!s)return null;const w=SPELLS.find(([n])=>n.includes(s.n)||s.n.includes(n));return{name:s.n,key:s.k,cast:CAST[k],cd:CDMAX[k],desc:w&&w[2]}};
+mountTooltips(document.body,'.slot',tipOf);
 drawBars();if(BAR_COLS)$('actbar').style.setProperty('--n',BAR_COLS);
 let GLOW=store.get(NS+'glow',true)!==false,gcdRaf=0,lastHud=null;
 const fmtCd=t=>t>=60?Math.ceil(t/60)+'m':String(Math.ceil(t));
@@ -164,7 +169,7 @@ function paintBars(s){
 function gcdSweep(){
  cancelAnimationFrame(gcdRaf);if(RM.matches)return;const st=performance.now(),D=1100;
  const els=[...document.querySelectorAll('.slot:not(.oncd)')].filter(b=>!NOGCD.includes(b.dataset.a));
- const f=now=>{const p=Math.min(1,(now-st)/D);els.forEach(b=>{b.querySelector('.cdo').style.background=p<1?`conic-gradient(transparent 0 ${p*360}deg,rgba(0,0,0,.6) ${p*360}deg 360deg)`:''});
+ const f=now=>{const p=Math.min(1,(now-st)/D);els.forEach(b=>{b.querySelector('.cdo').style.background=p<1?`conic-gradient(transparent 0 ${p*360}deg,rgba(0,0,0,.6) ${p*360}deg 360deg)`:'';const g=b.querySelector('.gsp').style;g.opacity=p<1?1:0;g.transform=`rotate(${p*360}deg)`});
   if(p<1)gcdRaf=requestAnimationFrame(f);else els.forEach(b=>{b.classList.remove('bling');void b.offsetWidth;b.classList.add('bling')})};
  gcdRaf=requestAnimationFrame(f);
 }
@@ -185,6 +190,7 @@ function renderPlates(s){
  const tid=mobs[0]&&mobs[0].id,plate=(m,i,cls)=>{const T=m.id===tid&&!cls;return`<div data-id="${m.id}" title="${T?'Your target':'Click to target'}" class="np${m.boss?' boss':''}${m.n==='Add'?' add':''}${T?' tgt':''}${cls||''}${T&&s.cast?' casting':''}" style="--dy:${DY[i%8]}px"><span class="nm">${m.n}</span><span class="hb"><i style="width:${m.hp}%"></i></span>${T?debHTML(s)+(s.cast?'<span class="castb"><i></i><b>Casting…</b></span>':''):''}<span class="sprw">${SPRITE}</span></div>`};
  const disp=[...mobs].sort((a,b)=>(typeof a.id==='number'&&typeof b.id==='number')?a.id-b.id:0);
  $('pips').innerHTML=disp.map((m,i)=>plate(m,i,prev.length&&!prevIds.has(m.id)?' enter':'')).join('')+gone.map((m,i)=>plate(m,mobs.length+i,' dying')).join('');
+ const t0=mobs[0];$('tgtFrame').innerHTML=t0?targetFrameHTML(SPRITE,{name:t0.n,level:t0.boss?'??':'90',hp:t0.hp,boss:!!t0.boss}):'';
  const L=$('tgtL');L.textContent=`${s.targets} ${s.targets===1?'enemy':'enemies'}`;
  L.classList.remove('chg');if(lastHud&&lastHud.fid===s.fid&&lastHud.targets!==s.targets){void L.offsetWidth;L.classList.add('chg')}
  const tb=$('ttdB');tb.innerHTML=s.targets?`Target lives <b>~${s.ttd} s</b>`:'';tb.className='ttdb'+(s.ttd<6?' t1':s.ttd<12?' t2':'');
