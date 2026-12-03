@@ -28,14 +28,14 @@ const RULE={
  moveBar:'You have to move and your next press would be Blast, Prismatic Bolt or Surge, which all need you standing still. Barrage is instant and worth it with 12+ Salvo or 4 charges, so cast it on the move.',
  moveOrb:'You have to move and your next press would need you standing still: Arcane Orb is instant and rebuilds charges.',
  move:'You have to move and nothing instant is worth pressing: Shimmer or just move. (Missiles still works on the move thanks to Slipstream, but you have no Clearcasting.)',
- surge:'Arcane Surge is ready: use it, standing still. The opener is Surge → the Barrage → Touch macro → Arcane Missiles (top logs land Touch about 2 s after Surge). Pressing Surge on cooldown keeps it lined up with every second Touch of the Magi (90 s vs 45 s).',
+ surge:'Arcane Surge is ready: use it, standing still. The opener is Surge → the Barrage → Touch macro → Arcane Missiles (top logs land Touch about 2 s after Surge). Pressing Surge on cooldown keeps it lined up with every second Touch of the Magi (90 s vs 45 s). Tip: put your on-use trinkets in the same macro as Surge. They are instant and off the global cooldown, so one press fires both trinkets and the spell, which is how SimC times them.',
  touch:'Use your Barrage → Touch macro: Arcane Barrage goes out and Touch of the Magi lands while it\'s in the air, so the Barrage is stored too. Touch then gives 4 charges and Clearcasting. Cast it as soon as Arcane Surge goes up (the opener), or between Surges at the 45 s mark. If Surge is less than 12 s away, hold Touch for it so the two stay synced.',
  am:'You have Clearcasting and fewer than 12 Arcane Salvo stacks: Arcane Missiles (Slipstream lets you channel it on the move). It hits up to 5 targets (7 with Overpowered Missiles), adds roughly 10–13 Salvo and builds Cumulative Power.',
  soul:'Arcane Soul is active: cast Arcane Barrage, every time, whatever your Salvo or Clearcasting. For these 4 s Barrage keeps your Salvo, adds 5 stacks and gives Clearcasting and 4 charges.',
- pb:'Nothing above applies, so it\'s Arcane Blast, and with a Prismatic Bolt proc up your Blast button is Prismatic Bolt: cast it.',
- ccBar:'You have Clearcasting but already 12+ Salvo stacks: Barrage now to cash in the Salvo (and roll for Prismatic Bolt) before Missiles would push you toward the 25 cap.',
- cap:'Arcane Salvo is at 25, the cap: Barrage now, or every stack you build next is wasted. (Exception: in the last 6 s of Arcane Surge you hold at 25 for Arcane Soul instead.)',
- aoeBar:'5+ targets, 12+ Salvo and Arcane Orb ready: Barrage now and rebuild charges with Orb.',
+ pb:'A Prismatic Bolt proc is up (your Blast button is Prismatic Bolt) and no Barrage rule applies: cast it, ahead of Orb and Blast, as SimC does.',
+ ccBar:'You have 4 charges, Clearcasting and 12+ Salvo stacks: Barrage now to cash in the Salvo (and roll for Prismatic Bolt) before Missiles would push you toward the 25 cap.',
+ cap:'Arcane Salvo is at 25, the cap, and you have 4 charges: Barrage now, or every stack you build next is wasted. (Exception: in the last 6 s of Arcane Surge you hold at 25 for Arcane Soul instead.)',
+ aoeBar:'5+ targets, 4 charges, 12+ Salvo and Arcane Orb ready: Barrage now and rebuild charges with Orb.',
  orb:'Fewer than 3 Arcane Charges and Arcane Orb is ready: Orb rebuilds charges instantly and builds Salvo. Not when Touch of the Magi is ready, though: the Touch macro gives 4 charges by itself, so an Orb right before it is wasted.',
  oom:'You\'re out of mana, so you can\'t Blast: Arcane Barrage costs nothing. (The build takes neither Evocation nor Mana Adept, so Arcane Surge is your refill.)',
  pb8:'Prismatic Bolt is up and Cumulative Power is at 8 stacks: cast it now (Arcane Blast has turned into Prismatic Bolt). It hits the target and anything nearby, gives 4 charges and Clearcasting.',
@@ -58,13 +58,13 @@ function decide(o){
  if(pool&&s.salvo>=25) return['AB','poolHold'];
  if(pool&&s.cc>0&&s.salvo<=14) return['AM','poolAM'];
  if(pool&&s.salvo>=12) return['AB','poolAB'];
- if(s.cc>0&&s.salvo>=12) return['BAR','ccBar'];
- if(s.salvo>=25) return['BAR','cap'];
- if(s.targets>=5&&s.orb&&s.salvo>=12) return['BAR','aoeBar'];
+ if(s.ch>=4&&s.cc>0&&s.salvo>=12) return['BAR','ccBar'];
+ if(s.ch>=4&&s.salvo>=25) return['BAR','cap'];
+ if(s.ch>=4&&s.targets>=5&&s.orb&&s.salvo>=12) return['BAR','aoeBar'];
+ if(s.pb&&!mv) return['PB','pb'];
  if(s.orb&&s.ch<3&&!(s.ts&&s.ttd>=10)) return['ORB','orb'];
  if(mv){ if(s.salvo>=12||s.ch>=4) return['BAR','moveBar']; if(s.orb&&s.ch<4) return['ORB','moveOrb']; return['MOVE','move']; }
  if(s.mana<8) return['BAR','oom'];
- if(s.pb) return['PB','pb'];
  return['AB',s.salvo>=12?'abHold':'ab'];
 }
 const NUDGE={
@@ -74,7 +74,7 @@ const NUDGE={
  surge:'Check your cooldowns: your biggest one is ready.',
  touch:'Your Barrage → Touch macro is ready. Check how long Arcane Surge has left, or how far away it is.',
  am:'The Clearcasting overlay is lit and your Salvo is still under 12.',soul:'Look at the outer overlay arcs: a Sunfury proc tells you exactly what to press.',
- pb:'Nothing above applies, so it\'s your filler. What has your filler turned into?',pb8:'Look at your buff bar: your Apex proc is up. Check Cumulative Power.',ccBar:'You have Clearcasting, but your Salvo is already 12 or more.',cap:'Look at your Salvo counter.',
+ pb:'Nothing above applies, so it\'s your filler. What has your filler turned into?',pb8:'Look at your buff bar: your Apex proc is up. Check Cumulative Power.',ccBar:'You have Clearcasting and 12+ Salvo. Check your charges too.',cap:'Look at your Salvo counter.',
  aoeBar:'Lots of targets, plenty of Salvo, and an instant charge builder is ready.',orb:'Look at your Arcane Charges and your cooldowns.',
  poolAM:'Arcane Surge is nearly over and you have Clearcasting. What helps you reach 25 Salvo before Arcane Soul?',poolAB:'Arcane Surge is nearly over and your Salvo is 12 or more. Is it time to cash it in?',poolHold:'Arcane Surge is nearly over and your Salvo is already at the cap.',
  oom:'You\'re out of mana. Which spell costs nothing?',ab:'Nothing special applies. What\'s your filler?',abHold:'Is there a reason to cash in that Salvo yet: Clearcasting, 25 stacks, or 5+ targets with Orb ready?'
@@ -245,9 +245,10 @@ function tutorSteps(o){
   if(pool&&chk(s.salvo>=25,'AB',['salvo'],'Salvo is at 25: hold it into Soul (Blast, don\'t Barrage)',[`Salvo is ${s.salvo}`],'Already at 25?'))return L;
   if(pool&&chk(s.cc>0&&s.salvo<=14,'AM',['sao','salvo'],'Clearcasting at 12 to 14 Salvo: Missiles adds ~11, landing near 25',[!s.cc&&'no Clearcasting',s.cc>0&&`${s.salvo} Salvo would overflow the cap`],'Pool with Missiles?'))return L;
   if(pool&&chk(s.salvo>=12,'AB',['salvo'],`${s.salvo} Salvo: keep Blasting, Barrage in Soul`,[`only ${s.salvo} Salvo, the normal rules apply`],'Pool with Blast?'))return L}
- if(chk(s.cc>0&&s.salvo>=12,'BAR',['sao','salvo'],'Clearcasting with 12+ Salvo: cash the Salvo in first',[!s.cc&&'no Clearcasting'],'Barrage before Missiles?'))return L;
- if(chk(s.salvo>=25,'BAR',['salvo'],'Salvo is capped at 25',[`Salvo is ${s.salvo}`],'Salvo capped?'))return L;
- if(chk(s.targets>=5&&s.orb&&s.salvo>=12,'BAR',['tgtL','salvo','slot-ORB'],'5+ targets, 12+ Salvo and Orb ready to rebuild',[s.targets<5&&`${s.targets} target${s.targets>1?'s':''}, not 5+`,s.targets>=5&&!s.orb&&'Orb isn\'t ready',s.targets>=5&&s.orb&&s.salvo<12&&`Salvo is only ${s.salvo}`],'AoE Barrage?'))return L;
+ if(chk(s.ch>=4&&s.cc>0&&s.salvo>=12,'BAR',['sao','salvo','cpRow'],'4 charges, Clearcasting and 12+ Salvo: cash the Salvo in first',[s.ch<4&&`only ${s.ch} charges`,!s.cc&&'no Clearcasting',s.cc>0&&s.salvo<12&&`Salvo is ${s.salvo}`],'Barrage before Missiles?'))return L;
+ if(chk(s.ch>=4&&s.salvo>=25,'BAR',['salvo','cpRow'],'Salvo is capped at 25 and you have 4 charges',[s.salvo<25&&`Salvo is ${s.salvo}`,s.salvo>=25&&s.ch<4&&`only ${s.ch} charges: build them first`],'Salvo capped?'))return L;
+ if(chk(s.ch>=4&&s.targets>=5&&s.orb&&s.salvo>=12,'BAR',['tgtL','salvo','slot-ORB'],'5+ targets, 4 charges, 12+ Salvo and Orb ready to rebuild',[s.ch<4&&`only ${s.ch} charges`,s.targets<5&&`${s.targets} target${s.targets>1?'s':''}, not 5+`,s.targets>=5&&!s.orb&&'Orb isn\'t ready',s.targets>=5&&s.orb&&s.salvo<12&&`Salvo is only ${s.salvo}`],'AoE Barrage?'))return L;
+ if(chk(s.pb&&!mv,'PB',['slot-PB','auras'],'Arcane Blast has turned into Prismatic Bolt: cast it (SimC puts it ahead of Orb)',[!s.pb&&'no Prismatic Bolt proc',s.pb&&mv&&'it has a cast time and you\'re moving'],'Prismatic Bolt?'))return L;
  if(chk(s.orb&&s.ch<3&&!(s.ts&&s.ttd>=10),'ORB',['slot-ORB','cpRow'],'under 3 charges and Orb is ready',[!s.orb&&'Arcane Orb is on cooldown',s.orb&&s.ch<3&&s.ts&&s.ttd>=10&&'Touch of the Magi is ready and gives 4 charges by itself, so Orb would be wasted',s.orb&&s.ch>=3&&`you have ${s.ch} charges`],'Arcane Orb?'))return L;
  if(mv){
   if(chk(s.salvo>=12||s.ch>=4,'BAR',['salvo','cpRow'],'Blast needs you still, and Barrage is instant and worth it',[`Salvo ${s.salvo} and ${s.ch} charges`],'Barrage on the move?'))return L;
@@ -256,8 +257,7 @@ function tutorSteps(o){
  }
  add(['mpBar'],'Do you have mana?',s.mana<8?`No: ${s.mana}%.`:`Yes: ${s.mana}%.`,s.mana<8?'n':'y');
  if(s.mana<8){chk(true,'BAR',['mpBar'],'you can\'t Blast, and Barrage costs nothing',[],'Arcane Barrage?');return L}
- if(s.pb){chk(true,'PB',['slot-PB','auras'],'Arcane Blast has turned into Prismatic Bolt, so your filler is the Bolt',[],'Otherwise?');return L}
- chk(true,'AB',['cpRow','salvo'],s.salvo>=12?`your filler. ${s.salvo} Salvo doesn\'t make you Barrage on its own: that needs Clearcasting (check 4), 25 Salvo (check 5) or 5+ targets with Orb ready (check 6), so keep building`:'your filler, building a charge and Salvo',[],'Otherwise?');return L;
+ chk(true,'AB',['cpRow','salvo'],s.salvo>=12?`your filler. ${s.salvo} Salvo doesn\'t make you Barrage on its own: that needs 4 charges plus Clearcasting, 25 Salvo or 5+ targets with Orb ready, so keep building`:'your filler, building a charge and Salvo',[],'Otherwise?');return L;
 }
 /* ---------- Arcane (retail) tab content ---------- */
 const CLS={
