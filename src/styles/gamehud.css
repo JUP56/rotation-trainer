@@ -90,3 +90,26 @@
   filter:drop-shadow(0 1px 1px #000);pointer-events:none;z-index:5;animation:arrowBob 1s ease-in-out infinite}
 @keyframes arrowBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){.focus::after{animation:none}}
+
+/* ---- player + target frames side by side, like a standard game UI ---- */
+.frames{position:absolute;top:0;left:0;right:0;display:flex;gap:14px;justify-content:center;z-index:3;padding:0 4px}
+.frames .unitf{position:static;width:min(47%,310px);margin:0;flex:1 1 0;min-width:0;align-items:center;max-width:310px}
+.frames .pf{border-radius:30px 6px 6px 30px}
+.frames .tf{border-radius:6px 30px 30px 6px}
+.tgtf{padding-top:104px}
+.tgtf .ecount{top:76px}.tgtf .ttdb{top:80px;left:auto;right:2px}
+@media(max-width:600px){.tgtf{padding-top:104px}.tgtf .ttdb{top:80px;left:auto;right:2px}.frames .unitf{width:auto}.frames .port{width:38px;height:38px}.unitf .port b{font-size:18px}.frames .tf{position:static;width:auto;margin:0}}
+
+/* ---- tutor notes and hints: compact callouts inside the HUD ---- */
+.callout{position:absolute;z-index:6;width:min(300px,calc(100% - 16px));max-height:62%;overflow:auto;margin:0!important;padding:10px 12px!important;font-size:13px}
+.callout h3{font-size:15px;margin:0 0 4px}
+.callout .tsteps li{font-size:13px;padding:5px 0}
+.callout .btn{font-size:13px;min-height:34px;padding:4px 10px}
+.callout::after{content:"";position:absolute;left:var(--ax,50%);margin-left:-9px;border:9px solid transparent;display:none}
+.callout[data-side=above]::after{display:block;top:100%;border-top-color:#8a8a8f}
+.callout[data-side=below]::after{display:block;bottom:100%;border-bottom-color:#8a8a8f}
+.callout[hidden]{display:none}
+.hudtop .focus::after{display:none}
+/* callouts never block the HUD underneath; only their own buttons take clicks */
+.callout{pointer-events:none}
+.callout button,.callout a,.callout summary,.callout input,.callout select{pointer-events:auto}
