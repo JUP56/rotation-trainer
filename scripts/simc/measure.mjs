@@ -8,7 +8,7 @@ import path from 'path';
 const [,, file, spec, nArg] = process.argv;
 const N = +(nArg || 20);
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROME_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
-const out = { spec, fights: 0, steps: 0, counts: {}, perFocus: {} };
+const out = { spec, fights: 0, steps: 0, counts: {}, perFocus: {}, byTargets: {} };
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await ctx.newPage();
 await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -25,7 +25,7 @@ const key = (await page.evaluate(() => [...document.querySelectorAll('.slot kbd'
 const foci = await page.evaluate(() => [...document.querySelectorAll('#focus option')].map(o => [o.value, o.textContent]));
 const names = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.slot')].map(s => [s.dataset.a, s.getAttribute('aria-label') || s.title || s.dataset.a])));
 // the spec's storage namespace differs per spec (dvm., ra r., ...), so find its session key
-const readLog = () => page.evaluate(() => { const k = Object.keys(localStorage).find(k => k.endsWith('.sess')); return JSON.parse((k && localStorage.getItem(k)) || '{"log":[]}').log.map(l => l.right); });
+const readLog = () => page.evaluate(() => { const k = Object.keys(localStorage).find(k => k.endsWith('.sess')); return JSON.parse((k && localStorage.getItem(k)) || '{"log":[]}').log.map(l => [l.right, l.s && l.s.targets]); });
 for (const [fo] of foci) {
   await page.selectOption('#focus', fo); await page.clock.runFor(800);
   const pf = out.perFocus[fo] = { fights: 0, steps: 0, counts: {} };
@@ -34,7 +34,10 @@ for (const [fo] of foci) {
     if (await page.evaluate(() => !document.getElementById('results').hidden)) {
       const log = await readLog();
       pf.fights++; pf.steps += log.length;
-      for (const r of log) pf.counts[r] = (pf.counts[r] || 0) + 1;
+      for (const [r, n] of log) {
+        pf.counts[r] = (pf.counts[r] || 0) + 1;
+        if (n) { const b = out.byTargets[n] ||= { steps: 0, counts: {} }; b.steps++; b.counts[r] = (b.counts[r] || 0) + 1; }
+      }
       await page.click('#again'); await page.clock.runFor(500); continue;
     }
     await page.keyboard.press(key.toLowerCase()); await page.clock.runFor(120);

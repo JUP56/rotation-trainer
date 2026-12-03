@@ -44,6 +44,10 @@ const RULE={
  cl2:'Two targets and nothing else applies: Chain Lightning instead of Lightning Bolt.',
  lb:'Nothing else applies: Lightning Bolt, your filler. It builds Maelstrom.',
  lvbAoe:'3+ enemies and Lava Surge has procced: an instant Lava Burst (Method: ideally on a Lava Surge proc).',
+ fsAoe:'Exactly 3 enemies, Master of the Elements isn\'t up and Flame Shock has under 6 s left: refresh it. It feeds Lava Surge and Inferno Arc (SimC).',
+ lvbAoe3:'Exactly 3 enemies and Lava Surge has procced: an instant Lava Burst, which also gives Master of the Elements (SimC).',
+ eqAncR:'3+ enemies, Ancestors are up and you can afford it: Earthquake. Ancestors copy it, so it beats Elemental Blast (SimC).',
+ eq5R:'5+ enemies and you can afford it: Earthquake, whether or not Ancestors are up (SimC).',
  eq:'3+ enemies and you can afford it: Earthquake, your AoE spender.',
  eq5:'6+ enemies and you can afford it: Earthquake, whether or not Ancestors are up.',
  eqAnc:'3–5 enemies, Ancestors are up and you can afford it: Earthquake. Ancestors copy it, so it\'s worth more than Elemental Blast now.',
@@ -73,9 +77,16 @@ function decide(o){
   if(s.mote&&canEB) return['EB','ebMote'];
   return s.targets===2?['CL','cl2']:['LB','lb'];
  }
+ if(V==='r'){
+  /* SimC Farseer list at 3+ targets (profile talents: Master of the Elements, Elemental Blast, Call of the Ancestors) */
+  if(s.targets===3&&!s.mote&&s.fs<6&&s.fsR) return['FS','fsAoe'];
+  if(canEQ&&(s.anc>0||s.targets>=5)) return['EQ',s.anc>0?'eqAncR':'eq5R'];
+  if(canEB&&s.targets<=4&&!(s.anc>0)) return['EB','ebNoAnc'];
+  if(s.surge&&s.targets===3) return['LVB','lvbAoe3'];
+  return['CL','cl'];
+ }
  if(s.surge) return['LVB','lvbAoe'];
- if(V==='r'){if(canEQ) return['EQ','eq']}
- else if(s.targets>=6){if(canEQ) return['EQ','eq5']}
+ if(s.targets>=6){if(canEQ) return['EQ','eq5']}
  else{if(s.anc>0&&canEQ) return['EQ','eqAnc'];if(!(s.anc>0)&&canEB) return['EB','ebNoAnc']}
  return['CL','cl'];
 }
@@ -85,7 +96,7 @@ const NUDGE={def:'Look at your health and the Situation row first.',ws:'An enemy
  vb:'More than one enemy, and a short cooldown that spreads your DoT is ready.',fs:'Look at the target\'s debuff.',ebCap:'Look at your Maelstrom bar: how close to the cap are you?',
  lvb:'No Master of the Elements buff, and you have a Lava Burst charge.',skLb:'Master of the Elements is up and you still have Stormkeeper charges.',ebMote:'Master of the Elements is up. What\'s your biggest single-target spender?',
  cl2:'Two targets and nothing special. What\'s your filler here?',lb:'Nothing special applies. What\'s your filler?',lvbAoe:'Several enemies and a proc made Lava Burst instant.',
- eq:'Several enemies and enough Maelstrom.',eq5:'6+ enemies and enough Maelstrom.',eqAnc:'3–5 enemies, Ancestors up and enough Maelstrom.',ebNoAnc:'3–5 enemies, no Ancestors and enough Maelstrom.',cl:'Several enemies and nothing else applies.'};
+ fsAoe:'Three enemies and a DoT that is running low.',lvbAoe3:'Three enemies and a proc made Lava Burst instant.',eqAncR:'Several enemies, Ancestors up and enough Maelstrom.',eq5R:'5+ enemies and enough Maelstrom.',eq:'Several enemies and enough Maelstrom.',eq5:'6+ enemies and enough Maelstrom.',eqAnc:'3–5 enemies, Ancestors up and enough Maelstrom.',ebNoAnc:'3–5 enemies, no Ancestors and enough Maelstrom.',cl:'Several enemies and nothing else applies.'};
 function hintsFor(s){const[,rule]=decide(s);const H=[];
  H.push(s.hp<35&&s.hit?'Start with your health bar and the Situation row.':s.cast?'Look at the Situation row: an enemy is casting.':s.moving?'Look at the Situation row: you have to move.':'You\'re safe and standing still: a normal rotation decision.');
  H.push(`Cooldowns: Stormkeeper ${s.skR?'ready':'not ready'}, Ancestral Swiftness ${s.asR?'ready':'not ready'}, Ascendance ${s.ascR?'ready':'not ready'}.`);
@@ -163,7 +174,7 @@ const CAT={
  safe:{n:'Survival, movement and interrupts',r:['def','ws','swg','moveLvb','moveEq','moveFs','move'],f:V==='m'?'big':'adds',tip:'Health and the Situation row first. Wind Shear casts. On the move: Spiritwalker\'s Grace if it\'s ready, otherwise only instants (Lava Surge, Earthquake, Flame Shock).'},
  cds:{n:'Stormkeeper, Ancestral Swiftness and Ascendance',r:['sk','as','asc'],f:V==='m'?'mboss':'boss',tip:'Stormkeeper, Ancestral Swiftness and Ascendance on cooldown, in that order. Hold Stormkeeper for more targets only up to about 10 s.'},
  st:{n:'Single target: Lava Burst, Master of the Elements and spenders',r:['fs','ebCap','lvb','skLb','ebMote','cl2','lb'],f:V==='m'?'mboss':'boss',tip:'Flame Shock under 6 s. Elemental Blast within 15 of the cap. Lava Burst when Master of the Elements isn\'t up, then spend the buff on Elemental Blast (or a Stormkeeper bolt). Otherwise Lightning Bolt.'},
- aoe:{n:'AoE: Earthquake, Chain Lightning and spreads',r:['vb','lvbAoe','eq','eq5','eqAnc','ebNoAnc','cl'],f:V==='m'?'pack':'adds',tip:V==='m'?'Voltaic Blaze on cooldown. Lava Surge: Lava Burst. 3–5 targets: Earthquake with Ancestors up, Elemental Blast without; 6+: always Earthquake. Otherwise Chain Lightning.':'3+ targets: Lava Burst on Lava Surge, then Earthquake whenever you can afford it, then Chain Lightning.'}
+ aoe:{n:'AoE: Earthquake, Chain Lightning and spreads',r:V==='m'?['vb','lvbAoe','eq','eq5','eqAnc','ebNoAnc','cl']:['fsAoe','eqAncR','eq5R','ebNoAnc','lvbAoe3','cl'],f:V==='m'?'pack':'adds',tip:V==='m'?'Voltaic Blaze on cooldown. Lava Surge: Lava Burst. 3–5 targets: Earthquake with Ancestors up, Elemental Blast without; 6+: always Earthquake. Otherwise Chain Lightning.':'3+ targets (SimC): Flame Shock at exactly 3 when it runs low; Earthquake with Ancestors up or at 5+; Elemental Blast at 3–4 without Ancestors; Lava Burst on Lava Surge at exactly 3; otherwise Chain Lightning.'}
 };
 function descState(s){const a=[];
  a.push(`${s.targets} ${s.targets===1?'enemy':'enemies'}`,`Maelstrom ${s.ms}`,`Flame Shock ${s.fs?s.fs+' s':'off'}`,`${s.lvb} Lava Burst charge${s.lvb===1?'':'s'}`);
@@ -254,6 +265,14 @@ function tutorSteps(o){
   if(V==='r'&&chk(s.mote&&s.sk>0,s.targets===2?'CL':'LB',['auras'],'Master of the Elements and Stormkeeper together',[!s.mote&&'no Master of the Elements',s.mote&&!s.sk&&'no Stormkeeper charges'],'Stormkeeper bolt?'))return L;
   if(chk(s.mote&&canEB,'EB',['auras','mpBar'],'Master of the Elements is up and you can afford it',[!s.mote&&'no Master of the Elements',s.mote&&!canEB&&`only ${s.ms} Maelstrom (needs ${EBC})`],'Elemental Blast?'))return L;
   chk(true,s.targets===2?'CL':'LB',['mpBar'],s.targets===2?'two targets: Chain Lightning as filler':'your filler',[],'Otherwise?');return L;
+ }
+ if(V==='r'){
+  if(s.targets===3){if(chk(!s.mote&&s.fs<6&&s.fsR,'FS',['tgtL'],'exactly 3 enemies and Flame Shock is running low',[s.mote&&'Master of the Elements is up',!s.mote&&s.fs>=6&&'Flame Shock has time left',!s.fsR&&'Flame Shock is on cooldown'],'Flame Shock?'))return L}
+  add(['auras'],'Are Ancestors up?',s.anc>0?`Yes, ${s.anc} s: they copy Earthquake.`:'No.','i');
+  if(chk(canEQ&&(s.anc>0||s.targets>=5),'EQ',['mpBar'],s.anc>0?'Ancestors are up and you can afford it':'5+ enemies and you can afford it',[!canEQ&&`only ${s.ms} Maelstrom (needs ${EQC})`,canEQ&&s.targets<5&&!(s.anc>0)&&'fewer than 5 enemies and no Ancestors'],'Earthquake?'))return L;
+  if(chk(canEB&&s.targets<=4&&!(s.anc>0),'EB',['mpBar'],'3 to 4 enemies, no Ancestors, and you can afford it',[!canEB&&`only ${s.ms} Maelstrom (needs ${EBC})`,s.anc>0&&'Ancestors are up',s.targets>4&&'5+ enemies'],'Elemental Blast?'))return L;
+  if(chk(s.surge&&s.targets===3,'LVB',['sao'],'exactly 3 enemies and Lava Surge: instant Lava Burst',[!s.surge&&'no Lava Surge',s.surge&&s.targets!==3&&'Lava Burst on a Surge proc is only for exactly 3 enemies'],'Lava Surge?'))return L;
+  chk(true,'CL',['tgtL'],'your AoE filler',[],'Otherwise?');return L;
  }
  if(chk(s.surge,'LVB',['sao'],'Lava Surge: instant Lava Burst',['no Lava Surge'],'Lava Surge?'))return L;
  if(V==='r'){if(chk(canEQ,'EQ',['mpBar'],'you can afford it',[`only ${s.ms} Maelstrom (needs ${EQC})`],'Earthquake?'))return L}

@@ -119,7 +119,7 @@ const MX='uw',MY='mana',MAPN='ability map';
 /* ---------- state ---------- */
 const DEF_ST={mana:70,uw:0,con:0,ttd:90,hp:90,targets:1,st:false,soc:true,sor:false,sotc:false,jud:false,hs:false,how:false,exo:false,hoj:true,ds:true,mp:true,moving:false,hit:false,cast:false}; /* ---------- combat simulator: each state follows from the last ---------- */
 // Cooldown lengths are model assumptions, not sourced (see the note at the top of this file).
-const CDMAX={JUD:10,HS:10,HOW:6,EXO:15,HOJ:60,MP:120,DEF:300};
+const CDMAX={JUD:9,HS:10,HOW:6,EXO:15,HOJ:60,MP:120,DEF:300};
 const EV_RATE={raid:{mv:.04,hit:.06,cast:.03},dungeon:{mv:.05,hit:.1,cast:.1},world:{mv:.06,hit:.09,cast:.09}};
 function newFight(focus){
  if(!EV_RATE[focus])focus='raid';
@@ -146,7 +146,7 @@ const DMG=['JUD','HS','CON','HOW','EXO'];
 function simStep(f,a,rule){
  const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[],fo=f.focus;
  const T=x.mobs[0];
- const dt={MP:0,MOVE:2,AA:2}[a]??1;
+ const dt={MP:0,JUD:0,MOVE:2,AA:2}[a]??1;
  // Unsealed Wrath: the swing after a Righteousness swap spends the stacks and the Seal (model assumption)
  let burst=0;
  if(x.seal==='SOR'&&a!=='SOR'&&!x.st&&dt>0&&!x.moving&&a!=='DEF'&&a!=='MOVE'){burst=2.2;x.uw=0;x.uwf=0;x.seal='none';notes.push('Unsealed Wrath fired and the Seal is spent')}
@@ -514,12 +514,14 @@ function fillRotation(){
 }
 
 const ICONS = iconData.icons;
-const NOGCD=['MP','AA','MOVE'],NORES=['mana'],NOUSE=['range','cond'],OKTXT={AA:'Swinging…'};
+const NOGCD=['MP','JUD','AA','MOVE'],NORES=['mana'],NOUSE=['range','cond'],OKTXT={AA:'Swinging…'};
 const onCd=(k,s)=>!!CDK[k]&&!s[CDK[k]]&&(FLAGCD.includes(k)||s.cdT[k]>0.05);
 const glowOf=(k,s)=>(k==='SOR'&&s.soc&&s.uw>=3)||(k==='HOJ'&&s.cast&&s.hoj)||(k==='HOW'&&s.how)||(k==='EXO'&&s.exo);
 const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 8, capLvl: 5, overDiv: 3, close: 'Pick the one with more Hit if you\'re under 8%, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items only counts a third (white hits).' };
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Swinging… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle repeats' };
 // What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
 const CLS={cls:'Paladin',col:'#F58CBA'},RESCLS='en',PRESSDMG={SOC:0,SOR:0,SOTC:0,JUD:45,HS:60,CON:40,HOW:70,EXO:65,HOJ:0,HL:0,MP:0,AA:15,DEF:0,MOVE:0},NOPICK=true;
-return { CLS, RESCLS, PRESSDMG, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+/* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
+const CAST={SOC:0,SOR:0,SOTC:0,JUD:0,HS:0,CON:0,HOW:1,EXO:0,HOJ:0};
+return { CAST, CLS, RESCLS, PRESSDMG, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }

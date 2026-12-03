@@ -20,7 +20,7 @@ const SP={
  MOVE:{n:'Just move (Shimmer)',k:'T',c:'#475569',t:'#fff'}
 };
 const CAST={AB:1.8,AM:2.0,BAR:1.1,ORB:1.1,PB:1.2,TOUCH:1.2,SURGE:2.0,AE:1.1,TW:0,CS:0,DEF:1.1,MOVE:1.5};
-const CDMAX={ORB:20,TOUCH:45,SURGE:90,CS:24};
+const CDMAX={ORB:20,TOUCH:45,SURGE:90,CS:25};
 /** Arcane Surge seconds left under which Salvo is pooled for Arcane Soul. */
 const POOL=6;
 const RULE={
