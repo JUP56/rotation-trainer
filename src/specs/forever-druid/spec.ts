@@ -287,6 +287,7 @@ function spellFx(a){
 const SIT_X={behind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L17 7"/><path d="M15 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="M19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z"/></svg>'};
 function renderRes(s,same){
  $('mpI').style.width=s.energy+'%';$('mpT').textContent=`${s.energy} / 100`;$('mpBar').title=`Energy ${s.energy} of 100`;
+ E.renderSAO([{at:'inner',on:!!s.oc,id:'oc',c1:'#fde68a',c2:'#d97706',label:'Omen of Clarity: free cast'}]);
  $('manaI').style.width=s.mana+'%';$('manaT').textContent=`${s.mana}%`;$('manaBar').title=`Mana ${s.mana}%. Shifting Power costs ${MANA.POW}% of it.`;
  const was=same?E.lastHud.cp:s.cp;
  $('cpRow').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<s.cp?'on':''}${i<s.cp&&i>=was?' gain':''}${i>=s.cp&&i<was?' spent':''}" style="animation-delay:${Math.max(0,i-was)*70}ms"></i>`).join('');
@@ -636,5 +637,7 @@ const glowOf=(k,s)=>s.oc&&OMEN.includes(k)&&!s.moving&&!(k==='SHRED'&&!s.behind)
 const costTip=k=>COST[k]?' · '+COST[k]+' energy':k==='POW'?' · '+MANA.POW+'% of your mana (55% of base)':'';
 const CMPX={ unit: 'attack power', short: 'AP', hit: 4, cap: 9, capLvl: 5, per: { wdps: ' per 1 DPS' }, close: 'Pick the one with more Hit if you\'re under 9%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items counts for nothing.' };
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'Rip and Rake are back up: the loop starts again' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, costTip, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, drop, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+// What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
+const CLS={cls:'Druid',col:'#FF7D0A'},RESCLS='en',PRESSDMG={FF:15,RAKE:40,RIP:55,CLAW:35,SHRED:55,BITE:80,POW:0,MP:0,DEF:0,AA:0,MOVE:0},NOPICK=true;
+return { CLS, RESCLS, PRESSDMG, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, costTip, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, drop, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }

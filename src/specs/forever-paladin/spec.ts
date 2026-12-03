@@ -283,6 +283,7 @@ function spellFx(a){
 }
 function renderRes(s,same){
  $('mpI').style.width=s.mana+'%';$('mpT').textContent=`${s.mana}%`;$('mpBar').title=`Mana ${s.mana}%`;
+ E.renderSAO([{at:'inner',on:s.uw>=3,id:'uw',c1:'#fef08a',c2:'#d97706',label:'Unsealed Wrath ×3',n:0}]);
  const was=same?E.lastHud.uw:s.uw;
  $('cpRow').innerHTML=Array.from({length:3},(_,i)=>`<i class="${i<s.uw?'on':''}${i<s.uw&&i>=was?' gain':''}${i>=s.uw&&i<was?' spent':''}" style="animation-delay:${Math.max(0,i-was)*70}ms"></i>`).join('');
  $('cpRow').title=`${s.uw} Unsealed Wrath stack${s.uw===1?'':'s'}`;$('cpRow').classList.toggle('full',s.uw===3);
@@ -518,5 +519,7 @@ const onCd=(k,s)=>!!CDK[k]&&!s[CDK[k]]&&(FLAGCD.includes(k)||s.cdT[k]>0.05);
 const glowOf=(k,s)=>(k==='SOR'&&s.soc&&s.uw>=3)||(k==='HOJ'&&s.cast&&s.hoj)||(k==='HOW'&&s.how)||(k==='EXO'&&s.exo);
 const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 8, capLvl: 5, overDiv: 3, close: 'Pick the one with more Hit if you\'re under 8%, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items only counts a third (white hits).' };
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Swinging… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle repeats' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+// What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
+const CLS={cls:'Paladin',col:'#F58CBA'},RESCLS='en',PRESSDMG={SOC:0,SOR:0,SOTC:0,JUD:45,HS:60,CON:40,HOW:70,EXO:65,HOJ:0,HL:0,MP:0,AA:15,DEF:0,MOVE:0},NOPICK=true;
+return { CLS, RESCLS, PRESSDMG, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }

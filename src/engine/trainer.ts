@@ -19,12 +19,13 @@ import { mountForeverTabs } from './tabs-forever';
  * The practice engine every trainer runs on, retail and WoW Forever alike: fight
  * simulation, HUD, practice and tutor modes, hints, the spell map and results. A spec
  * module (src/specs/<spec>/spec.js) supplies the data and rules; this file supplies
- * everything else. G marks the retail-only parts (shared fight framework, proc overlays,
- * combat text, DPS meter, sound, target picking); the reference tabs live in
- * tabs-retail.js and tabs-forever.js.
+ * everything else. Only the fight model differs: retail specs use the engine's fight
+ * framework (baseFight/coreStep), Forever specs bring their own. The reference tabs live in
+ * tabs-retail.ts and tabs-forever.ts.
  */
 export function trainer(V: string, defineSpec: DefineSpec, game: 'forever' | 'retail') {
-const G = game === 'retail';
+/** The Forever specs keep their own fight models (fight types, progress text); everything the player sees is shared. */
+const OWN = game === 'forever';
 // Helpers with no set-up work, declared first so spec set-up can use them.
 const legendHTML=()=>Object.entries(SP).map(([k,s])=>`<span><i style="background:${s.c}"></i>${k} · ${s.n}</span>`).join('');
 const sStreak=()=>{let n=0;for(let i=sess.log.length-1;i>=0&&sess.log[i].ok;i--)n++;return n};
@@ -42,16 +43,22 @@ const syncKeys = () => { for (const k in SP) SP[k].k = keyShort(KB.keyOf(k)); };
 syncKeys();
 
 const NOGCD=S.NOGCD||[],ERR=S.ERR||{},errOf=S.errOf||(why=>ERR[why]),OKTXT=S.OKTXT||{},COST=S.BARCOST||{},costTip=S.costTip||(k=>COST[k]?' · '+COST[k]+' energy':'');
-const NORES=S.NORES||[],NOUSE=S.NOUSE||[],SWEEP_BLOCKED=S.SWEEP_BLOCKED||[],GCD_MS=S.GCD_MS||(G?1100:1000),SWEEP_SKIP=S.SWEEP_SKIP||NOGCD;
+const NORES=S.NORES||[],NOUSE=S.NOUSE||[],SWEEP_BLOCKED=S.SWEEP_BLOCKED||[],GCD_MS=S.GCD_MS||(OWN?1000:1100),SWEEP_SKIP=S.SWEEP_SKIP||NOGCD;
 const onCd=S.onCd||((k,s)=>!!CDK[k]&&!s[CDK[k]]);
 // Words that differ by spec: "spell" for casters, "ability" otherwise.
-const SPELL=S.SPELL||(G?'spell':'ability'),SPELLW=SPELL==='ability'?'abilities':SPELL+'s',ANSPELL=(/^[aeiou]/.test(SPELL)?'an ':'a ')+SPELL;
+const SPELL=S.SPELL||(OWN?'ability':'spell'),SPELLW=SPELL==='ability'?'abilities':SPELL+'s',ANSPELL=(/^[aeiou]/.test(SPELL)?'an ':'a ')+SPELL;
 const RESTXT=S.RESTXT||{sharp:'switch fight type',harder:'another fight type with the GCD timer on'};
 const ruleTx=S.ruleTx||(r=>RULE[r]);
 // Spell map slider steps (1 unless a spec says otherwise).
 const MAPSTEP=S.MAPSTEP||{energy:5,hp:5};
 const nudge=r=>NUDGE[r];
-const GLOWTXT=S.GLOWTXT||(G?'Proc glows':'Ability glows');
+// Tooltip text: a spec can list its own spells ([name, tag, text]); otherwise its spellbook rows serve.
+const SPELLS:any[][]=S.SPELLS||[...(S.REQ||[]),...(S.OPT||[])].map(([,n,,why])=>[n,'',why]);
+// Clicking an enemy plate to target it: off for specs whose debuffs live on the fight, not on each enemy.
+const PICK=!S.NOPICK;
+// The class resource bar's colour class, and any extra bars (Druid mana) the spec's page adds.
+if(S.RESCLS)$('mpBar').classList.add(...S.RESCLS.split(' '));
+const GLOWTXT=S.GLOWTXT||(OWN?'Ability glows':'Proc glows');
 /* ---------- map ---------- */
 function mapHTML(st,xv,yv,small,mask?){
  const X=VARS[xv],Y=VARS[yv]; const cols=X.v.length;
@@ -69,9 +76,9 @@ if(!VARS[ax.x]||!VARS[ax.y])ax={x:MX,y:MY};
 for(const k in DEF_ST)if(!(k in mapSt))mapSt[k]=DEF_ST[k];
 /* ---------- fight framework (retail): fight types, enemies, events, deaths ---------- */
 // Fight types: retail's come from the engine's fight framework, Forever's from each spec's own fight model.
-const FOC=!G?null:V==='m'?{pack:'Trash packs (5 enemies)',big:'Big pull (5 tougher enemies)',mboss:'Dungeon boss'}:{boss:'Raid boss',cleave:'Cleave (2–3 bosses)',adds:'Boss with add waves'};
-const FTN=G?FOC:{raid:'Raid boss',dungeon:'Dungeon',world:'Open world'},FOCUSN=G?FOC:{raid:'Raid',dungeon:'Dungeon',world:'Open world'},FDEF=Object.keys(FTN)[0];
-if(G)$('focus').innerHTML=Object.entries(FOC).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+const FOC=OWN?null:V==='m'?{pack:'Trash packs (5 enemies)',big:'Big pull (5 tougher enemies)',mboss:'Dungeon boss'}:{boss:'Raid boss',cleave:'Cleave (2–3 bosses)',adds:'Boss with add waves'};
+const FTN=OWN?{raid:'Raid boss',dungeon:'Dungeon',world:'Open world'}:FOC,FOCUSN=OWN?{raid:'Raid',dungeon:'Dungeon',world:'Open world'}:FOC,FDEF=Object.keys(FTN)[0];
+if(!OWN)$('focus').innerHTML=Object.entries(FOC).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
 const EVR={boss:{mv:.05,hit:.05,cast:.02},cleave:{mv:.06,hit:.06,cast:.03},adds:{mv:.06,hit:.06,cast:.05},pack:{mv:.05,hit:.08,cast:.10},big:{mv:.06,hit:.11,cast:.10},mboss:{mv:.07,hit:.07,cast:.05}};
 let FIGHT=null;
 function mkMob(f,n,k,boss?){return{id:++f.mid,n,hp:boss?100:rr(92,100),k,boss:boss?1:0}}
@@ -88,7 +95,7 @@ function baseFight(focus){
  else {mobs=[mkMob(f,'Boss',.8,1)];f.nextWave=rr(14,22)}
  f.mobs0=mobs;return f;
 }
-function fightProg(f){return G?fightProgR(f):fightProgF(f)}
+function fightProg(f){return OWN?fightProgF(f):fightProgR(f)}
 function fightProgR(f){if(!f)return'';const x=f.x,b=x.mobs.filter(m=>m.boss);
  if(f.focus==='pack'||f.focus==='big')return`Pack ${f.packN} of ${f.packT} · ${x.mobs.length} left`;
  if(b.length)return(b.length>1?`${b.length} bosses · lowest ${Math.max(1,Math.round(Math.min(...b.map(m=>m.hp))))}%`:`Boss at ${Math.max(1,Math.round(b[0].hp))}%`)+(x.mobs.length>b.length?` · ${x.mobs.length-b.length} add${x.mobs.length-b.length>1?'s':''}`:'');
@@ -143,9 +150,7 @@ function simNext(){
 function pickTarget(id){if(!FIGHT||FIGHT.over)return false;const ms=FIGHT.x.mobs,i=ms.findIndex(m=>String(m.id)===String(id));if(i<=0)return false;const [m]=ms.splice(i,1);ms.unshift(m);FIGHT.rid=null;if(MODE==='practice')store.set(NS+'fight',FIGHT);return true}
 const catOf=S.catOf||(r=>Object.keys(CAT).find(k=>CAT[k].r.includes(r)));
 function spIcon(k){const c=SP[k].c;return`<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="ag-${k}" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.55)}"/></radialGradient></defs><rect width="40" height="40" fill="url(#ag-${k})"/>${AGL[k]}</svg>${gameIcon(ICONS,SP[k].n)}`}
-const slotR=([k,s])=>`<button class="act slot" id="slot-${k}" data-a="${k}" aria-label="${s.n}, key ${s.k}"><span class="aic">${spIcon(k)}<span class="cdo"></span><span class="cdt"></span><span class="pg"></span><span class="bl"></span><span class="gsp"></span><kbd>${s.k}</kbd><em class="cost"></em></span><span class="anm">${s.n}</span></button>`;
-const slotF=([k,s])=>`<button class="act slot" id="slot-${k}" data-a="${k}" title="${s.n} (${s.k})${costTip(k)}" aria-label="${s.n}, key ${s.k}"><span class="aic">${spIcon(k)}<span class="cdo"></span><span class="cdt"></span><span class="pg"></span><span class="bl"></span><kbd>${s.k}</kbd>${COST[k]?`<em class="cost">${COST[k]}</em>`:''}</span><span class="anm">${s.n}</span></button>`;
-const slot=G?slotR:slotF;
+const slot=([k,s])=>`<button class="act slot" id="slot-${k}" data-a="${k}" aria-label="${s.n}, key ${s.k}"><span class="aic">${spIcon(k)}<span class="cdo"></span><span class="cdt"></span><span class="pg"></span><span class="bl"></span><span class="gsp"></span><kbd>${s.k}</kbd><em class="cost">${COST[k]||''}</em></span><span class="anm">${s.n}</span></button>`;
 /* our version of the game's spell activation overlays: arcs flanking the player bars, a dome on top */
 const SAO_IN=(id,c1,c2,n)=>`<svg viewBox="0 0 40 110" aria-hidden="true"><defs><linearGradient id="si-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}" stop-opacity=".2"/><stop offset=".5" stop-color="${c1}"/><stop offset="1" stop-color="${c2}" stop-opacity=".2"/></linearGradient></defs>
  <path d="M36 2C10 22 3 40 3 55s7 33 33 53C22 86 19 70 19 55s3-31 17-53z" fill="url(#si-${id})"/>
@@ -177,39 +182,28 @@ function renderSAO(L){
 function icon(g,c1,c2){return iconWith(GLY,g,c1,c2)}
 function aura(on,g,c1,c2,name,tm,n){return auraWith(icon,on,g,c1,c2,name,tm,n,gameIcon(ICONS,name))}
 function drawBars(){$('actbar').innerHTML=BAR1.map(k=>slot([k,SP[k]])).join('');$('actbar2').innerHTML=BAR2.map(k=>slot([k,SP[k]])).join('');document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-label',`${SP[(b as HTMLElement).dataset.a].n}, ${KB.keyOf((b as HTMLElement).dataset.a)?'key '+keyLabel(KB.keyOf((b as HTMLElement).dataset.a)):'no key bound'}`))}
-if(G){$('plN').textContent=CLS.cls;$('plI').textContent=CLS.cls[0];$('plF').style.setProperty('--cls',CLS.col);}
-const tipOf=el=>{const k=el.dataset.a,s=SP[k];if(!s)return null;const w=S.SPELLS.find(([n])=>n.includes(s.n)||s.n.includes(n));return{name:s.n,key:s.k,cast:CAST[k],cd:CDMAX[k],desc:w&&w[2]}};
-if(G)mountTooltips(document.body,'.slot',tipOf);
+$('plN').textContent=CLS.cls;$('plI').textContent=CLS.cls[0];$('plF').style.setProperty('--cls',CLS.col);
+const tipOf=el=>{const k=el.dataset.a,s=SP[k];if(!s)return null;const w=SPELLS.find(([n])=>n.includes(s.n)||s.n.includes(n));return{name:s.n,key:s.k,cost:costTip(k).replace(/^ · /,'')||undefined,cast:CAST?.[k],cd:CDMAX[k],desc:w&&w[2]}};
+mountTooltips(document.body,'.slot',tipOf);
 drawBars();if(BAR_COLS)$('actbar').style.setProperty('--n',BAR_COLS);
 let GLOW=store.get(NS+'glow',true)!==false,gcdRaf=0,lastHud=null;
 const fmtCd=t=>t>=60?Math.ceil(t/60)+'m':String(Math.ceil(t));
 /** The target's debuffs. A DEB entry is [glyph, colour, colour, name, state key, options]; options can say
  *  how to read the value (v), that the value is not a timer (noT), what to say when it's missing (off),
  *  or that someone else applied it (ext, with its title and label). */
-const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n,k=g,x={} as DebOpts])=>{const ext=!!(x.ext&&x.ext(s)),val=h=>x.v?x.v(h):(h[k]||0),v=ext?1:val(s),fresh=lastHud&&lastHud.fid===s.fid&&!(val(lastHud)>0)&&v>0&&!ext;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${ext?x.extT:v?(x.noT?'':': '+v+' s left'):(x.off||' (not on the target)')}"><span class="ic">${icon(g,c1,c2)}${gameIcon(ICONS,n)}</span><b>${ext?x.extB:v&&!x.noT?v:''}</b></span>`}).join('')}</span>`;
+const debHTML=s=>!DEB?'':`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n,k=g,x={} as DebOpts])=>{const ext=!!(x.ext&&x.ext(s)),val=h=>x.v?x.v(h):(h[k]||0),v=ext?1:val(s),fresh=lastHud&&lastHud.fid===s.fid&&!(val(lastHud)>0)&&v>0&&!ext;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${ext?x.extT:v?(x.noT?'':': '+v+' s left'):(x.off||' (not on the target)')}"><span class="ic">${icon(g,c1,c2)}${gameIcon(ICONS,n)}</span><b>${ext?x.extB:v&&!x.noT?v:''}</b></span>`}).join('')}</span>`;
 let quietProcs=false;
-function paintBars(s){if(G)paintBarsR(s);else paintBarsF(s)}
-function paintBarsR(s){
+function paintBars(s){
  if(typeof morph==='function')morph(s);
  document.querySelectorAll('.slot').forEach(b=>{const k=(b as HTMLElement).dataset.a,on=onCd(k,s),cdk=k;b.classList.toggle('oncd',!!on);
   let t=on?(s.cdT[cdk]||0):0,max=CDMAX[k]||1;
   if(typeof chargeOf==='function'){const c=chargeOf(k,s);if(c){b.querySelector('.cost').textContent=c.n;if(c.n===0){b.classList.add('oncd');t=c.t;max=c.max}}}
   b.querySelector<HTMLElement>('.cdo').style.background=t>0?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
   b.querySelector('.cdt').textContent=t>0?fmtCd(t):'';
-  const why=blockOf(k,s);b.classList.toggle('nores',why==='mana'||why==='ms');b.classList.toggle('nouse',why&&why!=='cd'&&why!=='mana'&&why!=='ms');
+  const why=blockOf(k,s);const nr=S.NORES?NORES.includes(why):why==='mana'||why==='ms';b.classList.toggle('nores',nr);b.classList.toggle('nouse',S.NOUSE?NOUSE.includes(why):!!why&&why!=='cd'&&!nr);
   {const was=b.classList.contains('proc'),now=!!(GLOW&&glowOf(k,s));b.classList.toggle('proc',now);if(now&&!was&&lastHud&&!quietProcs)bus.emit('proc',{spell:k})}
   b.classList.remove('press','bling','cdready');
   if(!on&&lastHud&&s.fid&&lastHud.fid===s.fid&&onCd(k,lastHud)&&!RM.matches){void (b as HTMLElement).offsetWidth;b.classList.add('cdready')}});
-}
-function paintBarsF(s){
- document.querySelectorAll('.slot').forEach(b=>{const k=(b as HTMLElement).dataset.a,ck=CDK[k],on=onCd(k,s);b.classList.toggle('oncd',on);
-  const t=on?s.cdT[k]:0,max=CDMAX[k]||1;
-  b.querySelector<HTMLElement>('.cdo').style.background=on?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
-  b.querySelector('.cdt').textContent=on?fmtCd(t):'';
-  const why=blockOf(k,s);b.classList.toggle('nores',NORES.includes(why));b.classList.toggle('nouse',NOUSE.includes(why));
-  b.classList.toggle('proc',!!(GLOW&&glowOf(k,s)));
-  b.classList.remove('press','bling','cdready');
-  if(ck&&!on&&lastHud&&s.fid&&lastHud.fid===s.fid&&!lastHud[ck]&&!RM.matches){void (b as HTMLElement).offsetWidth;b.classList.add('cdready')}});
 }
 function gcdSweep(){
  cancelAnimationFrame(gcdRaf);if(RM.matches)return;const st=performance.now(),D=GCD_MS;
@@ -218,7 +212,7 @@ function gcdSweep(){
   if(p<1)gcdRaf=requestAnimationFrame(f);else els.forEach(b=>{b.classList.remove('bling');void (b as HTMLElement).offsetWidth;b.classList.add('bling')})};
  gcdRaf=requestAnimationFrame(f);
 }
-const INTR=/^(Counterspell|Wind Shear|Disrupt)/;
+const INTR=/^(Counterspell|Wind Shear|Disrupt|Kick|Hammer of Justice)/;
 /** Floating combat text over the target: a simulated damage number (crits bigger, with "!") or "Interrupted". */
 function combatText(a,ok){
  if(!ok)return 0;
@@ -236,7 +230,8 @@ function combatText(a,ok){
 function shake(){if(RM.matches)return;const h=$('hudTop');h.classList.remove('shake');void h.offsetWidth;h.classList.add('shake');setTimeout(()=>h.classList.remove('shake'),320)}
 /** Simulated damage meter: what the presses did versus what the right presses would have done. */
 let meter={fid:0,got:0,poss:0};
-const baseDmg=k=>INTR.test(SP[k].n)?0:((CAST[k]||1)+1)*22.5;
+// Teaching-estimate damage per press: the spec's own weights (PRESSDMG, in K) or a cast-time guess.
+const baseDmg=k=>INTR.test(SP[k].n)||(S.PRESSDMG&&S.PRESSDMG[k]===0)?0:S.PRESSDMG?.[k]??((CAST?.[k]||1)+1)*22.5;
 function meterAdd(right,got){if(!FIGHT)return;if(meter.fid!==FIGHT.id)meter={fid:FIGHT.id,got:0,poss:0};meter.poss+=baseDmg(right)*1.15;meter.got+=got}
 const fmtK=n=>n>=1000?(n/1000).toFixed(1)+'M':Math.round(n)+'K';
 function paintDps(){const el=$('dps');if(!el)return;const ok=FIGHT&&meter.fid===FIGHT.id&&FIGHT.t>=1&&meter.got>0;el.hidden=!ok;if(ok)el.innerHTML=`DPS <b>${fmtK(meter.got/FIGHT.t)}</b>`}
@@ -247,12 +242,11 @@ function fxAnswer(a,right,ok){
  const why=a?blockOf(a,cur):'';
  if(a&&(!why||SWEEP_BLOCKED.includes(why))&&!NOGCD.includes(a))gcdSweep();
  if(!a)floatText('Too slow','err');else if(why)floatText(errOf(why,a),'err');else if(ok)floatText(OKTXT[a]||SP[right].n,'ft');else floatText('Not the best choice','err');
- let got=0;if(a&&!why){spellFx(a);if(G)got=combatText(a,ok)}if(G){meterAdd(right,got);paintDps()}
+ let got=0;if(a&&!why){spellFx(a);got=combatText(a,ok)}meterAdd(right,got);paintDps()
 }
 const SPRITE='<svg class="spr" viewBox="0 0 60 62" aria-hidden="true"><defs><radialGradient id="enG" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#7a6c8f"/><stop offset=".6" stop-color="#40354f"/><stop offset="1" stop-color="#211a2b"/></radialGradient></defs><ellipse cx="30" cy="58" rx="18" ry="3.6" fill="#000" opacity=".5"/><path d="M15 56c-3-14 1-27 15-29 14 2 18 15 15 29z" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#2c2338" stroke-width="5" stroke-linecap="round"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#0b0812" stroke-width="1.2" stroke-linecap="round" opacity=".6"/><circle cx="30" cy="22" r="11" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M22 15l-5-10 9 7zM38 15l5-10-9 7z" fill="#d9ccb0" stroke="#0b0812" stroke-width="1"/><ellipse cx="25.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><ellipse cx="34.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><path d="M24 29q6 3 12 0" fill="none" stroke="#0b0812" stroke-width="1.4" stroke-linecap="round"/><path d="M20 30c3-2 7-3 10-3" fill="none" stroke="#fff" stroke-width="1.2" opacity=".18" stroke-linecap="round"/></svg>';
 const DY=[0,14,5,18,2,12,7,16];
-function renderPlates(s){if(G)renderPlatesR(s);else renderPlatesF(s)}
-function renderPlatesR(s){
+function renderPlates(s){
  const mobs=s.mobs||Array.from({length:s.targets},(_,i)=>({id:'r'+i,n:s.targets===1?'Boss':'Enemy',hp:Math.round(40+Math.random()*60),boss:s.targets===1}));
  const prev=(lastHud&&lastHud.fid===s.fid&&lastHud.mobs)||[],prevIds=new Set(prev.map(m=>m.id)),nowIds=new Set(mobs.map(m=>m.id));
  const gone=prev.filter(m=>!nowIds.has(m.id));
@@ -260,31 +254,18 @@ function renderPlatesR(s){
  const disp=[...mobs].sort((a,b)=>(typeof a.id==='number'&&typeof b.id==='number')?a.id-b.id:0);
  $('pips').innerHTML=disp.map((m,i)=>plate(m,i,prev.length&&!prevIds.has(m.id)?' enter':'')).join('')+gone.map((m,i)=>plate(m,mobs.length+i,' dying')).join('');
  const t0=mobs[0];$('tgtFrame').innerHTML=t0?targetFrameHTML(SPRITE,{name:t0.n,level:t0.boss?'??':'90',hp:t0.hp,boss:!!t0.boss}):'';
- const L=$('tgtL');L.textContent=`${s.targets} ${s.targets===1?'enemy':'enemies'}`;
- L.classList.remove('chg');if(lastHud&&lastHud.fid===s.fid&&lastHud.targets!==s.targets){void L.offsetWidth;L.classList.add('chg')}
- const tb=$('ttdB');tb.innerHTML=s.targets?`Target lives <b>~${s.ttd} s</b>`:'';tb.className='ttdb'+(s.ttd<6?' t1':s.ttd<12?' t2':'');
- setTimeout(()=>document.querySelectorAll('.np.dying').forEach(e=>e.remove()),800);
-}
-function renderPlatesF(s){
- const mobs=s.mobs||Array.from({length:s.targets},(_,i)=>({id:'r'+i,n:s.targets===1?'Boss':'Enemy',hp:Math.round(40+Math.random()*60),boss:s.targets===1}));
- const prev=(lastHud&&lastHud.fid===s.fid&&lastHud.mobs)||[],prevIds=new Set(prev.map(m=>m.id)),nowIds=new Set(mobs.map(m=>m.id));
- const gone=prev.filter(m=>!nowIds.has(m.id));
- // A spec without target debuffs (Mage) shows plain plates and an AoE note on the enemy count.
- const plate=DEB?(m,i,cls)=>`<div class="np${m.boss?' boss':''}${m.n==='Add'?' add':''}${i===0&&!cls?' tgt':''}${cls||''}${i===0&&!cls&&s.cast?' casting':''}" style="--dy:${DY[i%8]}px"><span class="nm">${m.n}${m.u?' · Undead':''}</span><span class="hb"><i style="width:${m.hp}%"></i></span>${i===0&&!cls?debHTML(s)+(s.cast?'<span class="castb"><i></i><b>Casting…</b></span>':''):''}<span class="sprw">${SPRITE}</span></div>`
-  :(m,i,cls)=>`<div class="np${m.boss?' boss':''}${m.n==='Add'?' add':''}${i===0&&!cls?' tgt':''}${cls||''}" style="--dy:${DY[i%8]}px"><span class="nm">${m.n}</span><span class="hb"><i style="width:${m.hp}%"></i></span><span class="sprw">${SPRITE}</span></div>`;
- $('pips').innerHTML=mobs.map((m,i)=>plate(m,i,prev.length&&!prevIds.has(m.id)?' enter':'')).join('')+gone.map((m,i)=>plate(m,mobs.length+i,' dying')).join('');
  const L=$('tgtL');L.textContent=`${s.targets} ${s.targets===1?'enemy':'enemies'}${!DEB&&s.targets>=3?' · AoE':''}`;
  L.classList.remove('chg');if(lastHud&&lastHud.fid===s.fid&&lastHud.targets!==s.targets){void L.offsetWidth;L.classList.add('chg')}
- if(DEB){const tb=$('ttdB');tb.innerHTML=s.targets?`Target lives <b>~${s.ttd} s</b>`:'';tb.className='ttdb'+(s.ttd<6?' t1':s.ttd<12?' t2':'');}
+ const tb=$('ttdB');tb.innerHTML=s.targets&&s.ttd!=null?`Target lives <b>~${s.ttd} s</b>`:'';tb.className='ttdb'+(s.ttd<6?' t1':s.ttd<12?' t2':'');
  setTimeout(()=>document.querySelectorAll('.np.dying').forEach(e=>e.remove()),800);
 }
 const SIT={move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1M11 15l-1-4"/></svg>',
  hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6 6.5.5-5 4 1.8 6.5L12 15l-5.8 4 1.8-6.5-5-4 6.5-.5z"/></svg>',
  cast:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L17 7"/><path d="M15 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="M19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z"/></svg>'};
 function renderHUD(s){
- if(G)paintDps();
+ paintDps();
  if(!s.cdT)s.cdT=cdTimes();
- if(G)$('hudTop').dataset.fight=FIGHT?FIGHT.focus:'';
+ $('hudTop').dataset.fight=FIGHT?FIGHT.focus:'';
  const same=lastHud&&s.fid&&lastHud.fid===s.fid;
  $('hpI').style.width=s.hp+'%';$('hpT').textContent=`${s.hp}%`;$('hpBar').title=`Health ${s.hp}%`;
  renderPlates(s);renderRes(s,same);
@@ -294,7 +275,7 @@ function renderHUD(s){
  lastHud={...s};
 }
 $('glowBtn').textContent=GLOWTXT+': '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',String(GLOW));
-if(G){$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',String(sound.on));
+{$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',String(sound.on));
 $('soundBtn').onclick=()=>{sound.set(!sound.on);$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',String(sound.on))};
 bus.on('answer',e=>{if(!e.pick)sound.play('bad');else if(!e.correct)sound.play('bad');else if(!INTR.test(SP[e.pick].n))sound.play('ok')});
 bus.on('proc',()=>{sound.play('proc');shake()});}
@@ -341,11 +322,8 @@ function tutorPick(a){
 }
 $('tutBody').addEventListener('click',e=>{if(MODE!=='tutor')return;const id=(e.target as HTMLElement).closest('button')?.id;
  if(id==='tStep'){TI++;tutorShow()}else if(id==='tAll')tutorShow(true);else if(id==='tNext')nextState();else if(id==='tDet'){TDETAIL=!TDETAIL;store.set('tutDetail',TDETAIL);TS=tutSteps();TI=TS.length;tutorShow()}else if(id==='tMap'){mapSt={...cur};location.hash='map';if(location.hash==='#map')renderMap()}});
-const wideQ=matchMedia('(min-width:901px)');
-function placeTut(){if(!G){placeTutF();return}const hud=$('hudTop'),p=$('tutCard');mountCallouts(hud,[p,$('hintBox')]);if(p.parentElement!==hud)hud.appendChild(p);p.classList.add('callout')}
+function placeTut(){const hud=$('hudTop'),p=$('tutCard');mountCallouts(hud,[p,$('hintBox')]);if(p.parentElement!==hud)hud.appendChild(p);p.classList.add('callout')}
 
-function placeTutF(){const p=$('tutCard');if(wideQ.matches){const col=$('sessCard').parentElement;if(p.parentElement!==col){col.prepend(p)}p.classList.remove('inline')}else{const anchor=$('hudTop');if(p.previousElementSibling!==anchor)anchor.after(p);p.classList.add('inline')}}
-if(!G)wideQ.addEventListener('change',placeTut);
 function setMode(m){MODE=m;store.set(NS+'mode',m);document.querySelectorAll('#modeTg button').forEach(b=>b.setAttribute('aria-pressed',String((b as HTMLElement).dataset.m===m)));
  const t=m==='tutor';clearTimeout(autoT);missOpen=false;$('missPop').hidden=true;lastRes=null;$('autoWrap').innerHTML='';$('autoBtn').hidden=t;$('drill').classList.toggle('tutoring',t);placeTut();$('tutCard').hidden=!t;$('sessCard').hidden=t;$('histCard').hidden=t;$('miniTitle').textContent='Where this state sits';$('fb').hidden=true;$('miniCard').hidden=t;$('prog').hidden=t;$('pracBtns').hidden=true;$('toMap').hidden=t;$('gcdBtn').hidden=t;
  if(t){$('hintBox').hidden=true;cancelAnimationFrame(tRaf);$('timerW').hidden=true}
@@ -435,7 +413,7 @@ function showResults(){
  $('results').innerHTML=`<div class="card">
   <div class="res-top"><div class="score">${ok}<small>/${L.length}</small></div>
   <div><div class="verdict">${V[0]} · ${pct}%</div><p>${V[1]}</p><p class="lbl">${FIGHT?`${FTN[FIGHT.focus]} cleared in ${Math.round(FIGHT.t)} s over ${L.length} states · `:''}${hinted?`${hinted} answered with hints · `:''}${slow?`${slow} too slow · `:''}${avg} s average per answer · best streak ever ${life.best}</p></div></div>
-  ${G?dpsLine():''}<div class="res-strip">${strip}</div>
+  ${dpsLine()}<div class="res-strip">${strip}</div>
   <div class="legend"><span><i style="background:var(--ok)"></i>Correct</span><span><i style="background:#d4a106"></i>Correct with hints</span><span><i style="background:var(--bad)"></i>Missed</span></div>
   <div class="row" style="margin-top:14px"><button class="btn pri" id="again">Start a new session</button>${top?`<button class="btn" id="drillWeak" data-f="${top.c.f}">Drill my weakest area (${FOCUSN[top.c.f]})</button>`:''}</div></div>
  <div class="resgrid">
@@ -513,11 +491,11 @@ $('bigmap').addEventListener('click',e=>{const c=(e.target as HTMLElement).close
  const s={...mapSt,[ax.x]:+(c as HTMLElement).dataset.x,[ax.y]:+(c as HTMLElement).dataset.y};const[a,r]=decide(s);
  $('why').className='fb';$('why').innerHTML=`<h3><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${SP[a].c}"></span> ${SP[a].n}</h3><p class="lbl">${VARS[ax.x].l}: ${(c as HTMLElement).dataset.x} · ${VARS[ax.y].l}: ${(c as HTMLElement).dataset.y}</p><p>${ruleTx(r)}</p>`;});
 $('randMap').onclick=()=>{mapSt=genState();renderMap()};
-if(G)$('pips').addEventListener('click',e=>{const p=(e.target as HTMLElement).closest('.np:not(.dying)');if(!p||p.classList.contains('tgt')||missOpen)return;if(MODE!=='tutor'&&answered)return;
+if(PICK)$('pips').addEventListener('click',e=>{const p=(e.target as HTMLElement).closest('.np:not(.dying)');if(!p||p.classList.contains('tgt')||missOpen)return;if(MODE!=='tutor'&&answered)return;
  if(!pickTarget((p as HTMLElement).dataset.id))return;cur=view(FIGHT);renderHUD(cur);
  if(MODE==='tutor'){TS=tutSteps();TI=0;tutorShow()}});
 /* ---------- reference tabs ---------- */
-T=(G?mountRetailTabs:mountForeverTabs)(S,{V,NS,SP,FOC,drawKeys,SPELL,SPELLW});
+T=(OWN?mountForeverTabs:mountRetailTabs)(S,{V,NS,SP,FOC,drawKeys,SPELL,SPELLW});
 /* routing */
 document.querySelectorAll('section[data-view]').forEach(s=>s.id=(s as HTMLElement).dataset.view+'-v');
 function route(){const v=['tutorial','rotation','practice','map','window','build','spells','stats','theory','consumables','sources'].includes(location.hash.slice(1))?location.hash.slice(1):'practice';
