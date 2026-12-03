@@ -2,6 +2,7 @@ import { iconWith, auraWith } from '../core/icons.js';
 import { gameIcon } from '../core/gameIcons';
 import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util.js';
 import { floatText, burst, bolt, nova } from '../render/domFx.js';
+import { mountCallouts } from '../render/callout';
 import { mountTooltips } from '../render/tooltip';
 import { targetFrameHTML } from '../render/unitFrames';
 import { createKeybinds, actionForKey, keyOfEvent, keyShort, keyLabel } from '../input/keybinds';
@@ -173,13 +174,25 @@ function gcdSweep(){
   if(p<1)gcdRaf=requestAnimationFrame(f);else els.forEach(b=>{b.classList.remove('bling');void b.offsetWidth;b.classList.add('bling')})};
  gcdRaf=requestAnimationFrame(f);
 }
+const INTR=/^(Counterspell|Wind Shear|Disrupt)/;
+/** Floating combat text over the target: a simulated damage number (crits bigger, with "!") or "Interrupted". */
+function combatText(a,ok){
+ const np=document.querySelector('.np.tgt .sprw');if(!np||RM.matches)return;
+ const box=$('hudTop').getBoundingClientRect(),r=np.getBoundingClientRect(),intr=INTR.test(SP[a].n);
+ if(!ok)return;
+ const crit=!intr&&Math.random()<.25,el=document.createElement('div');
+ el.className='ct '+(intr?'intr':crit?'crit':'dmg');
+ el.textContent=intr?'Interrupted':(((CAST[a]||1)+1)*(18+Math.random()*10)*(crit?2:1)).toFixed(1)+'K'+(crit?'!':'');
+ el.style.left=(r.left+r.width/2-box.left+(Math.random()*30-15))+'px';el.style.top=(r.top-box.top)+'px';
+ $('fct').appendChild(el);setTimeout(()=>el.remove(),1500);
+}
 function fxAnswer(a,right,ok){
  const b=a&&document.querySelector(`.slot[data-a="${a}"]`);
  if(b){b.classList.remove('press');void b.offsetWidth;b.classList.add('press')}
  const why=a?blockOf(a,cur):'';
  if(a&&!why&&!NOGCD.includes(a))gcdSweep();
  if(!a)floatText('Too slow','err');else if(why)floatText(ERR[why],'err');else if(ok)floatText(SP[right].n,'ft');else floatText('Not the best choice','err');
- if(a&&!why)spellFx(a);
+ if(a&&!why){spellFx(a);combatText(a,ok)}
 }
 const SPRITE='<svg class="spr" viewBox="0 0 60 62" aria-hidden="true"><defs><radialGradient id="enG" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#7a6c8f"/><stop offset=".6" stop-color="#40354f"/><stop offset="1" stop-color="#211a2b"/></radialGradient></defs><ellipse cx="30" cy="58" rx="18" ry="3.6" fill="#000" opacity=".5"/><path d="M15 56c-3-14 1-27 15-29 14 2 18 15 15 29z" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#2c2338" stroke-width="5" stroke-linecap="round"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#0b0812" stroke-width="1.2" stroke-linecap="round" opacity=".6"/><circle cx="30" cy="22" r="11" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M22 15l-5-10 9 7zM38 15l5-10-9 7z" fill="#d9ccb0" stroke="#0b0812" stroke-width="1"/><ellipse cx="25.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><ellipse cx="34.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><path d="M24 29q6 3 12 0" fill="none" stroke="#0b0812" stroke-width="1.4" stroke-linecap="round"/><path d="M20 30c3-2 7-3 10-3" fill="none" stroke="#fff" stroke-width="1.2" opacity=".18" stroke-linecap="round"/></svg>';
 const DY=[0,14,5,18,2,12,7,16];
@@ -255,8 +268,8 @@ function tutorPick(a){
 $('tutBody').addEventListener('click',e=>{if(MODE!=='tutor')return;const id=e.target.closest('button')?.id;
  if(id==='tStep'){TI++;tutorShow()}else if(id==='tAll')tutorShow(true);else if(id==='tNext')nextState();else if(id==='tDet'){TDETAIL=!TDETAIL;store.set('tutDetail',TDETAIL);TS=tutSteps();TI=TS.length;tutorShow()}else if(id==='tMap'){mapSt={...cur};location.hash='map';if(location.hash==='#map')renderMap()}});
 const wideQ=matchMedia('(min-width:901px)');
-function placeTut(){const p=$('tutCard');if(wideQ.matches){const col=$('sessCard').parentElement;if(p.parentElement!==col){col.prepend(p)}p.classList.remove('inline')}else{const anchor=$('hudTop');if(p.previousElementSibling!==anchor)anchor.after(p);p.classList.add('inline')}}
-wideQ.addEventListener('change',placeTut);
+function placeTut(){const hud=$('hudTop'),p=$('tutCard');mountCallouts(hud,[p,$('hintBox')]);if(p.parentElement!==hud)hud.appendChild(p);p.classList.add('callout')}
+
 function setMode(m){MODE=m;store.set(NS+'mode',m);document.querySelectorAll('#modeTg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
  const t=m==='tutor';clearTimeout(autoT);missOpen=false;$('missPop').hidden=true;lastRes=null;$('autoWrap').innerHTML='';$('autoBtn').hidden=t;$('drill').classList.toggle('tutoring',t);placeTut();$('tutCard').hidden=!t;$('sessCard').hidden=t;$('histCard').hidden=t;$('miniTitle').textContent='Where this state sits';$('fb').hidden=true;$('miniCard').hidden=t;$('prog').hidden=t;$('pracBtns').hidden=true;$('toMap').hidden=t;$('gcdBtn').hidden=t;
  if(t){$('hintBox').hidden=true;cancelAnimationFrame(tRaf);$('timerW').hidden=true}

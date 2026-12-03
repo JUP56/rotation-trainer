@@ -44,3 +44,110 @@
 .slot .gsp{position:absolute;left:calc(50% - 1px);bottom:50%;width:2px;height:75%;z-index:2;pointer-events:none;opacity:0;
   transform-origin:50% 100%;background:linear-gradient(#fff,#fff8 60%,transparent);box-shadow:0 0 4px 1px #fffc}
 @media(prefers-reduced-motion:reduce){.slot .gsp{display:none}}
+
+/* ---- wider HUD: see the whole-width rules below ---- */
+@media(min-width:1000px){.np{width:120px}.np.boss{width:170px}}
+
+/* ---- floating combat text over the target ---- */
+.fct .ct{position:absolute;transform:translateX(-50%);font:800 24px/1 "IBM Plex Sans",sans-serif;white-space:nowrap;pointer-events:none;
+  text-shadow:0 0 3px #000,0 2px 3px #000,0 0 8px #000;animation:ctUp 1.4s ease-out forwards}
+.fct .ct.dmg{color:#fff}
+.fct .ct.crit{color:#ffd100;font-size:38px;animation-name:ctCrit}
+.fct .ct.intr{color:#fff;font-size:22px;letter-spacing:.5px}
+@keyframes ctUp{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}12%{opacity:1;transform:translate(-50%,-6px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-54px) scale(1)}}
+@keyframes ctCrit{0%{opacity:0;transform:translate(-50%,6px) scale(.5)}14%{opacity:1;transform:translate(-50%,-8px) scale(1.4)}30%{transform:translate(-50%,-14px) scale(1)}100%{opacity:0;transform:translate(-50%,-64px) scale(1)}}
+@media(prefers-reduced-motion:reduce){.fct .ct{animation-duration:.01s}}
+
+/* ---- nameplate cast bar (yellow = interruptible, like the game) ---- */
+.castb{height:12px;margin-top:3px;background:#1a1204;box-shadow:0 0 0 1px #000,0 0 0 2px #6e6e6e;border-radius:2px}
+.castb i{background:linear-gradient(#ffe27a,#d99a00)}
+.castb b{font-size:9px;line-height:12px}
+
+/* ---- auras: square icons, debuffs get a red border, duration text below ---- */
+.db{box-shadow:0 0 0 1px #000,0 0 0 2px #b8322a}
+.db.off{box-shadow:0 0 0 1px #0008}
+.buff .ic{border-radius:3px;box-shadow:0 0 0 1px #000,0 2px 5px #0008}
+.buff .tm{color:#ffd100}
+
+/* ---- tutor notes and hints as game tooltips; highlighted parts get a gold glow and arrow ---- */
+.hintbox,.tutpanel{--ink:#fff;--mut:#bdbdc4;--line:#ffffff24;--panel:#0b101a;--panel2:#0b101a;
+  background:linear-gradient(#10151ff2,#080b12f5)!important;color:#fff;border:1px solid #8a8a8f!important;border-style:solid!important;
+  box-shadow:0 0 0 1px #000,0 4px 14px #0009;border-radius:5px}
+.hintbox h3,.tutpanel h3,.hintbox b,.tutpanel b{color:#ffd100}
+.hintbox a,.tutpanel a{color:#7fd4ff}
+.tutpanel.inline{box-shadow:0 0 0 1px #000,0 0 0 2px #e8c35a,0 4px 14px #0009}
+.focus{outline:2px solid #ffd100!important;outline-offset:3px;border-radius:4px;box-shadow:0 0 12px 3px #ffd10088}
+.rbar.focus{overflow:visible}
+.focus{position:relative}
+.focus::after{content:"";position:absolute;left:50%;top:-20px;margin-left:-9px;border:9px solid transparent;border-top:13px solid #ffd100;
+  filter:drop-shadow(0 1px 1px #000);pointer-events:none;z-index:5;animation:arrowBob 1s ease-in-out infinite}
+@keyframes arrowBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.focus::after{animation:none}}
+
+/* ---- player + target frames: under the spells, 20% narrower than before ---- */
+.frames{display:flex;gap:14px;justify-content:center;margin-top:12px;padding:0 4px}
+.frames .unitf{position:static;width:min(47%,248px);margin:0;flex:1 1 0;min-width:0;max-width:248px}
+.frames .pf{border-radius:30px 6px 6px 30px}
+.frames .tf{border-radius:6px 30px 30px 6px}
+.tgtf{padding-top:38px}
+.tgtf .ecount{top:0}.tgtf .ttdb{top:0;left:auto;right:2px}
+@media(max-width:600px){.frames .unitf{width:auto}.frames .port{width:38px;height:38px}.unitf .port b{font-size:18px}}
+
+/* ---- whole page width; spells in tight rows (5 px gaps), utility row below like the cooldown manager bars ---- */
+[data-view=practice].band{max-width:none}
+@media(min-width:1000px){
+  #drill{grid-template-columns:minmax(0,1fr)}
+  #drill>div:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+  #drill>div:last-child>.card{margin:0!important}
+}
+.prdgrid{grid-template-columns:minmax(0,1fr)!important;row-gap:8px}
+
+.prd{width:min(100%,980px)!important;margin:0 auto}
+.actbar.cdmain,.actbar.cdutil{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;justify-content:center;gap:5px!important;width:100%;margin:6px auto 0;padding:0;border:0;justify-self:center;align-self:auto}
+.actbar.cdutil{margin-top:0;padding-top:8px;border-top:1px solid #ffffff26}
+.actbar .slot{flex:0 1 64px;min-width:0;width:auto}
+.actbar.cdutil .slot{flex-basis:52px}
+.prdgrid .slot .aic{width:100%;height:auto;aspect-ratio:1}
+.prdgrid .slot .anm{font-size:10px;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+:root[data-game=retail] .actbar.cdutil .slot .anm{max-width:100%}
+.np{width:128px}
+
+/* ---- tutor notes and hints: compact callouts inside the HUD ---- */
+.callout{position:absolute;z-index:6;width:300px;max-height:62%;overflow:auto;margin:0!important;padding:10px 12px!important;font-size:13px}
+.callout h3{font-size:15px;margin:0 0 4px}
+.callout .tsteps li{font-size:13px;padding:5px 0}
+.callout .btn{font-size:13px;min-height:34px;padding:4px 10px}
+.callout::after{content:"";position:absolute;left:var(--ax,50%);margin-left:-9px;border:9px solid transparent;display:none}
+.callout[data-side=above]::after{display:block;top:100%;border-top-color:#8a8a8f}
+.callout[data-side=below]::after{display:block;bottom:100%;border-bottom-color:#8a8a8f}
+.callout[hidden]{display:none}
+.hudtop .focus::after{display:none}
+/* callouts never block the HUD underneath; only their own buttons take clicks */
+.callout{pointer-events:none}
+.callout button,.callout a,.callout summary,.callout input,.callout select{pointer-events:auto}
+
+/* ---- tighter HUD: smaller icons, less dead space ---- */
+.tgtf{min-height:0;padding-bottom:0;margin-bottom:0;border-bottom:0}
+.plates{min-height:0}
+.hudtop{padding:10px 12px 12px;gap:4px!important}
+.actbar .slot{flex-basis:48px}
+.actbar.cdutil .slot{flex-basis:40px}
+.actbar.cdmain{margin-top:4px}.actbar.cdutil{padding-top:5px}
+.prdgrid .slot .anm{font-size:9px;line-height:1.1}
+.prdgrid{row-gap:4px}
+.buffbar{min-height:0;margin-bottom:2px;gap:4px}
+.buff{width:46px}.buff .ic{width:34px;height:34px}.buff .nm{font-size:9px}
+.resrow{margin:2px 0}
+.frames{margin-top:8px}
+.ecount{padding:3px 8px;font-size:12px}
+
+/* ---- player and target frames flank the top spell row ---- */
+@media(min-width:901px){:root[data-game=retail] .prdgrid{grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr)!important;column-gap:12px;align-items:end}}
+.prdgrid>.unitf{position:static;width:min(100%,248px);max-width:248px;margin:0 0 66px;align-self:end}
+.prdgrid>.pf{justify-self:end}.prdgrid>.tf{justify-self:start}
+.prd{width:min(100%,640px)!important}
+@media(max-width:900px){
+  :root[data-game=retail] .prdgrid{grid-template-columns:minmax(0,1fr)!important}
+  .prdgrid>.unitf{margin:6px auto;justify-self:center!important}
+  .prdgrid>.pf{order:2}.prdgrid>.prd{order:1}.prdgrid>.tf{order:3}
+}

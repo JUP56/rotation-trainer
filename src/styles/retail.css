@@ -51,7 +51,6 @@
 .tcode{display:flex;gap:8px;align-items:center;margin:8px 0}.tcode code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:11px;padding:6px 8px;border-radius:6px;background:rgba(127,127,127,.15);user-select:all}.tcode button{flex:none}
 /* retail HUD: spells and buffs in one column, utility on the right */
 :root[data-game=retail] .prdgrid{grid-template-columns:minmax(0,1fr) auto;align-items:start}
-:root[data-game=retail] .prdgrid>div:first-child{display:none}
 :root[data-game=retail] .prd{justify-self:stretch}
 :root[data-game=retail] .buffbar{flex-wrap:wrap;gap:6px 2px;width:100%;min-height:0}
 :root[data-game=retail] .buff{width:62px}

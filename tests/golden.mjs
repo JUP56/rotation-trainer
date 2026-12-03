@@ -32,7 +32,7 @@ for (const spec of SPECS) {
   await page.goto('file://' + path.resolve(file));
   await page.clock.runFor(500);
   const snap = async () => page.evaluate(() => {
-    const b = document.body.cloneNode(true); b.querySelectorAll('template,script,.gtip,#fct > *,.fxb,.nova,.mvolley,.proj,.playhead').forEach(e => e.remove()); b.querySelectorAll('#thSvg').forEach(e=>{e.innerHTML='';e.removeAttribute('viewBox')}); b.querySelectorAll('svg[style],.gsp').forEach(e=>e.removeAttribute('style')); b.querySelectorAll('[class]').forEach(e=>{for(const c of ['hit','bling','press','pop','fresh','chg','cdready','justready','gain','spent','enter','new','now']) e.classList.remove(c)});
+    const b = document.body.cloneNode(true); b.querySelectorAll('template,script,.gtip,#fct > *,.fxb,.nova,.mvolley,.proj,.playhead').forEach(e => e.remove()); b.querySelectorAll('#thSvg').forEach(e=>{e.innerHTML='';e.removeAttribute('viewBox')}); b.querySelectorAll('svg[style],.gsp,.callout').forEach(e=>e.removeAttribute('style')); b.querySelectorAll('[class]').forEach(e=>{for(const c of ['hit','bling','press','pop','fresh','chg','cdready','justready','gain','spent','enter','new','now']) e.classList.remove(c)});
     return b.innerHTML.replace(/\s+/g,' ').replace(/>\s+</g,'><').trim();
   });
   const R = res[spec] = {};
