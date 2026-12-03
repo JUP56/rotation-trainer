@@ -14,7 +14,7 @@ This is the plan in plain language. It changes as we learn; the order below is t
 
 ## In progress
 
-- Engine cleanup (phase 1): every spec now runs on one engine and the Forever pages share one template; CI, TypeScript and page-size work are next
+- Engine cleanup (phase 1): every spec runs on one engine, the Forever pages share one template, all code is TypeScript, CI runs the tests on every pull request, and `npm test` enforces a page-size budget (fonts subset to the characters used, icons as small WebP)
 - Waiting on friends' availability for a first round of testing (already planned)
 
 ## Next, in order

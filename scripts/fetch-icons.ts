@@ -12,8 +12,9 @@
 //   "Kick": { "id": 1766 }                                pin an exact spell id
 // (Blizzard's spell search misses many spells, so pin ids where it fails.)
 // The script writes back the spell id, the icon's file id and its public
-// render.worldofwarcraft.com URL, and downloads the 56 px image to
-// src/assets/icons/<file id>.jpg, which the build inlines (the published page
+// render.worldofwarcraft.com URL, and downloads the 56 px image, saved as WebP at
+// the size the page draws it (ICON_PX, quality ICON_Q) to
+// src/assets/icons/<file id>.webp, which the build inlines (the published page
 // can't load images from other sites).
 //
 // Credentials come from the environment or an untracked .env.local:
@@ -21,6 +22,7 @@
 // They are only used here, never written to any file the repo or page keeps.
 import fs from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SPECS = path.join(ROOT, 'src/specs');
@@ -94,12 +96,15 @@ async function lookup(name: string, ns: string) {
   return best && { id: best[1].id, file: best[0], url: best[1].url };
 }
 
+/** Icons are drawn at up to 48 CSS px with background-size 116%, so 56 px covers them. */
+const ICON_PX = 56, ICON_Q = 85;
+
 async function download(file: number, url: string) {
-  const out = path.join(ASSETS, file + '.jpg');
+  const out = path.join(ASSETS, file + '.webp');
   if (fs.existsSync(out)) return;
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
-  fs.writeFileSync(out, Buffer.from(await r.arrayBuffer()));
+  await sharp(Buffer.from(await r.arrayBuffer())).resize(ICON_PX, ICON_PX).webp({ quality: ICON_Q, effort: 6 }).toFile(out);
 }
 
 loadEnv();
@@ -130,7 +135,7 @@ for (const dir of fs.readdirSync(SPECS)) {
 const used = new Set<string>();
 for (const dir of fs.readdirSync(SPECS)) {
   const f = path.join(SPECS, dir, 'icons.json');
-  if (fs.existsSync(f)) for (const e of Object.values((JSON.parse(fs.readFileSync(f, 'utf8')) as IconFile).icons)) if (e.file) used.add(e.file + '.jpg');
+  if (fs.existsSync(f)) for (const e of Object.values((JSON.parse(fs.readFileSync(f, 'utf8')) as IconFile).icons)) if (e.file) used.add(e.file + '.webp');
 }
 for (const f of fs.readdirSync(ASSETS)) if (!used.has(f)) fs.rmSync(path.join(ASSETS, f));
 if (missing) console.warn(`${missing} names have no icon; the page keeps its drawn icon for those.`);
