@@ -208,3 +208,8 @@ button.btn:disabled{opacity:.5;cursor:not-allowed}
 .gopt b{display:block;font-size:14px}
 .gopt small{display:block;margin-top:2px;font-size:12px;opacity:.75;line-height:1.35}
 .gnote{margin:6px 10px 4px;font-size:11.5px}
+
+/* Practice (training dummy): hide the situations that can't happen, and the whole row when nothing is left */
+body.sim-dummy .sit[data-ic=move],body.sim-dummy .sit[data-ic=hit],body.sim-dummy .sit[data-ic=cast],body.sim-dummy .sit[data-ic=behind]{display:none}
+body.sim-dummy #chips:not(:has(.sit:not([data-ic=move],[data-ic=hit],[data-ic=cast],[data-ic=behind]))){display:none}
+.cdhead[hidden]{display:none}

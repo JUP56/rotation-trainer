@@ -288,7 +288,7 @@ function renderRes(s,same){
   hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6 6.5.5-5 4 1.8 6.5L12 15l-5.8 4 1.8-6.5-5-4 6.5-.5z"/></svg>',
   fs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z"/></svg>'};
  const aoe=s.targets>=3;
- const sit=(on,ic,c,yes,no,na?)=>`<div class="sit${on?' on':''}${na?' na':''}" style="--sc:${c}">${IC[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no,na?)=>`<div class="sit${on?' on':''}${na?' na':''}" data-ic="${ic}" style="--sc:${c}">${IC[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','MOVING','Standing still')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+
   sit(aoe&&s.fs,'fs','#c2410c','FLAMESTRIKE TICKING',aoe?'No Flamestrike down':'Flamestrike n/a (1–2 enemies)',!aoe);
 }

@@ -296,7 +296,7 @@ function renderRes(s,same){
   aura(s.st,'st','#a5b4fc','#1e1b4b','Stealth','')+
   aura(s.venom>0,'venom','#86efac','#14532d','Venom',s.venom?`${s.venom}s`:'')+
   aura(s.cbA,'cb','#93c5fd','#1e3a8a','Cold Blood','');
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','OUT OF RANGE','In melee range')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.cast,'cast','#7c3aed','ENEMY CASTING','No cast to interrupt');
 }
 function tutorSteps(o){

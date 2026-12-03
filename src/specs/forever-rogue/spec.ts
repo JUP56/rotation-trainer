@@ -312,7 +312,7 @@ function renderRes(s,same){
  $('auras').innerHTML=aura(s.snd>0,'snd','#fde047','#854d0e','Slice and Dice',s.snd?`${s.snd}s`:'')+
   aura(s.st,'st','#a5b4fc','#1e1b4b','Stealth','')+
   aura(s.gw>0,'gw','#ddd6fe','#5b21b6','Ghostly window',s.gw?`${s.gw}s`:'');
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','OUT OF RANGE','In melee range')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.cast,'cast','#7c3aed','ENEMY CASTING','No cast to interrupt');
 }
 function hudExtra(s,same){

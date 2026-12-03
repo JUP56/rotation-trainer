@@ -310,7 +310,9 @@ function renderStats(){
 }
 let MODE=store.get(NS+'mode','practice')==='tutor'?'tutor':'practice',TS=null,TI=0;
 let TDETAIL=store.get('tutDetail',false),TG=null,TT={n:0,ok:0};
-function tutSteps(){return compactSteps(tutorSteps(cur),TDETAIL)}
+/* the training dummy has nothing to survive, interrupt or move out of, so its tutor skips those checks */
+const COMBAT_Q=/in danger|interrupt|need stopping|have to move|are you moving|melee range|behind the target/i;
+function tutSteps(){const st=tutorSteps(cur);return compactSteps(DUMMY?st.filter(x=>!COMBAT_Q.test(x.q)):st,TDETAIL)}
 function tutorShow(all?){
  if(all)TI=TS.length;if(!TI)TG=null;const fin=TI>=TS.length,[right,rule]=decide(cur);
  markFocus(TS,TI);
@@ -439,7 +441,9 @@ const syncGcd=()=>{$('gcdBtn').textContent=gcdLabel(gcdMs);$('gcdBtn').setAttrib
  gp.addEventListener('click',e=>{const o=(e.target as HTMLElement).closest('.gopt') as HTMLElement;if(!o)return;const m=o.dataset.sim as 'practice'|'combat';if(m===SIMM){shut();return}if(saveSimMode(m)){document.body.classList.add('swapping');setTimeout(()=>location.reload(),120)}else shut()});
  document.addEventListener('click',e=>{if(!gp.hidden&&!(e.target as HTMLElement).closest('#gearWrap'))shut()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gp.hidden){shut();gb.focus()}});
- document.body.classList.add(DUMMY?'sim-dummy':'sim-combat')}
+ document.body.classList.add(DUMMY?'sim-dummy':'sim-combat');
+ /* Practice: the Situation heading goes too when every situation in the row is one that can't happen */
+ if(DUMMY)bus.on('state',()=>{const c=$('chips'),h=c.previousElementSibling as HTMLElement;if(h&&h.classList.contains('cdhead'))h.hidden=!c.querySelector('.sit:not([data-ic=move],[data-ic=hit],[data-ic=cast],[data-ic=behind])')})}
 $('gcdBtn').onclick=()=>{gcdMs=nextGcd(gcdMs);gcdOn=gcdMs>0;syncGcd();nextState()};
 function showHint(){
  if(!cur||answered)return;const H=hintsFor(cur);if(hintN>=H.length)return;

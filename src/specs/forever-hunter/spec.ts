@@ -348,7 +348,7 @@ function renderRes(s,same){
  $('auras').innerHTML=aura(true,'asp','#fbbf24','#78350f','Aspect of the Hawk','')+
   aura(s.rfT>0,'rf','#fde047','#854d0e','Rapid Fire',s.rfT||'')+
   aura(s.bwT>0,'bw','#fda4af','#881337','Bestial Wrath',s.bwT||'');
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${SIT_X[ic]||E.SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${SIT_X[ic]||E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','HAVE TO MOVE','Standing still')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.pethp<50,'pet','#16a34a','PET HURT','Pet healthy');
 }
 function tutorSteps(o){

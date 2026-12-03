@@ -291,7 +291,7 @@ function renderRes(s,same){
   aura(s.sor,'sor','#fde047','#854d0e','Seal of Righteousness','')+
   aura(s.sotc,'sotc','#67e8f9','#155e75','Seal of the Crusader','')+
   aura(s.uw>0,'uw','#fde68a','#92400e','Unsealed Wrath','',s.uw);
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','OUT OF RANGE','In melee range')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.cast,'cast','#7c3aed','ENEMY CASTING','No cast to stop');
 }
 function tutorSteps(o){

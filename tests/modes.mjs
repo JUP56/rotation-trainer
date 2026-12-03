@@ -58,6 +58,18 @@ for (const spec of SPECS) {
   for (const [i, s] of seen.entries()) {
     if (EVENT.test(s.log) || EVENT.test(s.chips) || s.casting) { fails.push(`${spec}: practice state ${i + 1} shows an event: ${JSON.stringify(s)}`); break; }
   }
+  // Practice hides the situations that can't happen, and the tutor skips those checks.
+  const shown = await page.evaluate(() => [...document.querySelectorAll('.sit[data-ic]')].filter(e => e.offsetParent && ['move', 'hit', 'cast', 'behind'].includes(e.dataset.ic)).map(e => e.dataset.ic));
+  if (shown.length) fails.push(spec + ': Practice still shows situations ' + shown.join(','));
+  if (await page.evaluate(() => { const c = document.getElementById('chips'); return !c.querySelector('.sit:not([data-ic=move],[data-ic=hit],[data-ic=cast],[data-ic=behind])') && !c.previousElementSibling.hidden; })) fails.push(spec + ': Practice shows an empty Situation heading');
+  if (await page.evaluate(() => !document.getElementById('results').hidden)) { await page.click('#again'); await page.clock.runFor(500); }
+  await page.evaluate(() => document.querySelector('#modeTg button[data-m=tutor]').click()); await page.clock.runFor(600);
+  for (let i = 0; i < 8; i++) {
+    const txt = await page.evaluate(() => document.getElementById('tutCard').textContent);
+    if (/in danger|interrupt|need stopping|have to move|are you moving|melee range|behind the target/i.test(txt)) { fails.push(spec + ': Practice tutor asks a combat question: ' + txt.slice(0, 120)); break; }
+    await page.keyboard.press('Enter'); await page.clock.runFor(500);
+  }
+  await page.evaluate(() => document.querySelector('#modeTg button[data-m=practice]').click()); await page.clock.runFor(600);
   let ls = await page.evaluate(() => Object.keys(localStorage));
   if (!ls.some(k => /\.p\.sess$/.test(k))) fails.push(spec + ': no practice session saved');
   if (ls.some(k => /\.sess$/.test(k) && !/\.p\.sess$/.test(k))) fails.push(spec + ': practice wrote the Combat sim session');
