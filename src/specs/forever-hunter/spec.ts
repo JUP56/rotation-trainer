@@ -1,7 +1,8 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
-import { floatText, burst, bolt } from '../../render/domFx.js';
-import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
+import { floatText, burst, bolt } from '../../render/domFx';
+import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
+import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
 /**
  * WoW Forever Beast Mastery Hunter (31/20/0: Summon Hawk, Bestial Wrath and a pet): what the
  * shared engine needs to know about this spec (spells, priority rules, combat model,
@@ -15,7 +16,7 @@ import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
  * damage numbers, and how often enemies make you move or hit you.
  * E is the engine API (see src/engine/trainer.js).
  */
-export function defineHunter(V, E) {
+export function defineHunter(V: string, E: any): SpecModule {
 const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const NS='hn.';
@@ -161,8 +162,8 @@ const CDMAX={AIM:6,MUL:6,ARC:6,HAWK:6,IMM:30,EXP:30,RF:180,BW:120,MP:120,DEF:30}
 const EV_RATE={raid:{mv:.05,hit:.05},dungeon:{mv:.05,hit:.08},world:{mv:.06,hit:.09}};
 function newFight(focus){
  if(!EV_RATE[focus])focus='raid';
- const f={focus,t:0,n:0,adv:0,over:0,log:'You\'re at full mana before the pull. The target isn\'t marked and your pet isn\'t attacking yet.'};
- const x={hp:Math.round(rr(65,100)),m:100,ss:0,hw:[],hm:false,pet:false,ph:Math.round(rr(60,100)),st:true,moving:false,hit:false,
+ const f: Fight={focus,t:0,n:0,adv:0,over:0,log:'You\'re at full mana before the pull. The target isn\'t marked and your pet isn\'t attacking yet.'};
+ const x: FightState={hp:Math.round(rr(65,100)),m:100,ss:0,hw:[],hm:false,pet:false,ph:Math.round(rr(60,100)),st:true,moving:false,hit:false,
   rfT:0,bwT:0,trap:'',trapT:0,volT:0,
   cd:{AM:0,SH:0,TR:R()<.6?0:rr(4,28),RF:R()<.6?0:rr(30,170),BW:R()<.5?0:rr(10,110),FD:R()<.15?rr(4,28):0,MP:R()<.25?rr(30,110):0}};
  f.id=Math.random();f.mid=0;f.kills=0;
@@ -353,7 +354,7 @@ function tutorSteps(o){
  const s={...o},L=[];
  if(!(s.hawks>0))s.hawkT=0;
  const up=hawkUp(s);
- const add=(area,q,a,mk,act,sh)=>L.push({area,q,a,mk,act,sh});
+ const add=(area,q,a,mk,act,sh?)=>L.push({area,q,a,mk,act,sh});
  const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const afford=a=>{if(s.mana>=COST[a]){add(['mpBar'],'Can you afford it?',`Yes: about ${COST[a]}% of your bar in this model, and you have ${s.mana}%.`,'y',a);return L}
   add(['mpBar'],'Can you afford it?',`No: ${SP[a].n} costs about ${COST[a]}% of your bar in this model and you have ${s.mana}%. Let Auto Shot work instead of pressing something weaker.`,'n','AA');return L};
@@ -418,12 +419,12 @@ const WIN={
   ['VOL',11,17,'Volley again.'],
   ['MUL',17,18,'Multi-Shot.']]
 };
-function manaPath(L,m0){const P=[[0,m0]];let m=m0,t=0;const go=t1=>{if(t1>t){m=Math.min(100,m+(t1-t)*1.2);t=t1;P.push([t,m])}};
+function manaPath(L,m0){const P: EnergyPath=[[0,m0]];let m=m0,t=0;const go=t1=>{if(t1>t){m=Math.min(100,m+(t1-t)*1.2);t=t1;P.push([t,m])}};
  P.pre=[];L.forEach(([a,t0,t1],i)=>{go(t0);P.pre[i]=Math.round(m);m-=COST[a]||0;m=Math.max(0,m);P.push([t,m])});go(WL);return P}
 function renderWin(){
  const L=WIN[E.wsel];
  $('tl').innerHTML=L.map(([a,t0,t1])=>`<div class="blk" style="left:${t0/WL*100}%;width:${(t1-t0)/WL*100}%;background:${SP[a].c};color:${SP[a].t}" title="${SP[a].n}">${a}</div>`).join('');
- const segs=E.wsel==='aoe'?[[0,3,'Multi-Shot, trap, hawk','#475569'],[3,17,'Volley between the cooldowns','#6d28d9'],[17,WL,'Next cycle','#334155']]:[[0,7,'Sting, first hawk, Aimed Shot','#475569'],[7,13,'Second hawk, Aimed Shot','#b45309'],[13,WL,'Arcane Shot, Sting again','#334155']];
+ const segs: [number, number, string, string][]=E.wsel==='aoe'?[[0,3,'Multi-Shot, trap, hawk','#475569'],[3,17,'Volley between the cooldowns','#6d28d9'],[17,WL,'Next cycle','#334155']]:[[0,7,'Sting, first hawk, Aimed Shot','#475569'],[7,13,'Second hawk, Aimed Shot','#b45309'],[13,WL,'Arcane Shot, Sting again','#334155']];
  $('stk').innerHTML=segs.map(([a,b,n,c])=>`<div style="width:${(b-a)/WL*100}%;background:${c}">${n}</div>`).join('');
  $('ticks').innerHTML=[0,3,6,9,12,15,18].map(t=>`<span style="left:${t/WL*100}%">${t}s</span>`).join('');
  const P=manaPath(L,70);
@@ -633,7 +634,7 @@ const SRC=[
 function drawTheory(){
 {const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
  const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/100*ih;
- const line=(P,c,w,dash)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+ const line=(P,c,w,dash?)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
  const P1=manaPath(WIN.std,70),P2=manaPath(WIN.aoe,70);
  s.innerHTML=[0,25,50,75,100].map(n=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(n)}" y2="${y(n)}" stroke="currentColor" opacity=".12"/><text x="${m.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${n}</text>`).join('')+
  [0,3,6,9,12,15,18].map(t=>`<text x="${x(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${t}s</text>`).join('')+
@@ -662,5 +663,5 @@ const NOGCD=['MP','AA','MOVE','PET','RF','BW','DEF'],NORES=['mana'],NOUSE=['rang
 const glowOf=(k,s)=>(k==='BW'&&s.bw&&s.pet)||(k==='RF'&&s.rf);
 const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 8, capLvl: 5, overDiv: 3, close: 'Pick the one with more Hit if you\'re under 8%, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items only counts a third (white hits).' };
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Swinging… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle repeats' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, WL, WIN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }

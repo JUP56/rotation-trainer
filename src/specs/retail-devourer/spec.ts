@@ -1,5 +1,6 @@
 import iconData from './icons.json';
-import { $, rnd, ch, pick, R, sec, RM } from '../../core/util.js';
+import { $, rnd, ch, pick, R, sec, RM } from '../../core/util';
+import type { FightState, SpecModule } from '../../engine/types';
 
 /**
  * Retail Devourer Demon Hunter, Annihilator hero talents: everything the shared retail engine
@@ -8,7 +9,7 @@ import { $, rnd, ch, pick, R, sec, RM } from '../../core/util.js';
  * and `annihilator_meta`); scripts/simc/compare.mjs checks the cast shares against a SimC run. Timings and rates
  * are checked against top Warcraft Logs Annihilator runs (Season 2 raid and Mythic+). E is the engine API.
  */
-export function defineDevourer(V, E) {
+export function defineDevourer(V: string, E: any): SpecModule {
 const { baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura } = E;
 const NS='dv'+V+'.';
 /** Fury cap (100 + Unrestrained Fury), souls for Void Metamorphosis, souls per Collapsing Star, the soul cap in demon form. */
@@ -107,7 +108,7 @@ const DEF_ST={fury:80,souls:20,targets:1,frag:2,vf:1,reap:1,ttd:60,hp:90,immA:0,
 function newFight(focus){
  const f=baseFight(focus);
  f.log='Pull. Opener: Soul Immolation 2 s before the pull, Consume, Consume, Reap at 4+ souls, Void Ray, then Void Metamorphosis.';
- const x={hp:100,fury:30,vm:false,vmT:0,souls:24,frag:0,vf:0,reap:2,reapT:0,erad:false,sb:false,vrCd:0,imm:2,immT:0,immA:0,out:false,emp:0,cat:0,stars:0,dm:false,
+ const x: FightState={hp:100,fury:30,vm:false,vmT:0,souls:24,frag:0,vf:0,reap:2,reapT:0,erad:false,sb:false,vrCd:0,imm:2,immT:0,immA:0,out:false,emp:0,cat:0,stars:0,dm:false,
   moving:false,hit:false,cast:false,cd:{DIS:0,DEF:0}};
  x.mobs=f.mobs0;delete f.mobs0;x.targets=x.mobs.length;f.x=x;return f;
 }
@@ -242,11 +243,11 @@ function spellFx(a){
 /** Consume turns into Devour in demon form; Reap into Cull, and into Eradicate after a full Void Ray. */
 function formOf(k,s){if(!s)return k;if(k==='CON'||k==='DEV')return s.vm?'DEV':'CON';if(REAPS.includes(k))return s.erad?'ERAD':s.vm?'CULL':'REAP';return k}
 function mapAct(a,s){return formOf(a,s)}
-function morph(s){for(const base of ['CON','REAP']){const k=formOf(base,s),b=document.querySelector(`.slot[data-a="${base}"],.slot[data-a="${base==='CON'?'DEV':'CULL'}"]${base==='REAP'?',.slot[data-a="ERAD"]':''}`);if(!b||b.dataset.a===k)continue;const t=document.createElement('div');t.innerHTML=E.slot([k,SP[k]]);b.replaceWith(t.firstElementChild)}}
+function morph(s){for(const base of ['CON','REAP']){const k=formOf(base,s),b=document.querySelector(`.slot[data-a="${base}"],.slot[data-a="${base==='CON'?'DEV':'CULL'}"]${base==='REAP'?',.slot[data-a="ERAD"]':''}`);if(!b||(b as HTMLElement).dataset.a===k)continue;const t=document.createElement('div');t.innerHTML=E.slot([k,SP[k]]);b.replaceWith(t.firstElementChild)}}
 function renderRes(s,same){
  $('mpI').style.width=(s.fury/FMAX*100)+'%';$('mpT').textContent=`${s.fury} / ${FMAX}`;$('mpBar').title=`Fury ${s.fury} of ${FMAX}${s.vm?' (draining in demon form)':' (Void Ray costs 100)'}`;
  $('mpBar').classList.toggle('capnear',s.vm&&s.fury<=20);
- const mk=$('mpBar').querySelector('.mk');if(mk)mk.style.background=s.vm?'none':'linear-gradient(90deg,transparent calc(83.33% - 1px),#fde68acc calc(83.33% - 1px) calc(83.33% + 1px),transparent calc(83.33% + 1px))';
+ const mk=$('mpBar').querySelector('.mk');if(mk)(mk as HTMLElement).style.background=s.vm?'none':'linear-gradient(90deg,transparent calc(83.33% - 1px),#fde68acc calc(83.33% - 1px) calc(83.33% + 1px),transparent calc(83.33% + 1px))';
  const was=same?E.lastHud.vf:s.vf;const cp=$('cpRow');cp.hidden=false;cp.setAttribute('aria-label','Voidfall stacks');
  cp.innerHTML=Array.from({length:3},(_,i)=>`<i class="arc${i<s.vf?' on':''}${i<s.vf&&i>=was?' gain':''}${i>=s.vf&&i<was?' spent':''}"></i>`).join('');cp.title=`${s.vf} Voidfall stack${s.vf===1?'':'s'}`;cp.classList.toggle('full',s.vf===3);
  const mx=s.vm?SCAP:VMS,cm=s.vm?CSS/SCAP*100:100,sv=$('salvo');sv.hidden=false;
@@ -260,7 +261,7 @@ function renderRes(s,same){
 function tutorSteps(o){
  const s={...o},L=[];const aoe=s.targets>=3;const C=s.vm?'DEV':'CON',RP=s.erad?'ERAD':s.vm?'CULL':'REAP';
  const rOk=s.reap>0;
- const add=(area,q,a,mk,act)=>L.push({area,q,a,mk,act});
+ const add=(area,q,a,mk,act?)=>L.push({area,q,a,mk,act});
  const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const danger=s.hp<35&&s.hit&&s.blur;
  add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit, and Blur is ready: Blur.':s.hp<35&&s.hit?'Low and being hit, but Blur is on cooldown. Keep going.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return L;

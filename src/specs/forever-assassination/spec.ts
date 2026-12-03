@@ -1,14 +1,15 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
-import { floatText, burst, bolt } from '../../render/domFx.js';
-import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
+import { floatText, burst, bolt } from '../../render/domFx';
+import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
+import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
 
 /**
  * WoW Forever Assassination Rogue (31/19/1, Mutilate with daggers): what the shared engine
  * needs to know about this spec (spells, priority rules, combat model, HUD pieces and tab content).
  * E is the engine API (see src/engine/trainer.js).
  */
-export function defineAssassination(V, E) {
+export function defineAssassination(V: string, E: any): SpecModule {
 const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const tlv=n=>ORDER.indexOf(n)+10;
@@ -111,8 +112,8 @@ const CDMAX={SHK:10,CB:180,TEA:300,KICK:10};
 const EV_RATE={raid:{mv:.04,hit:.06,cast:.03},dungeon:{mv:.05,hit:.1,cast:.1},world:{mv:.06,hit:.09,cast:.09}};
 function newFight(focus){
  if(!EV_RATE[focus])focus='raid';
- const f={focus,t:0,n:0,adv:0,over:0,log:'You\'re in Stealth next to the target, at full energy. The pull starts with you.'};
- const x={hp:Math.round(rr(65,100)),e:EMAX,cp:0,snd:0,rup:0,gar:0,ea:0,venom:0,cbA:false,st:true,moving:false,hit:false,cast:false,arm:focus!=='world'&&R()<.3,
+ const f: Fight={focus,t:0,n:0,adv:0,over:0,log:'You\'re in Stealth next to the target, at full energy. The pull starts with you.'};
+ const x: FightState={hp:Math.round(rr(65,100)),e:EMAX,cp:0,snd:0,rup:0,gar:0,ea:0,venom:0,cbA:false,st:true,moving:false,hit:false,cast:false,arm:focus!=='world'&&R()<.3,
   cd:{SHK:0,CB:R()<.2?rr(20,170):0,TEA:R()<.25?rr(30,280):0,KICK:0}};
  f.id=Math.random();f.mid=0;f.kills=0;
  const mob=n=>({id:++f.mid,n,hp:n==='Boss'?100:rr(90,100)});
@@ -128,7 +129,7 @@ function view(f){const x=f.x,T=x.mobs[0];
  return{energy:Math.floor(x.e),cp:x.cp,snd:sec(x.snd),rup:sec(x.rup),gar:sec(x.gar),ea:sec(x.ea),venom:sec(x.venom),
  ttd:T?Math.max(1,Math.round(T.hp/rateOf(f,T))):0,hp:Math.round(x.hp),targets:x.targets,st:x.st,
  cb:x.cd.CB<=0&&!x.cbA,cbA:x.cbA,shk:x.cd.SHK<=0,tea:x.cd.TEA<=0,kick:x.cd.KICK<=0,arm:x.arm,moving:x.moving,hit:x.hit,cast:x.cast,
- cdT:Object.fromEntries(Object.entries(x.cd).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
+ cdT:Object.fromEntries(Object.entries(x.cd as Record<string, number>).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const SC_B=.27,SC_D=1.1,SC_W=2.2;
 const DMG=['MUT','SS','SHK','GAR','AMB','RUP','EVI','EXP','KICK'];
 function simStep(f,a,rule){
@@ -299,7 +300,7 @@ function renderRes(s,same){
 }
 function tutorSteps(o){
  const s={...o},L=[];
- const add=(area,q,a,mk,act,sh)=>L.push({area,q,a,mk,act,sh});
+ const add=(area,q,a,mk,act?,sh?)=>L.push({area,q,a,mk,act,sh});
  const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const afford=a=>{if(s.energy>=COST[a]){add(['mpBar'],'Can you afford it?',`Yes: ${COST[a]} energy, and you have ${s.energy}.`,'y',a);return L}
   add(['mpBar'],'Can you afford it?',`No: ${SP[a].n} costs ${COST[a]} energy and you have ${s.energy}. Pool energy instead of pressing something weaker; it comes back at 10 per second.`,'n','POOL');return L};
@@ -365,7 +366,7 @@ const WSTART={std:100,burst:90,open:105};
 const WSEG={std:[[0,6,'Build to 5 points','#15803d'],[6,7,'Cold Blood + Eviscerate','#2563eb'],[7,WL,'Pool and rebuild','#334155']],
  burst:[[0,3,'Build','#15803d'],[3,5,'Tea, Cold Blood + Eviscerate','#2563eb'],[5,WL,'Rebuild','#334155']],
  open:[[0,4,'Opener','#4338ca'],[4,WL,'Pool and build','#334155']]};
-function energyPath(L,e0){const P=[[0,e0]];let e=e0,t=0;const go=t1=>{if(t1>t){const add=(t1-t)*10;const cap=Math.min(EMAX,e+add);if(e+add>EMAX){const tc=t+(EMAX-e)/10;P.push([tc,EMAX])}e=cap;t=t1;P.push([t,e])}};
+function energyPath(L,e0){const P: EnergyPath=[[0,e0]];let e=e0,t=0;const go=t1=>{if(t1>t){const add=(t1-t)*10;const cap=Math.min(EMAX,e+add);if(e+add>EMAX){const tc=t+(EMAX-e)/10;P.push([tc,EMAX])}e=cap;t=t1;P.push([t,e])}};
  P.pre=[];L.forEach(([a,t0,t1],i)=>{go(t0);P.pre[i]=Math.round(e);if(a==='TEA'){e=EMAX}else if(a!=='POOL'&&a!=='CB'){e-=COST[a]||0;if(a==='SHK')e+=25;if(a==='EVI')e+=25}P.push([t,Math.max(0,e)])});go(WL);return P}
 function renderWin(){
  const L=WIN[E.wsel]||WIN.std;
@@ -613,7 +614,7 @@ const SRC=[
 function drawTheory(){
 {const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
  const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/EMAX*ih;
- const line=(P,c,w,dash)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+ const line=(P,c,w,dash?)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
  const P1=energyPath(WIN.std,WSTART.std),P2=energyPath(WIN.burst,WSTART.burst);
  s.innerHTML=`<rect x="${x(6)}" y="${m.t}" width="${x(7)-x(6)}" height="${ih}" fill="#2563eb" opacity=".12"/>`+
  [0,25,50,75,100].map(n=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(n)}" y2="${y(n)}" stroke="currentColor" opacity=".12"/><text x="${m.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${n}</text>`).join('')+
@@ -644,5 +645,5 @@ const glowOf=(k,s)=>((k==='AMB'||k==='GAR')&&s.st&&!s.moving)||(k==='KICK'&&s.ca
 const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 27, capLvl: 5, per: { wdps: ' per 1 DPS', odps: ' per 1 DPS', bwd: ' per point' }, close: 'Pick the one with more Hit if you\'re under 8%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit cap you entered, so hit on these items scores nothing.' };
 const WP={ inst: (k, a, b) => b === a, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b, z) => z ? (SP[k].n + ' (off the GCD)') : k === 'POOL' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle starts again' };
 const SB={ ranks: 'abilities and poisons' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }

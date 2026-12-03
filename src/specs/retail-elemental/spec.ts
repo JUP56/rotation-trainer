@@ -1,12 +1,13 @@
 import iconData from './icons.json';
-import { $, rnd, ch, pick, R, sec, RM } from '../../core/util.js';
+import { $, rnd, ch, pick, R, sec, RM } from '../../core/util';
+import type { FightState, SpecModule } from '../../engine/types';
 
 /**
  * Retail Elemental Shaman: everything the shared retail engine needs to know about this spec
  * (spells, priority rules, combat model, HUD pieces and tab content).
  * E is the engine API (see src/engine/trainer.js).
  */
-export function defineElemental(V, E) {
+export function defineElemental(V: string, E: any): SpecModule {
 const { baseFight, ttdOf, coreStep, burst, bolt, nova, renderSAO, aura } = E;
 const NS='re'+V+'.';
 const MSC=V==='m'?175:125,EBC=90,EQC=60;
@@ -107,7 +108,7 @@ const DEF_ST={ms:60,targets:1,fs:12,lvb:1,sk:0,anc:0,ttd:60,hp:90,surge:false,mo
 function newFight(focus){
  const f=baseFight(focus);
  f.log='Pull. Method\'s opener: Stormkeeper, Lava Burst, Ancestral Swiftness, Ascendance.';
- const x={hp:100,ms:0,fs:0,fsO:0,lvb:3,lvbT:0,surge:false,mote:false,sk:0,asc:0,anc:0,free:false,swgA:0,inst:false,
+ const x: FightState={hp:100,ms:0,fs:0,fsO:0,lvb:3,lvbT:0,surge:false,mote:false,sk:0,asc:0,anc:0,free:false,swgA:0,inst:false,
   moving:false,hit:false,cast:false,cd:{SK:0,AS:0,ASC:0,SWG:0,WS:0,FS:0}};
  x.mobs=f.mobs0;delete f.mobs0;x.targets=x.mobs.length;f.x=x;return f;
 }
@@ -116,7 +117,7 @@ function onNewPack(f,notes){f.x.fs=0;f.x.fsO=0}
 function view(f){const x=f.x;
  return{ms:Math.round(x.ms),targets:x.targets,fs:sec(x.fs),lvb:x.lvb,sk:x.sk,anc:sec(x.anc),ttd:ttdOf(f),hp:Math.round(x.hp),surge:x.surge,mote:x.mote,free:x.free,
  skR:x.cd.SK<=0,asR:x.cd.AS<=0,ascR:x.cd.ASC<=0,fsR:x.cd.FS<=0,swg:x.cd.SWG<=0,ws:x.cd.WS<=0,moving:x.moving&&!(x.swgA>0),hit:x.hit,cast:x.cast,asc:sec(x.asc),swgA:sec(x.swgA),lvbT:x.lvbT,
- cdT:Object.fromEntries(Object.entries(x.cd).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
+ cdT:Object.fromEntries(Object.entries(x.cd as Record<string, number>).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const INSTANT=['FS','EQ','AS','ASC','ES','SWG','WS','DEF','MOVE'];
 function simStep(f,a,rule){
  const x=f.x,notes=[],n=x.mobs.length;
@@ -227,7 +228,7 @@ function renderRes(s,same){
 }
 function tutorSteps(o){
  const s={...o},L=[];const aoe=s.targets>=3;const canEB=s.ms>=EBC||s.free,canEQ=s.ms>=EQC||s.free;
- const add=(area,q,a,mk,act)=>L.push({area,q,a,mk,act});
+ const add=(area,q,a,mk,act?)=>L.push({area,q,a,mk,act});
  const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const danger=s.hp<35&&s.hit;
  add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit: Astral Shift.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return L;

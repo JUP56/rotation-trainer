@@ -1,7 +1,8 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
-import { floatText, burst, bolt } from '../../render/domFx.js';
-import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
+import { floatText, burst, bolt } from '../../render/domFx';
+import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
+import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
 
 /**
  * WoW Forever Retribution Paladin (Seal of Command + Unsealed Wrath): what the shared
@@ -12,7 +13,7 @@ import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
  * published anywhere I could read, so those are model assumptions and the page says so.
  * E is the engine API (see src/engine/trainer.js).
  */
-export function definePaladin(V, E) {
+export function definePaladin(V: string, E: any): SpecModule {
 const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const NS='pl.';
@@ -122,8 +123,8 @@ const CDMAX={JUD:10,HS:10,HOW:6,EXO:15,HOJ:60,MP:120,DEF:300};
 const EV_RATE={raid:{mv:.04,hit:.06,cast:.03},dungeon:{mv:.05,hit:.1,cast:.1},world:{mv:.06,hit:.09,cast:.09}};
 function newFight(focus){
  if(!EV_RATE[focus])focus='raid';
- const f={focus,t:0,n:0,adv:0,over:0,log:'You\'re at full mana before the pull, with no Seal up. The pull starts with you.'};
- const x={hp:Math.round(rr(65,100)),m:100,uw:0,uwf:0,con:0,seal:'none',st:true,moving:false,hit:false,cast:false,
+ const f: Fight={focus,t:0,n:0,adv:0,over:0,log:'You\'re at full mana before the pull, with no Seal up. The pull starts with you.'};
+ const x: FightState={hp:Math.round(rr(65,100)),m:100,uw:0,uwf:0,con:0,seal:'none',st:true,moving:false,hit:false,cast:false,
   cd:{JUD:0,HS:0,HOW:0,EXO:R()<.5?0:rr(3,14),HOJ:0,DEF:R()<.15?rr(30,280):0,MP:R()<.25?rr(30,110):0}};
  f.id=Math.random();f.mid=0;f.kills=0;
  const mob=n=>({id:++f.mid,n,hp:n==='Boss'?100:rr(90,100),u:R()<.3});
@@ -139,7 +140,7 @@ function view(f){const x=f.x,T=x.mobs[0];
  return{mana:Math.floor(x.m),uw:x.uw,con:sec(x.con),soc:x.seal==='SOC',sor:x.seal==='SOR',sotc:x.seal==='SOTC',
  ttd:T?Math.max(1,Math.round(T.hp/rateOf(f,T))):0,hp:Math.round(x.hp),targets:x.targets,st:x.st,
  jud:x.cd.JUD<=0,hs:x.cd.HS<=0,how:x.cd.HOW<=0&&!!T&&T.hp<20,exo:x.cd.EXO<=0&&!!T&&!!T.u,hoj:x.cd.HOJ<=0,ds:x.cd.DEF<=0,mp:x.cd.MP<=0,moving:x.moving,hit:x.hit,cast:x.cast,
- cdT:Object.fromEntries(Object.entries(x.cd).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
+ cdT:Object.fromEntries(Object.entries(x.cd as Record<string, number>).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const SC_B=.27,SC_D=1.1,SC_W=2.2;
 const DMG=['JUD','HS','CON','HOW','EXO'];
 function simStep(f,a,rule){
@@ -294,7 +295,7 @@ function renderRes(s,same){
 }
 function tutorSteps(o){
  const s={...o},L=[];
- const add=(area,q,a,mk,act,sh)=>L.push({area,q,a,mk,act,sh});
+ const add=(area,q,a,mk,act,sh?)=>L.push({area,q,a,mk,act,sh});
  const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const afford=a=>{if(s.mana>=COST[a]){add(['mpBar'],'Can you afford it?',`Yes: about ${COST[a]}% of your mana in this model, and you have ${s.mana}%.`,'y',a);return L}
   add(['mpBar'],'Can you afford it?',`No: ${SP[a].n} costs about ${COST[a]}% of your mana in this model and you have ${s.mana}%. Swing instead of pressing something weaker that also costs mana.`,'n','AA');return L};
@@ -344,12 +345,12 @@ const WIN={
   ['SOC',10,11,'No Seal up: Seal of Command first.'],
   ['JUD',11,12,'Judgement again, then Consecration, then Holy Strike.']]
 };
-function manaPath(L,m0){const P=[[0,m0]];let m=m0,t=0;const go=t1=>{if(t1>t){m=Math.min(100,m+(t1-t)*1.6);t=t1;P.push([t,m])}};
+function manaPath(L,m0){const P: EnergyPath=[[0,m0]];let m=m0,t=0;const go=t1=>{if(t1>t){m=Math.min(100,m+(t1-t)*1.6);t=t1;P.push([t,m])}};
  P.pre=[];L.forEach(([a,t0,t1],i)=>{go(t0);P.pre[i]=Math.round(m);m-=COST[a]||0;if(a==='JUD')m+=5;m=Math.max(0,m);P.push([t,m])});go(WL);return P}
 function renderWin(){
  const L=WIN[E.wsel];
  $('tl').innerHTML=L.map(([a,t0,t1])=>`<div class="blk" style="left:${t0/WL*100}%;width:${(t1-t0)/WL*100}%;background:${SP[a].c};color:${SP[a].t}" title="${SP[a].n}">${a}</div>`).join('');
- const segs=[[0,7,'Cooldowns, then swings','#475569'],[7,10,'The Righteousness swap','#b45309'],[10,WL,'Next cycle','#334155']];
+ const segs: [number, number, string, string][]=[[0,7,'Cooldowns, then swings','#475569'],[7,10,'The Righteousness swap','#b45309'],[10,WL,'Next cycle','#334155']];
  $('stk').innerHTML=segs.map(([a,b,n,c])=>`<div style="width:${(b-a)/WL*100}%;background:${c}">${n}</div>`).join('');
  $('ticks').innerHTML=[0,2,4,6,8,10,12].map(t=>`<span style="left:${t/WL*100}%">${t}s</span>`).join('');
  const P=manaPath(L,70);
@@ -487,7 +488,7 @@ const SRC=[
 function drawTheory(){
 {const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
  const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/100*ih;
- const line=(P,c,w,dash)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+ const line=(P,c,w,dash?)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
  const P1=manaPath(WIN.std,70),P2=manaPath(WIN.aoe,70);
  s.innerHTML=[0,25,50,75,100].map(n=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(n)}" y2="${y(n)}" stroke="currentColor" opacity=".12"/><text x="${m.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${n}</text>`).join('')+
  [0,2,4,6,8,10,12].map(t=>`<text x="${x(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${t}s</text>`).join('')+
@@ -517,5 +518,5 @@ const onCd=(k,s)=>!!CDK[k]&&!s[CDK[k]]&&(FLAGCD.includes(k)||s.cdT[k]>0.05);
 const glowOf=(k,s)=>(k==='SOR'&&s.soc&&s.uw>=3)||(k==='HOJ'&&s.cast&&s.hoj)||(k==='HOW'&&s.how)||(k==='EXO'&&s.exo);
 const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 8, capLvl: 5, overDiv: 3, close: 'Pick the one with more Hit if you\'re under 8%, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items only counts a third (white hits).' };
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Swinging… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle repeats' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, WL, WIN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }

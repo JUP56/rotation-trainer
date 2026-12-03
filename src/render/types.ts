@@ -1,5 +1,5 @@
 /**
- * What the trainers ask of an effects renderer. render/domFx.js implements it
+ * What the trainers ask of an effects renderer. render/domFx.ts implements it
  * with DOM elements and CSS animations. A canvas or WebGL renderer (for the
  * planned spell animations and player avatar) only has to provide the same
  * calls; specs and the engine don't change.

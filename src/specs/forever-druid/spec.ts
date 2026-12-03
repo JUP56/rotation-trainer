@@ -1,7 +1,8 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
-import { floatText, burst, bolt } from '../../render/domFx.js';
-import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
+import { floatText, burst, bolt } from '../../render/domFx';
+import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
+import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
 /**
  * WoW Forever Feral Druid, Cat Form (9/32/10: Shifting Power, Predatory Discipline, Shredding Attacks and
  * Rend and Tear): what the shared engine needs to know about this spec (spells, priority rules,
@@ -16,7 +17,7 @@ import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
  * often the target moves, you lose your position behind it, or you get hit.
  * E is the engine API (see src/engine/trainer.js).
  */
-export function defineDruid(V, E) {
+export function defineDruid(V: string, E: any): SpecModule {
 const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const tlv=n=>ORDER.indexOf(n)+10;
@@ -124,8 +125,8 @@ const CDMAX={POW:8,MP:120,DEF:120};
 const EV_RATE={raid:{mv:.04,hit:.06,fr:.03},dungeon:{mv:.05,hit:.1,fr:.05},world:{mv:.06,hit:.09,fr:.05}};
 function newFight(focus){
  if(!EV_RATE[focus])focus='raid';
- const f={focus,t:0,n:0,adv:0,over:0,log:'You\'re next to the target at full energy and mana. Nothing is on it yet.'};
- const x={hp:Math.round(rr(65,100)),e:100,m:100,cp:0,rake:0,rip:0,ripF:0,ff:0,oc:false,ocT:0,st:true,behind:true,moving:false,hit:false,
+ const f: Fight={focus,t:0,n:0,adv:0,over:0,log:'You\'re next to the target at full energy and mana. Nothing is on it yet.'};
+ const x: FightState={hp:Math.round(rr(65,100)),e:100,m:100,cp:0,rake:0,rip:0,ripF:0,ff:0,oc:false,ocT:0,st:true,behind:true,moving:false,hit:false,
   cd:{POW:0,MP:R()<.2?rr(30,110):0,DEF:R()<.15?rr(20,110):0}};
  f.id=Math.random();f.mid=0;f.kills=0;
  const mob=n=>({id:++f.mid,n,hp:n==='Boss'?100:rr(90,100)});
@@ -297,7 +298,7 @@ function renderRes(s,same){
 }
 function tutorSteps(o){
  const s={...o},L=[];
- const add=(area,q,a,mk,act,sh)=>L.push({area,q,a,mk,act,sh});
+ const add=(area,q,a,mk,act?,sh?)=>L.push({area,q,a,mk,act,sh});
  const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const free=a=>s.oc&&OMEN.includes(a);
  const afford=a=>{if(free(a)){add(['mpBar','auras'],'Can you afford it?',`Yes: the Omen of Clarity free cast makes it cost nothing.`,'y',a);return L}
@@ -359,7 +360,7 @@ const WIN={
 const WSEG={std:[[0,2,'Bleeds going on','#b91c1c'],[2,9,'Building 5 points','#ea580c'],[9,12,'Pooling for Rip','#475569'],[12,14,'Rip and Rake','#7f1d1d']],
  burst:[[0,5,'Building and pooling','#ea580c'],[5,6,'Bite','#9a3412'],[6,10,'Rebuilding','#334155'],[10,14,'Rake and build','#b91c1c']]};
 const WE0={std:100,burst:70};
-function energyPath(L,e0){const P=[[0,e0]];let e=e0,t=0;const go=t1=>{if(t1>t){const add=(t1-t)*10;const cap=Math.min(100,e+add);if(e+add>100){const tc=t+(100-e)/10;P.push([tc,100])}e=cap;t=t1;P.push([t,e])}};
+function energyPath(L,e0){const P: EnergyPath=[[0,e0]];let e=e0,t=0;const go=t1=>{if(t1>t){const add=(t1-t)*10;const cap=Math.min(100,e+add);if(e+add>100){const tc=t+(100-e)/10;P.push([tc,100])}e=cap;t=t1;P.push([t,e])}};
  P.pre=[];L.forEach(([a,t0,t1],i)=>{go(t0);P.pre[i]=Math.round(e);if(a==='POW')e=Math.min(100,e+40);else if(a!=='AA')e-=COST[a]||0;P.push([t,Math.max(0,e)])});go(WL);return P}
 function renderWin(){
  const L=WIN[E.wsel];
@@ -603,7 +604,7 @@ const SRC=[
 function drawTheory(){
 {const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
  const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/100*ih;
- const line=(P,c,w,dash)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+ const line=(P,c,w,dash?)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
  const P1=energyPath(WIN.std,WE0.std),P2=energyPath(WIN.burst,WE0.burst);
  s.innerHTML=[0,25,50,75,100].map(n=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(n)}" y2="${y(n)}" stroke="currentColor" opacity="${n===50?.35:.12}"${n===50?' stroke-dasharray="4 4"':''}/><text x="${m.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${n}</text>`).join('')+
  [0,2,4,6,8,10,12,14].map(t=>`<text x="${x(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${t}s</text>`).join('')+
@@ -635,5 +636,5 @@ const glowOf=(k,s)=>s.oc&&OMEN.includes(k)&&!s.moving&&!(k==='SHRED'&&!s.behind)
 const costTip=k=>COST[k]?' · '+COST[k]+' energy':k==='POW'?' · '+MANA.POW+'% of your mana (55% of base)':'';
 const CMPX={ unit: 'attack power', short: 'AP', hit: 4, cap: 9, capLvl: 5, per: { wdps: ' per 1 DPS' }, close: 'Pick the one with more Hit if you\'re under 9%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items counts for nothing.' };
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'Rip and Rake are back up: the loop starts again' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, costTip, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, drop, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, costTip, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, drop, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }

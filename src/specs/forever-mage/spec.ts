@@ -1,13 +1,14 @@
 import iconData from './icons.json';
-import { floatText, burst, bolt } from '../../render/domFx.js';
-import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
+import { floatText, burst, bolt } from '../../render/domFx';
+import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
+import type { Fight, FightState, SpecModule } from '../../engine/types';
 
 /**
  * WoW Forever Arcane/Fire Mage: what the shared engine needs to know about this spec
  * (spells, priority rules, combat model, HUD pieces and tab content).
  * E is the engine API (see src/engine/trainer.js).
  */
-export function defineMage(V, E) {
+export function defineMage(V: string, E: any): SpecModule {
 const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const tlv=n=>ORDER.indexOf(n)+10;
@@ -133,8 +134,8 @@ const CDMAX={FB:6,AW:6,POM:180,AP:180,EV:480,GEM:120};
 const EV_RATE={raid:{mv:.08,hit:.09},dungeon:{mv:.05,hit:.13},world:{mv:.05,hit:.16}};
 function newFight(focus){
  if(!EV_RATE[focus])focus='raid';
- const f={focus,t:0,n:0,adv:0,over:0,log:'Combat starts. Everything is fresh.'};
- const x={hp:Math.round(rr(55,100)),mana:rr(55,100),stacks:0,win:0,hu:R()<.8?0:1,huT:20,ccT:R()<.06?15:0,mbT:0,apT:0,fsT:0,moving:false,hit:false,
+ const f: Fight={focus,t:0,n:0,adv:0,over:0,log:'Combat starts. Everything is fresh.'};
+ const x: FightState={hp:Math.round(rr(55,100)),mana:rr(55,100),stacks:0,win:0,hu:R()<.8?0:1,huT:20,ccT:R()<.06?15:0,mbT:0,apT:0,fsT:0,moving:false,hit:false,
   cd:{FB:0,AW:0,POM:R()<.15?rr(20,170):0,AP:R()<.15?rr(20,170):0,EV:R()<.2?rr(60,470):0,GEM:R()<.15?rr(10,110):0}};
  f.id=Math.random();f.mid=0;f.kills=0;
  const mob=n=>({id:++f.mid,n,hp:n==='Boss'?100:rr(90,100)});
@@ -145,10 +146,10 @@ function newFight(focus){
 }
 function view(f){const x=f.x;return{stacks:x.stacks,win:x.stacks?Math.max(.1,Math.round(x.win*10)/10):0,mana:Math.max(0,Math.round(x.mana)),hp:Math.round(x.hp),targets:x.targets,hu:x.hu,
  cc:x.ccT>0,mb:x.mbT>0,fb:x.cd.FB<=0,aw:x.cd.AW<=0,pom:x.cd.POM<=0,ap:x.cd.AP<=0,evo:x.cd.EV<=0,gem:x.cd.GEM<=0,moving:x.moving,hit:x.hit,fs:x.fsT>0,
- cdT:Object.fromEntries(Object.entries(x.cd).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
+ cdT:Object.fromEntries(Object.entries(x.cd as Record<string, number>).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const DMG=['AB','AW','FB','PY','POM','SC','AE','FS','AM','FBR'];
 function simStep(f,a){
- const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.all,notes=[];
+ const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[];
  const ap=x.apT>0?1.3:1,mbFree=a==='AM'&&x.mbT>0;
  let dt={AB:1.5,AW:3,FB:1.5,PY:6*(1-.25*x.hu),POM:1.5,SC:1.5,AE:1.5,FS:3,AM:mbFree?2.5:5,FBR:1.5,EV:8,GEM:0,AP:0,DEF:3,MOVE:2}[a]??1.5;
  let cost={AB:3*(1+x.stacks),AW:8,FB:5,PY:7,POM:7,SC:2,AE:6,FS:9,AM:mbFree?0:6,FBR:.5,DEF:3}[a]||0;
@@ -286,15 +287,15 @@ function renderRes(s,same){
   hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6 6.5.5-5 4 1.8 6.5L12 15l-5.8 4 1.8-6.5-5-4 6.5-.5z"/></svg>',
   fs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z"/></svg>'};
  const aoe=s.targets>=3;
- const sit=(on,ic,c,yes,no,na)=>`<div class="sit${on?' on':''}${na?' na':''}" style="--sc:${c}">${IC[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no,na?)=>`<div class="sit${on?' on':''}${na?' na':''}" style="--sc:${c}">${IC[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','MOVING','Standing still')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+
   sit(aoe&&s.fs,'fs','#c2410c','FLAMESTRIKE TICKING',aoe?'No Flamestrike down':'Flamestrike n/a (1–2 enemies)',!aoe);
 }
 function tutorSteps(o){
  const s={...o};if(s.win<=0||s.stacks<=0){s.stacks=0;s.win=0}
  const aoe=s.targets>=3,L=[];
- const add=(area,q,a,mk,act,sh)=>L.push({area,q,a,mk,act,sh});
- const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
+ const add=(area,q,a,mk,act?,sh?)=>L.push({area,q,a,mk,act,sh});
+ const chk=(ok,act,area,need,miss,lab?)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const done=()=>L;
  const danger=s.hp<35&&s.hit;
  add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit: survive first.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return done();
@@ -309,7 +310,7 @@ function tutorSteps(o){
    chk(s.mb,'AM',['auras'],'Missile Barrage makes the Missiles free',['no Missile Barrage'])||chk(s.hu===3,'PY',['auras'],'3 Heating Up makes Pyroblast a 1.5 s cast',[`Heating Up is ${s.hu} of 3`])||chk(s.fb,'FB',['slot-FB'],'Fire Blast is cheap and ready',['Fire Blast is on cooldown'])||chk(true,'FBR',['mpBar'],'rank 1 Frostbolt is nearly free and can proc Missile Barrage',[],'Otherwise?');}
   else{add(['mpBar','auras'],'Can you afford to open one?',s.cc?'Yes: Clearcasting makes it free.':`Yes: mana is ${s.mana}%.`,'y');chk(true,'AB',['auras'],'open the window with Arcane Blast',[],'So:');}
   return done();}
- const C=[
+ const C: [any, string, string[], string, any[], string?][]=[
   [s.ap&&s.stacks===4&&s.win>=6&&s.mana>=45,'AP',['slot-AP','auras','mpBar'],'4 stacks, 6+ s left, enough mana and it\'s ready',[!s.ap&&'it\'s on cooldown',s.stacks<4&&`only ${s.stacks} stacks`,s.win<6&&'under 6 s left',s.mana<45&&'mana under 45%']],
   [s.mana<30&&!s.cc&&s.stacks<4&&s.mb,'AM',['mpBar','auras'],'mana is too low to keep building, so use the free Missiles now',[!(s.mana<30&&!s.cc&&s.stacks<4)&&'you can still afford to build',s.mana<30&&!s.cc&&s.stacks<4&&!s.mb&&'no Missile Barrage'],'Low on mana mid-window: free Missiles?'],
   [s.mana<30&&!s.cc&&s.stacks<4&&s.hu===3,'PY',['mpBar','auras'],'mana is too low to keep building, so spend 3 Heating Up now',[!(s.mana<30&&!s.cc&&s.stacks<4)&&'you can still afford to build',s.mana<30&&!s.cc&&s.stacks<4&&s.hu<3&&`Heating Up is ${s.hu} of 3`],'Low on mana mid-window: Pyroblast?'],
@@ -665,8 +666,8 @@ let FAC=store.get(NS+'fac','A')==='H'?'H':'A';
 // The optional list adds the faction's teleports and portals, with an Alliance/Horde switch.
 const SB={ ranks: 'spells', note: '<span class="lbl"> · Faded rows are above your level.</span>',
  opt: () => OPT.concat(TRAV[FAC].map(([l,n])=>[l,n,'trav',n.startsWith('Portal')?'Opens a portal for your group. Requires a reagent; a good gold maker.':'Instant trip to a capital. Saves your Hearthstone for questing.']).concat([[50,'Teleport: Dalaran','trav','New in Forever. One source lists it for Alliance races only, so check your trainer.']])),
- after: () => document.querySelectorAll('#sbFac button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===FAC)),
+ after: () => document.querySelectorAll('#sbFac button').forEach(b=>b.setAttribute('aria-pressed',String((b as HTMLElement).dataset.f===FAC))),
  save: () => store.set(NS+'fac',FAC),
- mount: renderSB => $('sbFac').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FAC=b.dataset.f;renderSB()}}) };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, WIN, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, TRAV, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+ mount: renderSB => $('sbFac').addEventListener('click',e=>{const b=(e.target as HTMLElement).closest('button');if(b){FAC=b.dataset.f;renderSB()}}) };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, TRAV, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }

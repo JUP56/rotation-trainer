@@ -1,7 +1,7 @@
-import { iconWith, auraWith } from '../core/icons.js';
+import { iconWith, auraWith } from '../core/icons';
 import { gameIcon } from '../core/gameIcons';
-import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util.js';
-import { floatText, burst, bolt, nova } from '../render/domFx.js';
+import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util';
+import { floatText, burst, bolt, nova } from '../render/domFx';
 import { sound } from '../render/sound';
 import { mountCallouts } from '../render/callout';
 import { mountTooltips } from '../render/tooltip';
@@ -11,8 +11,9 @@ import { mountKeybindMode, listenPointerBinds } from '../input/keybindMode';
 import { bus } from '../core/events';
 import { compactSteps, markFocus, tutorHTML } from './tutor';
 import { loadGcd, nextGcd, gcdLabel } from './gcdTimer';
-import { mountRetailTabs } from './tabs-retail.js';
-import { mountForeverTabs } from './tabs-forever.js';
+import type { Fight, DefineSpec, DebOpts, Session } from './types';
+import { mountRetailTabs } from './tabs-retail';
+import { mountForeverTabs } from './tabs-forever';
 
 /**
  * The practice engine every trainer runs on, retail and WoW Forever alike: fight
@@ -22,7 +23,7 @@ import { mountForeverTabs } from './tabs-forever.js';
  * combat text, DPS meter, sound, target picking); the reference tabs live in
  * tabs-retail.js and tabs-forever.js.
  */
-export function trainer(V, defineSpec, game) {
+export function trainer(V: string, defineSpec: DefineSpec, game: 'forever' | 'retail') {
 const G = game === 'retail';
 // Helpers with no set-up work, declared first so spec set-up can use them.
 const legendHTML=()=>Object.entries(SP).map(([k,s])=>`<span><i style="background:${s.c}"></i>${k} · ${s.n}</span>`).join('');
@@ -52,7 +53,7 @@ const MAPSTEP=S.MAPSTEP||{energy:5,hp:5};
 const nudge=r=>NUDGE[r];
 const GLOWTXT=S.GLOWTXT||(G?'Proc glows':'Ability glows');
 /* ---------- map ---------- */
-function mapHTML(st,xv,yv,small,mask){
+function mapHTML(st,xv,yv,small,mask?){
  const X=VARS[xv],Y=VARS[yv]; const cols=X.v.length;
  let h=`<div class="axt">${Y.l} ↓ · ${X.l} →</div><div class="map" style="grid-template-columns:${small?'34px':'48px'} repeat(${cols},minmax(0,1fr))">`;
  h+='<div></div>'+X.v.map(x=>`<div class="ax">${x}</div>`).join('');
@@ -73,11 +74,11 @@ const FTN=G?FOC:{raid:'Raid boss',dungeon:'Dungeon',world:'Open world'},FOCUSN=G
 if(G)$('focus').innerHTML=Object.entries(FOC).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
 const EVR={boss:{mv:.05,hit:.05,cast:.02},cleave:{mv:.06,hit:.06,cast:.03},adds:{mv:.06,hit:.06,cast:.05},pack:{mv:.05,hit:.08,cast:.10},big:{mv:.06,hit:.11,cast:.10},mboss:{mv:.07,hit:.07,cast:.05}};
 let FIGHT=null;
-function mkMob(f,n,k,boss){return{id:++f.mid,n,hp:boss?100:rr(92,100),k,boss:boss?1:0}}
+function mkMob(f,n,k,boss?){return{id:++f.mid,n,hp:boss?100:rr(92,100),k,boss:boss?1:0}}
 function packOf(f,lo,hi,k){const h=rr(92,100);return Array.from({length:5},()=>({...mkMob(f,'Pack mob',k),hp:h}))}
 function baseFight(focus){
  if(!FOC[focus])focus=FDEF;
- const f={focus,t:0,n:0,adv:0,over:0,id:Math.random(),mid:0,kills:0,rate:0,rid:null,wave:0};
+ const f: Fight={focus,t:0,n:0,adv:0,over:0,id:Math.random(),mid:0,kills:0,rate:0,rid:null,wave:0};
  let mobs;
  if(focus==='boss')mobs=[mkMob(f,'Boss',1,1)];
  else if(focus==='cleave')mobs=Array.from({length:Math.floor(rr(2,4))},(_,i)=>({...mkMob(f,'Council '+'ABC'[i],.5,1)}));
@@ -131,7 +132,7 @@ function coreStep(f,a,dt,st,aoe,cap,notes,DMGA){
 }
 function advance(){if(FIGHT&&cur&&!FIGHT.adv&&!FIGHT.over){const[a,r]=decide(cur);simStep(FIGHT,a,r);FIGHT.adv=1;if(MODE==='practice')store.set(NS+'fight',FIGHT)}}
 function simNext(){
- const fo=$('focus').value;let won='';
+ const fo=$<HTMLInputElement>('focus').value;let won='';
  if(FIGHT&&FIGHT.over&&MODE==='tutor'){won=`${FTN[FIGHT.focus]} cleared in ${Math.round(FIGHT.t)} s. `;FIGHT=null}
  if(!FIGHT||FIGHT.focus!==fo){FIGHT=newFight(fo);if(won)FIGHT.log=won+'A new fight begins.'}
  else if(!FIGHT.adv){const[a,r]=decide(cur);simStep(FIGHT,a,r)}
@@ -161,7 +162,7 @@ const SAO_TOP=(id,c1,c2)=>`<svg viewBox="0 0 180 48" aria-hidden="true"><defs><l
  <path d="M8 46H172" stroke="${c1}" stroke-width="1.5" opacity=".8"/></svg>`;
 function renderSAO(L){
  const box=$('sao');if(!box)return;
- if(!box.dataset.k){box.innerHTML=`<div class="sao-s sao-lo"></div><div class="sao-s sao-li"></div><div class="sao-c"><div class="sao-lab"></div><div class="sao-t"></div></div><div class="sao-s sao-ri sao-r"></div><div class="sao-s sao-ro sao-r"></div>`;box.dataset.k=1}
+ if(!box.dataset.k){box.innerHTML=`<div class="sao-s sao-lo"></div><div class="sao-s sao-li"></div><div class="sao-c"><div class="sao-lab"></div><div class="sao-t"></div></div><div class="sao-s sao-ri sao-r"></div><div class="sao-s sao-ro sao-r"></div>`;box.dataset.k=String(1)}
  const get=at=>L.find(o=>o.at===at&&o.on),inn=get('inner'),out=get('outer'),top=get('top');
  const put=(el,o,html)=>{const k=o?o.id+':'+(o.n||0):'';if(el.dataset.k===k)return;const was=!!el.dataset.k;el.dataset.k=k;el.innerHTML=o?html:'';el.classList.toggle('on',!!o);el.classList.remove('pop');if(o&&!was&&!RM.matches){void el.offsetWidth;el.classList.add('pop')}};
  put(box.querySelector('.sao-li'),inn,inn&&SAO_IN(inn.id+'l',inn.c1,inn.c2,inn.n));
@@ -175,7 +176,7 @@ function renderSAO(L){
 }
 function icon(g,c1,c2){return iconWith(GLY,g,c1,c2)}
 function aura(on,g,c1,c2,name,tm,n){return auraWith(icon,on,g,c1,c2,name,tm,n,gameIcon(ICONS,name))}
-function drawBars(){$('actbar').innerHTML=BAR1.map(k=>slot([k,SP[k]])).join('');$('actbar2').innerHTML=BAR2.map(k=>slot([k,SP[k]])).join('');document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-label',`${SP[b.dataset.a].n}, ${KB.keyOf(b.dataset.a)?'key '+keyLabel(KB.keyOf(b.dataset.a)):'no key bound'}`))}
+function drawBars(){$('actbar').innerHTML=BAR1.map(k=>slot([k,SP[k]])).join('');$('actbar2').innerHTML=BAR2.map(k=>slot([k,SP[k]])).join('');document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-label',`${SP[(b as HTMLElement).dataset.a].n}, ${KB.keyOf((b as HTMLElement).dataset.a)?'key '+keyLabel(KB.keyOf((b as HTMLElement).dataset.a)):'no key bound'}`))}
 if(G){$('plN').textContent=CLS.cls;$('plI').textContent=CLS.cls[0];$('plF').style.setProperty('--cls',CLS.col);}
 const tipOf=el=>{const k=el.dataset.a,s=SP[k];if(!s)return null;const w=S.SPELLS.find(([n])=>n.includes(s.n)||s.n.includes(n));return{name:s.n,key:s.k,cast:CAST[k],cd:CDMAX[k],desc:w&&w[2]}};
 if(G)mountTooltips(document.body,'.slot',tipOf);
@@ -185,36 +186,36 @@ const fmtCd=t=>t>=60?Math.ceil(t/60)+'m':String(Math.ceil(t));
 /** The target's debuffs. A DEB entry is [glyph, colour, colour, name, state key, options]; options can say
  *  how to read the value (v), that the value is not a timer (noT), what to say when it's missing (off),
  *  or that someone else applied it (ext, with its title and label). */
-const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n,k=g,x={}])=>{const ext=!!(x.ext&&x.ext(s)),val=h=>x.v?x.v(h):(h[k]||0),v=ext?1:val(s),fresh=lastHud&&lastHud.fid===s.fid&&!(val(lastHud)>0)&&v>0&&!ext;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${ext?x.extT:v?(x.noT?'':': '+v+' s left'):(x.off||' (not on the target)')}"><span class="ic">${icon(g,c1,c2)}${gameIcon(ICONS,n)}</span><b>${ext?x.extB:v&&!x.noT?v:''}</b></span>`}).join('')}</span>`;
+const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n,k=g,x={} as DebOpts])=>{const ext=!!(x.ext&&x.ext(s)),val=h=>x.v?x.v(h):(h[k]||0),v=ext?1:val(s),fresh=lastHud&&lastHud.fid===s.fid&&!(val(lastHud)>0)&&v>0&&!ext;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${ext?x.extT:v?(x.noT?'':': '+v+' s left'):(x.off||' (not on the target)')}"><span class="ic">${icon(g,c1,c2)}${gameIcon(ICONS,n)}</span><b>${ext?x.extB:v&&!x.noT?v:''}</b></span>`}).join('')}</span>`;
 let quietProcs=false;
 function paintBars(s){if(G)paintBarsR(s);else paintBarsF(s)}
 function paintBarsR(s){
  if(typeof morph==='function')morph(s);
- document.querySelectorAll('.slot').forEach(b=>{const k=b.dataset.a,on=onCd(k,s),cdk=k;b.classList.toggle('oncd',!!on);
+ document.querySelectorAll('.slot').forEach(b=>{const k=(b as HTMLElement).dataset.a,on=onCd(k,s),cdk=k;b.classList.toggle('oncd',!!on);
   let t=on?(s.cdT[cdk]||0):0,max=CDMAX[k]||1;
   if(typeof chargeOf==='function'){const c=chargeOf(k,s);if(c){b.querySelector('.cost').textContent=c.n;if(c.n===0){b.classList.add('oncd');t=c.t;max=c.max}}}
-  b.querySelector('.cdo').style.background=t>0?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
+  b.querySelector<HTMLElement>('.cdo').style.background=t>0?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
   b.querySelector('.cdt').textContent=t>0?fmtCd(t):'';
   const why=blockOf(k,s);b.classList.toggle('nores',why==='mana'||why==='ms');b.classList.toggle('nouse',why&&why!=='cd'&&why!=='mana'&&why!=='ms');
   {const was=b.classList.contains('proc'),now=!!(GLOW&&glowOf(k,s));b.classList.toggle('proc',now);if(now&&!was&&lastHud&&!quietProcs)bus.emit('proc',{spell:k})}
   b.classList.remove('press','bling','cdready');
-  if(!on&&lastHud&&s.fid&&lastHud.fid===s.fid&&onCd(k,lastHud)&&!RM.matches){void b.offsetWidth;b.classList.add('cdready')}});
+  if(!on&&lastHud&&s.fid&&lastHud.fid===s.fid&&onCd(k,lastHud)&&!RM.matches){void (b as HTMLElement).offsetWidth;b.classList.add('cdready')}});
 }
 function paintBarsF(s){
- document.querySelectorAll('.slot').forEach(b=>{const k=b.dataset.a,ck=CDK[k],on=onCd(k,s);b.classList.toggle('oncd',on);
+ document.querySelectorAll('.slot').forEach(b=>{const k=(b as HTMLElement).dataset.a,ck=CDK[k],on=onCd(k,s);b.classList.toggle('oncd',on);
   const t=on?s.cdT[k]:0,max=CDMAX[k]||1;
-  b.querySelector('.cdo').style.background=on?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
+  b.querySelector<HTMLElement>('.cdo').style.background=on?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
   b.querySelector('.cdt').textContent=on?fmtCd(t):'';
   const why=blockOf(k,s);b.classList.toggle('nores',NORES.includes(why));b.classList.toggle('nouse',NOUSE.includes(why));
   b.classList.toggle('proc',!!(GLOW&&glowOf(k,s)));
   b.classList.remove('press','bling','cdready');
-  if(ck&&!on&&lastHud&&s.fid&&lastHud.fid===s.fid&&!lastHud[ck]&&!RM.matches){void b.offsetWidth;b.classList.add('cdready')}});
+  if(ck&&!on&&lastHud&&s.fid&&lastHud.fid===s.fid&&!lastHud[ck]&&!RM.matches){void (b as HTMLElement).offsetWidth;b.classList.add('cdready')}});
 }
 function gcdSweep(){
  cancelAnimationFrame(gcdRaf);if(RM.matches)return;const st=performance.now(),D=GCD_MS;
- const els=[...document.querySelectorAll('.slot:not(.oncd)')].filter(b=>!SWEEP_SKIP.includes(b.dataset.a));
- const f=now=>{const p=Math.min(1,(now-st)/D);els.forEach(b=>{b.querySelector('.cdo').style.background=p<1?`conic-gradient(transparent 0 ${p*360}deg,rgba(0,0,0,.6) ${p*360}deg 360deg)`:'';const gs=b.querySelector('.gsp');if(gs){gs.style.opacity=p<1?1:0;gs.style.transform=`rotate(${p*360}deg)`}});
-  if(p<1)gcdRaf=requestAnimationFrame(f);else els.forEach(b=>{b.classList.remove('bling');void b.offsetWidth;b.classList.add('bling')})};
+ const els=[...document.querySelectorAll('.slot:not(.oncd)')].filter(b=>!SWEEP_SKIP.includes((b as HTMLElement).dataset.a));
+ const f=now=>{const p=Math.min(1,(now-st)/D);els.forEach(b=>{b.querySelector<HTMLElement>('.cdo').style.background=p<1?`conic-gradient(transparent 0 ${p*360}deg,rgba(0,0,0,.6) ${p*360}deg 360deg)`:'';const gs=b.querySelector('.gsp');if(gs){(gs as HTMLElement).style.opacity=String(p<1?1:0);(gs as HTMLElement).style.transform=`rotate(${p*360}deg)`}});
+  if(p<1)gcdRaf=requestAnimationFrame(f);else els.forEach(b=>{b.classList.remove('bling');void (b as HTMLElement).offsetWidth;b.classList.add('bling')})};
  gcdRaf=requestAnimationFrame(f);
 }
 const INTR=/^(Counterspell|Wind Shear|Disrupt)/;
@@ -242,7 +243,7 @@ function paintDps(){const el=$('dps');if(!el)return;const ok=FIGHT&&meter.fid===
 function dpsLine(){const L=sess.log;if(!meter.poss||!FIGHT)return'';const lost=Math.round((1-meter.got/meter.poss)*100);return`<p class="lbl dpsline">Simulated damage <b>${fmtK(meter.got)}</b> at <b>${fmtK(meter.got/Math.max(1,FIGHT.t))} DPS</b>${lost>0?` · mistakes cost about <b>${lost}%</b> of the damage the right presses would have done`:' · no damage lost to mistakes'}. A teaching estimate, not real game numbers.</p>`}
 function fxAnswer(a,right,ok){
  const b=a&&document.querySelector(`.slot[data-a="${a}"]`);
- if(b){b.classList.remove('press');void b.offsetWidth;b.classList.add('press')}
+ if(b){b.classList.remove('press');void (b as HTMLElement).offsetWidth;b.classList.add('press')}
  const why=a?blockOf(a,cur):'';
  if(a&&(!why||SWEEP_BLOCKED.includes(why))&&!NOGCD.includes(a))gcdSweep();
  if(!a)floatText('Too slow','err');else if(why)floatText(errOf(why,a),'err');else if(ok)floatText(OKTXT[a]||SP[right].n,'ft');else floatText('Not the best choice','err');
@@ -287,38 +288,38 @@ function renderHUD(s){
  const same=lastHud&&s.fid&&lastHud.fid===s.fid;
  $('hpI').style.width=s.hp+'%';$('hpT').textContent=`${s.hp}%`;$('hpBar').title=`Health ${s.hp}%`;
  renderPlates(s);renderRes(s,same);
- document.querySelectorAll('#auras .buff:not(.off)').forEach((e,i)=>{e.classList.add('pop');e.querySelector('.ic').style.animationDelay=(i*60)+'ms'});
+ document.querySelectorAll('#auras .buff:not(.off)').forEach((e,i)=>{e.classList.add('pop');e.querySelector<HTMLElement>('.ic').style.animationDelay=(i*60)+'ms'});
  if(hudExtra)hudExtra(s,same);
  cancelAnimationFrame(gcdRaf);paintBars(s);
  lastHud={...s};
 }
-$('glowBtn').textContent=GLOWTXT+': '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',GLOW);
-if(G){$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',sound.on);
-$('soundBtn').onclick=()=>{sound.set(!sound.on);$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',sound.on)};
+$('glowBtn').textContent=GLOWTXT+': '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',String(GLOW));
+if(G){$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',String(sound.on));
+$('soundBtn').onclick=()=>{sound.set(!sound.on);$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',String(sound.on))};
 bus.on('answer',e=>{if(!e.pick)sound.play('bad');else if(!e.correct)sound.play('bad');else if(!INTR.test(SP[e.pick].n))sound.play('ok')});
 bus.on('proc',()=>{sound.play('proc');shake()});}
-$('glowBtn').onclick=()=>{GLOW=!GLOW;quietProcs=true;store.set(NS+'glow',GLOW);$('glowBtn').textContent=GLOWTXT+': '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',GLOW);if(cur)paintBars(cur);quietProcs=false};
-let cur=null,answered=false,tShown=0,sess=store.get(NS+'sess',{log:[]}),life=store.get(NS+'life',{best:0,sessions:0,top:0});
+$('glowBtn').onclick=()=>{GLOW=!GLOW;quietProcs=true;store.set(NS+'glow',GLOW);$('glowBtn').textContent=GLOWTXT+': '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',String(GLOW));if(cur)paintBars(cur);quietProcs=false};
+let cur=null,answered=false,tShown=0,sess=store.get(NS+'sess',{log:[]} as Session),life=store.get(NS+'life',{best:0,sessions:0,top:0});
 if(!Array.isArray(sess.log)||sess.done)sess={log:[]};
-{const ff=$('focus');const sv=store.get(NS+'fo',FDEF);if(FTN[sv])ff.value=sv}
-if(sess.log.length){FIGHT=store.get(NS+'fight',null);if(!FIGHT||FIGHT.over||!FIGHT.x){sess={log:[]};FIGHT=null}else{FIGHT.adv=1;$('focus').value=FIGHT.focus}}
+{const ff=$('focus');const sv=store.get(NS+'fo',FDEF);if(FTN[sv])(ff as HTMLInputElement).value=sv}
+if(sess.log.length){FIGHT=store.get(NS+'fight',null);if(!FIGHT||FIGHT.over||!FIGHT.x){sess={log:[]};FIGHT=null}else{FIGHT.adv=1;$<HTMLInputElement>('focus').value=FIGHT.focus}}
 let gcdMs=loadGcd(),gcdOn=gcdMs>0,tStart=0,tRaf=0,hintMode=false,hintN=0,hintUsed=0;
 let histN=0,progCache='';
 function renderHistory(){
  const L=sess.log,el=$('hist');if(!el)return;
  if(L.length<histN||!L.length){el.innerHTML='';histN=0}
- for(let i=histN;i<L.length;i++){const x=L[i],li=document.createElement('li');li.className=(x.ok?(x.hints?'hint':'ok'):'no')+(i===L.length-1&&histN?' new':'');li.dataset.i=i;
+ for(let i=histN;i<L.length;i++){const x=L[i],li=document.createElement('li');li.className=(x.ok?(x.hints?'hint':'ok'):'no')+(i===L.length-1&&histN?' new':'');li.dataset.i=String(i);
   li.innerHTML=`<span class="hm">${x.ok?'✓':'✗'}</span><span class="ht"><span class="hn">State ${i+1}</span> · ${x.ok?'':'<b style="color:var(--bad)">'+(x.pick?'Not quite':'Too slow')+'</b> · '}<span class="tag" style="background:${SP[x.right].c};color:${SP[x.right].t}">${x.right}</span> <b>${SP[x.right].n}</b>${!x.ok&&x.pick?` <span class="hn">(you picked ${SP[x.pick].n})</span>`:''}${x.hints?` <span class="hn">· ${x.hints} hint${x.hints>1?'s':''}</span>`:''}<span class="hr">${ruleTx(x.rule)}</span></span>`;
   el.appendChild(li)}
  if(L.length>histN)el.scrollTop=el.scrollHeight;histN=L.length;
 }
 function showMini(i){const x=sess.log[i];if(!x)return;$('mini').innerHTML=mapHTML(x.s,MX,MY,true);$('mini').hidden=false;$('miniCap').hidden=true;$('miniTitle').textContent=`State ${i+1} on the map`;
- document.querySelectorAll('#hist li').forEach(l=>l.classList.toggle('sel',+l.dataset.i===i))}
-$('hist').addEventListener('click',e=>{const li=e.target.closest('li');if(li)showMini(+li.dataset.i)});
+ document.querySelectorAll('#hist li').forEach(l=>l.classList.toggle('sel',+(l as HTMLElement).dataset.i===i))}
+$('hist').addEventListener('click',e=>{const li=(e.target as HTMLElement).closest('li');if(li)showMini(+li.dataset.i)});
 function renderStats(){
  renderHistory();
  const L=sess.log,ok=L.filter(x=>x.ok).length;
- $('sN').textContent=`${L.length}`;$('sAcc').textContent=L.length?Math.round(ok/L.length*100)+'%':'–';$('sStr').textContent=sStreak();$('sBest').textContent=life.best;
+ $('sN').textContent=`${L.length}`;$('sAcc').textContent=L.length?Math.round(ok/L.length*100)+'%':'–';$('sStr').textContent=String(sStreak());$('sBest').textContent=String(life.best);
  const m=L.filter(x=>!x.ok);
  $('weak').innerHTML=m.length?'<ul class="tight">'+m.slice(-3).reverse().map(x=>`<li>${x.pick?`Picked ${SP[x.pick].n}`:'Too slow'}; answer was <b>${SP[x.right].n}</b></li>`).join('')+'</ul>'+(m.length>3?`<span class="lbl">+${m.length-3} more in your results</span>`:''):'Nothing yet.';
  const n=L.length;$('progT').textContent=FIGHT&&FIGHT.over&&n?`Fight over · ${n} states`:`${FIGHT?FTN[FIGHT.focus]:'Fight'} · state ${n+(answered?0:1)}${FIGHT?' · '+(progCache||fightProg(FIGHT)):''}`;
@@ -327,30 +328,30 @@ function renderStats(){
 let MODE=store.get(NS+'mode','practice')==='tutor'?'tutor':'practice',TS=null,TI=0;
 let TDETAIL=store.get('tutDetail',false),TG=null,TT={n:0,ok:0};
 function tutSteps(){return compactSteps(tutorSteps(cur),TDETAIL)}
-function tutorShow(all){
+function tutorShow(all?){
  if(all)TI=TS.length;if(!TI)TG=null;const fin=TI>=TS.length,[right,rule]=decide(cur);
  markFocus(TS,TI);
  $('tutBody').innerHTML=tutorHTML({steps:TS,ti:TI,right,ruleText:ruleTx(rule),name:a=>SP[a].n,icon:spIcon,key:a=>KB.keyOf(a)?keyLabel(KB.keyOf(a)):'',mapName:S.MAPN||'spell map',detail:TDETAIL,guess:TG,tally:TT});
- if(fin){answered=true;document.querySelectorAll('.act').forEach(b=>{b.classList.toggle('good',b.dataset.a===right);b.classList.toggle('bad',!!TG&&b.dataset.a===TG&&TG!==right)});$('mini').innerHTML=mapHTML(cur,MX,MY,true);$('mini').hidden=false;$('miniCap').hidden=true;$('miniCard').hidden=false}
+ if(fin){answered=true;document.querySelectorAll('.act').forEach(b=>{b.classList.toggle('good',(b as HTMLElement).dataset.a===right);b.classList.toggle('bad',!!TG&&(b as HTMLElement).dataset.a===TG&&TG!==right)});$('mini').innerHTML=mapHTML(cur,MX,MY,true);$('mini').hidden=false;$('miniCap').hidden=true;$('miniCard').hidden=false}
  const li=$('tutBody').querySelector('li.cur')||$('tutBody').querySelector('.tfinal');if(li&&TI)li.scrollIntoView({block:'nearest'});
 }
 function tutorPick(a){
  const[right]=decide(cur);if(TI<TS.length){TT.n++;if(a===right)TT.ok++}
  TG=a;TI=TS.length;tutorShow();fxAnswer(a,right,a===right);
 }
-$('tutBody').addEventListener('click',e=>{if(MODE!=='tutor')return;const id=e.target.closest('button')?.id;
+$('tutBody').addEventListener('click',e=>{if(MODE!=='tutor')return;const id=(e.target as HTMLElement).closest('button')?.id;
  if(id==='tStep'){TI++;tutorShow()}else if(id==='tAll')tutorShow(true);else if(id==='tNext')nextState();else if(id==='tDet'){TDETAIL=!TDETAIL;store.set('tutDetail',TDETAIL);TS=tutSteps();TI=TS.length;tutorShow()}else if(id==='tMap'){mapSt={...cur};location.hash='map';if(location.hash==='#map')renderMap()}});
 const wideQ=matchMedia('(min-width:901px)');
 function placeTut(){if(!G){placeTutF();return}const hud=$('hudTop'),p=$('tutCard');mountCallouts(hud,[p,$('hintBox')]);if(p.parentElement!==hud)hud.appendChild(p);p.classList.add('callout')}
 
 function placeTutF(){const p=$('tutCard');if(wideQ.matches){const col=$('sessCard').parentElement;if(p.parentElement!==col){col.prepend(p)}p.classList.remove('inline')}else{const anchor=$('hudTop');if(p.previousElementSibling!==anchor)anchor.after(p);p.classList.add('inline')}}
 if(!G)wideQ.addEventListener('change',placeTut);
-function setMode(m){MODE=m;store.set(NS+'mode',m);document.querySelectorAll('#modeTg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+function setMode(m){MODE=m;store.set(NS+'mode',m);document.querySelectorAll('#modeTg button').forEach(b=>b.setAttribute('aria-pressed',String((b as HTMLElement).dataset.m===m)));
  const t=m==='tutor';clearTimeout(autoT);missOpen=false;$('missPop').hidden=true;lastRes=null;$('autoWrap').innerHTML='';$('autoBtn').hidden=t;$('drill').classList.toggle('tutoring',t);placeTut();$('tutCard').hidden=!t;$('sessCard').hidden=t;$('histCard').hidden=t;$('miniTitle').textContent='Where this state sits';$('fb').hidden=true;$('miniCard').hidden=t;$('prog').hidden=t;$('pracBtns').hidden=true;$('toMap').hidden=t;$('gcdBtn').hidden=t;
  if(t){$('hintBox').hidden=true;cancelAnimationFrame(tRaf);$('timerW').hidden=true}
  if(t)FIGHT=null;else{FIGHT=sess.log.length?store.get(NS+'fight',null):null;if(FIGHT)FIGHT.adv=1}
  answered=true;nextState();}
-$('modeTg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==MODE)setMode(b.dataset.m)});
+$('modeTg').addEventListener('click',e=>{const b=(e.target as HTMLElement).closest('button');if(b&&b.dataset.m!==MODE)setMode(b.dataset.m)});
 let AUTO=store.get(NS+'auto',true)!==false,autoT=0,lastRes=null,autoPaused=false;
 function syncNext(){const show=MODE==='practice'&&answered&&$('results').hidden&&!missOpen&&(!AUTO||autoPaused||!autoT);$('pracBtns').hidden=!show}
 let missOpen=false;
@@ -367,14 +368,14 @@ function closeMiss(){
  if(AUTO)startAuto(FIGHT&&FIGHT.over?1200:1100);
  syncNext();
 }
-$('missPop').addEventListener('click',e=>{if(e.target.id==='missOk')closeMiss()});
+$('missPop').addEventListener('click',e=>{if((e.target as HTMLElement).id==='missOk')closeMiss()});
 function startAuto(ms){
  clearTimeout(autoT);$('autoWrap').innerHTML=`<div class="autobar"><i style="animation-duration:${ms}ms"></i></div><p class="lbl autonote">${FIGHT&&FIGHT.over?'Fight over: results coming up.':'Next state in a moment. Hover over Cast history to pause.'}</p>`;
- autoT=setTimeout(()=>{if(MODE==='practice'&&answered&&$('results').hidden)nextState()},ms);syncNext();
+ autoT=window.setTimeout(()=>{if(MODE==='practice'&&answered&&$('results').hidden)nextState()},ms);syncNext();
 }
 $('histCard').addEventListener('mouseenter',()=>{if(!autoT||MODE!=='practice'||!answered)return;clearTimeout(autoT);autoT=0;autoPaused=true;syncNext();const n=$('autoWrap').querySelector('.autonote');if(n)n.textContent='Paused while you read. Press Next state or Enter to continue.';const b=$('autoWrap').querySelector('.autobar');if(b)b.classList.add('paused')});
-$('autoBtn').textContent='Auto-advance: '+(AUTO?'on':'off');$('autoBtn').setAttribute('aria-pressed',AUTO);
-$('autoBtn').onclick=()=>{AUTO=!AUTO;store.set(NS+'auto',AUTO);$('autoBtn').textContent='Auto-advance: '+(AUTO?'on':'off');$('autoBtn').setAttribute('aria-pressed',AUTO);if(!AUTO){clearTimeout(autoT);autoT=0}syncNext()};
+$('autoBtn').textContent='Auto-advance: '+(AUTO?'on':'off');$('autoBtn').setAttribute('aria-pressed',String(AUTO));
+$('autoBtn').onclick=()=>{AUTO=!AUTO;store.set(NS+'auto',AUTO);$('autoBtn').textContent='Auto-advance: '+(AUTO?'on':'off');$('autoBtn').setAttribute('aria-pressed',String(AUTO));if(!AUTO){clearTimeout(autoT);autoT=0}syncNext()};
 function nextState(){
  document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
  if(MODE==='tutor'){cur=simNext();answered=false;renderHUD(cur);bus.emit('state',{state:cur});document.querySelectorAll('.act').forEach(b=>b.classList.remove('good','bad'));
@@ -387,7 +388,7 @@ function nextState(){
  clearTimeout(autoT);$('autoWrap').innerHTML='';missOpen=false;$('missPop').hidden=true;
  if(lastRes){const r=lastRes;$('fb').className='fb prev '+(r.ok?'ok':'no');$('fb').innerHTML=`<p class="lbl" style="margin:0 0 2px">Last state</p><h3>${r.ok?'<span class="ok">Correct.</span>':`<span class="no">${r.a?'Not quite.':'Too slow.'}</span>`} ${SP[r.right].n}${!r.ok&&r.a?` <span class="lbl" style="font:400 14px 'IBM Plex Sans'">(you picked ${SP[r.a].n})</span>`:''}</h3><p>${ruleTx(r.rule)}</p>`}
  else{$('fb').className='fb';$('fb').innerHTML='<h3>Read the state, then pick '+ANSPELL+'</h3><p class="lbl">Click a button or press its key. Stuck? Press H or Give me a hint. With auto-advance on, the next state loads by itself after you answer.</p>'}
- if(sess.log.length)showMini(sess.log.length-1);else{$('mini').hidden=true;$('miniCap').hidden=false;$('miniTitle').textContent='Where this state sits'}$('hintBox').hidden=true;$('toMap').textContent='Give me a hint';$('toMap').disabled=false;
+ if(sess.log.length)showMini(sess.log.length-1);else{$('mini').hidden=true;$('miniCap').hidden=false;$('miniTitle').textContent='Where this state sits'}$('hintBox').hidden=true;$('toMap').textContent='Give me a hint';$<HTMLInputElement>('toMap').disabled=false;
  cancelAnimationFrame(tRaf);if(gcdOn){tStart=performance.now();$('timerW').hidden=false;tick()}else $('timerW').hidden=true;
  $('next').textContent='Next state';autoPaused=false;renderStats();syncNext();
 }
@@ -402,24 +403,24 @@ function answer(a){
  life.best=Math.max(life.best,sStreak());store.set(NS+'sess',sess);store.set(NS+'life',life);renderStats();if(ok)fxAnswer(a,right,ok);
  advance();renderStats();if(FIGHT&&FIGHT.over)$('next').textContent='See my results';
  lastRes={ok,a,right,rule};
- document.querySelectorAll('.act').forEach(b=>{if(b.dataset.a===right)b.classList.add('good');else if(b.dataset.a===a)b.classList.add('bad')});
+ document.querySelectorAll('.act').forEach(b=>{if((b as HTMLElement).dataset.a===right)b.classList.add('good');else if((b as HTMLElement).dataset.a===a)b.classList.add('bad')});
  $('fb').className='fb '+(ok?'ok':'no');
  $('fb').innerHTML=`<h3>${ok?'<span class="ok">Correct.</span>':`<span class="no">${a?'Not quite.':'Too slow.'}</span>`} ${SP[right].n}</h3><p>${ruleTx(rule)}</p>${!ok&&a?`<p class="lbl">You picked ${SP[a].n}.</p>`:''}${hintUsed?`<p class="lbl">Answered with ${hintUsed} hint${hintUsed>1?'s':''}.</p>`:''}`;
  showMini(sess.log.length-1);
- $('toMap').textContent='Open this state on the '+SPELL+' map';$('toMap').disabled=false;
+ $('toMap').textContent='Open this state on the '+SPELL+' map';$<HTMLInputElement>('toMap').disabled=false;
  if(ok){if(AUTO)startAuto(1000)}else showMiss(a,right,rule);
  syncNext();
  if(hintMode){hintMode=false;mapSt={...cur};renderMap();
   $('why').className='fb '+(ok?'ok':'no');
   $('why').innerHTML=`<h3>${ok?'<span class="ok">Correct.</span>':`<span class="no">${a?'Not quite.':'Too slow.'}</span>`} ${SP[right].n}</h3><p>${ruleTx(rule)}</p>${!ok&&a?`<p class="lbl">You picked ${SP[a].n}.</p>`:''}<p class="lbl">Your state is now revealed and outlined on the map.</p><div class="row"><button class="btn pri" id="backNext">Back to practice: next state</button></div>`;}
 }
-$('actbar').addEventListener('click',e=>{if(missOpen)return;const b=e.target.closest('.act');if(b)answer(b.dataset.a)});
-$('actbar2').addEventListener('click',e=>{if(missOpen)return;const b=e.target.closest('.act');if(b)answer(b.dataset.a)});
+$('actbar').addEventListener('click',e=>{if(missOpen)return;const b=(e.target as HTMLElement).closest('.act');if(b)answer((b as HTMLElement).dataset.a)});
+$('actbar2').addEventListener('click',e=>{if(missOpen)return;const b=(e.target as HTMLElement).closest('.act');if(b)answer((b as HTMLElement).dataset.a)});
 $('next').onclick=()=>{if(missOpen){closeMiss();return}nextState()};
-$('focus').addEventListener('change',()=>{store.set(NS+'fo',$('focus').value);FIGHT=null;if(MODE==='practice')newSession();else nextState()});
+$('focus').addEventListener('change',()=>{store.set(NS+'fo',$<HTMLInputElement>('focus').value);FIGHT=null;if(MODE==='practice')newSession();else nextState()});
 $('reset').onclick=()=>{const b=$('reset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Click again to confirm';setTimeout(()=>{b.dataset.c='';b.textContent='Restart session'},3000);return}
  b.dataset.c='';b.textContent='Restart session';newSession();$('resetMsg').textContent='New session started.';setTimeout(()=>$('resetMsg').textContent='',2500)};
-function newSession(focus){sess={log:[]};FIGHT=null;lastRes=null;clearTimeout(autoT);store.set(NS+'sess',sess);store.set(NS+'fight',null);if(focus){$('focus').value=focus;store.set(NS+'fo',focus)}$('results').hidden=true;$('drill').hidden=false;answered=true;nextState();scrollTo({top:0})}
+function newSession(focus?){sess={log:[]};FIGHT=null;lastRes=null;clearTimeout(autoT);store.set(NS+'sess',sess);store.set(NS+'fight',null);if(focus){$<HTMLInputElement>('focus').value=focus;store.set(NS+'fo',focus)}$('results').hidden=true;$('drill').hidden=false;answered=true;nextState();scrollTo({top:0})}
 function showResults(){
  clearTimeout(autoT);autoT=0;
  const L=sess.log,ok=L.filter(x=>x.ok).length,pct=Math.round(ok/L.length*100),hinted=L.filter(x=>x.hints).length,slow=L.filter(x=>!x.pick).length;
@@ -447,22 +448,22 @@ function showResults(){
  $('drill').hidden=true;$('results').hidden=false;
  {const sc=$('results').querySelector('.score');if(sc&&!RM.matches){const tgt=ok,st=performance.now(),D=900,sm=sc.querySelector('small').outerHTML;const f=n=>{const p=Math.min(1,(n-st)/D),v=Math.round(tgt*(1-(1-p)**3));sc.innerHTML=v+sm;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}}cancelAnimationFrame(tRaf);scrollTo({top:0});
 }
-$('results').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='again')newSession();else if(b.dataset.f)newSession(b.dataset.f)});$('focus').onchange=nextState;
-const syncGcd=()=>{$('gcdBtn').textContent=gcdLabel(gcdMs);$('gcdBtn').setAttribute('aria-pressed',gcdOn);$('gcdBtn').title='How long you get per state: off, 1 s (the in-game global cooldown), 2 s or 4 s'};syncGcd();
+$('results').addEventListener('click',e=>{const b=(e.target as HTMLElement).closest('button');if(!b)return;if(b.id==='again')newSession();else if(b.dataset.f)newSession(b.dataset.f)});$('focus').onchange=nextState;
+const syncGcd=()=>{$('gcdBtn').textContent=gcdLabel(gcdMs);$('gcdBtn').setAttribute('aria-pressed',String(gcdOn));$('gcdBtn').title='How long you get per state: off, 1 s (the in-game global cooldown), 2 s or 4 s'};syncGcd();
 $('gcdBtn').onclick=()=>{gcdMs=nextGcd(gcdMs);gcdOn=gcdMs>0;syncGcd();nextState()};
 function showHint(){
  if(!cur||answered)return;const H=hintsFor(cur);if(hintN>=H.length)return;
  hintN++;hintUsed=hintN;cancelAnimationFrame(tRaf);$('timerW').hidden=true;
  $('hintBox').hidden=false;
  $('hintBox').innerHTML=`<span class="hintflag">Hint ${hintN} of ${H.length}</span><ol>${H.slice(0,hintN).map(h=>`<li>${h}</li>`).join('')}</ol>${gcdOn?'<p class="lbl">GCD timer paused for this state.</p>':''}`;
- $('toMap').textContent=hintN<H.length?`Another hint (${hintN}/${H.length})`:'No more hints';$('toMap').disabled=hintN>=H.length;
+ $('toMap').textContent=hintN<H.length?`Another hint (${hintN}/${H.length})`:'No more hints';$<HTMLInputElement>('toMap').disabled=hintN>=H.length;
 }
 $('toMap').onclick=()=>{if(!cur)return;
  if(!answered){showHint();return}
  mapSt={...cur};location.hash='map';if(location.hash==='#map')renderMap()};
 document.addEventListener('keydown',e=>{
  const onP=$('practice-v').classList.contains('on'),onM=hintMode&&$('map-v').classList.contains('on');
- if(!(onP||onM)||e.target.closest('select,input'))return;
+ if(!(onP||onM)||(e.target as HTMLElement).closest('select,input'))return;
  if(!$('results').hidden)return;
  if(missOpen){if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();closeMiss()}else e.preventDefault();return}
  // A bound combo on a trainer key (Shift+H, Shift+Space) casts rather than hinting or continuing.
@@ -481,13 +482,13 @@ const opts=Object.entries(VARS).map(([k,v])=>`<option value="${k}">${v.l}</optio
 $('xv').innerHTML=opts;$('yv').innerHTML=opts;$('legend').innerHTML=legendHTML();
 function renderMap(){
  if(ax.x===ax.y)ax.y=ax.x===MY?MX:MY;
- $('xv').value=ax.x;$('yv').value=ax.y;
+ $<HTMLInputElement>('xv').value=ax.x;$<HTMLInputElement>('yv').value=ax.y;
  if(hintMode)mapSt={...cur};
  $('bigmap').innerHTML=mapHTML(mapSt,ax.x,ax.y,false,hintMode);
  $('sliders').innerHTML=Object.entries(VARS).filter(([k])=>k!==ax.x&&k!==ax.y).map(([k,v])=>{const lo=Math.min(...v.v),hi=Math.max(...v.v),stp=MAPSTEP[k]||1;
   return`<label>${v.l}: <b id="v-${k}" style="color:var(--ink)">${mapSt[k]}</b><input type="range" id="r-${k}" min="${lo}" max="${hi}" step="${stp}" value="${mapSt[k]}"${hintMode?' disabled':''}></label>`}).join('');
  $('toggles').innerHTML=Object.entries(BOOL).map(([k,l])=>`<button data-b="${k}" aria-pressed="${!!mapSt[k]}"${hintMode?' disabled':''}>${l}</button>`).join('');
- $('randMap').disabled=hintMode;$('lockNote').hidden=!hintMode;
+ $<HTMLInputElement>('randMap').disabled=hintMode;$('lockNote').hidden=!hintMode;
  if(hintMode)renderHints();else{$('cellPeek').hidden=true;if($('why').querySelector('.hintflag')){$('why').className='fb';$('why').innerHTML='<h3>Tap a cell</h3><p class="lbl">The rule that decides it shows here.</p>'}}
  store.set(NS+'map',mapSt);store.set(NS+'ax',ax);
 }
@@ -500,27 +501,27 @@ function renderHints(){
   `<div class="hintbar">${Object.entries(SP).map(([k,x])=>`<button class="act" data-a="${k}" style="background:${x.c};color:${x.t}"><kbd>${x.k}</kbd><b>${k}</b>${x.n}</button>`).join('')}</div>`;
 }
 $('why').addEventListener('click',e=>{
- if(e.target.id==='moreHint'){hintN++;hintUsed=Math.max(hintUsed,hintN);renderHints();return}
- if(e.target.id==='backNext'){nextState();location.hash='practice';return}
- const b=e.target.closest('.hintbar .act');if(b&&hintMode)answer(b.dataset.a)});
-$('xv').onchange=e=>{ax.x=e.target.value;renderMap()};$('yv').onchange=e=>{ax.y=e.target.value;renderMap()};
-$('sliders').addEventListener('input',e=>{if(hintMode)return;const k=e.target.id.slice(2);mapSt[k]=+e.target.value;$('v-'+k).textContent=mapSt[k];$('bigmap').innerHTML=mapHTML(mapSt,ax.x,ax.y,false);store.set(NS+'map',mapSt)});
-$('toggles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||hintMode)return;mapSt[b.dataset.b]=!mapSt[b.dataset.b];renderMap()});
-$('bigmap').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;
- if(hintMode){if(c.dataset.me){c.animate?.([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],250);return}
-  const s={...mapSt,[ax.x]:+c.dataset.x,[ax.y]:+c.dataset.y};const[a,r]=decide(s);$('cellPeek').innerHTML=`<b>${VARS[ax.x].l} ${c.dataset.x}, ${VARS[ax.y].l} ${c.dataset.y}:</b> ${SP[a].n}. ${ruleTx(r)}`;$('cellPeek').hidden=false;return}
- const s={...mapSt,[ax.x]:+c.dataset.x,[ax.y]:+c.dataset.y};const[a,r]=decide(s);
- $('why').className='fb';$('why').innerHTML=`<h3><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${SP[a].c}"></span> ${SP[a].n}</h3><p class="lbl">${VARS[ax.x].l}: ${c.dataset.x} · ${VARS[ax.y].l}: ${c.dataset.y}</p><p>${ruleTx(r)}</p>`;});
+ if((e.target as HTMLElement).id==='moreHint'){hintN++;hintUsed=Math.max(hintUsed,hintN);renderHints();return}
+ if((e.target as HTMLElement).id==='backNext'){nextState();location.hash='practice';return}
+ const b=(e.target as HTMLElement).closest('.hintbar .act');if(b&&hintMode)answer((b as HTMLElement).dataset.a)});
+$('xv').onchange=e=>{ax.x=(e.target as HTMLInputElement).value;renderMap()};$('yv').onchange=e=>{ax.y=(e.target as HTMLInputElement).value;renderMap()};
+$('sliders').addEventListener('input',e=>{if(hintMode)return;const k=(e.target as HTMLElement).id.slice(2);mapSt[k]=+(e.target as HTMLInputElement).value;$('v-'+k).textContent=mapSt[k];$('bigmap').innerHTML=mapHTML(mapSt,ax.x,ax.y,false);store.set(NS+'map',mapSt)});
+$('toggles').addEventListener('click',e=>{const b=(e.target as HTMLElement).closest('button');if(!b||hintMode)return;mapSt[b.dataset.b]=!mapSt[b.dataset.b];renderMap()});
+$('bigmap').addEventListener('click',e=>{const c=(e.target as HTMLElement).closest('.cell');if(!c)return;
+ if(hintMode){if((c as HTMLElement).dataset.me){c.animate?.([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],250);return}
+  const s={...mapSt,[ax.x]:+(c as HTMLElement).dataset.x,[ax.y]:+(c as HTMLElement).dataset.y};const[a,r]=decide(s);$('cellPeek').innerHTML=`<b>${VARS[ax.x].l} ${(c as HTMLElement).dataset.x}, ${VARS[ax.y].l} ${(c as HTMLElement).dataset.y}:</b> ${SP[a].n}. ${ruleTx(r)}`;$('cellPeek').hidden=false;return}
+ const s={...mapSt,[ax.x]:+(c as HTMLElement).dataset.x,[ax.y]:+(c as HTMLElement).dataset.y};const[a,r]=decide(s);
+ $('why').className='fb';$('why').innerHTML=`<h3><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${SP[a].c}"></span> ${SP[a].n}</h3><p class="lbl">${VARS[ax.x].l}: ${(c as HTMLElement).dataset.x} · ${VARS[ax.y].l}: ${(c as HTMLElement).dataset.y}</p><p>${ruleTx(r)}</p>`;});
 $('randMap').onclick=()=>{mapSt=genState();renderMap()};
-if(G)$('pips').addEventListener('click',e=>{const p=e.target.closest('.np:not(.dying)');if(!p||p.classList.contains('tgt')||missOpen)return;if(MODE!=='tutor'&&answered)return;
- if(!pickTarget(p.dataset.id))return;cur=view(FIGHT);renderHUD(cur);
+if(G)$('pips').addEventListener('click',e=>{const p=(e.target as HTMLElement).closest('.np:not(.dying)');if(!p||p.classList.contains('tgt')||missOpen)return;if(MODE!=='tutor'&&answered)return;
+ if(!pickTarget((p as HTMLElement).dataset.id))return;cur=view(FIGHT);renderHUD(cur);
  if(MODE==='tutor'){TS=tutSteps();TI=0;tutorShow()}});
 /* ---------- reference tabs ---------- */
 T=(G?mountRetailTabs:mountForeverTabs)(S,{V,NS,SP,FOC,drawKeys,SPELL,SPELLW});
 /* routing */
-document.querySelectorAll('section[data-view]').forEach(s=>s.id=s.dataset.view+'-v');
+document.querySelectorAll('section[data-view]').forEach(s=>s.id=(s as HTMLElement).dataset.view+'-v');
 function route(){const v=['tutorial','rotation','practice','map','window','build','spells','stats','theory','consumables','sources'].includes(location.hash.slice(1))?location.hash.slice(1):'practice';
- document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+ document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',(s as HTMLElement).dataset.view===v));
  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
  if(v==='map')renderMap();}
 addEventListener('hashchange',route);

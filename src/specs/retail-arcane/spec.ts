@@ -1,12 +1,13 @@
 import iconData from './icons.json';
-import { $, rnd, ch, pick, R, rr, sec, RM } from '../../core/util.js';
+import { $, rnd, ch, pick, R, rr, sec, RM } from '../../core/util';
+import type { FightState, SpecModule } from '../../engine/types';
 
 /**
  * Retail Arcane Mage: everything the shared retail engine needs to know about this spec
  * (spells, priority rules, combat model, HUD pieces and tab content).
  * E is the engine API (see src/engine/trainer.js).
  */
-export function defineArcane(V, E) {
+export function defineArcane(V: string, E: any): SpecModule {
 const { baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura } = E;
 const NS='ra'+V+'.';
 const SP={
@@ -106,7 +107,7 @@ const DEF_ST={salvo:8,ch:3,cc:0,mana:80,srT:45,soul:0,surge:0,cpw:0,targets:1,tt
 function newFight(focus){
  const f=baseFight(focus);
  f.log='Pull. Opener: Arcane Surge, then Arcane Missiles, then the Barrage → Touch macro.';
- const x={hp:100,mana:100,ch:0,salvo:0,cc:0,pb:false,cpw:0,soul:0,surge:0,haste:0,lust:true,touchT:0,touchS:0,
+ const x: FightState={hp:100,mana:100,ch:0,salvo:0,cc:0,pb:false,cpw:0,soul:0,surge:0,haste:0,lust:true,touchT:0,touchS:0,
   moving:false,hit:false,cast:false,cd:{ORB:0,TOUCH:0,SURGE:0,CS:0}};
  x.mobs=f.mobs0;delete f.mobs0;x.targets=x.mobs.length;f.x=x;return f;
 }
@@ -115,7 +116,7 @@ function onNewPack(f,notes){}
 function view(f){const x=f.x;
  return{salvo:Math.round(x.salvo),ch:x.ch,cc:x.cc,mana:Math.floor(x.mana),srT:sec(x.cd.SURGE),soul:sec(x.soul),surge:sec(x.surge),cpw:x.cpw,targets:x.targets,ttd:ttdOf(f),hp:Math.round(x.hp),
  pb:x.pb,op:!!x.op,ts:x.cd.TOUCH<=0,orb:x.cd.ORB<=0,lust:x.lust,cs:x.cd.CS<=0,moving:x.moving,hit:x.hit,cast:x.cast,touch:sec(x.touchT),
- cdT:Object.fromEntries(Object.entries(x.cd).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
+ cdT:Object.fromEntries(Object.entries(x.cd as Record<string, number>).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const INSTANT=['BAR','ORB','TOUCH','TW','CS','AE','MOVE','DEF','AM'];
 function simStep(f,a,rule){
  const x=f.x,notes=[],n=x.mobs.length;
@@ -123,7 +124,7 @@ function simStep(f,a,rule){
  let dt=CAST[a]/hs;if(['TW','CS'].includes(a))dt=0;
  if(CDMAX[a])x.cd[a]=CDMAX[a];
  let st=0,aoe=0,cap=99;
- const gainCC=src=>{x.cc=Math.min(3,x.cc+1);notes.push('Clearcasting'+(src?' ('+src+')':''));if(R()<.25){x.op=true;notes.push('Overpowered Missiles procced')}};
+ const gainCC=(src?)=>{x.cc=Math.min(3,x.cc+1);notes.push('Clearcasting'+(src?' ('+src+')':''));if(R()<.25){x.op=true;notes.push('Overpowered Missiles procced')}};
  const spendBar=()=>{const sv=x.salvo,c=x.ch;st=(1+.35*c+.06*sv)*(1+.08*Math.min(c,n-1));aoe=st*.4;cap=c;
   if(x.soul>0){x.salvo=Math.min(25,x.salvo+5);x.ch=4;notes.push('Arcane Soul: Barrage keeps your Salvo, adds 5, and gives Clearcasting and 4 charges');gainCC('Arcane Soul');return}
   const p=Math.min(.95,.02*sv);if(!x.pb&&R()<p){x.pb=true;notes.push('Prismatic Bolt procced')}
@@ -152,7 +153,7 @@ function simStep(f,a,rule){
  }
  coreStep(f,a,dt,st,aoe,cap,notes,{instant:INSTANT.includes(a)});
 }
-function genState(){const s={...DEF_ST};
+function genState(){const s: Record<string, any>={...DEF_ST};
  s.salvo=pick([0,3,8,11,12,15,20,24,25]);s.ch=rnd(0,4);s.cc=ch(.35)?rnd(1,3):0;s.mana=ch(.12)?pick([0,3,6]):pick([30,60,80,100]);
  s.srT=ch(.15)?0:pick([5,10,14,30,60,85]);s.soul=ch(.12)?rnd(1,4):0;s.surge=ch(.2)?rnd(1,15):0;s.cpw=pick([0,0,6,8]);s.targets=ch(.5)?1:(ch(.6)?5:rnd(2,3));s.ttd=pick([5,9,15,30,90]);
  s.hp=ch(.15)?pick([15,25,30]):pick([50,70,90]);s.pb=ch(.25);s.op=s.cc>0&&ch(.25);s.ts=ch(.35);s.orb=ch(.5);s.lust=ch(.1)&&s.surge>0;s.cs=ch(.6);s.moving=ch(.1);s.hit=ch(.25);s.cast=ch(.1);return s}
@@ -227,7 +228,7 @@ function renderRes(s,same){
 }
 function tutorSteps(o){
  const s={...o},L=[];
- const add=(area,q,a,mk,act)=>L.push({area,q,a,mk,act});
+ const add=(area,q,a,mk,act?)=>L.push({area,q,a,mk,act});
  const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const danger=s.hp<35&&s.hit;
  add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit: defensive first.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return L;

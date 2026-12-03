@@ -1,14 +1,15 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
-import { floatText, burst, bolt } from '../../render/domFx.js';
-import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
+import { floatText, burst, bolt } from '../../render/domFx';
+import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
+import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
 
 /**
  * WoW Forever Subtlety Rogue: what the shared engine needs to know about this spec
  * (spells, priority rules, combat model, HUD pieces and tab content).
  * E is the engine API (see src/engine/trainer.js).
  */
-export function defineRogue(V, E) {
+export function defineRogue(V: string, E: any): SpecModule {
 const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const tlv=n=>ORDER.indexOf(n)+10;
@@ -132,8 +133,8 @@ const CDMAX={SHK:10,PRE:120,GS:20,DM:10,TEA:300,KICK:10};
 const EV_RATE={raid:{mv:.04,hit:.06,cast:.03},dungeon:{mv:.05,hit:.1,cast:.1},world:{mv:.06,hit:.09,cast:.09}};
 function newFight(focus){
  if(!EV_RATE[focus])focus='raid';
- const f={focus,t:0,n:0,adv:0,over:0,log:'You\'re in Stealth next to the target, at full energy. The pull starts with you.'};
- const x={hp:Math.round(rr(65,100)),e:100,cp:0,snd:0,rup:0,gar:0,hemo:0,gw:0,dmA:0,dmS:0,st:true,moving:false,hit:false,cast:false,
+ const f: Fight={focus,t:0,n:0,adv:0,over:0,log:'You\'re in Stealth next to the target, at full energy. The pull starts with you.'};
+ const x: FightState={hp:Math.round(rr(65,100)),e:100,cp:0,snd:0,rup:0,gar:0,hemo:0,gw:0,dmA:0,dmS:0,st:true,moving:false,hit:false,cast:false,
   cd:{SHK:0,PRE:R()<.15?rr(20,110):0,GS:0,DM:0,TEA:R()<.25?rr(30,280):0,KICK:0}};
  f.id=Math.random();f.mid=0;f.kills=0;
  const mob=n=>({id:++f.mid,n,hp:n==='Boss'?100:rr(90,100)});
@@ -149,7 +150,7 @@ function view(f){const x=f.x,T=x.mobs[0];
  return{energy:Math.floor(x.e),cp:x.cp,snd:sec(x.snd),rup:sec(x.rup),gar:sec(x.gar),hemo:sec(x.hemo),gw:sec(x.gw),dmA:sec(x.dmA),
  ttd:T?Math.max(1,Math.round(T.hp/rateOf(f,T))):0,hp:Math.round(x.hp),targets:x.targets,st:x.st,
  dm:x.cd.DM<=0,gs:x.cd.GS<=0,shk:x.cd.SHK<=0,pre:x.cd.PRE<=0,tea:x.cd.TEA<=0,kick:x.cd.KICK<=0,moving:x.moving,hit:x.hit,cast:x.cast,
- cdT:Object.fromEntries(Object.entries(x.cd).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
+ cdT:Object.fromEntries(Object.entries(x.cd as Record<string, number>).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const SC_B=.27,SC_D=1.1,SC_W=2.2;
 const DMG=['HEM','SHK','GAR','AMB','GS','RUP','DM','EVI','KICK'];
 function simStep(f,a,rule){
@@ -318,7 +319,7 @@ function hudExtra(s,same){
 }
 function tutorSteps(o){
  const s={...o},L=[];
- const add=(area,q,a,mk,act,sh)=>L.push({area,q,a,mk,act,sh});
+ const add=(area,q,a,mk,act?,sh?)=>L.push({area,q,a,mk,act,sh});
  const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const afford=a=>{if(s.energy>=COST[a]){add(['mpBar'],'Can you afford it?',`Yes: ${COST[a]} energy, and you have ${s.energy}.`,'y',a);return L}
   add(['mpBar'],'Can you afford it?',`No: ${SP[a].n} costs ${COST[a]} energy and you have ${s.energy}. Pool energy instead of pressing something weaker; it comes back at 10 per second.`,'n','POOL');return L};
@@ -381,12 +382,12 @@ const WIN={
   ['POOL',9,11,'Pool for the next finisher.'],
   ['SND',11,12,'Refresh Slice and Dice if it has under 5 s.']]
 };
-function energyPath(L,e0){const P=[[0,e0]];let e=e0,t=0;const go=t1=>{if(t1>t){const add=(t1-t)*10;const cap=Math.min(100,e+add);if(e+add>100){const tc=t+(100-e)/10;P.push([tc,100])}e=cap;t=t1;P.push([t,e])}};
+function energyPath(L,e0){const P: EnergyPath=[[0,e0]];let e=e0,t=0;const go=t1=>{if(t1>t){const add=(t1-t)*10;const cap=Math.min(100,e+add);if(e+add>100){const tc=t+(100-e)/10;P.push([tc,100])}e=cap;t=t1;P.push([t,e])}};
  P.pre=[];L.forEach(([a,t0,t1],i)=>{go(t0);P.pre[i]=Math.round(e);if(a==='DM'&&t1===t0)return;if(a==='TEA'){e=100}else if(a!=='POOL'){e-=COST[a]||0;if(a==='SHK')e+=25}P.push([t,Math.max(0,e)])});go(WL);return P}
 function renderWin(){
  const L=WIN[E.wsel];
  $('tl').innerHTML=L.map(([a,t0,t1])=>t1===t0?`<div class="mark" style="left:${t0/WL*100}%;background:${SP[a].c}"><span style="color:${a==='DM'?'#c026d3':SP[a].c}">${a==='DM'?'Boom':a}</span></div>`:`<div class="blk" style="left:${t0/WL*100}%;width:${(t1-t0)/WL*100}%;background:${SP[a].c};color:${SP[a].t}" title="${SP[a].n}">${a}</div>`).join('');
- const segs=[[0,2,'Pooling','#475569'],[2,8,'Death Mark storing','#86198f'],[8,WL,'Rebuilding','#334155']];
+ const segs: [number, number, string, string][]=[[0,2,'Pooling','#475569'],[2,8,'Death Mark storing','#86198f'],[8,WL,'Rebuilding','#334155']];
  $('stk').innerHTML=segs.map(([a,b,n,c])=>`<div style="width:${(b-a)/WL*100}%;background:${c}">${n}</div>`).join('');
  $('ticks').innerHTML=[0,2,4,6,8,10,12].map(t=>`<span style="left:${t/WL*100}%">${t}s</span>`).join('');
  const P=energyPath(L,70);
@@ -638,7 +639,7 @@ const SRC=[
 function drawTheory(){
 {const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
  const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/100*ih;
- const line=(P,c,w,dash)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+ const line=(P,c,w,dash?)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
  const P1=energyPath(WIN.std,70),P2=energyPath(WIN.burst,70);
  s.innerHTML=`<rect x="${x(2)}" y="${m.t}" width="${x(8)-x(2)}" height="${ih}" fill="#a21caf" opacity=".10"/>`+
  [0,25,50,75,100].map(n=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(n)}" y2="${y(n)}" stroke="currentColor" opacity=".12"/><text x="${m.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${n}</text>`).join('')+
@@ -669,5 +670,5 @@ const glowOf=(k,s)=>((k==='AMB'||k==='GAR')&&(s.st||s.gw>0)&&!s.moving)||(k==='K
 const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 8, capLvl: 5, overDiv: 3, per: { wdps: ' per 1 DPS' }, close: 'Pick the one with more Hit if you\'re under 8%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items only counts a third (poisons and white hits).' };
 const WP={ inst: (k, a, b) => b === a, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b, z) => z ? (k === 'DM' ? 'Death Mark detonates!' : SP[k].n + ' (off the GCD)') : k === 'POOL' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'Death Mark is ready again: next window' };
 const SB={ ranks: 'abilities and poisons' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, hudExtra, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, hudExtra, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }
