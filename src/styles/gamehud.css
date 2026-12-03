@@ -46,7 +46,7 @@
 @media(prefers-reduced-motion:reduce){.slot .gsp{display:none}}
 
 /* ---- wider HUD: see the whole-width rules below ---- */
-@media(min-width:1000px){.tgtf{min-height:230px}.np{width:128px}.np.boss{width:180px}}
+@media(min-width:1000px){.np{width:120px}.np.boss{width:170px}}
 
 /* ---- floating combat text over the target ---- */
 .fct .ct{position:absolute;transform:translateX(-50%);font:800 24px/1 "IBM Plex Sans",sans-serif;white-space:nowrap;pointer-events:none;
@@ -125,3 +125,18 @@
 /* callouts never block the HUD underneath; only their own buttons take clicks */
 .callout{pointer-events:none}
 .callout button,.callout a,.callout summary,.callout input,.callout select{pointer-events:auto}
+
+/* ---- tighter HUD: smaller icons, less dead space ---- */
+.tgtf{min-height:0;padding-bottom:0;margin-bottom:0;border-bottom:0}
+.plates{min-height:0}
+.hudtop{padding:10px 12px 12px;gap:4px!important}
+.actbar .slot{flex-basis:48px}
+.actbar.cdutil .slot{flex-basis:40px}
+.actbar.cdmain{margin-top:4px}.actbar.cdutil{padding-top:5px}
+.prdgrid .slot .anm{font-size:9px;line-height:1.1}
+.prdgrid{row-gap:4px}
+.buffbar{min-height:0;margin-bottom:2px;gap:4px}
+.buff{width:46px}.buff .ic{width:34px;height:34px}.buff .nm{font-size:9px}
+.resrow{margin:2px 0}
+.frames{margin-top:8px}
+.ecount{padding:3px 8px;font-size:12px}
