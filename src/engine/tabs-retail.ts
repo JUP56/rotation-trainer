@@ -1,5 +1,6 @@
 import type { SpecModule } from './types';
 import { $, store, RM } from '../core/util';
+import { mountTalentPanel } from './talentPanel';
 
 /**
  * The retail reference tabs: header, tutorial, rotation, window player, talent build,
@@ -53,6 +54,7 @@ $('rbuild').innerHTML=`<div class="card"><h3>${TAL.hero.n}</h3><p>${TAL.hero.why
  <div class="card"><h3>Spec talents that matter most</h3><div class="tnodes">${TAL.spec.map(([n,w])=>`<div class="tn on"><b>${n}</b><span>${w}</span></div>`).join('')}</div></div>
 ${TAL.top?`<div class="card"><h3>What the top 50 Mythic+ players run</h3>${TAL.top}<p class="lbl">Source: Murlok.io (armory data of the highest-rated players, refreshed every 8 hours).</p></div>`:''}
  <div class="card note"><h3>${V==='m'?'Mythic+ vs raid':'Raid vs Mythic+'}</h3><p>${TAL.diff}</p><p class="lbl">Switch between the builds with the Class &amp; build menu at the top.</p></div>`;
+if(S.TALENTS){$('talImport').hidden=false;mountTalentPanel(S.TALENTS,k=>SP[k]?.n??k)}
 /* spellbook */
 const PUR={rot:['Rotation','#7c3aed'],cd:['Cooldowns','#c026d3'],surv:['Survival','#dc2626'],util:['Utility','#64748b']};
 $('sbLegend').innerHTML=Object.values(PUR).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('');

@@ -5,19 +5,24 @@
 // per-focus and total recommendation counts (by spell name) and the time spent casting each.
 import { chromium } from 'playwright-core';
 import path from 'path';
+import fs from 'fs';
 const [,, file, spec, nArg] = process.argv;
 const N = +(nArg || 20);
-const browser = await chromium.launch({ executablePath: process.env.PW_CHROME_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
-const out = { spec, fights: 0, steps: 0, counts: {}, perFocus: {}, byTargets: {} };
+const browser = await chromium.launch({ ...(process.env.PW_CHROME_PATH ? { executablePath: process.env.PW_CHROME_PATH } : fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : { channel: 'chrome' }), args: ['--no-sandbox'] });
+const errors = [];
+const out = { spec, errors, fights: 0, steps: 0, counts: {}, perFocus: {}, byTargets: {} };
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await ctx.newPage();
+page.on('pageerror', e => errors.push(e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
 await page.clock.install({ time: new Date('2026-12-01T12:00:00Z') });
 let seed = 777;
-await page.addInitScript(([spec, seed]) => {
+// TALENT_BUILD='{"key":"arcane","code":"...","level":30}' plays the fights with an imported talent build
+const tb = process.env.TALENT_BUILD ? JSON.parse(process.env.TALENT_BUILD) : null;
+await page.addInitScript(([spec, seed, tb]) => {
   let s = seed; Math.random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
-  if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('spec', spec); sessionStorage.setItem('init', '1'); }
-}, [spec, seed]);
+  if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('spec', spec); sessionStorage.setItem('init', '1'); if (tb) localStorage.setItem('talents.' + tb.key, JSON.stringify({ code: tb.code, level: tb.level })); }
+}, [spec, seed, tb]);
 await page.goto('file://' + path.resolve(file));
 await page.clock.runFor(500);
 await page.evaluate(() => location.hash = 'practice'); await page.clock.runFor(400);

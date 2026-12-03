@@ -1,0 +1,10 @@
+{
+ "source": "Talent Anvil (Warcraft Logs and Mythic+ leaderboard aggregates), snapshot 2026-12-03",
+ "builds": [
+  {
+   "label": "Popular: Mythic+, all dungeons",
+   "code": "CYQALMl7AwW51MWzGneuHE3tPCAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTIzCAMbzMzYstYajZmtxyMzMjhFLzMLDjZmFAgBAmZMMMA",
+   "note": "Most common choice at every node in 1,000 Mythic+ runs."
+  }
+ ]
+}

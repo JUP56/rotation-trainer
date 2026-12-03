@@ -89,3 +89,17 @@
 
 :root .np{cursor:pointer}:root .np.tgt{cursor:default}:root .np:not(.tgt):hover .hb{box-shadow:0 0 0 1px #000,0 0 0 2px #fff8}
 
+/* Talent import card (Build tab) */
+.talimport{display:grid;gap:10px}
+.talimport h3{margin:0}.talimport p{margin:0}
+.tbrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tbrow label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.tbrow output{min-width:2ch;color:var(--fg)}
+.talimport textarea{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,monospace;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);resize:vertical}
+.tbmsg{font-size:13.5px;color:var(--mut);min-height:1.2em}.tbmsg.bad{color:#dc2626}
+.tbwarn{font-size:13.5px;padding:8px 10px;border-left:4px solid #d4a106;background:color-mix(in srgb,#e0a800 12%,var(--panel2));border-radius:6px}
+.tbchips{display:flex;flex-wrap:wrap;gap:6px}
+.tbchips span{font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel2)}
+.tbchips .off{opacity:.55;text-decoration:line-through}
+.tbchips .on{border-color:color-mix(in srgb,var(--arc) 55%,var(--line))}
+.talimport details summary{cursor:pointer;font-size:14px;color:var(--mut)}
