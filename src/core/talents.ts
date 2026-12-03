@@ -83,7 +83,8 @@ export function trimToLevel(b: Build, data: TalentData, level: number): Build {
   const byRow = data.nodes.filter(n => n[3] && TREE[n[3]] && b.picks.get(n[0])?.bought)
     .sort((x, y) => (x[4]! - y[4]!) || (x[0] - y[0]));
   const picks = new Map<number, Pick>();
-  for (const [id, pk] of b.picks) if (!pk.bought) picks.set(id, pk); // granted free
+  const heroNodes = new Set(data.nodes.filter(n => n[3] === 3).map(n => n[0]));
+  for (const [id, pk] of b.picks) if (!pk.bought && (budget.hero > 0 || !heroNodes.has(id))) picks.set(id, pk); // granted free (hero grants only once hero talents exist)
   for (const n of byRow) {
     const t = TREE[n[3]!], pk = b.picks.get(n[0])!;
     const take = Math.min(pk.rank, left[t]);

@@ -26,6 +26,7 @@ const low = talentSet(trimToLevel(b, arc, 30), arc);
 ok(low.has('Arcane Missiles') || low.has('Arcane Surge') || low.has('Touch of the Magi'), 'a level 30 build keeps early spec talents');
 ok(!low.has('Prismatic Bolt'), 'a level 30 build has no Apex talent');
 ok(trimToLevel(b, arc, 30).hero === null, 'no hero tree below 71');
+ok(!talentSet(trimToLevel(b, arc, 30), arc).has('Spellfire Spheres'), 'no free hero talents below 71');
 ok(talentSet(trimToLevel(b, arc, 90), arc).has('Prismatic Bolt'), 'a level 90 build keeps the Apex talent');
 const pa = pointsAt(90); ok(pa.class === 34 && pa.spec === 34 && pa.hero === 13, 'level 90 points 34/34/13, got ' + JSON.stringify(pa));
 const p70 = pointsAt(70); ok(p70.class === 31 && p70.spec === 30 && p70.hero === 0, 'level 70 points 31/30/0, got ' + JSON.stringify(p70));
