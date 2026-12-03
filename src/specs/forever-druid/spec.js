@@ -4,7 +4,7 @@ import { floatText, burst, bolt } from '../../render/domFx.js';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
 /**
  * WoW Forever Feral Druid, Cat Form (9/32/10: Shifting Power, Predatory Discipline, Shredding Attacks and
- * Rend and Tear): what the shared Forever engine needs to know about this spec (spells, priority rules,
+ * Rend and Tear): what the shared engine needs to know about this spec (spells, priority rules,
  * combat model, HUD pieces and tab content).
  * Sourced: the priority list (Icy Veins' cat-only list, which matches this build's Predatory Discipline and
  * Shredding Attacks, and Warcraft Tavern), the talent trees and the popular level 60 builds (Blizzard's
@@ -14,11 +14,10 @@ import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
  * says so: the energy Shifting Power gives (Warcraft Tavern's article says 40), the size of the mana bar and
  * its regeneration, the potions, Omen of Clarity's proc chance, crit chance, every damage number, and how
  * often the target moves, you lose your position behind it, or you get hit.
- * E is the engine API; HOOKS are this spec's page set-up steps (see src/engine/forever.js).
+ * E is the engine API (see src/engine/trainer.js).
  */
 export function defineDruid(V, E) {
-const { tutorShow, tutSteps, spIcon, icon, aura, mapHTML, fightProg, tick, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML } = E;
-const HOOKS = {};
+const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const tlv=n=>ORDER.indexOf(n)+10;
 const NS='dr.';
@@ -637,5 +636,5 @@ const glowOf=(k,s)=>s.oc&&OMEN.includes(k)&&!s.moving&&!(k==='SHRED'&&!s.behind)
 const costTip=k=>COST[k]?' · '+COST[k]+' energy':k==='POW'?' · '+MANA.POW+'% of your mana (55% of base)':'';
 const CMPX={ unit: 'attack power', short: 'AP', hit: 4, cap: 9, capLvl: 5, per: { wdps: ' per 1 DPS' }, close: 'Pick the one with more Hit if you\'re under 9%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items counts for nothing.' };
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'Rip and Rake are back up: the loop starts again' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, costTip, BARCOST: COST, renderRes, ICONS, HOOKS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, drop, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, costTip, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, drop, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
 }

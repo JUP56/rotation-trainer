@@ -5,16 +5,15 @@ import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
 
 /**
  * WoW Forever Retribution Paladin (Seal of Command + Unsealed Wrath): what the shared
- * Forever engine needs to know about this spec (spells, priority rules, combat model,
+ * engine needs to know about this spec (spells, priority rules, combat model,
  * HUD pieces and tab content).
  * The priority list comes from Warcraft Tavern's and wowtbc.gg's guides. Mana costs,
  * cooldown lengths, Unsealed Wrath's stacking and the talent point split are NOT
  * published anywhere I could read, so those are model assumptions and the page says so.
- * E is the engine API; HOOKS are this spec's page set-up steps (see src/engine/forever.js).
+ * E is the engine API (see src/engine/trainer.js).
  */
 export function definePaladin(V, E) {
-const { tutorShow, tutSteps, spIcon, icon, aura, mapHTML, fightProg, tick, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML } = E;
-const HOOKS = {};
+const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const NS='pl.';
 const SP={
@@ -521,5 +520,5 @@ const onCd=(k,s)=>!!CDK[k]&&!s[CDK[k]]&&(FLAGCD.includes(k)||s.cdT[k]>0.05);
 const glowOf=(k,s)=>(k==='SOR'&&s.soc&&s.uw>=3)||(k==='HOJ'&&s.cast&&s.hoj)||(k==='HOW'&&s.how)||(k==='EXO'&&s.exo);
 const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 8, capLvl: 5, overDiv: 3, close: 'Pick the one with more Hit if you\'re under 8%, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items only counts a third (white hits).' };
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Swinging… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle repeats' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, HOOKS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
 }

@@ -3,14 +3,12 @@ import { floatText, burst, bolt } from '../../render/domFx.js';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
 
 /**
- * WoW Forever Arcane/Fire Mage: what the shared Forever engine needs to know about this spec
+ * WoW Forever Arcane/Fire Mage: what the shared engine needs to know about this spec
  * (spells, priority rules, combat model, HUD pieces and tab content).
- * E is the engine API; HOOKS are this spec's page set-up steps, which the
- * engine runs at fixed points (see src/engine/forever.js).
+ * E is the engine API (see src/engine/trainer.js).
  */
 export function defineMage(V, E) {
-const { tick, tutorShow, tutSteps, spIcon, aura, mapHTML, fightProg, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML } = E;
-const HOOKS = {};
+const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const tlv=n=>ORDER.indexOf(n)+10;
 const NS='mf.';
@@ -670,5 +668,5 @@ const SB={ ranks: 'spells', note: '<span class="lbl"> · Faded rows are above yo
  after: () => document.querySelectorAll('#sbFac button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===FAC)),
  save: () => store.set(NS+'fac',FAC),
  mount: renderSB => $('sbFac').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FAC=b.dataset.f;renderSB()}}) };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, HOOKS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, WIN, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, TRAV, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, WIN, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, TRAV, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
 }

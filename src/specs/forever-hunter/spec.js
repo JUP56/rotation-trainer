@@ -4,7 +4,7 @@ import { floatText, burst, bolt } from '../../render/domFx.js';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
 /**
  * WoW Forever Beast Mastery Hunter (31/20/0: Summon Hawk, Bestial Wrath and a pet): what the
- * shared Forever engine needs to know about this spec (spells, priority rules, combat model,
+ * shared engine needs to know about this spec (spells, priority rules, combat model,
  * HUD pieces and tab content).
  * Sourced: the priority lists (Icy Veins' rotation page, Warcraft Tavern, wowtbc.gg), the talent
  * trees and the popular level 60 build (Blizzard's character data, counted by thott.bot), and
@@ -13,11 +13,10 @@ import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
  * Killing, traps 30 s, Serpent Sting 15 s). NOT sourced, so model assumptions the page says so:
  * the size of the mana bar and regeneration, the potion, pet damage and health, hawk damage, the
  * damage numbers, and how often enemies make you move or hit you.
- * E is the engine API; HOOKS are this spec's page set-up steps (see src/engine/forever.js).
+ * E is the engine API (see src/engine/trainer.js).
  */
 export function defineHunter(V, E) {
-const { tutorShow, tutSteps, spIcon, icon, aura, mapHTML, fightProg, tick, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML } = E;
-const HOOKS = {};
+const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const NS='hn.';
 const SP={
@@ -664,5 +663,5 @@ const NOGCD=['MP','AA','MOVE','PET','RF','BW','DEF'],NORES=['mana'],NOUSE=['rang
 const glowOf=(k,s)=>(k==='BW'&&s.bw&&s.pet)||(k==='RF'&&s.rf);
 const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 8, capLvl: 5, overDiv: 3, close: 'Pick the one with more Hit if you\'re under 8%, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items only counts a third (white hits).' };
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Swinging… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle repeats' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, HOOKS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
 }

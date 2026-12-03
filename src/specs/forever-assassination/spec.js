@@ -4,14 +4,12 @@ import { floatText, burst, bolt } from '../../render/domFx.js';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
 
 /**
- * WoW Forever Assassination Rogue (31/19/1, Mutilate with daggers): what the shared Forever engine
+ * WoW Forever Assassination Rogue (31/19/1, Mutilate with daggers): what the shared engine
  * needs to know about this spec (spells, priority rules, combat model, HUD pieces and tab content).
- * E is the engine API; HOOKS are this spec's page set-up steps, which the
- * engine runs at fixed points (see src/engine/forever.js).
+ * E is the engine API (see src/engine/trainer.js).
  */
 export function defineAssassination(V, E) {
-const { tutorShow, tutSteps, spIcon, icon, aura, mapHTML, fightProg, tick, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML } = E;
-const HOOKS = {};
+const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const tlv=n=>ORDER.indexOf(n)+10;
 const NS='sa.';
@@ -649,5 +647,5 @@ const glowOf=(k,s)=>((k==='AMB'||k==='GAR')&&s.st&&!s.moving)||(k==='KICK'&&s.ca
 const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 27, capLvl: 5, per: { wdps: ' per 1 DPS', odps: ' per 1 DPS', bwd: ' per point' }, close: 'Pick the one with more Hit if you\'re under 8%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit cap you entered, so hit on these items scores nothing.' };
 const WP={ inst: (k, a, b) => b === a, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b, z) => z ? (SP[k].n + ' (off the GCD)') : k === 'POOL' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle starts again' };
 const SB={ ranks: 'abilities and poisons' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, HOOKS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
 }

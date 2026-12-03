@@ -4,7 +4,7 @@ import { $, rnd, ch, pick, R, sec, RM } from '../../core/util.js';
 /**
  * Retail Elemental Shaman: everything the shared retail engine needs to know about this spec
  * (spells, priority rules, combat model, HUD pieces and tab content).
- * E is the engine API (see src/engine/retail.js).
+ * E is the engine API (see src/engine/trainer.js).
  */
 export function defineElemental(V, E) {
 const { baseFight, ttdOf, coreStep, burst, bolt, nova, renderSAO, aura } = E;
