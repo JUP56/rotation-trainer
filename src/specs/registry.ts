@@ -1,4 +1,5 @@
 import { trainer } from '../engine/trainer.js';
+import { fillTemplate } from '../engine/template';
 import { defineMage } from './forever-mage/spec.js';
 import { defineRogue } from './forever-rogue/spec.js';
 import { defineAssassination } from './forever-assassination/spec.js';
@@ -8,12 +9,13 @@ import { defineDruid } from './forever-druid/spec.js';
 import { defineArcane } from './retail-arcane/spec.js';
 import { defineElemental } from './retail-elemental/spec.js';
 import { defineDevourer } from './retail-devourer/spec.js';
-import mageTpl from './forever-mage/template.html?raw';
-import rogueTpl from './forever-rogue/template.html?raw';
-import assassinationTpl from './forever-assassination/template.html?raw';
-import paladinTpl from './forever-paladin/template.html?raw';
-import hunterTpl from './forever-hunter/template.html?raw';
-import druidTpl from './forever-druid/template.html?raw';
+import mageTxt from './forever-mage/content.html?raw';
+import rogueTxt from './forever-rogue/content.html?raw';
+import assassinationTxt from './forever-assassination/content.html?raw';
+import paladinTxt from './forever-paladin/content.html?raw';
+import hunterTxt from './forever-hunter/content.html?raw';
+import druidTxt from './forever-druid/content.html?raw';
+import foreverTpl from './forever-template.html?raw';
 import retailTpl from './retail-template.html?raw';
 
 export type GameId = 'forever' | 'retail';
@@ -35,12 +37,12 @@ export const GAMES: [GameId, string][] = [['forever', 'WoW Forever'], ['retail',
 
 /** Adding a spec = one entry here plus its folder under src/specs. */
 export const SPECS: SpecDef[] = [
-  { id: 'mage', game: 'forever', template: mageTpl, name: 'Mage · Arcane/Fire', title: 'Rotation Trainer', mount: () => trainer('', defineMage, 'forever') },
-  { id: 'rogue', game: 'forever', template: rogueTpl, name: 'Rogue · Subtlety', title: 'Subtlety Rogue Rotation Trainer', mount: () => trainer('', defineRogue, 'forever') },
-  { id: 'assassination', game: 'forever', template: assassinationTpl, name: 'Rogue · Assassination', title: 'Assassination Rogue Rotation Trainer', mount: () => trainer('', defineAssassination, 'forever') },
-  { id: 'paladin', game: 'forever', template: paladinTpl, name: 'Paladin · Retribution', title: 'Retribution Paladin Rotation Trainer', mount: () => trainer('', definePaladin, 'forever') },
-  { id: 'hunter', game: 'forever', template: hunterTpl, name: 'Hunter · Beast Mastery', title: 'Beast Mastery Hunter Rotation Trainer', mount: () => trainer('', defineHunter, 'forever') },
-  { id: 'druid', game: 'forever', template: druidTpl, name: 'Druid · Feral (Cat)', title: 'Feral Druid Rotation Trainer', mount: () => trainer('', defineDruid, 'forever') },
+  { id: 'mage', game: 'forever', template: fillTemplate(foreverTpl, mageTxt), name: 'Mage · Arcane/Fire', title: 'Rotation Trainer', mount: () => trainer('', defineMage, 'forever') },
+  { id: 'rogue', game: 'forever', template: fillTemplate(foreverTpl, rogueTxt), name: 'Rogue · Subtlety', title: 'Subtlety Rogue Rotation Trainer', mount: () => trainer('', defineRogue, 'forever') },
+  { id: 'assassination', game: 'forever', template: fillTemplate(foreverTpl, assassinationTxt), name: 'Rogue · Assassination', title: 'Assassination Rogue Rotation Trainer', mount: () => trainer('', defineAssassination, 'forever') },
+  { id: 'paladin', game: 'forever', template: fillTemplate(foreverTpl, paladinTxt), name: 'Paladin · Retribution', title: 'Retribution Paladin Rotation Trainer', mount: () => trainer('', definePaladin, 'forever') },
+  { id: 'hunter', game: 'forever', template: fillTemplate(foreverTpl, hunterTxt), name: 'Hunter · Beast Mastery', title: 'Beast Mastery Hunter Rotation Trainer', mount: () => trainer('', defineHunter, 'forever') },
+  { id: 'druid', game: 'forever', template: fillTemplate(foreverTpl, druidTxt), name: 'Druid · Feral (Cat)', title: 'Feral Druid Rotation Trainer', mount: () => trainer('', defineDruid, 'forever') },
   { id: 'arM', game: 'retail', template: retailTpl, name: 'Arcane Mage · Sunfury M+', title: 'Arcane Mage (Sunfury M+) Trainer', mount: () => trainer('m', defineArcane, 'retail') },
   { id: 'arR', game: 'retail', template: retailTpl, name: 'Arcane Mage · Sunfury Raid', title: 'Arcane Mage (Sunfury Raid) Trainer', mount: () => trainer('r', defineArcane, 'retail') },
   { id: 'elM', game: 'retail', template: retailTpl, name: 'Elemental Shaman · Farseer M+', title: 'Elemental Shaman (Farseer M+) Trainer', mount: () => trainer('m', defineElemental, 'retail') },

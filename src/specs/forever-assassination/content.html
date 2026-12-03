@@ -1,102 +1,53 @@
-<header class="top"><div class="band">
+<!-- WoW Forever Assassination Rogue: the page text that fills each slot of src/specs/forever-template.html. -->
+<!--@title-->
   <div><h1>Assassination Rogue Rotation Trainer</h1>
   <p class="sub">WoW Forever · level 60 · the popular 31 / 19 / 1 Mutilate build with two daggers · level 60 raids open December 9, so the sources are beta-era and early</p></div>
-  <div class="hdright"><div class="pickrow"><label class="specpick"><span>Game</span><select id="gameSel" aria-label="Choose the game version"></select></label><label class="specpick"><span>Class &amp; spec</span><select id="specSel" aria-label="Choose a class and spec"></select></label></div>
+<!--@buildtag-->
   <div class="buildtag"><b>31</b> Assassination · <span class="ta">19</span> Combat · <span class="tc">1</span> Subtlety</div></div>
-</div></header>
-<nav><div class="scroll" id="tabs">
+<!--@tabs-->
   <a href="#tutorial">Tutorial</a><a href="#rotation">Rotation</a><a href="#practice">Practice</a><a href="#map">Ability map</a><a href="#window">Cycle</a><a href="#build">Talent build</a><a href="#spells">Abilities</a><a href="#stats">Stats</a><a href="#theory">Min-Max Theory</a><a href="#consumables">Consumables</a><a href="#sources">Sources</a>
-</div></nav>
-
-<main>
-<!-- TUTORIAL -->
-<section data-view="tutorial" class="band">
-  <h2>How the Practice tab works</h2>
+<!--@tutIntro-->
   <div class="disc" role="note"><b>Read this first.</b> Forever's level 60 raids open on December 9, so nobody has tested this rotation on a boss yet. The priority order comes from Icy Veins, Method and wowtbc.gg (Warcraft Tavern's guide was written for the beta), the build is what most level 60 Assassination rogues run (counted from Blizzard's data), and every cost, cooldown and duration is from the game files. The guides agree on the shape but give few numbers, so most thresholds here are my own. The Sources tab lists which is which.</div>
   <p>Each round freezes one moment of a fight. You read the screen, press the ability you'd use, and get told why it was right or wrong. Do enough rounds and the decisions turn into reflex.</p>
-  <div class="row" style="margin:6px 0 18px"><a class="btn pri linkbtn" href="#practice">Start practicing</a></div>
-
-  <h3>1 · Read the screen</h3>
-  <div class="tut">
+<!--@tutHud-->
     <div class="card"><h4>Health, energy and combo points</h4><p>Health (green) sits above energy (yellow), centered under your buff bar, and your five combo points sit right under the energy bar. Energy refills at about 10 per second and caps at 105 (100 plus 5 from Vigor), so a full bar is energy you're wasting. Combo points light up gold; at 5 they glow, and it's time for a finisher.</p></div>
     <div class="card"><h4>Your target and its debuffs</h4><p>Each enemy gets a nameplate across the top, with your target marked by a gold arrow. The target's plate shows three debuffs with seconds left, like in game: <b>Rupture</b>, <b>Garrote</b> and <b>Expose Armor</b>. Faded means it isn't on the target; "raid" on Expose Armor means someone else has already lowered the armor. The badge on the right estimates how long the target will live, which decides whether a bleed or Expose Armor is worth it. Combo points are locked to the target: if it dies, they're gone.</p></div>
     <div class="card"><h4>Your buffs</h4><p>Above your health bar: <b>Slice and Dice</b> (crossed daggers, seconds left), <b>Stealth</b> (the hood), <b>Venom</b> (the green drops, 6 s after a Shank) and <b>Cold Blood</b> (the blue drop, until your next Eviscerate). Faded and gray means you don't have it.</p></div>
     <div class="card"><h4>Cooldowns and costs</h4><p>Shown right on the action bar, like in game: an ability on cooldown is darkened with a sweep and a countdown, and one that just came off cooldown flashes gold. Each icon shows its energy cost in the corner. Dimmed blue means you can't afford it yet; dimmed gray means you can't use it right now (no combo points, no Stealth, out of range).</p></div>
     <div class="card"><h4>Situation</h4><p>Out of range, Taking damage and Enemy casting. A lit, coloured box means it's happening right now; a faded dashed box means it isn't. A casting enemy also shows a cast bar on its nameplate.</p></div>
     <div class="card"><h4>Action bar</h4><p>12 abilities in two rows of 6 under your bars, and Kick, Survive (Evasion + Feint) and Get back in range in a utility bar to the right (below on a phone). <b>Pool energy (wait)</b> is a real answer: when the right ability costs more than you have, waiting beats pressing something weaker. Like in game, Garrote and Ambush glow when you can use them (in Stealth), Eviscerate glows while Cold Blood is active and Kick glows when there's a cast to stop; turn this off with <b>Ability glows</b>.</p></div>
-  </div>
-
-  <h3 style="margin-top:22px">2 · Check it in this order</h3>
-  <p>The trainer's answers follow this ladder. Stop at the first rung that applies.</p>
-  <div class="ladder" id="ladder"></div>
-
-  <h3 style="margin-top:22px">3 · Answer, then learn</h3>
-  <p><b>Practice mode</b> is a scored session that lasts the whole fight. <b>Tutor mode</b> (the toggle at the top of the Practice tab) walks you through each state one check at a time, outlining the part of the screen each step looks at, and isn't scored.</p>
-  <div class="tut">
+<!--@tutPick-->
     <div class="card"><h4>Pick an ability</h4><p>Click a button or press its key. <b>Right:</b> it plays on the target and, with <b>Auto-advance</b> on, the next state loads about 1 s later. <b>Wrong (or too slow):</b> everything pauses and a tooltip shows what you picked, what to press instead and why. If you press something you can't use, you get the game's own error ("Not enough energy", "You must be in Stealth"). Press <b>OK</b> (or Enter) and the correct ability plays, then the fight carries on. Every answer is kept in <b>Cast history</b> on the right (below the board on a phone); hover over it to pause auto-advance.</p></div>
     <div class="card"><h4>See where it sits</h4><p>After you answer, "Where this state sits" shows a small map of combo points × energy with your state marked. "Open this state on the ability map" loads it into the full Ability map, where you can change any condition and watch the answer move.</p></div>
     <div class="card"><h4>Stuck? Ask for a hint</h4><p>Before you answer, the button reads <b>Give me a hint</b> (or press <kbd>H</kbd>). Up to five hints, from general to specific, never naming the ability. Hints pause the GCD timer, and the result notes how many you used.</p></div>
-  </div>
-
-  <h3 style="margin-top:22px">4 · Drill settings and tracking</h3>
-  <div class="tut">
+<!--@tutFight-->
     <div class="card"><h4>Fight type</h4><p>Each session is one continuous fight that lasts until every enemy is dead. You start in Stealth at full energy, then every state follows from the last as if you pressed the correct ability: energy regenerates at 10 per second, cooldowns tick, Slice and Dice and Rupture run down, Ruthlessness returns a point 60% of the time, and a 5-point finisher gives 25 energy back (Relentless Strikes). <b>Raid</b> is a boss with the odd add, and sometimes another player already has the armor down. <b>Dungeon</b> is two or three packs of short-lived mobs, and you restealth between packs. <b>Open world</b> is a few enemies at a time with more joining, more damage coming your way and more casters to Kick.</p></div>
-    <div class="card"><h4>GCD timer</h4><p>Gives you a set time per state: 1 s, the in-game global cooldown, or 2 s or 4 s while you learn (click it to change). Running out counts as a miss ("Too slow"). Turn it on once you're accurate, to build speed.</p></div>
+<!--@tutSessions-->
     <div class="card"><h4>Sessions</h4><p>A session ends when the fight does. The bar under the title adds a square per state, green, gold (correct with hints) or red, and the line above it shows the fight's progress. After the last enemy dies, <b>See my results</b> shows your score, how you did in each area, what to work on (with a button to drill it) and every miss explained. <b>Restart session</b> (click twice) or changing the fight type starts over.</p></div>
-  </div>
-
-  <h3 style="margin-top:22px">Keys</h3>
-  <div class="keygrid" id="keys"></div>
-
-  <h3 style="margin-top:22px">A routine that works</h3>
+<!--@tutStart-->
   <p>Start on <b>Raid boss</b> in Tutor mode until the Cold Blood and Eviscerate cycle feels natural, then switch to Practice. Move on to <b>Dungeon</b> (short-lived mobs: Eviscerate instead of Rupture, restealth openers) and <b>Open world</b> (Kicks and survival), then turn the GCD timer on. When a rule keeps showing up in What to work on, open one of those states on the ability map and move the sliders until you can see where the answer flips.</p>
-</section>
-
-<!-- SPELLS -->
-<section data-view="spells" class="band">
+<!--@sbIntro-->
   <h2>Abilities: what to buy at the trainer</h2>
   <p>Every ability this build needs while leveling, in the order you get it, then the optional ones to pick up when it suits you. Rogues get new abilities or ranks every even level. <b>Buy every new rank of the abilities and poisons marked Required</b>; Mutilate and Cold Blood come from your talent points.</p>
-  <div class="card sbctl">
-    <label class="sblvl"><span class="lbl">My level</span><b id="sbLvT">60</b><input type="range" id="sbLv" min="1" max="60" value="60"></label>
-    <div class="sbnext" id="sbNext"></div>
-  </div>
-  <div class="legend" id="sbLegend" style="margin:12px 0 4px"></div>
-  <h3 style="margin-top:18px">Required</h3>
-  <div class="sbtl" id="sbReq"></div>
-  <h3 style="margin-top:26px">Optional and nice to have</h3>
-  <p class="lbl">Not needed for the rotation or to stay alive, but useful. Pick these up whenever you have spare gold.</p>
-  <div class="sbtl" id="sbOpt"></div>
+<!--@sbExtra-->
+<!--@sbSource-->
   <p class="lbl" style="margin-top:14px">Levels are from the game files (thott.bot). Talent abilities show the level you reach them in this build's leveling order, which is my own. Your trainer's list is the final word.</p>
-</section>
-
-<!-- STATS -->
-<section data-view="stats" class="band">
-  <h2>Stats: what to look for on gear</h2>
+<!--@statsIntro-->
   <div class="disc" role="note"><b>Where these numbers come from.</b> The Raid boss weights are WoWSims Forever's simulation weights for a 31/19/1 Assassination rogue in pre-raid gear (via thott.bot, updated 2 December 2026), converted to this page's units. The Leveling weights are my own on-paper estimates, and so are the attack power equivalents on the Consumables tab. Level 60 raids only open on December 9, so all of it may change. None of it comes from logs of real fights, so for a close call between items trust a sim run on your own gear.</div>
   <p>In Forever, hit and crit are one stat each, Expertise is a new stat that stops dodges and parries, and Haste exists but does little for a rogue (it doesn't speed up energy). Mutilate hits with both daggers, so WoWSims ranks flat weapon damage and dagger DPS above every other stat, then hit, expertise, Agility, crit and haste close together.</p>
-  <div class="statorder" id="statOrder"></div>
-  <div class="stgrid" id="statCards"></div>
+<!--@statsOrder-->
   <p class="lbl">WoWSims' caps (set for its Combat build, which shares the same combat table): Expertise stops counting at 6.5% (65 rating), and hit counts to 8% for your abilities and is still worth about as much up to 27% for white hits and poisons. Precision gives 3% hit. Warcraft Tavern says 29 Agility is 1% crit.</p>
-
-  <h2 style="margin-top:30px">Compare gear for one slot</h2>
+<!--@cmpIntro-->
   <p>Type in the stats from each item's tooltip. Every stat is converted into <b>attack power equivalents</b> (how much attack power it's worth), then added up. The bars show where each item's value comes from. The weights are estimates: see the disclaimer at the top of this tab.</p>
-  <div class="card cmpset">
-    <div class="tg" id="cmpPreset"><button data-p="raid" aria-pressed="true">Raid boss weights</button><button data-p="lvl" aria-pressed="false">Leveling / questing weights</button></div>
-    <div class="cmprow">
+<!--@cmpInputs-->
       <label>Your hit % without either item<input type="number" id="cmpHit" min="0" max="30" step="0.5" value="3"></label>
       <label>Hit cap %<input type="number" id="cmpCap" min="0" max="30" step="0.5" value="27"></label>
       <label>Tooltips show hit/crit/haste as<select id="cmpUnit"><option value="pct">Percent (+1% hit)</option><option value="rat">Rating (+10 hit rating)</option></select></label>
     </div>
     <details><summary>Edit the stat weights (attack power per point)</summary><div class="wgrid" id="wGrid"></div><p class="lbl">The Raid boss weights are WoWSims' (see the note at the top of this tab); the Leveling ones are my estimates. The rating conversions are only used when "Rating" is selected: 10 hit and expertise and 14 crit rating per 1%, with haste a guess at 10. Hit past the cap scores nothing, and expertise has no cap here: stop counting it by hand past 6.5%.</p></details>
-  </div>
-  <div class="cmpitems" id="cmpItems"></div>
+<!--@cmpButtons-->
   <div class="row" style="margin-top:10px"><button class="btn" id="cmpAdd">Add another item</button><button class="btn" id="cmpEx">Load the Agility + Hit vs Attack Power + Crit example</button></div>
-  <div class="card" style="margin-top:14px"><h3 id="cmpVerdict">Result</h3><div id="cmpBars"></div><div id="cmpWhy" style="margin-top:10px"></div></div>
-</section>
-
-<!-- THEORY -->
-<section data-view="theory" class="band theory">
-  <h2>Min-max theory: why the rotation works</h2>
+<!--@theory-->
   <div class="disc" role="note"><b>What is sourced and what is mine.</b> The shape of the rotation (Slice and Dice always up, Mutilate to build, Shank for energy, Cold Blood with a 5-point Eviscerate) is in the guides. The energy costs and durations are from the game files. I have no simulation of how your damage splits between white hits, poisons and direct hits, so nothing here claims one. Thresholds I chose are marked.</div>
   <div class="scroll thnav" id="thNav"><a href="#th-model">The core idea</a><a href="#th-energy">Energy economics</a><a href="#th-cp">Combo point economy</a><a href="#th-finish">Finishers</a><a href="#th-poison">Poisons and Venom</a><a href="#th-juggle">Juggling decisions</a><a href="#th-cds">Cooldowns</a><a href="#th-micro">Micro-optimizations</a><a href="#th-dung">Dungeons and trash</a><a href="#th-open">The opener</a></div>
 
@@ -157,156 +108,56 @@
 
   <div class="thsec" id="th-open"><h3>The opener</h3>
   <p>The guides disagree. Icy Veins and wowtbc.gg open with Garrote from Stealth. Warcraft Tavern opens with Ambush. Method opens Mutilate, then Vanish into Garrote, Shank, Slice and Dice, and Cold Blood into Eviscerate at 5 points. The trainer opens with Garrote on a target that will live 9 s or more and Ambush on one that won't; the 9 s is mine. The Cycle tab has a worked opener.</p></div>
-</section>
-
-<!-- CONSUMABLES -->
-<section data-view="consumables" class="band">
-  <h2>Consumables: what to stock up on</h2>
+<!--@consNote-->
   <div class="disc" role="note"><b>Check before you buy in bulk.</b> This list comes from wowtbc.gg's Assassination page and Mobalytics, and most of the flasks, food and potions are named there without their effects, which I have not checked in the game files. Stacking rules are hedged: check that two Agility buffs (Mongoose and Scorpok) both apply. Values in "AP" use WoWSims' weights where I could map the stat, and are my reading otherwise.</div>
-  <div class="card stack-sum" id="cnSum"></div>
-  <div class="tg" id="cnTier" style="margin:14px 0 4px"><button data-t="all" aria-pressed="true">Everything</button><button data-t="core" aria-pressed="false">Every raid</button><button data-t="prog" aria-pressed="false">Hard bosses</button><button data-t="sit" aria-pressed="false">Situational</button><button data-t="lvl" aria-pressed="false">Leveling</button></div>
-  <div id="cnList"></div>
-  <h3 style="margin-top:22px">When to use them in the rotation</h3>
-  <ul class="tight">
+<!--@consList-->
    <li><b>Before the pull:</b> poisons (Instant main hand, Deadly off hand), Dense Sharpening Stones, elixirs, Juju or Firewater, food. Elixirs don't last through death, so carry spares.</li>
    <li><b>Right before a Cold Blood Eviscerate on a boss:</b> Major Frenzy Potion with your racial and trinkets.</li>
    <li><b>Under 30 energy:</b> Thistle Tea.</li>
    <li><b>When things go wrong:</b> Evasion and Feint first, then a healing potion or Healthstone.</li>
   </ul>
   <p class="lbl">Sources: <a href="https://wowtbc.gg/warcraftforever/class-guides/assassination-rogue/">wowtbc.gg: Assassination Rogue</a> · <a href="https://mobalytics.gg/wow-forever/classes/assassination-rogue-guide">Mobalytics: Thistle Tea</a> · WoWSims weights via <a href="https://thott.bot/">thott.bot</a></p>
-</section>
-
-<!-- SOURCES -->
-<section data-view="sources" class="band">
-  <h2>Sources</h2>
+<!--@srcIntro-->
   <p>Everything on this page came from the sources below or from my own theorycrafting on top of them. The guides are WoW Forever pages from September to December 2026; Warcraft Tavern's and Mobalytics' were written for the beta, and Warcraft Tavern's level 60 build still names Murder, which Blizzard removed on 3 November.</p>
-  <div class="srcgrid" id="srcList"></div>
+<!--@srcOwn-->
   <div class="card" style="margin-top:16px"><h3>My own theorycraft (not from a source)</h3><ul class="tight"><li>The leveling order, which fills each tier in turn and reaches Mutilate at level 40.</li><li>The decision thresholds behind Practice, the Ability map and the hints: the 9 s / 12 s / 15 s "target lives" lines, Rupture under 4 s, Slice and Dice under 5 s at 5 points, Thistle Tea under 30 energy, and Cold Blood before every 5-point Eviscerate. Only "Shank below 70 energy" is a guide's own number (wowtbc.gg).</li><li>The simulator behind Practice: damage numbers, Mutilate's 38% crit rate, how often enemies move, cast or hit you, and the 8% armor effect of Expose Armor. Costs, cooldowns and durations are from the game files.</li><li>The example cycles and the energy chart.</li><li>The Leveling stat weights and the attack power equivalents on the Consumables tab. The Raid boss weights are WoWSims'.</li></ul><p class="lbl" style="margin-top:8px"><b>Where the sources disagree:</b> the opener (Garrote, Ambush, or Mutilate then Vanish into Garrote), whether to use Rupture at all, when to Expose Armor, and whether Mutilate is a builder (three guides) or an "energy spender" (wowtbc.gg).</p></div>
-</section>
-
-<!-- ROTATION -->
-<section data-view="rotation" class="band">
-  <h2>The rotation at a glance</h2>
+<!--@rotIntro-->
   <p>Open from Stealth with <b>Garrote</b>. Keep <b>Slice and Dice</b> on yourself and poisons on your daggers. Build with <b>Mutilate</b>, <b>Shank</b> whenever it is ready and you are not near full energy, and <b>Sinister Strike</b> at 4 points so none is wasted. At 5 points: <b>Expose Armor</b> if nobody has lowered the armor, <b>Rupture</b> if the target will live, then <b>Cold Blood</b> into <b>Eviscerate</b>. When the right press costs more than you have, pool.</p>
   <p class="lbl">Work down each list and press the first line that applies. Everything here is explained in more detail on the other tabs: <a href="#window">Cycle</a> for a worked example, <a href="#map">Ability map</a> to see how the answer changes, <a href="#theory">Min-Max Theory</a> for the reasoning, and <a href="#practice">Practice</a> to drill it.</p>
-  <div class="rotgrid">
-    <div class="card"><h3>Always check first</h3><ol class="prio" id="rotPre"></ol></div>
+<!--@rotCards-->
     <div class="card"><h3>In Stealth (the opener)</h3><ol class="prio" id="rotAoe"></ol></div>
     <div class="card"><h3>At 5 combo points</h3><ol class="prio" id="rotOpen"></ol></div>
     <div class="card rotmain"><h3>Otherwise, top to bottom</h3><ol class="prio" id="rotWin"></ol></div>
   </div>
   <p class="lbl" style="margin-top:12px">More than one enemy? There's no AoE (Icy Veins): Rupture only the mob that will live longest and Eviscerate the rest.</p>
 </section>
-<!-- PRACTICE -->
-<section data-view="practice" class="band">
-  <div id="results" hidden></div>
-  <div class="grid2" id="drill">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
-        <div><h2 style="margin:0">What do you press?</h2><div class="lbl" id="progT" style="margin-top:2px">State 1</div></div>
-        <div class="tg modes" id="modeTg" style="margin:0"><button data-m="practice" aria-pressed="true">Practice</button><button data-m="tutor" aria-pressed="false">Tutor</button></div>
-      </div>
-      <div class="row" style="justify-content:space-between;margin-top:8px">
-        <div class="row ctlrow">
-          <select id="focus" class="sm" aria-label="Fight type"><option value="raid">Raid boss</option><option value="dungeon">Dungeon packs</option><option value="world">Open world (1–5)</option></select>
-          <button class="btn sm" id="gcdBtn" aria-pressed="false">GCD timer: off</button>
-          <button class="btn sm" id="autoBtn" aria-pressed="true" title="Move on to the next state automatically after you answer">Auto-advance: on</button>
+<!--@glowBtn-->
           <button class="btn sm" id="glowBtn" aria-pressed="true" title="Like the game, Garrote and Ambush glow in Stealth, Eviscerate glows under Cold Blood and Kick glows when the enemy casts">Ability glows: on</button>
-        </div>
-      </div>
-      <div class="prog" id="prog" aria-hidden="true"></div>
-      <div class="hintrow"><div class="clog" id="clog" role="status"></div><button class="btn sm" id="toMap">Give me a hint</button></div>
-      <div class="fb hintbox" id="hintBox" hidden></div>
-      <div class="cdhead" style="margin-top:12px"><span class="lbl" style="font-weight:600;color:var(--ink)">Situation</span><span class="cdkey">lit up = happening right now</span></div>
-      <div class="sits" id="chips"></div>
-      <div class="hudtop" id="hudTop"><div class="fct" id="fct" aria-live="polite"></div>
-        <div class="miss-pop" id="missPop" role="alertdialog" aria-modal="false" aria-labelledby="missT" hidden></div>
+<!--@targetFrame-->
         <div class="tgtf" id="tgtF"><div class="ecount" id="tgtL">1 enemy</div><div class="ttdb" id="ttdB"></div><div class="plates" id="pips"></div></div>
-        <div class="prdgrid"><div aria-hidden="true"></div>
-        <div class="prd">
-          <div class="buffbar" id="auras" aria-label="Buff bar"></div>
-          <div class="rbar hp" id="hpBar"><i id="hpI"></i><span id="hpT"></span></div>
+<!--@resBars-->
           <div class="rbar en" id="mpBar"><i id="mpI"></i><span id="mpT"></span></div>
           <div class="cprow" id="cpRow" aria-label="Combo points"></div>
           <div class="actbar cdmain" id="actbar" aria-label="Abilities"></div>
-        </div>
-        <div class="actbar cdutil" id="actbar2" aria-label="Utility"></div>
-        </div>
-      </div>
-      <div id="cds" hidden></div>
-      <div class="timer" id="timerW" hidden><i id="timerI"></i></div>
-      <div id="autoWrap" class="autowrap"></div>
+<!--@feedback-->
       <div class="fb" id="fb"><h3>Read the state, then pick an ability</h3><p class="lbl">Click a button or use the number/letter keys shown on each one. Enter or Space loads the next state.</p></div>
-      <div class="row" id="pracBtns" style="margin-top:10px" hidden><button class="btn pri" id="next">Next state</button></div>
-    </div>
-    <div>
-      <div class="card tutpanel" id="tutCard" hidden>
-        <div id="tutBody"></div>
-      </div>
-      <div class="card" id="sessCard">
-        <h3>This session</h3>
-        <div class="stats"><div><b id="sN">0/20</b>answered</div><div><b id="sAcc">–</b>accuracy</div><div><b id="sStr">0</b>streak</div><div><b id="sBest">0</b>best streak ever</div></div>
-        <div id="weak" hidden></div>
-        <div class="row" style="margin-top:4px"><button class="btn sm" id="reset">Restart session</button><span class="lbl" id="resetMsg" role="status"></span></div>
-      </div>
-      <div class="card" id="histCard" style="margin-top:16px">
-        <h3>Cast history</h3>
-        <p class="lbl" style="margin:0 0 6px">Why each answer was right or wrong, newest at the bottom. Click an entry to see it on the map below.</p>
-        <ol class="hist" id="hist"></ol>
-      </div>
-      <div class="card" id="miniCard" style="margin-top:16px">
-        <h3 id="miniTitle">Where this state sits</h3>
-        <p class="lbl" id="miniCap">Answer first; the map appears after you pick, with this state marked.</p>
-        <div id="mini" hidden></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- MAP -->
-<section data-view="map" class="band">
+<!--@mapIntro-->
   <h2>The ability map</h2>
   <p>Every cell is a game state; its colour is the ability to press there. Pick the two conditions you want on the axes, set everything else with the sliders and toggles, and watch the regions move. Tap a cell to read why.</p>
-  <div class="grid2">
-    <div class="card">
-      <div class="row"><label class="lbl">Across <select id="xv"></select></label><label class="lbl">Down <select id="yv"></select></label></div>
-      <div id="bigmap" style="margin-top:12px"></div>
-      <div class="legend" id="legend"></div>
-    </div>
-    <div class="card">
-      <h3>Everything else about this moment</h3>
-      <div class="ctl" id="sliders"></div>
-      <div class="tg" id="toggles"></div>
-      <p class="lbl" id="lockNote" hidden>Locked to your practice state until you answer.</p>
-      <p class="fb" id="cellPeek" hidden style="min-height:0;font-size:14px"></p>
-      <div class="fb" id="why" style="margin-top:16px"><h3>Tap a cell</h3><p class="lbl">The rule that decides it shows here.</p></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="randMap">Random state</button></div>
-    </div>
-  </div>
-</section>
-
-<!-- WINDOW -->
-<section data-view="window" class="band">
+<!--@winIntro-->
   <h2>The 12-second cycle</h2>
   <p>Assassination has no single burst window. It is a loop: build with Mutilate and Sinister Strike, press Cold Blood and Eviscerate at 5 points, then pool and start again, with Shank whenever it comes off its 10 s cooldown. These timelines show one loop, the same loop with Thistle Tea, and an opener. The energy column is worked out from the game-file costs; combo points assume no crits.</p>
   <div class="row" style="align-items:center;gap:12px"><div class="tg" id="winPick" style="margin:0"><button aria-pressed="true" data-w="std">A normal cycle</button><button aria-pressed="false" data-w="burst">With Thistle Tea</button><button aria-pressed="false" data-w="open">Opener from Stealth</button></div><button class="btn pri" id="winPlay">▶ Play cycle</button></div>
-  <div class="card" style="margin-top:12px">
+<!--@winCastbar-->
     <div class="castbar" id="castbar"><i id="cbI"></i><span id="cbT">Press Play to watch the cycle</span></div>
-    <div class="tl" id="tl"></div>
-    <div class="stk" id="stk"></div>
-    <div class="ticks" id="ticks"></div>
+<!--@winNote-->
     <p class="lbl" id="tlNote" style="margin:6px 0 0">Each block is one 1 s global cooldown. Thin markers are off the GCD (Cold Blood, Thistle Tea). Energy starts at the first row's value (100, 90 or 105), assumes no Ruthlessness or crit procs, and counts the 25 energy Relentless Strikes returns at 5 points.</p>
     <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Time</th><th>Press</th><th>Energy before</th><th>Why here</th></tr></thead><tbody id="wtab"></tbody></table></div>
-  </div>
-  <div class="phase">
+<!--@winSteps-->
     <div class="card" style="--c:#15803d"><h3>1 · Build</h3><p>Mutilate, Shank when ready, Mutilate to 4 points, then Sinister Strike for the 5th. Pool whenever the right press costs more than you have.</p></div>
     <div class="card" style="--c:#2563eb"><h3>2 · Cold Blood and Eviscerate</h3><p>At 5 points with Slice and Dice and Rupture healthy: Cold Blood (off the GCD), then Eviscerate for a guaranteed crit. Relentless Strikes gives 25 energy back.</p></div>
     <div class="card" style="--c:#475569"><h3>3 · Pool and rebuild</h3><p>Energy is near zero. Pool, refresh Slice and Dice if it is low, and start building again. Shank is ready 10 s after the last one.</p></div>
-  </div>
-</section>
-
-<!-- BUILD -->
-<section data-view="build" class="band">
+<!--@buildIntro-->
   <h2>The build: 31 / 19 / 1</h2>
   <p>31 Assassination points down to <strong>Mutilate</strong>, with <strong>Malice</strong>, <strong>Ruthlessness</strong>, <strong>Improved Slice and Dice</strong>, <strong>Lethality</strong>, <strong>Cold Blood</strong>, <strong>Relentless Strikes</strong>, <strong>Venom</strong> and <strong>Seal Fate</strong> on the way. 19 in Combat for <strong>Coup de Grace</strong> (+20% Eviscerate), <strong>Efficient Strikes</strong> (Sinister Strike for 40), <strong>Puncturing Wounds</strong>, <strong>Precision</strong> (+3% hit), <strong>Flawless Execution</strong> (Eviscerate for 20) and <strong>Aggression</strong>, and 1 in Subtlety for <strong>Opportunity</strong>. This is the most common build among level 60 Assassination rogues: 44% of the 4,307 counted from Blizzard's data on 2 December 2026. Hover a talent for a quick summary, or tap it for what it does and why.</p>
   <div class="card lvl">
@@ -316,10 +167,9 @@
     <div class="lvlticks"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div>
     <div class="lvlnew" id="lvlNew"></div>
   </div>
-  <div class="trees" id="trees"></div>
+<!--@buildLevelOrder-->
   <details class="card" style="margin-top:14px" open><summary>Full leveling order (tap a row to jump the slider there)</summary><div class="lvlorder" id="lvlList"></div></details>
-  <div class="card note" id="tnote"><h3>Hover or tap a talent</h3><p class="lbl">Hover for a quick summary; click or tap for what it does and why it's in or out of the build.</p></div>
-  <div id="tip" role="tooltip" hidden></div>
+<!--@buildCompare-->
   <h3 style="margin-top:22px">How this compares with the other builds</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Source</th><th>Split</th><th>What differs</th></tr></thead><tbody>
     <tr><td><a href="https://thott.bot/">thott.bot, Blizzard data</a>: this trainer's build</td><td class="n">31/19/1</td><td>44% of Assassination rogues. Vigor 1, Blood Splatter, Vile Poisons 3, Improved Poisons 2, Efficient Strikes 2, Aggression 3, Opportunity 1.</td></tr>
@@ -329,14 +179,9 @@
     <tr><td><a href="https://mobalytics.gg/wow-forever/classes/assassination-rogue-guide">Mobalytics</a></td><td class="n">23/28/0</td><td>Shown only as an image from September, so I can't read it. Its level 30 build uses Lethality 5, which is now a 2-point talent.</td></tr>
   </tbody></table></div>
   <p class="lbl" style="margin-top:8px"><b>No daggers yet?</b> Mutilate and Ambush need daggers. Method also gives a Combat Venom build that uses Sinister Strike as its builder and Blade Flurry; this trainer teaches the Mutilate build only.</p>
-  <details><summary>Assumptions and what's been confirmed</summary>
-    <ul class="tight">
+<!--@buildAssumptions-->
       <li>Energy costs with this build, from the game files: Mutilate 60, Sinister Strike 45 minus 5 from Efficient Strikes, Shank 5 (+25 back), Garrote 50, Ambush 60, Slice and Dice, Rupture, Expose Armor and Kick 25, Eviscerate 35 minus 15 from Flawless Execution.</li>
       <li>Maximum energy is 100 plus 5 from the one point in Vigor (rank 1 is +5, rank 2 is +10).</li>
       <li>Rupture lasts 16 s at 5 points and Garrote 18 s, plus 6 s and 9 s from Blood Splatter; Slice and Dice lasts 21 s at 5 points, 45% longer with Improved Slice and Dice. Cold Blood has a 3 minute cooldown and Shank 10 s.</li>
       <li>Thistle Tea restoring 100 energy on a 5 minute cooldown is Mobalytics' word, not the game files'.</li>
       <li>The trainer's thresholds (the 9 s, 12 s and 15 s target lifetimes, refreshing Rupture under 4 s and Slice and Dice under 5 s, Thistle Tea under 30 energy) are my own. "Shank below 70 energy" is wowtbc.gg's.</li>
-    </ul></details>
-</section>
-</main>
-

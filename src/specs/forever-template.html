@@ -1,0 +1,230 @@
+<header class="top"><div class="band">
+<!--@title-->
+  <div class="hdright"><div class="pickrow"><label class="specpick"><span>Game</span><select id="gameSel" aria-label="Choose the game version"></select></label><label class="specpick"><span>Class &amp; spec</span><select id="specSel" aria-label="Choose a class and spec"></select></label></div>
+<!--@buildtag-->
+</div></header>
+<nav><div class="scroll" id="tabs">
+<!--@tabs-->
+</div></nav>
+
+<main>
+<!-- TUTORIAL -->
+<section data-view="tutorial" class="band">
+  <h2>How the Practice tab works</h2>
+<!--@tutIntro-->
+  <div class="row" style="margin:6px 0 18px"><a class="btn pri linkbtn" href="#practice">Start practicing</a></div>
+
+  <h3>1 · Read the screen</h3>
+  <div class="tut">
+<!--@tutHud-->
+  </div>
+
+  <h3 style="margin-top:22px">2 · Check it in this order</h3>
+  <p>The trainer's answers follow this ladder. Stop at the first rung that applies.</p>
+  <div class="ladder" id="ladder"></div>
+
+  <h3 style="margin-top:22px">3 · Answer, then learn</h3>
+  <p><b>Practice mode</b> is a scored session that lasts the whole fight. <b>Tutor mode</b> (the toggle at the top of the Practice tab) walks you through each state one check at a time, outlining the part of the screen each step looks at, and isn't scored.</p>
+  <div class="tut">
+<!--@tutPick-->
+  </div>
+
+  <h3 style="margin-top:22px">4 · Drill settings and tracking</h3>
+  <div class="tut">
+<!--@tutFight-->
+    <div class="card"><h4>GCD timer</h4><p>Gives you a set time per state: 1 s, the in-game global cooldown, or 2 s or 4 s while you learn (click it to change). Running out counts as a miss ("Too slow"). Turn it on once you're accurate, to build speed.</p></div>
+<!--@tutSessions-->
+  </div>
+
+  <h3 style="margin-top:22px">Keys</h3>
+  <div class="keygrid" id="keys"></div>
+
+  <h3 style="margin-top:22px">A routine that works</h3>
+<!--@tutStart-->
+</section>
+
+<!-- SPELLS -->
+<section data-view="spells" class="band">
+<!--@sbIntro-->
+  <div class="card sbctl">
+    <label class="sblvl"><span class="lbl">My level</span><b id="sbLvT">60</b><input type="range" id="sbLv" min="1" max="60" value="60"></label>
+<!--@sbExtra-->
+    <div class="sbnext" id="sbNext"></div>
+  </div>
+  <div class="legend" id="sbLegend" style="margin:12px 0 4px"></div>
+  <h3 style="margin-top:18px">Required</h3>
+  <div class="sbtl" id="sbReq"></div>
+  <h3 style="margin-top:26px">Optional and nice to have</h3>
+  <p class="lbl">Not needed for the rotation or to stay alive, but useful. Pick these up whenever you have spare gold.</p>
+  <div class="sbtl" id="sbOpt"></div>
+<!--@sbSource-->
+</section>
+
+<!-- STATS -->
+<section data-view="stats" class="band">
+  <h2>Stats: what to look for on gear</h2>
+<!--@statsIntro-->
+  <div class="statorder" id="statOrder"></div>
+  <div class="stgrid" id="statCards"></div>
+<!--@statsOrder-->
+
+  <h2 style="margin-top:30px">Compare gear for one slot</h2>
+<!--@cmpIntro-->
+  <div class="card cmpset">
+    <div class="tg" id="cmpPreset"><button data-p="raid" aria-pressed="true">Raid boss weights</button><button data-p="lvl" aria-pressed="false">Leveling / questing weights</button></div>
+    <div class="cmprow">
+<!--@cmpInputs-->
+  </div>
+  <div class="cmpitems" id="cmpItems"></div>
+<!--@cmpButtons-->
+  <div class="card" style="margin-top:14px"><h3 id="cmpVerdict">Result</h3><div id="cmpBars"></div><div id="cmpWhy" style="margin-top:10px"></div></div>
+</section>
+
+<!-- THEORY -->
+<section data-view="theory" class="band theory">
+  <h2>Min-max theory: why the rotation works</h2>
+<!--@theory-->
+</section>
+
+<!-- CONSUMABLES -->
+<section data-view="consumables" class="band">
+  <h2>Consumables: what to stock up on</h2>
+<!--@consNote-->
+  <div class="card stack-sum" id="cnSum"></div>
+  <div class="tg" id="cnTier" style="margin:14px 0 4px"><button data-t="all" aria-pressed="true">Everything</button><button data-t="core" aria-pressed="false">Every raid</button><button data-t="prog" aria-pressed="false">Hard bosses</button><button data-t="sit" aria-pressed="false">Situational</button><button data-t="lvl" aria-pressed="false">Leveling</button></div>
+  <div id="cnList"></div>
+  <h3 style="margin-top:22px">When to use them in the rotation</h3>
+  <ul class="tight">
+<!--@consList-->
+</section>
+
+<!-- SOURCES -->
+<section data-view="sources" class="band">
+  <h2>Sources</h2>
+<!--@srcIntro-->
+  <div class="srcgrid" id="srcList"></div>
+<!--@srcOwn-->
+</section>
+
+<!-- ROTATION -->
+<section data-view="rotation" class="band">
+  <h2>The rotation at a glance</h2>
+<!--@rotIntro-->
+  <div class="rotgrid">
+    <div class="card"><h3>Always check first</h3><ol class="prio" id="rotPre"></ol></div>
+<!--@rotCards-->
+<!-- PRACTICE -->
+<section data-view="practice" class="band">
+  <div id="results" hidden></div>
+  <div class="grid2" id="drill">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
+        <div><h2 style="margin:0">What do you press?</h2><div class="lbl" id="progT" style="margin-top:2px">State 1</div></div>
+        <div class="tg modes" id="modeTg" style="margin:0"><button data-m="practice" aria-pressed="true">Practice</button><button data-m="tutor" aria-pressed="false">Tutor</button></div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <div class="row ctlrow">
+          <select id="focus" class="sm" aria-label="Fight type"><option value="raid">Raid boss</option><option value="dungeon">Dungeon packs</option><option value="world">Open world (1–5)</option></select>
+          <button class="btn sm" id="gcdBtn" aria-pressed="false">GCD timer: off</button>
+          <button class="btn sm" id="autoBtn" aria-pressed="true" title="Move on to the next state automatically after you answer">Auto-advance: on</button>
+<!--@glowBtn-->
+        </div>
+      </div>
+      <div class="prog" id="prog" aria-hidden="true"></div>
+      <div class="hintrow"><div class="clog" id="clog" role="status"></div><button class="btn sm" id="toMap">Give me a hint</button></div>
+      <div class="fb hintbox" id="hintBox" hidden></div>
+      <div class="cdhead" style="margin-top:12px"><span class="lbl" style="font-weight:600;color:var(--ink)">Situation</span><span class="cdkey">lit up = happening right now</span></div>
+      <div class="sits" id="chips"></div>
+      <div class="hudtop" id="hudTop"><div class="fct" id="fct" aria-live="polite"></div>
+        <div class="miss-pop" id="missPop" role="alertdialog" aria-modal="false" aria-labelledby="missT" hidden></div>
+<!--@targetFrame-->
+        <div class="prdgrid"><div aria-hidden="true"></div>
+        <div class="prd">
+          <div class="buffbar" id="auras" aria-label="Buff bar"></div>
+          <div class="rbar hp" id="hpBar"><i id="hpI"></i><span id="hpT"></span></div>
+<!--@resBars-->
+        </div>
+        <div class="actbar cdutil" id="actbar2" aria-label="Utility"></div>
+        </div>
+      </div>
+      <div id="cds" hidden></div>
+      <div class="timer" id="timerW" hidden><i id="timerI"></i></div>
+      <div id="autoWrap" class="autowrap"></div>
+<!--@feedback-->
+      <div class="row" id="pracBtns" style="margin-top:10px" hidden><button class="btn pri" id="next">Next state</button></div>
+    </div>
+    <div>
+      <div class="card tutpanel" id="tutCard" hidden>
+        <div id="tutBody"></div>
+      </div>
+      <div class="card" id="sessCard">
+        <h3>This session</h3>
+        <div class="stats"><div><b id="sN">0/20</b>answered</div><div><b id="sAcc">–</b>accuracy</div><div><b id="sStr">0</b>streak</div><div><b id="sBest">0</b>best streak ever</div></div>
+        <div id="weak" hidden></div>
+        <div class="row" style="margin-top:4px"><button class="btn sm" id="reset">Restart session</button><span class="lbl" id="resetMsg" role="status"></span></div>
+      </div>
+      <div class="card" id="histCard" style="margin-top:16px">
+        <h3>Cast history</h3>
+        <p class="lbl" style="margin:0 0 6px">Why each answer was right or wrong, newest at the bottom. Click an entry to see it on the map below.</p>
+        <ol class="hist" id="hist"></ol>
+      </div>
+      <div class="card" id="miniCard" style="margin-top:16px">
+        <h3 id="miniTitle">Where this state sits</h3>
+        <p class="lbl" id="miniCap">Answer first; the map appears after you pick, with this state marked.</p>
+        <div id="mini" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section data-view="map" class="band">
+<!--@mapIntro-->
+  <div class="grid2">
+    <div class="card">
+      <div class="row"><label class="lbl">Across <select id="xv"></select></label><label class="lbl">Down <select id="yv"></select></label></div>
+      <div id="bigmap" style="margin-top:12px"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card">
+      <h3>Everything else about this moment</h3>
+      <div class="ctl" id="sliders"></div>
+      <div class="tg" id="toggles"></div>
+      <p class="lbl" id="lockNote" hidden>Locked to your practice state until you answer.</p>
+      <p class="fb" id="cellPeek" hidden style="min-height:0;font-size:14px"></p>
+      <div class="fb" id="why" style="margin-top:16px"><h3>Tap a cell</h3><p class="lbl">The rule that decides it shows here.</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="randMap">Random state</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- WINDOW -->
+<section data-view="window" class="band">
+<!--@winIntro-->
+  <div class="card" style="margin-top:12px">
+<!--@winCastbar-->
+    <div class="tl" id="tl"></div>
+    <div class="stk" id="stk"></div>
+    <div class="ticks" id="ticks"></div>
+<!--@winNote-->
+  </div>
+  <div class="phase">
+<!--@winSteps-->
+  </div>
+</section>
+
+<!-- BUILD -->
+<section data-view="build" class="band">
+<!--@buildIntro-->
+  <div class="trees" id="trees"></div>
+<!--@buildLevelOrder-->
+  <div class="card note" id="tnote"><h3>Hover or tap a talent</h3><p class="lbl">Hover for a quick summary; click or tap for what it does and why it's in or out of the build.</p></div>
+  <div id="tip" role="tooltip" hidden></div>
+<!--@buildCompare-->
+  <details><summary>Assumptions and what's been confirmed</summary>
+    <ul class="tight">
+<!--@buildAssumptions-->
+    </ul></details>
+</section>
+</main>
+

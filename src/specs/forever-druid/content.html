@@ -1,102 +1,53 @@
-<header class="top"><div class="band">
+<!-- WoW Forever Feral Druid: the page text that fills each slot of src/specs/forever-template.html. -->
+<!--@title-->
   <div><h1>Feral Druid (Cat) Rotation Trainer</h1>
   <p class="sub">WoW Forever · level 60 · the popular 9 / 32 / 10 Shifting Power build, in Cat Form · level 60 raids open December 9, so the sources are beta-era and early</p></div>
-  <div class="hdright"><div class="pickrow"><label class="specpick"><span>Game</span><select id="gameSel" aria-label="Choose the game version"></select></label><label class="specpick"><span>Class &amp; spec</span><select id="specSel" aria-label="Choose a class and spec"></select></label></div>
+<!--@buildtag-->
   <div class="buildtag"><span class="ta">9</span> Balance · <b>32</b> Feral Combat · <span class="tc">10</span> Restoration</div></div>
-</div></header>
-<nav><div class="scroll" id="tabs">
+<!--@tabs-->
   <a href="#tutorial">Tutorial</a><a href="#rotation">Rotation</a><a href="#practice">Practice</a><a href="#map">Ability map</a><a href="#window">Cat Window</a><a href="#build">Talent build</a><a href="#spells">Abilities</a><a href="#stats">Stats</a><a href="#theory">Min-Max Theory</a><a href="#consumables">Consumables</a><a href="#sources">Sources</a>
-</div></nav>
-
-<main>
-<!-- TUTORIAL -->
-<section data-view="tutorial" class="band">
-  <h2>How the Practice tab works</h2>
+<!--@tutIntro-->
   <div class="disc" role="note"><b>Read this first.</b> Forever's level 60 raids open on December 9, so nobody has tested this rotation on a boss yet. The priority order comes from Icy Veins and Warcraft Tavern, the build is what most level 60 Feral druids run (counted from Blizzard's data), and the numbers the guides do not give (how much energy Shifting Power restores, how big your mana bar is, Omen of Clarity's proc chance, damage) are my own assumptions. The Sources tab lists them.</div>
   <p>Each round freezes one moment of a fight. You read the screen, press the ability you'd use, and get told why it was right or wrong. Do enough rounds and the decisions turn into reflex.</p>
-  <div class="row" style="margin:6px 0 18px"><a class="btn pri linkbtn" href="#practice">Start practicing</a></div>
-
-  <h3>1 · Read the screen</h3>
-  <div class="tut">
+<!--@tutHud-->
     <div class="card"><h4>Health, energy, mana and combo points</h4><p>Health (green) sits above energy (yellow), then mana (blue), centered under your buff bar, and your five combo points sit right under the bars. Energy refills at about 10 per second and caps at 100, so a full bar is energy you're wasting. Mana only matters for Shifting Power and potions. Combo points light up gold; at 5 they glow.</p></div>
     <div class="card"><h4>Your target and its debuffs</h4><p>Each enemy gets a nameplate across the top, with your target marked by a gold arrow. The target's plate shows your three debuffs with seconds left, like in game: <b>Faerie Fire</b>, <b>Rake</b> and <b>Rip</b>. Faded means it isn't on the target.</p></div>
     <div class="card"><h4>Your buffs</h4><p>Above your health bar: <b>Cat Form</b> (always on in this trainer) and <b>Omen of Clarity</b>, lit while a free cast is waiting. Your next damaging ability costs no energy.</p></div>
     <div class="card"><h4>Cooldowns and costs</h4><p>Shown right on the action bar, like in game: an ability on cooldown is darkened with a sweep and a countdown, and one that just came off cooldown flashes gold. Each icon shows its energy cost in the corner. Dimmed blue means you can't afford it yet; dimmed gray means you can't use it right now (out of range, not behind the target, no combo points).</p></div>
     <div class="card"><h4>Situation</h4><p>Out of range, Taking damage and In front of the target. A lit, coloured box means it's happening right now; a faded dashed box means it isn't. Shred only works from behind: in front of the target, Claw is the builder.</p></div>
     <div class="card"><h4>Action bar</h4><p>Eight abilities in the main bar, and Mana Potion, Healing Potion and Get back in range in a utility bar to the right (below on a phone). <b>Pool energy (wait)</b> is a real answer: when the right ability costs more than you have, waiting beats pressing something weaker.</p></div>
-  </div>
-
-  <h3 style="margin-top:22px">2 · Check it in this order</h3>
-  <p>The trainer's answers follow this ladder. Stop at the first rung that applies.</p>
-  <div class="ladder" id="ladder"></div>
-
-  <h3 style="margin-top:22px">3 · Answer, then learn</h3>
-  <p><b>Practice mode</b> is a scored session that lasts the whole fight. <b>Tutor mode</b> (the toggle at the top of the Practice tab) walks you through each state one check at a time, outlining the part of the screen each step looks at, and isn't scored.</p>
-  <div class="tut">
+<!--@tutPick-->
     <div class="card"><h4>Pick an ability</h4><p>Click a button or press its key. <b>Right:</b> it plays on the target and, with <b>Auto-advance</b> on, the next state loads about 1 s later. <b>Wrong (or too slow):</b> everything pauses and a tooltip shows what you picked, what to press instead and why. If you press something you can't use yet, you get an in-game style error first.</p></div>
     <div class="card"><h4>See where it sits</h4><p>After you answer, "Where this state sits" shows a small map of combo points × energy with your state marked. "Open this state on the ability map" loads it into the full Ability map, where you can change any condition and watch the answer move.</p></div>
     <div class="card"><h4>Stuck? Ask for a hint</h4><p>Before you answer, the button reads <b>Give me a hint</b> (or press <kbd>H</kbd>). Up to five hints, from general to specific, never naming the ability. Hints pause the GCD timer, and the result notes how many you used.</p></div>
-  </div>
-
-  <h3 style="margin-top:22px">4 · Drill settings and tracking</h3>
-  <div class="tut">
+<!--@tutFight-->
     <div class="card"><h4>Fight type</h4><p>Each session is one continuous fight that lasts until every enemy is dead. You start next to the target before the pull with full energy and mana, then every state follows from the last as if you pressed the correct ability: energy regenerates at 10 per second, cooldowns tick, bleeds run down, Omen of Clarity procs now and then, and the target sometimes moves or you lose your position behind it. <b>Raid boss</b> is one long target with adds, <b>Dungeon packs</b> are short-lived mobs, <b>Open world</b> is one to five enemies.</p></div>
-    <div class="card"><h4>GCD timer</h4><p>Gives you a set time per state: 1 s, the in-game global cooldown, or 2 s or 4 s while you learn (click it to change). Running out counts as a miss ("Too slow"). Turn it on once you're accurate, to build speed.</p></div>
+<!--@tutSessions-->
     <div class="card"><h4>Sessions</h4><p>A session ends when the fight does. The bar under the title adds a square per state, green, gold (correct with hints) or red, and the line above it shows the fight's progress. After the last enemy dies, <b>See my results</b> shows your score, how you did in each area, what to work on (with a button to drill it) and every miss explained.</p></div>
-  </div>
-
-  <h3 style="margin-top:22px">Keys</h3>
-  <div class="keygrid" id="keys"></div>
-
-  <h3 style="margin-top:22px">A routine that works</h3>
+<!--@tutStart-->
   <p>Start on <b>Raid boss</b> in Tutor mode until the rhythm of Shred, Shifting Power and pooling for Ferocious Bite feels natural, then switch to Practice. Move on to <b>Dungeon</b> (short-lived mobs: skip the bleeds and Bite before the target dies) and <b>Open world</b> (potions and survival), then turn the GCD timer on. When a rule keeps showing up in What to work on, open the Ability map and change one condition at a time to see where the answer flips.</p>
-</section>
-
-<!-- SPELLS -->
-<section data-view="spells" class="band">
+<!--@sbIntro-->
   <h2>Abilities: what to buy at the trainer</h2>
   <p>Every ability this build needs while leveling, in the order you get it, then the optional ones to pick up when it suits you. Druids get new abilities or ranks every even level, and you become a cat at level 20. <b>Buy every new rank of the abilities marked Required</b>; talent abilities such as Predatory Discipline and Shifting Power come from your talent points and show the level you reach them in this build's leveling order.</p>
-  <div class="card sbctl">
-    <label class="sblvl"><span class="lbl">My level</span><b id="sbLvT">60</b><input type="range" id="sbLv" min="1" max="60" value="60"></label>
-    <div class="sbnext" id="sbNext"></div>
-  </div>
-  <div class="legend" id="sbLegend" style="margin:12px 0 4px"></div>
-  <h3 style="margin-top:18px">Required</h3>
-  <div class="sbtl" id="sbReq"></div>
-  <h3 style="margin-top:26px">Optional and nice to have</h3>
-  <p class="lbl">Not needed for the rotation or to stay alive, but useful. Pick these up whenever you have spare gold.</p>
-  <div class="sbtl" id="sbOpt"></div>
+<!--@sbExtra-->
+<!--@sbSource-->
   <p class="lbl" style="margin-top:14px">Levels come from the Forever game files (via thott.bot). The game files don't say whether an ability is trained or learned automatically. Your trainer's list is the final word.</p>
-</section>
-
-<!-- STATS -->
-<section data-view="stats" class="band">
-  <h2>Stats: what to look for on gear</h2>
+<!--@statsIntro-->
   <div class="disc" role="note"><b>Disclaimer: estimates, not simulations.</b> Warcraft Tavern gives a stat order and Icy Veins gives none; neither gives numbers, and the Tavern order is a summary I could not read verbatim. The "≈ AP" numbers on each card and the weights in the gear comparison are on-paper estimates I made for this 9/32/10 build. They don't come from a combat simulator or from logs of real fights, and level 60 raids only open on December 9. Use them for quick choices, and trust a simulator once players have one.</div>
   <p>In Forever, hit and crit are one stat each, Expertise is a new stat that stops dodges and parries, and Haste exists but does little for a cat (it doesn't speed up energy). Level 60 gear is hidden in the game files, so there is no best-in-slot list yet.</p>
-  <div class="statorder" id="statOrder"></div>
-  <div class="stgrid" id="statCards"></div>
+<!--@statsOrder-->
   <p class="lbl">Warcraft Tavern's order, from its summary: Hit (9% against a raid boss, 4% of it from Nature's Reach), Expertise, Crit, Haste, Agility, Strength, Attack Power. The same summary says a point of Strength is worth twice a point of Agility's attack power, which would put Strength above Agility: the per-point weights here are mine.</p>
-
-  <h2 style="margin-top:30px">Compare gear for one slot</h2>
+<!--@cmpIntro-->
   <p>Type in the stats from each item's tooltip. Every stat is converted into <b>attack power equivalents</b> (how much attack power it's worth), then added up. The bars show where each item's value comes from. The weights are estimates: see the disclaimer at the top of this tab.</p>
-  <div class="card cmpset">
-    <div class="tg" id="cmpPreset"><button data-p="raid" aria-pressed="true">Raid boss weights</button><button data-p="lvl" aria-pressed="false">Leveling / questing weights</button></div>
-    <div class="cmprow">
+<!--@cmpInputs-->
       <label>Your hit % without either item<input type="number" id="cmpHit" min="0" max="30" step="0.5" value="4"></label>
       <label>Hit you need %<input type="number" id="cmpCap" min="0" max="30" step="0.5" value="9"></label>
       <label>Tooltips show hit/crit/haste as<select id="cmpUnit"><option value="pct">Percent (+1% hit)</option><option value="rat">Rating (+10 hit rating)</option></select></label>
     </div>
     <details><summary>Edit the stat weights (attack power per point)</summary><div class="wgrid" id="wGrid"></div><p class="lbl">See the disclaimer at the top of this tab. The rating conversions are only used when "Rating" is selected; 10 hit and 14 crit rating per 1% come from RankedBoost's read of the game files (for Rogue), and haste and expertise are guesses. Hit above what you need counts for nothing here.</p></details>
-  </div>
-  <div class="cmpitems" id="cmpItems"></div>
+<!--@cmpButtons-->
   <div class="row" style="margin-top:10px"><button class="btn" id="cmpAdd">Add another item</button><button class="btn" id="cmpEx">Load the Strength + Hit vs Attack Power + Crit example</button></div>
-  <div class="card" style="margin-top:14px"><h3 id="cmpVerdict">Result</h3><div id="cmpBars"></div><div id="cmpWhy" style="margin-top:10px"></div></div>
-</section>
-
-<!-- THEORY -->
-<section data-view="theory" class="band theory">
-  <h2>Min-max theory: why the rotation works</h2>
+<!--@theory-->
   <div class="disc" role="note"><b>Theorycraft, not tested fact.</b> This is reasoning from the talent and ability text in the game files and the two guides on the Sources tab. Where something depends on an untested mechanic, it's marked <span class="test">Test in game</span>. Treat those as hypotheses until you or your guild confirm them.</div>
   <div class="scroll thnav" id="thNav"><a href="#th-model">The core idea</a><a href="#th-energy">Energy economics</a><a href="#th-pow">Shifting Power and mana</a><a href="#th-bite">Ferocious Bite</a><a href="#th-omen">Omen of Clarity</a><a href="#th-cp">Combo points</a><a href="#th-juggle">Juggling decisions</a><a href="#th-micro">Micro-optimizations</a><a href="#th-dung">Dungeons</a><a href="#th-open">The opener</a></div>
 
@@ -155,156 +106,56 @@
 
   <div class="thsec" id="th-open"><h3>The opener</h3>
   <p>Neither guide gives an opener. The Cat Window tab's first timeline is my own: Faerie Fire, Rake, Shred to 5, with Shifting Power as soon as you drop to 50, then Rip.</p></div>
-</section>
-
-<!-- CONSUMABLES -->
-<section data-view="consumables" class="band">
-  <h2>Consumables: what to stock up on</h2>
+<!--@consNote-->
   <div class="disc" role="note"><b>Check before you buy in bulk.</b> The only consumables the Feral guides name are the mana ones (Icy Veins) and that potions work in Cat Form. The elixir and food entries are the general melee list from the Rogue page (RankedBoost and others), worked out in this page's own cat weights, and they are not tested on a druid. Values in "AP" use this site's estimated weights.</div>
-  <div class="card stack-sum" id="cnSum"></div>
-  <div class="tg" id="cnTier" style="margin:14px 0 4px"><button data-t="all" aria-pressed="true">Everything</button><button data-t="core" aria-pressed="false">Every raid</button><button data-t="prog" aria-pressed="false">Hard bosses</button><button data-t="sit" aria-pressed="false">Situational</button><button data-t="lvl" aria-pressed="false">Leveling</button></div>
-  <div id="cnList"></div>
-  <h3 style="margin-top:22px">When to use them in the rotation</h3>
-  <ul class="tight">
+<!--@consList-->
    <li><b>Before the pull:</b> Mark of the Wild (and Thorns if you tank threat), elixirs, Juju, food. Elixirs don't last through death, so carry spares.</li>
    <li><b>Under 25% mana:</b> a Major Mana Potion or Dark Rune. Off the global cooldown.</li>
    <li><b>When things go wrong:</b> a healing potion, which doesn't cancel Cat Form.</li>
   </ul>
   <p class="lbl">Sources: <a href="https://www.icy-veins.com/wow-forever/feral-druid-melee-dps-and-tank-pve-rotation-cooldowns-abilities">Icy Veins: Feral Druid rotation</a> · <a href="https://rankedboost.com/world-of-warcraft/forever/buffs/consumables/">RankedBoost: best consumables</a></p>
-</section>
-
-<!-- SOURCES -->
-<section data-view="sources" class="band">
-  <h2>Sources</h2>
+<!--@srcIntro-->
   <p>Everything on this page came from the sources below or from my own theorycrafting on top of them. The Druid guides were published before level 60 raids opened, and the class changed during the beta, so check the date of anything you read elsewhere.</p>
-  <div class="srcgrid" id="srcList"></div>
+<!--@srcOwn-->
   <div class="card" style="margin-top:16px"><h3>My own theorycraft (not from a source)</h3><ul class="tight"><li>The leveling order: the popular builds at levels 20, 30, 40 and 50 fix the first points, and the rest follows the row requirements.</li><li>The decision rules behind Practice, the Ability map and the hints, including the 6 s / 10 s / 10 s "target lives" thresholds, the 25% mana potion threshold, "hold at 5 points" and "no Omen at 5 points".</li><li>The simulator: energy at 10 per second, Shifting Power giving 40 energy for 22% of the mana bar, Omen of Clarity's 10% chance, 30% crit, every damage number and how often the target moves.</li><li>The example windows and the energy chart.</li><li>The stat weights and attack power equivalents on the Stats and Consumables tabs.</li><li>Where the two guides disagree (Shred or Claw for building, Bite conditions, Thorns), I followed Icy Veins' cat-only list and said so on the Min-Max Theory tab.</li></ul></div>
-</section>
-
-<!-- ROTATION -->
-<section data-view="rotation" class="band">
-  <h2>The rotation at a glance</h2>
+<!--@rotIntro-->
   <p>Put <b>Faerie Fire</b> on the target before the pull. Keep <b>Rake</b> and <b>Rip</b> on it. Build points with <b>Shred</b> from behind (or <b>Claw</b> from the front), spend an <b>Omen of Clarity</b> free cast on Shred, and use <b>Shifting Power</b> whenever your energy drops to 50 or less. At 5 points with Rip healthy and 70 energy, <b>Ferocious Bite</b>. When the right press costs more than you have, wait.</p>
   <p class="lbl">Work down the first list, then press the first line that applies in each list below it, left to right and top to bottom (the numbers follow the trainer's ladder). Everything here is explained in more detail on the other tabs: <a href="#window">Cat Window</a> for worked examples, <a href="#map">Ability map</a> to see how the answer changes, <a href="#theory">Min-Max Theory</a> for the reasoning, and <a href="#practice">Practice</a> to drill it.</p>
-  <div class="rotgrid">
-    <div class="card"><h3>Always check first</h3><ol class="prio" id="rotPre"></ol></div>
+<!--@rotCards-->
     <div class="card"><h3>Faerie Fire, Bite and Shifting Power</h3><ol class="prio" id="rotAoe"></ol></div>
     <div class="card"><h3>Free casts and bleeds</h3><ol class="prio" id="rotOpen"></ol></div>
     <div class="card rotmain"><h3>Otherwise, top to bottom</h3><ol class="prio" id="rotWin"></ol></div>
   </div>
   <p class="lbl" style="margin-top:12px">More than one enemy? There's no AoE: keep Faerie Fire on as many targets as you can, but only switch after spending your points, because switching drops them (Icy Veins).</p>
 </section>
-<!-- PRACTICE -->
-<section data-view="practice" class="band">
-  <div id="results" hidden></div>
-  <div class="grid2" id="drill">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
-        <div><h2 style="margin:0">What do you press?</h2><div class="lbl" id="progT" style="margin-top:2px">State 1</div></div>
-        <div class="tg modes" id="modeTg" style="margin:0"><button data-m="practice" aria-pressed="true">Practice</button><button data-m="tutor" aria-pressed="false">Tutor</button></div>
-      </div>
-      <div class="row" style="justify-content:space-between;margin-top:8px">
-        <div class="row ctlrow">
-          <select id="focus" class="sm" aria-label="Fight type"><option value="raid">Raid boss</option><option value="dungeon">Dungeon packs</option><option value="world">Open world (1–5)</option></select>
-          <button class="btn sm" id="gcdBtn" aria-pressed="false">GCD timer: off</button>
-          <button class="btn sm" id="autoBtn" aria-pressed="true" title="Move on to the next state automatically after you answer">Auto-advance: on</button>
+<!--@glowBtn-->
           <button class="btn sm" id="glowBtn" aria-pressed="true" title="Like the game, your abilities glow while an Omen of Clarity free cast is up">Ability glows: on</button>
-        </div>
-      </div>
-      <div class="prog" id="prog" aria-hidden="true"></div>
-      <div class="hintrow"><div class="clog" id="clog" role="status"></div><button class="btn sm" id="toMap">Give me a hint</button></div>
-      <div class="fb hintbox" id="hintBox" hidden></div>
-      <div class="cdhead" style="margin-top:12px"><span class="lbl" style="font-weight:600;color:var(--ink)">Situation</span><span class="cdkey">lit up = happening right now</span></div>
-      <div class="sits" id="chips"></div>
-      <div class="hudtop" id="hudTop"><div class="fct" id="fct" aria-live="polite"></div>
-        <div class="miss-pop" id="missPop" role="alertdialog" aria-modal="false" aria-labelledby="missT" hidden></div>
+<!--@targetFrame-->
         <div class="tgtf" id="tgtF"><div class="ecount" id="tgtL">1 enemy</div><div class="ttdb" id="ttdB"></div><div class="plates" id="pips"></div></div>
-        <div class="prdgrid"><div aria-hidden="true"></div>
-        <div class="prd">
-          <div class="buffbar" id="auras" aria-label="Buff bar"></div>
-          <div class="rbar hp" id="hpBar"><i id="hpI"></i><span id="hpT"></span></div>
+<!--@resBars-->
           <div class="rbar en" id="mpBar"><i id="mpI"></i><span id="mpT"></span></div>
           <div class="rbar en mana" id="manaBar"><i id="manaI"></i><span id="manaT"></span></div>
           <div class="cprow" id="cpRow" aria-label="Combo points"></div>
           <div class="actbar cdmain" id="actbar" aria-label="Abilities"></div>
-        </div>
-        <div class="actbar cdutil" id="actbar2" aria-label="Utility"></div>
-        </div>
-      </div>
-      <div id="cds" hidden></div>
-      <div class="timer" id="timerW" hidden><i id="timerI"></i></div>
-      <div id="autoWrap" class="autowrap"></div>
+<!--@feedback-->
       <div class="fb" id="fb"><h3>Read the state, then pick an ability</h3><p class="lbl">Click a button or use the number/letter keys shown on each one. Enter or Space loads the next state.</p></div>
-      <div class="row" id="pracBtns" style="margin-top:10px" hidden><button class="btn pri" id="next">Next state</button></div>
-    </div>
-    <div>
-      <div class="card tutpanel" id="tutCard" hidden>
-        <div id="tutBody"></div>
-      </div>
-      <div class="card" id="sessCard">
-        <h3>This session</h3>
-        <div class="stats"><div><b id="sN">0/20</b>answered</div><div><b id="sAcc">–</b>accuracy</div><div><b id="sStr">0</b>streak</div><div><b id="sBest">0</b>best streak ever</div></div>
-        <div id="weak" hidden></div>
-        <div class="row" style="margin-top:4px"><button class="btn sm" id="reset">Restart session</button><span class="lbl" id="resetMsg" role="status"></span></div>
-      </div>
-      <div class="card" id="histCard" style="margin-top:16px">
-        <h3>Cast history</h3>
-        <p class="lbl" style="margin:0 0 6px">Why each answer was right or wrong, newest at the bottom. Click an entry to see it on the map below.</p>
-        <ol class="hist" id="hist"></ol>
-      </div>
-      <div class="card" id="miniCard" style="margin-top:16px">
-        <h3 id="miniTitle">Where this state sits</h3>
-        <p class="lbl" id="miniCap">Answer first; the map appears after you pick, with this state marked.</p>
-        <div id="mini" hidden></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- MAP -->
-<section data-view="map" class="band">
+<!--@mapIntro-->
   <h2>The ability map</h2>
   <p>Every cell is a game state; its colour is the ability to press there. Pick the two conditions you want on the axes, set everything else with the sliders and toggles, and watch the regions move. Tap a cell to read why.</p>
-  <div class="grid2">
-    <div class="card">
-      <div class="row"><label class="lbl">Across <select id="xv"></select></label><label class="lbl">Down <select id="yv"></select></label></div>
-      <div id="bigmap" style="margin-top:12px"></div>
-      <div class="legend" id="legend"></div>
-    </div>
-    <div class="card">
-      <h3>Everything else about this moment</h3>
-      <div class="ctl" id="sliders"></div>
-      <div class="tg" id="toggles"></div>
-      <p class="lbl" id="lockNote" hidden>Locked to your practice state until you answer.</p>
-      <p class="fb" id="cellPeek" hidden style="min-height:0;font-size:14px"></p>
-      <div class="fb" id="why" style="margin-top:16px"><h3>Tap a cell</h3><p class="lbl">The rule that decides it shows here.</p></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="randMap">Random state</button></div>
-    </div>
-  </div>
-</section>
-
-<!-- WINDOW -->
-<section data-view="window" class="band">
+<!--@winIntro-->
   <h2>The cat window</h2>
   <p>The build is a loop: keep Faerie Fire, Rake and Rip rolling, build to 5 points with Shred, press Shifting Power every time you drop to 50 energy, and pool for Ferocious Bite when Rip is healthy. The two examples below are what the trainer's rules produce from two starting states. They follow the Ability map exactly, with 10 energy per second and Shifting Power giving 40 (an assumption); real fights add Omen of Clarity procs, crits that give an extra point, and moving.</p>
   <div class="row" style="align-items:center;gap:12px"><div class="tg" id="winPick" style="margin:0"><button aria-pressed="true" data-w="std">From the pull</button><button aria-pressed="false" data-w="burst">Mid-fight, with Bite</button></div><button class="btn pri" id="winPlay">▶ Play window</button></div>
-  <div class="card" style="margin-top:12px">
+<!--@winCastbar-->
     <div class="castbar" id="castbar"><i id="cbI"></i><span id="cbT">Press Play to watch the window</span></div>
-    <div class="tl" id="tl"></div>
-    <div class="stk" id="stk"></div>
-    <div class="ticks" id="ticks"></div>
+<!--@winNote-->
     <p class="lbl" id="tlNote" style="margin:6px 0 0">Each block is one 1 s global cooldown, pooling blocks are 2 s. The first window starts at 100 energy, the second at 70 with Rip and Rake already running. Neither includes Omen of Clarity procs or crits.</p>
     <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Time</th><th>Press</th><th>Energy before</th><th>Why here</th></tr></thead><tbody id="wtab"></tbody></table></div>
-  </div>
-  <div class="phase">
+<!--@winSteps-->
     <div class="card" style="--c:#b91c1c"><h3>1 · Bleeds on</h3><p>Faerie Fire, then Rake, then build to 5 points. Rip goes on at the first 5 points, and Rake comes back as soon as it falls off.</p></div>
     <div class="card" style="--c:#0891b2"><h3>2 · Refill</h3><p>Every time you drop to 50 energy or less and Shifting Power is ready, press it. Watch your mana: it costs 22% of the trainer's bar.</p></div>
     <div class="card" style="--c:#9a3412"><h3>3 · Bite</h3><p>At 5 points with Rip healthy and 70 energy, Ferocious Bite. Pool for it rather than building another point.</p></div>
-  </div>
-</section>
-
-<!-- BUILD -->
-<section data-view="build" class="band">
+<!--@buildIntro-->
   <h2>The build: 9 / 32 / 10</h2>
   <p>32 Feral Combat points down to <strong>Shifting Power</strong>, with <strong>Ferocity</strong>, <strong>Shredding Attacks</strong>, <strong>Predatory Discipline</strong>, <strong>Blood Frenzy</strong> and <strong>Rend and Tear</strong> on the way. 9 in Balance for <strong>Genesis</strong>, <strong>Nature's Majesty</strong> and <strong>Nature's Reach</strong> (the 4% hit), and 10 in Restoration for <strong>Heart of the Wild</strong> and <strong>Naturalist</strong>. It's the second most popular of the three leading builds among level 60 Feral druids, counted from Blizzard's data on December 2. Hover a talent for a quick summary, or tap it for what it does and why.</p>
   <div class="card lvl">
@@ -314,10 +165,9 @@
     <div class="lvlticks"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div>
     <div class="lvlnew" id="lvlNew"></div>
   </div>
-  <div class="trees" id="trees"></div>
+<!--@buildLevelOrder-->
   <details class="card" style="margin-top:14px" open><summary>Full leveling order (tap a row to jump the slider there)</summary><div class="lvlorder" id="lvlList"></div></details>
-  <div class="card note" id="tnote"><h3>Hover or tap a talent</h3><p class="lbl">Hover for a quick summary; click or tap for what it does and why it's in or out of the build.</p></div>
-  <div id="tip" role="tooltip" hidden></div>
+<!--@buildCompare-->
   <h3 style="margin-top:22px">How this compares with the other builds</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Source</th><th>Split</th><th>What differs</th></tr></thead><tbody>
     <tr><td>Level 60 Feral druids (build #1, 33%)</td><td class="n">9/32/10</td><td>Same shape, but Feral Instinct 3, Thick Hide 3, Lacerate and Primal Bite instead of Furor, Shredding Attacks, Predatory Discipline and Shifting Power. The most popular build skips the energy loop entirely.</td></tr>
@@ -326,14 +176,9 @@
     <tr><td><a href="https://www.warcrafttavern.com/forever/guides/feral-druid/">Warcraft Tavern</a></td><td class="n">9/37/5</td><td>A hybrid build that also covers Bear. Its tree order isn't given in the text I could read. It names Feral Charge, Lacerate, Predatory Discipline, Leader of the Pack, Shifting Power, Primal Bite and Nature's Reach.</td></tr>
     <tr><td><a href="https://www.icy-veins.com/wow-forever/feral-druid-melee-dps-and-tank-pve-rotation-cooldowns-abilities">Icy Veins</a></td><td class="n">Hybrid</td><td>Names the same key talents as Warcraft Tavern, with no point counts, and has a separate cat-only list.</td></tr>
   </tbody></table></div>
-  <details><summary>Assumptions and what's been confirmed</summary>
-    <ul class="tight">
+<!--@buildAssumptions-->
       <li>Energy costs with this build: Rake 35 and Claw 40 (Ferocity takes 5 off), Shred 42 (Shredding Attacks takes 18 off 60), Rip 30, Ferocious Bite 35, Faerie Fire 0 in Cat Form. The base costs come from the game files; the trainer does the subtraction.</li>
       <li>Rake lasts 9 s, Rip 12 s and Faerie Fire 40 s (game files). Omen of Clarity can trigger at most once every 10 s (game files).</li>
       <li>Shifting Power: 55% of base mana, instant, 8 s cooldown, Cat Form only (game files). The 40 energy comes from Warcraft Tavern's summary, not the game files.</li>
       <li>Hit target vs raid bosses: 9% (Warcraft Tavern), 4% of it from Nature's Reach.</li>
       <li>The trainer's thresholds (Rake 6 s, Rip and Faerie Fire 10 s, Bite at 70 or 40 with Omen, mana potion at 25%) are my own theorycraft on top of the two guides.</li>
-    </ul></details>
-</section>
-</main>
-
