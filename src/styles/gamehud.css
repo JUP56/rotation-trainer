@@ -130,26 +130,27 @@
 .tgtf{min-height:0;padding-bottom:0;margin-bottom:0;border-bottom:0}
 .plates{min-height:0}
 .hudtop{padding:10px 12px 12px;gap:4px!important}
-.actbar .slot{flex-basis:48px}
-.actbar.cdutil .slot{flex-basis:40px}
+.actbar .slot{flex-basis:38px}
+.actbar.cdutil .slot{flex-basis:32px}
 .actbar.cdmain{margin-top:4px}.actbar.cdutil{padding-top:5px}
 .prdgrid .slot .anm{font-size:9px;line-height:1.1}
 .prdgrid{row-gap:4px}
 .buffbar{min-height:0;margin-bottom:2px;gap:4px}
-.buff{width:46px}.buff .ic{width:34px;height:34px}.buff .nm{font-size:9px}
+:root[data-game=retail] .buff{width:54px}.buff .ic{width:27px;height:27px}.buff .nm{font-size:9px}
 .resrow{margin:2px 0}
 .frames{margin-top:8px}
 .ecount{padding:3px 8px;font-size:12px}
 
-/* ---- player and target frames flank the top spell row ---- */
-@media(min-width:901px){:root[data-game=retail] .prdgrid{grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr)!important;column-gap:12px;align-items:end}}
-.prdgrid>.unitf{position:static;width:min(100%,248px);max-width:248px;margin:0 0 66px;align-self:end}
-.prdgrid>.pf{justify-self:end}.prdgrid>.tf{justify-self:start}
-.prd{width:min(100%,640px)!important}
+/* ---- player and target frames flank the top spell row (top edges aligned) ---- */
+.prd{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);column-gap:12px;width:100%!important;max-width:1100px;justify-items:center}
+.prd>.buffbar{grid-column:2;grid-row:1}.prd>.resrow{grid-column:2;grid-row:2}
+.prd>.cdmain{grid-column:2;grid-row:3}.prd>.cdutil{grid-column:2;grid-row:4}
+.prd>.unitf{position:static;grid-row:3;align-self:start;width:min(100%,248px);max-width:248px;margin:6px 0 0}
+.prd>.pf{grid-column:1;justify-self:end}.prd>.tf{grid-column:3;justify-self:start}
 @media(max-width:900px){
-  :root[data-game=retail] .prdgrid{grid-template-columns:minmax(0,1fr)!important}
-  .prdgrid>.unitf{margin:6px auto;justify-self:center!important}
-  .prdgrid>.pf{order:2}.prdgrid>.prd{order:1}.prdgrid>.tf{order:3}
+  .prd{grid-template-columns:minmax(0,1fr)}
+  .prd>*{grid-column:1!important;grid-row:auto!important;justify-self:center!important}
+  .prd>.unitf{margin:6px auto 0}
 }
 
 /* ---- a backdrop for each fight type (CSS only: torch glow, stone, floor) ---- */
