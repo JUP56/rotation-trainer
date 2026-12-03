@@ -1,6 +1,7 @@
 import { foreverTrainer } from '../engine/forever.js';
 import { defineMage } from './forever-mage/spec.js';
 import { defineRogue } from './forever-rogue/spec.js';
+import { defineAssassination } from './forever-assassination/spec.js';
 import { definePaladin } from './forever-paladin/spec.js';
 import { defineHunter } from './forever-hunter/spec.js';
 import { defineDruid } from './forever-druid/spec.js';
@@ -10,6 +11,7 @@ import { defineElemental } from './retail-elemental/spec.js';
 import { defineDevourer } from './retail-devourer/spec.js';
 import mageTpl from './forever-mage/template.html?raw';
 import rogueTpl from './forever-rogue/template.html?raw';
+import assassinationTpl from './forever-assassination/template.html?raw';
 import paladinTpl from './forever-paladin/template.html?raw';
 import hunterTpl from './forever-hunter/template.html?raw';
 import druidTpl from './forever-druid/template.html?raw';
@@ -36,6 +38,7 @@ export const GAMES: [GameId, string][] = [['forever', 'WoW Forever'], ['retail',
 export const SPECS: SpecDef[] = [
   { id: 'mage', game: 'forever', template: mageTpl, name: 'Mage · Arcane/Fire', title: 'Rotation Trainer', mount: () => foreverTrainer('', defineMage) },
   { id: 'rogue', game: 'forever', template: rogueTpl, name: 'Rogue · Subtlety', title: 'Subtlety Rogue Rotation Trainer', mount: () => foreverTrainer('', defineRogue) },
+  { id: 'assassination', game: 'forever', template: assassinationTpl, name: 'Rogue · Assassination', title: 'Assassination Rogue Rotation Trainer', mount: () => foreverTrainer('', defineAssassination) },
   { id: 'paladin', game: 'forever', template: paladinTpl, name: 'Paladin · Retribution', title: 'Retribution Paladin Rotation Trainer', mount: () => foreverTrainer('', definePaladin) },
   { id: 'hunter', game: 'forever', template: hunterTpl, name: 'Hunter · Beast Mastery', title: 'Beast Mastery Hunter Rotation Trainer', mount: () => foreverTrainer('', defineHunter) },
   { id: 'druid', game: 'forever', template: druidTpl, name: 'Druid · Feral (Cat)', title: 'Feral Druid Rotation Trainer', mount: () => foreverTrainer('', defineDruid) },

@@ -14,7 +14,7 @@ import { chromium } from 'playwright-core';
 import fs from 'fs';
 import path from 'path';
 const [,, file, out, onlySpec] = process.argv;
-const SPECS = (onlySpec ? [onlySpec] : ['mage','rogue','paladin','hunter','druid','arM','arR','elM','elR','dvM','dvR']);
+const SPECS = (onlySpec ? [onlySpec] : ['mage','rogue','paladin','hunter','druid','assassination','arM','arR','elM','elR','dvM','dvR']);
 const TABS = ['tutorial','rotation','practice','map','window','build','spells','stats','theory','consumables','sources'];
 const browser = await chromium.launch({ channel: process.env.PW_CHROME_PATH ? undefined : 'chrome', executablePath: process.env.PW_CHROME_PATH, args: ['--no-sandbox'] });
 const res = {};

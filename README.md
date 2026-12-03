@@ -1,6 +1,6 @@
 # Rotation Trainer
 
-A WoW rotation trainer for WoW Forever (Arcane/Fire Mage, Subtlety Rogue, Retribution Paladin, Beast Mastery Hunter, Feral Druid) and
+A WoW rotation trainer for WoW Forever (Arcane/Fire Mage, Subtlety and Assassination Rogue, Retribution Paladin, Beast Mastery Hunter, Feral Druid) and
 Retail Midnight (Arcane Mage, Elemental Shaman, Devourer Demon Hunter). It's a plain webpage: the build
 makes **one self-contained `dist/index.html`** you can open from disk, host
 anywhere, or publish as the trainer's artifact page. There's no server and no
