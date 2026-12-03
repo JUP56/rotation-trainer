@@ -1,0 +1,68 @@
+# Rotation Trainer roadmap
+
+A WoW rotation trainer for Jeff and a few friends: private, non-commercial, one lightweight static page.
+This is the plan in plain language. It changes as we learn; the order below is the current order.
+
+## Done
+
+- Shared engine for all retail specs, with real spell icons embedded at build time (the page loads nothing from game sites)
+- Custom keybinds, Quick Keybind Mode, and a tutor mode that walks through each decision
+- Retail specs: Arcane Mage (Sunfury), Elemental Shaman (Farseer), Devourer Demon Hunter (Annihilator)
+- WoW Forever specs: Arcane/Fire Mage, Subtlety Rogue, Retribution Paladin, Beast Mastery Hunter, Feral Druid, Assassination Rogue
+- Visual overhaul, stages 1 to 4
+- SimulationCraft check (`npm run simc`, see `scripts/simc/README.md`): Devourer and Arcane rules now follow SimC's action lists
+
+## In progress
+
+- Waiting on friends' availability for a first round of testing (already planned)
+
+## Next, in order
+
+Patch-day fixes for rotation-breaking changes jump the queue at any point.
+
+1. **Engine cleanup.** Merge the Forever templates onto the retail engine, add CI tests, move code to TypeScript. New classes and specs wait until this is done. Also page size: a size-budget check in `npm test`, subsetting the embedded fonts, and WebP icons at displayed size. After this, per-spec data is stored compressed and unpacked when a spec is picked; splitting into one page per game version is held in reserve.
+2. **Forever fact-checks and patch watch.** Verify Forever facts with thott.bot and watch for patches. Add SimC and WoWSims spell, proc and aura audits (using the sims as an information source beyond rotation checks).
+3. **Talent import and level filtering.** Import retail talent strings; filter by level and known talents.
+4. **Training dummy and Combat sim.** The training dummy becomes the default Practice mode (toggle off interrupts, movement and defensives); a separate Combat sim mode keeps the fight-style simulation.
+5. **Learn page and tab cleanup.** A Learn page, then tidy the tabs. A test round with friends follows.
+6. **Saved progress, leaderboard, run review.**
+7. **Spell animations and stylized 2D enemies.**
+8. **Avatar and movement, then UI customization.**
+
+## Long term
+
+- All classes and specs, retail and Forever
+- "What would you do here" drills
+- A tactics trainer built from top logs
+- Boss mechanic drills
+- Role trainers
+- A Mythic+ trainer
+- A raid leader trainer
+
+## Research (on hold)
+
+What holds players back from top play, starting with retail Mythic+.
+
+## Idea bank
+
+- Gear and stat comparison
+- Consumables with real effects
+- Min-max theory
+
+## Release plan (draft, to be refined)
+
+We refine this before acting on it.
+
+- **Friend testing:** anytime, through the shared live link or the single-file build.
+- **Wider availability:** after the Learn page and the friend test round, through the public artifact link or GitHub Pages.
+- **Before going public:**
+  - Follow Blizzard's fan content policy: non-commercial, with the required disclaimer.
+  - Confirm the page contains no keys or private data.
+  - Make any data collection opt-in and clearly explained.
+
+## Ground rules
+
+- A lightweight, portable page: one built HTML file, no game engine, few small dependencies.
+- It should look and feel as close to the real game as possible.
+- Rotations follow SimulationCraft's action lists for retail and WoWSims where it covers a Forever spec. Sims are used at dev time only.
+- `npm test` must pass before every commit.
