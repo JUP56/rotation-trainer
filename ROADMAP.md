@@ -32,6 +32,18 @@ Patch-day fixes for rotation-breaking changes jump the queue at any point.
 7. **Spell animations and stylized 2D enemies.**
 8. **Avatar and movement, then UI customization.**
 
+## Execution plan (approved by Jeff, 2026-12-03)
+
+Work runs in waves of parallel threads, one branch each, each testable on its own.
+
+- **Wave A (running):** phase 4 Practice and Combat sim modes; phase 7 part 1 enemy art; phase 5 part 1 Learn page writing; phase 2 leftovers (Forever spell checks, done).
+- **Wave B (after phase 4 merges):** phase 5 part 2 Learn page build and tab cleanup, using the finished writing; phase 6 part 1 saved progress and accuracy history, storage layer only; Forever DPS meter numbers from WoWSims' measured damage shares.
+- **Wave C:** phase 6 part 2 friends leaderboard and run review (replaces the Window tab); phase 7 part 2 spell animations (Opus).
+- **Then:** friend test round of the Learn page (needs friends); phase 8 part 1 player avatar with movement, built on Combat sim, as one thread; phase 8 part 2 UI customization, as one thread.
+- **Later, in parallel:** more classes and specs (one thread per spec, on-demand spec data first); Forever talent import for the hybrid trees; research tracks, starting with B.
+
+**Merge rule:** one branch at a time. Foundational and riskiest branch first. Every later branch merges the updated main in, reruns `npm test` (updating `tests/reference.html` only for a deliberate change to what the page shows), and merges only once it passes. Within a wave, a data-only branch can go in any order.
+
 ## Long term
 
 - All classes and specs, retail and Forever
