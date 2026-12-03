@@ -25,6 +25,8 @@ for (const spec of SPECS) {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   page.on('pageerror', e => errors.push(spec + ': ' + e.message));
   await page.clock.install({ time: new Date('2026-12-01T12:00:00Z') });
+  // Pause the fake clock so real time spent in the test can't leak into timings shown on the page.
+  await page.clock.pauseAt(new Date('2026-12-01T12:00:01Z'));
   await page.addInitScript(([spec]) => {
     let s = 12345; Math.random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
     if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('spec', spec); sessionStorage.setItem('init','1'); }
