@@ -124,8 +124,9 @@ name the page shows (action button, buff, debuff) to a spell, looks the spell up
 in the spec's namespace (`static-us` for retail, `static-forever-us` for
 Forever, falling back to retail for baseline spells the Forever data doesn't
 list), and writes back the spell id, icon file id and public
-render.worldofwarcraft.com URL. It also saves the 56 px images to
-`src/assets/icons/`. The published page can't load images from other sites, so
+render.worldofwarcraft.com URL. It also saves each image to `src/assets/icons/`
+as a 56 px WebP (quality 85): the largest size the page draws an icon, at about
+60% of the original JPEG's bytes. The published page can't load images from other sites, so
 the build turns each image into a `.gi-<file id>` CSS rule with the image
 inlined (`vite.config.ts`), and `core/gameIcons.ts` draws an `<i class="gi">`
 on top of the drawn SVG icon. The layer is transparent until its image paints,
@@ -141,6 +142,24 @@ NODE_USE_ENV_PROXY=1 node scripts/fetch-icons.ts   # add --refresh to redo every
 
 Blizzard's spell search misses many spells, so pin `"id"` in icons.json when a
 name isn't found or picks the wrong icon.
+
+## Page size
+
+Everything ships in one file, so `npm test` checks its size first
+(`tests/size.mjs`, budget `BUDGET`). Going over the budget fails the test;
+raising it is a deliberate change with a reason in the commit message. What
+keeps the page small:
+
+- **Fonts** (`src/styles/fonts.css`, Cinzel and IBM Plex Sans) are cut down at
+  build time to the characters the page uses: printable ASCII plus every
+  character written anywhere in `src` (`subsetFonts` in `vite.config.ts`). A
+  new symbol in page text is picked up on the next build.
+- **Icons** are 56 px WebP (see Game icons).
+- **Forever page markup** is shared (`forever-template.html`), with only the
+  text per spec.
+
+Next, when more specs arrive: store each spec's data compressed in the page and
+unpack it when the spec is picked.
 
 ## Still to do
 
