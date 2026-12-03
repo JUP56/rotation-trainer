@@ -266,6 +266,14 @@ function tutorSteps(o){
   if(chk(s.mote&&canEB,'EB',['auras','mpBar'],'Master of the Elements is up and you can afford it',[!s.mote&&'no Master of the Elements',s.mote&&!canEB&&`only ${s.ms} Maelstrom (needs ${EBC})`],'Elemental Blast?'))return L;
   chk(true,s.targets===2?'CL':'LB',['mpBar'],s.targets===2?'two targets: Chain Lightning as filler':'your filler',[],'Otherwise?');return L;
  }
+ if(V==='r'){
+  if(s.targets===3){if(chk(!s.mote&&s.fs<6&&s.fsR,'FS',['tgtL'],'exactly 3 enemies and Flame Shock is running low',[s.mote&&'Master of the Elements is up',!s.mote&&s.fs>=6&&'Flame Shock has time left',!s.fsR&&'Flame Shock is on cooldown'],'Flame Shock?'))return L}
+  add(['auras'],'Are Ancestors up?',s.anc>0?`Yes, ${s.anc} s: they copy Earthquake.`:'No.','i');
+  if(chk(canEQ&&(s.anc>0||s.targets>=5),'EQ',['mpBar'],s.anc>0?'Ancestors are up and you can afford it':'5+ enemies and you can afford it',[!canEQ&&`only ${s.ms} Maelstrom (needs ${EQC})`,canEQ&&s.targets<5&&!(s.anc>0)&&'fewer than 5 enemies and no Ancestors'],'Earthquake?'))return L;
+  if(chk(canEB&&s.targets<=4&&!(s.anc>0),'EB',['mpBar'],'3 to 4 enemies, no Ancestors, and you can afford it',[!canEB&&`only ${s.ms} Maelstrom (needs ${EBC})`,s.anc>0&&'Ancestors are up',s.targets>4&&'5+ enemies'],'Elemental Blast?'))return L;
+  if(chk(s.surge&&s.targets===3,'LVB',['sao'],'exactly 3 enemies and Lava Surge: instant Lava Burst',[!s.surge&&'no Lava Surge',s.surge&&s.targets!==3&&'Lava Burst on a Surge proc is only for exactly 3 enemies'],'Lava Surge?'))return L;
+  chk(true,'CL',['tgtL'],'your AoE filler',[],'Otherwise?');return L;
+ }
  if(chk(s.surge,'LVB',['sao'],'Lava Surge: instant Lava Burst',['no Lava Surge'],'Lava Surge?'))return L;
  if(V==='r'){if(chk(canEQ,'EQ',['mpBar'],'you can afford it',[`only ${s.ms} Maelstrom (needs ${EQC})`],'Earthquake?'))return L}
  else if(s.targets>=6){if(chk(canEQ,'EQ',['mpBar'],'6+ enemies and you can afford it',[`only ${s.ms} Maelstrom (needs ${EQC})`],'Earthquake?'))return L}
