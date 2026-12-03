@@ -1,0 +1,22 @@
+{
+  "_doc": "Trainer constants checked against SimulationCraft's spell data (spell_query). expect = what the trainer uses; field = cooldown | cast | duration | charge_cd. A check may carry a note when a talent or the trainer's own model explains a difference.",
+  "checks": [
+    { "spec": "elR", "label": "Stormkeeper cooldown", "id": 191634, "field": "cooldown", "expect": 60 },
+    { "spec": "elR", "label": "Stormkeeper cast (2.0 at no haste)", "id": 191634, "field": "cast", "expect": 1.5 },
+    { "spec": "elR", "label": "Ancestral Swiftness cooldown", "id": 443454, "field": "cooldown", "expect": 30 },
+    { "spec": "elR", "label": "Ascendance cooldown", "id": 114050, "field": "cooldown", "expect": 120, "simc": 180, "note": "Base is 180 s; the SimC profile's talents bring it to 120 s (5 casts in 600 s). The trainer uses the effective 120 s." },
+    { "spec": "elR", "label": "Spiritwalker's Grace cooldown", "id": 79206, "field": "cooldown", "expect": 120 },
+    { "spec": "elR", "label": "Wind Shear cooldown", "id": 57994, "field": "cooldown", "expect": 12 },
+    { "spec": "elM", "label": "Voltaic Blaze cooldown", "id": 470057, "field": "cooldown", "expect": 10 },
+    { "spec": "elR", "label": "Lava Burst cast", "id": 51505, "field": "cast", "expect": 2.0 },
+    { "spec": "elR", "label": "Lava Burst charge recharge", "id": 51505, "field": "charge_cd", "expect": 8 },
+    { "spec": "elR", "label": "Elemental Blast cast", "id": 117014, "field": "cast", "expect": 2.0 },
+    { "spec": "arR", "label": "Arcane Blast cast", "id": 30451, "field": "cast", "expect": 2.25 },
+    { "spec": "arR", "label": "Arcane Missiles channel", "id": 5143, "field": "duration", "expect": 2.5 },
+    { "spec": "arR", "label": "Arcane Orb recharge", "id": 153626, "field": "charge_cd", "expect": 20 },
+    { "spec": "arR", "label": "Touch of the Magi recharge", "id": 321507, "field": "charge_cd", "expect": 45 },
+    { "spec": "arR", "label": "Arcane Surge cooldown", "id": 365350, "field": "cooldown", "expect": 90 },
+    { "spec": "arR", "label": "Arcane Surge cast", "id": 365350, "field": "cast", "expect": 2.5 },
+    { "spec": "arR", "label": "Counterspell cooldown", "id": 2139, "field": "cooldown", "expect": 25 }
+  ]
+}

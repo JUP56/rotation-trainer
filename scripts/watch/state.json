@@ -1,0 +1,27 @@
+{
+  "_doc": "Baselines for the patch watch (see scripts/watch/README.md). simc: last reviewed commit of the SimC midnight branch. forever: date of the last thott.bot changes review.",
+  "simc": {
+    "branch": "midnight",
+    "commit": "cdf09ce10bae1593510b5259d987d591b8a02a7f",
+    "checked": "2026-12-03",
+    "files": [
+      "ActionPriorityLists/default/shaman_elemental.simc",
+      "ActionPriorityLists/default/mage_arcane.simc",
+      "ActionPriorityLists/default/demonhunter_devourer.simc",
+      "profiles/MID2/MID2_Shaman_Elemental.simc",
+      "profiles/MID2/MID2_Mage_Arcane_Sunfury.simc",
+      "profiles/MID1/MID1_Demon_Hunter_Devourer.simc"
+    ]
+  },
+  "forever": {
+    "checked": "2026-12-03",
+    "build": "1.60.1.71139",
+    "classes": [
+      "Mage",
+      "Paladin",
+      "Hunter",
+      "Druid",
+      "Rogue"
+    ]
+  }
+}

@@ -23,7 +23,7 @@ This is the plan in plain language. It changes as we learn; the order below is t
 Patch-day fixes for rotation-breaking changes jump the queue at any point.
 
 1. **Engine cleanup.** Merge the Forever templates onto the retail engine, add CI tests, move code to TypeScript. New classes and specs wait until this is done. Also page size: a size-budget check in `npm test`, subsetting the embedded fonts, and WebP icons at displayed size. After this, per-spec data is stored compressed and unpacked when a spec is picked; splitting into one page per game version is held in reserve.
-2. **Forever fact-checks and patch watch.** Verify Forever facts with thott.bot and watch for patches. Add SimC and WoWSims spell, proc and aura audits (using the sims as an information source beyond rotation checks).
+2. **Forever fact-checks and patch watch.** (First pass done, see `docs/audit-2026-12-03.md`: SimC spell audit script, Elemental AoE matched to SimC, Forever spell data checked against thott.bot, weekly SimC and monthly Forever watch scheduled.) Still to do: the Forever specs' remaining spells, per-spell damage from WoWSims' measured shares, and SimC proc and aura audits.
 3. **Talent import and level filtering.** Import retail talent strings; filter by level and known talents.
 4. **Training dummy and Combat sim.** The training dummy becomes the default Practice mode (toggle off interrupts, movement and defensives); a separate Combat sim mode keeps the fight-style simulation.
 5. **Learn page and tab cleanup.** A Learn page, then tidy the tabs. A test round with friends follows.

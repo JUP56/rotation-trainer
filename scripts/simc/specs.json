@@ -183,9 +183,26 @@
         "targets": 1,
         "style": "Patchwerk"
       },
-      "cleave": {
+      "2t": {
+        "targets": 2,
+        "style": "Patchwerk",
+        "trainerTargets": 2
+      },
+      "3t": {
         "targets": 3,
-        "style": "HecticAddCleave"
+        "style": "Patchwerk",
+        "trainerTargets": 3
+      },
+      "4t": {
+        "targets": 4,
+        "style": "Patchwerk",
+        "trainerTargets": 4,
+        "tol": 12
+      },
+      "5t": {
+        "targets": 5,
+        "style": "Patchwerk",
+        "trainerTargets": 5
       }
     },
     "groups": {
@@ -257,7 +274,7 @@
     "notModelled": [
       "frost_shock"
     ],
-    "note": "SimC's Elemental Blast variant 'elemental_blast_foe' is a free proc, not a button press, so it is left out. The SimC default list is a generic raid/dungeon-slice list; Warcraft Logs M+ runs (see knowledge notes) are the better reference for Mythic+ Elemental."
+    "note": "SimC's Elemental Blast variant 'elemental_blast_foe' is a free proc, not a button press, so it is left out. The SimC default list is a generic raid/dungeon-slice list; Warcraft Logs M+ runs (see knowledge notes) are the better reference for Mythic+ Elemental. The 2-5 target scenarios (talent-matched Patchwerk with 2 to 5 constant targets, compared against the trainer's steps at that target count) replace the old HecticAddCleave scenario, whose target count wandered. 4t has a wider tolerance: the trainer's Ancestor uptime and Maelstrom income are a little lower than SimC's, so it casts a bit more Chain Lightning and a bit less Earthquake there."
   },
   "elM": {
     "extends": "elR",

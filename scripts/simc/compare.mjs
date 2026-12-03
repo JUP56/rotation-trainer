@@ -22,20 +22,24 @@ const trainer = JSON.parse(execFileSync('node', [path.join(here, 'measure.mjs'),
 let bad = 0;
 // some profiles carry talent lines a given simc build may not know yet; run a copy without them
 const profile = `/tmp/simc-${spec}.simc`;
-fs.writeFileSync(profile, fs.readFileSync(path.join(DIR, cfg.profile), 'utf8').split('\n').filter(l => !l.startsWith('omnium_talents')).join('\n'));
+const full = fs.readFileSync(path.join(DIR, cfg.profile), 'utf8');
+const stripped = full.split('\n').filter(l => !l.startsWith('omnium_talents')).join('\n');
+// keep the profile whole (it carries the hero talents); only fall back to the stripped copy if this simc build rejects it
+fs.writeFileSync(profile, full);
+try { execFileSync(SIMC, [profile, 'max_time=20', 'iterations=1'], { stdio: 'ignore' }); } catch { fs.writeFileSync(profile, stripped); }
 console.log(`${cfg.name}  (SimC ${cfg.profile}; tolerance ${tol} points)`);
 for (const [focus, sc] of Object.entries(cfg.scenarios)) {
   const json = `/tmp/simc-${spec}-${focus}.json`;
   execFileSync(SIMC, [profile, 'max_time=300', 'vary_combat_length=0.2', 'iterations=200', `desired_targets=${sc.targets}`, `fight_style=${sc.style}`, `json2=${json}`], { stdio: 'ignore' });
   const p = JSON.parse(fs.readFileSync(json, 'utf8')).sim.players[0];
   const sim = Object.fromEntries(p.stats.map(s => [s.name, s.num_executes?.mean || 0]));
-  const tc = trainer.perFocus[focus]?.counts || {};
+  const tc = (sc.trainerTargets ? trainer.byTargets[sc.trainerTargets]?.counts : trainer.perFocus[focus]?.counts) || {};
   const rows = Object.entries(cfg.groups).map(([g, m]) => ({ g, s: m.simc.reduce((a, k) => a + (sim[k] || 0), 0), t: m.trainer.reduce((a, k) => a + (tc[k] || 0), 0) }));
   const nm = (cfg.notModelled || []).reduce((a, k) => a + (sim[k] || 0), 0);
   const sT = rows.reduce((a, r) => a + r.s, 0), tT = rows.reduce((a, r) => a + r.t, 0);
   console.log(`\n${focus}: ${sc.targets} target(s), ${sc.style}; SimC ${Math.round(p.collected_data.dps.mean)} dps`);
   for (const r of rows) {
-    const a = 100 * r.s / sT, b = 100 * r.t / tT, d = b - a, flag = !(Math.abs(d) <= tol); // NaN (no trainer data) counts as a failure
+    const a = 100 * r.s / sT, b = 100 * r.t / tT, d = b - a, flag = !(Math.abs(d) <= (sc.tol ?? tol)); // NaN (no trainer data) counts as a failure
     if (flag) bad++;
     console.log(`  ${r.g.padEnd(26)} SimC ${a.toFixed(0).padStart(3)}%  trainer ${b.toFixed(0).padStart(3)}%  ${d >= 0 ? '+' : ''}${d.toFixed(0)}${flag ? '  <-- differs' : ''}`);
   }

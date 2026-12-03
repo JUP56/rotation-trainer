@@ -48,3 +48,7 @@ Annihilator profile because the MID2 one is Void-Scarred.
 
 SimC doesn't cover WoW Forever. WoWSims (<https://github.com/wowsims/cata> and siblings) is the
 equivalent where a spec exists there: its sims take an APL too, so the same approach applies.
+
+## Spell numbers and patch watch
+
+`node scripts/simc/audit.mjs` checks cooldowns, cast times and durations the trainer uses against SimC's spell data (edit `audit.json` to add checks). `scripts/watch/` flags changes to the SimC lists our specs follow (see its README). Elemental's `elR` entry compares at 2 to 5 constant targets (`trainerTargets`), against the trainer's steps at that target count, instead of a fight-style average.

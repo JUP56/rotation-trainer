@@ -168,7 +168,7 @@ function simStep(f,a){
  if(a==='AM'&&mbFree){x.mbT=0}
  if(a==='FB'){x.hu=Math.min(3,x.hu+1+(crit(.35)?1:0));x.huT=20}
  if(a==='SC'&&crit(.4)){x.hu=Math.min(3,x.hu+1);x.huT=20;notes.push('Scorch crit')}
- if(a==='FBR'&&R()<.2){x.mbT=15;notes.push('Missile Barrage procced')}
+ if((a==='FBR'||a==='AW')&&R()<.2){x.mbT=15;notes.push('Missile Barrage procced')}
  if(a==='AP'){x.apT=15;notes.push('Arcane Power is up for 15 s')}
  if(a==='GEM'){x.mana=Math.min(100,x.mana+17);x.cd.GEM=CDMAX.GEM}
  if(a==='FS')x.fsT=8;
@@ -672,5 +672,7 @@ const SB={ ranks: 'spells', note: '<span class="lbl"> · Faded rows are above yo
  mount: renderSB => $('sbFac').addEventListener('click',e=>{const b=(e.target as HTMLElement).closest('button');if(b){FAC=b.dataset.f;renderSB()}}) };
 // What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
 const CLS={cls:'Mage',col:'#3FC7EB'},RESCLS='mp',PRESSDMG={AB:60,AM:70,AW:55,FB:35,PY:110,POM:110,AP:0,SC:30,AE:40,FS:80,EV:0,GEM:0,FBR:30,DEF:0,MOVE:0},NOPICK=false;
-return { CLS, RESCLS, PRESSDMG, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, TRAV, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+/* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
+const CAST={AB:1.5,AW:3,FB:0,PY:6,POM:0,AP:0,SC:1.5,AE:0,FS:3,GEM:0};
+return { CAST, CLS, RESCLS, PRESSDMG, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, TRAV, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }
