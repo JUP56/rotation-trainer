@@ -6,6 +6,7 @@ import { sound } from '../render/sound';
 import { mountCallouts } from '../render/callout';
 import { mountTooltips } from '../render/tooltip';
 import { targetFrameHTML } from '../render/unitFrames';
+import { enemyArt } from '../render/enemyArt';
 import { createKeybinds, actionForKey, keyOfEvent, keyShort, keyLabel } from '../input/keybinds';
 import { mountKeybindMode, listenPointerBinds } from '../input/keybindMode';
 import { bus } from '../core/events';
@@ -244,16 +245,15 @@ function fxAnswer(a,right,ok){
  if(!a)floatText('Too slow','err');else if(why)floatText(errOf(why,a),'err');else if(ok)floatText(OKTXT[a]||SP[right].n,'ft');else floatText('Not the best choice','err');
  let got=0;if(a&&!why){spellFx(a);got=combatText(a,ok)}meterAdd(right,got);paintDps()
 }
-const SPRITE='<svg class="spr" viewBox="0 0 60 62" aria-hidden="true"><defs><radialGradient id="enG" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#7a6c8f"/><stop offset=".6" stop-color="#40354f"/><stop offset="1" stop-color="#211a2b"/></radialGradient></defs><ellipse cx="30" cy="58" rx="18" ry="3.6" fill="#000" opacity=".5"/><path d="M15 56c-3-14 1-27 15-29 14 2 18 15 15 29z" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#2c2338" stroke-width="5" stroke-linecap="round"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#0b0812" stroke-width="1.2" stroke-linecap="round" opacity=".6"/><circle cx="30" cy="22" r="11" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M22 15l-5-10 9 7zM38 15l5-10-9 7z" fill="#d9ccb0" stroke="#0b0812" stroke-width="1"/><ellipse cx="25.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><ellipse cx="34.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><path d="M24 29q6 3 12 0" fill="none" stroke="#0b0812" stroke-width="1.4" stroke-linecap="round"/><path d="M20 30c3-2 7-3 10-3" fill="none" stroke="#fff" stroke-width="1.2" opacity=".18" stroke-linecap="round"/></svg>';
 const DY=[0,14,5,18,2,12,7,16];
 function renderPlates(s){
  const mobs=s.mobs||Array.from({length:s.targets},(_,i)=>({id:'r'+i,n:s.targets===1?'Boss':'Enemy',hp:Math.round(40+Math.random()*60),boss:s.targets===1}));
  const prev=(lastHud&&lastHud.fid===s.fid&&lastHud.mobs)||[],prevIds=new Set(prev.map(m=>m.id)),nowIds=new Set(mobs.map(m=>m.id));
  const gone=prev.filter(m=>!nowIds.has(m.id));
- const tid=mobs[0]&&mobs[0].id,plate=(m,i,cls)=>{const T=m.id===tid&&!cls;return`<div data-id="${m.id}" title="${T?'Your target':'Click to target'}" class="np${m.boss?' boss':''}${m.n==='Add'?' add':''}${T?' tgt':''}${cls||''}${T&&s.cast?' casting':''}" style="--dy:${DY[i%8]}px"><span class="nm">${m.n}</span><span class="hb"><i style="width:${m.hp}%"></i></span>${T?debHTML(s)+(s.cast?'<span class="castb"><i></i><b>Casting…</b></span>':''):''}<span class="sprw">${SPRITE}</span></div>`};
+ const tid=mobs[0]&&mobs[0].id,plate=(m,i,cls)=>{const T=m.id===tid&&!cls;return`<div data-id="${m.id}" title="${T?'Your target':'Click to target'}" class="np${m.boss?' boss':''}${m.n==='Add'?' add':''}${T?' tgt':''}${cls||''}${T&&s.cast?' casting':''}" style="--dy:${DY[i%8]}px"><span class="nm">${m.n}</span><span class="hb"><i style="width:${m.hp}%"></i></span>${T?debHTML(s)+(s.cast?'<span class="castb"><i></i><b>Casting…</b></span>':''):''}<span class="sprw">${enemyArt(m)}</span></div>`};
  const disp=[...mobs].sort((a,b)=>(typeof a.id==='number'&&typeof b.id==='number')?a.id-b.id:0);
  $('pips').innerHTML=disp.map((m,i)=>plate(m,i,prev.length&&!prevIds.has(m.id)?' enter':'')).join('')+gone.map((m,i)=>plate(m,mobs.length+i,' dying')).join('');
- const t0=mobs[0];$('tgtFrame').innerHTML=t0?targetFrameHTML(SPRITE,{name:t0.n,level:t0.boss?'??':'90',hp:t0.hp,boss:!!t0.boss}):'';
+ const t0=mobs[0];$('tgtFrame').innerHTML=t0?targetFrameHTML(enemyArt(t0),{name:t0.n,level:t0.boss?'??':'90',hp:t0.hp,boss:!!t0.boss}):'';
  const L=$('tgtL');L.textContent=`${s.targets} ${s.targets===1?'enemy':'enemies'}${!DEB&&s.targets>=3?' · AoE':''}`;
  L.classList.remove('chg');if(lastHud&&lastHud.fid===s.fid&&lastHud.targets!==s.targets){void L.offsetWidth;L.classList.add('chg')}
  const tb=$('ttdB');tb.innerHTML=s.targets&&s.ttd!=null?`Target lives <b>~${s.ttd} s</b>`:'';tb.className='ttdb'+(s.ttd<6?' t1':s.ttd<12?' t2':'');

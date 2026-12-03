@@ -196,3 +196,13 @@ button.btn:disabled{opacity:.5;cursor:not-allowed}
 .tans .aic{position:relative;display:block;width:44px;height:44px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px #000,0 0 0 3px #e0a800}.tans .aic svg{width:100%;height:100%;display:block}
 .tbtns{margin-top:10px}.tbtns .btn.pri kbd{opacity:.85}
 .tfoot{margin:8px 0 0;font-size:13px;color:var(--mut)}.tlink{all:unset;cursor:pointer;color:var(--arc);text-decoration:underline;text-underline-offset:2px}.tlink:focus-visible{outline:2px solid var(--arc)}
+/* Enemy art: idle breathing, cast glow, hit lean */
+.spr .cg{opacity:0;transition:opacity .25s;filter:blur(5px)}
+.np.casting .spr .cg{opacity:.38;animation:castGlow .9s ease-in-out infinite alternate}
+@keyframes castGlow{from{opacity:.18}to{opacity:.5}}
+.np.casting .spr .ey{filter:brightness(1.6) drop-shadow(0 0 2px #fff)}
+.np.casting .spr{filter:drop-shadow(0 0 6px #c4a8ff) drop-shadow(0 2px 2px #0009)}
+.spr .bd{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(1.025)}}
+.np.hit .spr .bd{animation:none}
+@media(prefers-reduced-motion:reduce){.spr .bd,.np.casting .spr .cg{animation:none}}

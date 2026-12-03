@@ -30,6 +30,7 @@ src/
     keybinds.ts            per-spec key bindings, saved in localStorage; key names ("Shift+1", bar label "s1")
     keybindMode.ts         Quick Keybind Mode (hover a button, press a key) and mouse-button/wheel casting
   render/
+    enemyArt.ts            original stylized SVG enemy art per type (dummy, boss, caster add, pack mob, council); `enemyArt(mob)` picks one
     domFx.ts               spell effects drawn with DOM + CSS (projectiles, bursts, novas, floating text)
     types.ts               FxRenderer: the calls any effects renderer must provide
   core/
