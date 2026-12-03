@@ -7,19 +7,22 @@ src/
   specs/
     registry.ts            the list of specs (id, game, title, template, mount)
     retail-template.html   page markup shared by every retail spec
+    forever-template.html  page markup shared by every Forever spec, with <!--@name--> slots for the per-spec text
     retail-arcane/spec.js     Arcane Mage: spells, priority rules, combat model, tab content
     retail-elemental/spec.js  Elemental Shaman: same shape
     retail-devourer/spec.js   Devourer Demon Hunter (Annihilator): same shape
-    forever-mage/          WoW Forever Arcane/Fire Mage (template + spec.js)
-    forever-rogue/         WoW Forever Subtlety Rogue (template + spec.js)
-    forever-paladin/       WoW Forever Retribution Paladin (template + spec.js). Its sources give no talent ranks, so it exports an empty ORDER and the talent tab lists talents without ranks or a level slider
-    forever-hunter/        WoW Forever Beast Mastery Hunter 31/20/0 (template + spec.js), with a real leveling order and a level slider
-    forever-druid/         WoW Forever Feral Druid (Cat) 9/32/10 (template + spec.js), with a leveling order, a mana bar for Shifting Power and a "behind the target" condition
-    forever-assassination/ WoW Forever Assassination Rogue 31/19/1 (template + spec.js), built on the Rogue spec: Mutilate, Shank, Cold Blood and Expose Armor, with a leveling order
+    forever-mage/          WoW Forever Arcane/Fire Mage (content.html + spec.js)
+    forever-rogue/         WoW Forever Subtlety Rogue (content.html + spec.js)
+    forever-paladin/       WoW Forever Retribution Paladin (content.html + spec.js). Its sources give no talent ranks, so it exports an empty ORDER and the talent tab lists talents without ranks or a level slider
+    forever-hunter/        WoW Forever Beast Mastery Hunter 31/20/0 (content.html + spec.js), with a real leveling order and a level slider
+    forever-druid/         WoW Forever Feral Druid (Cat) 9/32/10 (content.html + spec.js), with a leveling order, a mana bar for Shifting Power and a "behind the target" condition
+    forever-assassination/ WoW Forever Assassination Rogue 31/19/1 (content.html + spec.js), built on the Rogue spec: Mutilate, Shank, Cold Blood and Expose Armor, with a leveling order
   engine/
-    retail.js              shared retail engine: fight sim, HUD, practice, tutor, map, tabs
+    trainer.js             the one engine every spec runs on: fight sim, HUD, practice, tutor, hints, map, results
+    tabs-retail.js         retail reference tabs (tutorial, rotation, talents, spells, stats, theory, sources)
+    tabs-forever.js        Forever reference tabs (spellbook, talent build, stat calculator, consumables, window player)
+    template.ts            fills a shared page template's <!--@name--> slots with one spec's content.html
     gcdTimer.ts            the practice timer settings (off, 1 s game speed, 2 s, 4 s), saved in localStorage
-    forever.js             shared Forever engine (the parts the Forever specs have in common)
     tutor.ts               tutor mode's panel: groups routine checks, draws steps and the answer
   input/
     keybinds.ts            per-spec key bindings, saved in localStorage; key names ("Shift+1", bar label "s1")
@@ -45,18 +48,32 @@ tests/
 
 ## Layers
 
-**Spec (data + rules).** A retail spec module is one function,
+**Spec (data + rules).** A spec module is one function,
 `defineX(V, E)`, that returns plain data and a few rule functions: `SP` (spells:
 name, default key, colours), `RULE`/`decide` (the priority list), `simStep`
 (what a cast does in the fight sim), `VARS`/`BOOL` (state the map and tutor can
 show), the action bar layout (`BAR1`, `BAR2`), icons, and the tab content
 (tutorial, rotation, talents, stats, sources). `V` is the variant (`'m'` M+,
-`'r'` raid). `E` is the engine API (fight helpers, effects, current state).
+`'r'` raid; Forever specs get `''`). `E` is the engine API (fight helpers,
+effects, current state). Forever specs bring their own fight model and HUD
+pieces (`renderRes`, debuff list `DEB`, cooldown keys `CDK`) and set the
+options that differ from retail's defaults, such as `NOGCD`, `GCD_MS`,
+`SPELL` ('ability' or 'spell'), `ERR`/`errOf` and `MAPSTEP`.
 
-**Engine (game loop + UI).** `engine/retail.js` does everything that used to
-be copied per spec: the fight simulation loop, the HUD, practice sessions and
-scoring, tutor mode, hints, the spell map and the reference tabs. It knows no
-spell names; it only reads what the spec returns.
+**Engine (game loop + UI).** `engine/trainer.js` (`trainer(V, defineSpec, game)`)
+does everything that used to be copied per spec, for both games: the fight
+simulation loop, the HUD, practice sessions and scoring, tutor mode, hints, the
+spell map and results. It knows no spell names; it only reads what the spec
+returns. `G` (retail) switches on the retail-only parts: the shared fight
+framework (`baseFight`/`coreStep`), proc overlays, combat text, the DPS meter,
+sound and target picking. Where the two games' HUDs still differ (action
+buttons, nameplates, resource bars) the engine has an `R` and an `F` version
+side by side. The reference tabs live in `tabs-retail.js` and `tabs-forever.js`.
+
+**Page markup.** Retail specs share `retail-template.html` and fill it from
+their spec data. Forever specs share `forever-template.html`; the text that
+differs per spec (titles, tutorial and theory prose, labels) sits in
+`forever-<spec>/content.html` under the same `<!--@name-->` markers.
 
 **Input.** `input/keybinds.ts` starts from each spell's default key and
 applies the player's saved changes (`<ns>keys` in localStorage). Bindings
@@ -67,7 +84,7 @@ bar shows the game's short form (`s1`, `M4`, `MwU`). `input/keybindMode.ts`
 adds the "Key bindings" button and Quick Keybind Mode (hover a button and
 press a key, mouse button or wheel; clashes unbind the other button, with
 Undo and Reset), and lets mouse-button and wheel bindings cast while the
-pointer is on the practice screen. Both engines use it.
+pointer is on the practice screen. The engine uses it for every spec.
 
 **Tutor.** A spec's `tutorSteps(state)` lists the checks in priority order
 (`{area, q, a, mk, act, sh}`); `engine/tutor.ts` folds routine checks into a
@@ -91,8 +108,8 @@ animations listen to it instead of being wired into the engine.
 |---|---|
 | Keybind customization | Done: Quick Keybind Mode in `input/keybindMode.ts`. |
 | Better spell animations, player avatar | A canvas implementation of `FxRenderer`, listening to `bus` events. |
-| More combat-like sim | `engine/retail.js` loop (`simNext`/`coreStep`) plus each spec's `simStep`. |
-| Retail and Forever for everyone | Each spec has a `game` in `specs/registry.ts`. Forever trainers still have their own copies of the engine (see below). |
+| More combat-like sim | `engine/trainer.js` loop (`simNext`/`coreStep`) plus each spec's `simStep`. |
+| Retail and Forever for everyone | Each spec has a `game` in `specs/registry.ts`; both games run on `engine/trainer.js`. |
 | Talent string import, level / known talents | The specs' `TAL` and spell data are where a parsed build or level filter plugs in. `decide` and the action bar should read "known spells" from one place rather than assuming the full build. |
 | UI customization | Same pattern as keybinds: a per-spec settings object in localStorage (bar layout, icon size, scale), applied as CSS variables. |
 | Game icons | Done: see **Game icons** below. |
@@ -125,13 +142,10 @@ name isn't found or picks the wrong icon.
 
 ## Still to do
 
-- **The Forever engine is thinner than the retail one.** `engine/forever.js` holds
-  only the code Mage and Rogue had word-for-word in common. Their practice loops
-  had drifted apart (different wording, small rule tweaks), so each spec still
-  carries its own near-copy of several engine functions, and spec set-up steps
-  run as `HOOKS` at fixed points. Fold those near-copies into the engine one at a
-  time, with `npm test` after each. Longer term, moving Forever onto the retail
-  engine would leave a single engine.
+- **Forever still has its own HUD look.** The engine keeps Forever's action
+  buttons, nameplates and resource bars next to retail's (`slotF`, `renderPlatesF`,
+  `paintBarsF`), and Forever has no proc overlays, combat text, DPS meter or
+  sound. Giving Forever the retail look means dropping the `F` versions.
 - **Most of the code is still JavaScript.** New layers are TypeScript. The
   ported engine and specs are `.js` and get typed bit by bit: start with the
   spec data shapes (`SP`, `VARS`, `TAL`).

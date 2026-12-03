@@ -5,7 +5,7 @@ This is the plan in plain language. It changes as we learn; the order below is t
 
 ## Done
 
-- Shared engine for all retail specs, with real spell icons embedded at build time (the page loads nothing from game sites)
+- One shared engine for every spec, retail and Forever, with real spell icons embedded at build time (the page loads nothing from game sites)
 - Custom keybinds, Quick Keybind Mode, and a tutor mode that walks through each decision
 - Retail specs: Arcane Mage (Sunfury), Elemental Shaman (Farseer), Devourer Demon Hunter (Annihilator)
 - WoW Forever specs: Arcane/Fire Mage, Subtlety Rogue, Retribution Paladin, Beast Mastery Hunter, Feral Druid, Assassination Rogue
@@ -14,6 +14,7 @@ This is the plan in plain language. It changes as we learn; the order below is t
 
 ## In progress
 
+- Engine cleanup (phase 1): every spec now runs on one engine and the Forever pages share one template; CI, TypeScript and page-size work are next
 - Waiting on friends' availability for a first round of testing (already planned)
 
 ## Next, in order
