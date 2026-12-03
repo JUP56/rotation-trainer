@@ -29,7 +29,7 @@ Patch-day fixes for rotation-breaking changes jump the queue at any point.
 4. **Training dummy and Combat sim.** The training dummy becomes the default Practice mode (toggle off interrupts, movement and defensives); a separate Combat sim mode keeps the fight-style simulation.
 5. **Learn page and tab cleanup.** A Learn page, then tidy the tabs. A test round with friends follows.
 6. **Saved progress, leaderboard, run review.**
-7. **Spell animations and stylized 2D enemies.**
+7. **Spell animations and stylized 2D enemies.** Enemy art is done (original SVGs per enemy type, cast glow); spell animations remain.
 8. **Avatar and movement, then UI customization.**
 
 ## Long term
