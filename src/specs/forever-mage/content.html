@@ -1,102 +1,53 @@
-<header class="top"><div class="band">
+<!-- WoW Forever Mage: the page text that fills each slot of src/specs/forever-template.html. -->
+<!--@title-->
   <div><h1>Rotation Trainer</h1>
   <p class="sub">WoW Forever · level 60 · built on a 32 / 16 / 3 Arcane-Fire hybrid with Pyroblast and Heating Up</p></div>
-  <div class="hdright"><div class="pickrow"><label class="specpick"><span>Game</span><select id="gameSel" aria-label="Choose the game version"></select></label><label class="specpick"><span>Class &amp; spec</span><select id="specSel" aria-label="Choose a class and spec"></select></label></div>
+<!--@buildtag-->
   <div class="buildtag"><b>32</b> Arcane · <i>16</i> Fire · 3 Frost</div></div>
-</div></header>
-<nav><div class="scroll" id="tabs">
+<!--@tabs-->
   <a href="#tutorial">Tutorial</a><a href="#rotation">Rotation</a><a href="#practice">Practice</a><a href="#map">Spell map</a><a href="#window">Arcane Blast Window</a><a href="#build">Talent build</a><a href="#spells">Spellbook</a><a href="#stats">Stats</a><a href="#theory">Min-Max Theory</a><a href="#consumables">Consumables</a><a href="#sources">Sources</a>
-</div></nav>
-
-<main>
-<!-- TUTORIAL -->
-<section data-view="tutorial" class="band">
-  <h2>How the Practice tab works</h2>
+<!--@tutIntro-->
   <p>Each round freezes one moment of a fight. You read the screen, press the spell you'd cast, and get told why it was right or wrong. Do enough rounds and the decisions turn into reflex.</p>
-  <div class="row" style="margin:6px 0 18px"><a class="btn pri linkbtn" href="#practice">Start practicing</a></div>
-
-  <h3>1 · Read the screen</h3>
-  <div class="tut">
+<!--@tutHud-->
     <div class="card"><h4>Health and mana</h4><p>Health (green) sits above mana (blue), centered under the buff bar. Health under 35% while you're taking damage means survive first. Mana decides whether you can afford a new Arcane Blast window (about 30%) and when to use your Mana Gem (under 40%) or Evocation (nearly empty).</p></div>
     <div class="card"><h4>Enemies in range</h4><p>Each enemy gets a nameplate across the top of the screen, with your current target marked by a gold arrow. The red badge shows the count; it pulses when enemies join or die, new nameplates fade in, and dead ones fade out. 1–2 enemies: single-target rotation. 3 or more: the AoE rules take over.</p></div>
     <div class="card"><h4>Buffs and procs</h4><p>Your buff bar sits right above your health and mana bars, like the in-game cooldown manager and personal resource display. Each buff has its own icon: a bright orb for <b>Arcane Blast</b>, a flame for <b>Heating Up</b>, a crystal for <b>Clearcasting</b> and arrows for <b>Missile Barrage</b>. The number in the icon's corner is the stack count, and the text beside it says the stacks, seconds left or what the proc does. Faded and gray means you don't have it.</p></div>
     <div class="card"><h4>Cooldowns</h4><p>Shown right on the action bar, like in game: a spell on cooldown is darkened with a sweep and a countdown, a ready spell is bright, and a spell that just came off cooldown flashes gold.</p></div>
     <div class="card"><h4>Situation</h4><p>Moving, Taking damage and Flamestrike ticking. A lit, coloured box means it's happening right now; a faded dashed box means it isn't. Flamestrike only matters with 3+ enemies.</p></div>
     <div class="card"><h4>Action bar</h4><p>Your spells sit right under your health and mana bars, like the in-game cooldown manager: 12 in two rows of 6, matching the bars' width. Mana Gem, Survive (Frost Nova + Blink) and Just move sit in a separate utility bar to the right (below on a phone). Each shows its key in the corner. Like in game, spells on cooldown are darkened with a countdown, pressing a spell starts the 1.5 s global cooldown sweep, and Arcane Missiles or Pyroblast glow when Missile Barrage or 3 Heating Up are up (turn this off with <b>Proc glows</b>).</p></div>
-  </div>
-
-  <h3 style="margin-top:22px">2 · Check it in this order</h3>
-  <p>The trainer's answers follow this ladder. Stop at the first rung that applies.</p>
-  <div class="ladder" id="ladder"></div>
-
-  <h3 style="margin-top:22px">3 · Answer, then learn</h3>
-  <p><b>Practice mode</b> is a scored session that lasts the whole fight. <b>Tutor mode</b> (the toggle at the top of the Practice tab) walks you through each state one check at a time, outlining the part of the screen each step looks at, and isn't scored.</p>
-  <div class="tut">
+<!--@tutPick-->
     <div class="card"><h4>Pick a spell</h4><p>Click a button or press its key. <b>Right:</b> your spell plays and, with <b>Auto-advance</b> on, the next state loads about 1 s later. <b>Wrong (or too slow):</b> everything pauses and a tooltip shows what you picked, what to cast instead and why. Press <b>OK</b> (or Enter) and the correct spell plays, then the fight carries on from there. Every answer and its reason is also kept in <b>Cast history</b> on the right (below the board on a phone); hover over it to pause auto-advance, then press Next state or Enter.</p></div>
     <div class="card"><h4>See where it sits</h4><p>After you answer, "Where this state sits" shows a small map of stacks × mana with your state marked. "Open this state on the spell map" loads it into the full Spell map, where you can change any condition and watch the answer move.</p></div>
     <div class="card"><h4>Stuck? Ask for a hint</h4><p>Before you answer, the button reads <b>Give me a hint</b> (or press <kbd>H</kbd>). Up to five hints, from general to specific, never naming the spell. Hints pause the GCD timer, and the result notes how many you used.</p></div>
-  </div>
-
-  <h3 style="margin-top:22px">4 · Drill settings and tracking</h3>
-  <div class="tut">
+<!--@tutFight-->
     <div class="card"><h4>Fight type</h4><p>Each session is one continuous fight that lasts until every enemy is dead. It starts with health and mana above 50% and few procs, then every state follows from the last one as if you cast the correct spell: time passes, cooldowns tick, mana is spent and regenerated, and procs roll at their in-game rates (Missile Barrage 40% per Blast, Clearcasting 10%). The line under the progress bar tells you what just happened. <b>Raid</b> is a boss with the odd add or add wave. <b>Dungeon</b> is two or three packs of 3–7 enemies. <b>Open world</b> is a random group, never more than 5 at once, with more joining as you go and more damage coming your way.</p></div>
-    <div class="card"><h4>GCD timer</h4><p>Gives you a set time per state: 1 s, the in-game global cooldown, or 2 s or 4 s while you learn (click it to change). Running out counts as a miss ("Too slow"). Turn it on once you're accurate, to build speed.</p></div>
+<!--@tutSessions-->
     <div class="card"><h4>Sessions</h4><p>A session ends when the fight does. The bar under the title adds a square per state, green, gold (correct with hints) or red, and the line above it shows the fight's progress (boss health, pack number or enemies left). After the last enemy dies, <b>See my results</b> shows your score, how you did in each area, what to work on (with a button to drill it) and every miss explained. <b>Restart session</b> (click twice) or changing the fight type starts over.</p></div>
-  </div>
-
-  <h3 style="margin-top:22px">Keys</h3>
-  <div class="keygrid" id="keys"></div>
-
-  <h3 style="margin-top:22px">A routine that works</h3>
+<!--@tutStart-->
   <p>Start on <b>Single target</b> with the timer off until you're above 90%. Move to <b>All situations</b>, then switch the GCD timer on. When a rule keeps showing up in Weak spots, open one of those states on the spell map and move the sliders until you can see where the answer flips.</p>
-</section>
-
-<!-- SPELLS -->
-<section data-view="spells" class="band">
+<!--@sbIntro-->
   <h2>Spellbook: what to buy at the trainer</h2>
   <p>Every spell this build needs while leveling, in the order you get it, then the optional ones to pick up when it suits you. Mages get new spells or ranks every even level. <b>Buy every new rank of the spells marked Required</b>; talent spells such as Arcane Blast and Pyroblast also get higher ranks from the trainer.</p>
-  <div class="card sbctl">
-    <label class="sblvl"><span class="lbl">My level</span><b id="sbLvT">60</b><input type="range" id="sbLv" min="1" max="60" value="60"></label>
+<!--@sbExtra-->
     <div><span class="lbl">Faction (for teleports and portals)</span><div class="tg" id="sbFac" style="margin-top:4px"><button data-f="A" aria-pressed="true">Alliance</button><button data-f="H" aria-pressed="false">Horde</button></div></div>
-    <div class="sbnext" id="sbNext"></div>
-  </div>
-  <div class="legend" id="sbLegend" style="margin:12px 0 4px"></div>
-  <h3 style="margin-top:18px">Required</h3>
-  <div class="sbtl" id="sbReq"></div>
-  <h3 style="margin-top:26px">Optional and nice to have</h3>
-  <p class="lbl">Not needed for the rotation or to stay alive, but useful. Pick these up whenever you have spare gold.</p>
-  <div class="sbtl" id="sbOpt"></div>
+<!--@sbSource-->
   <p class="lbl" style="margin-top:14px">Levels are from WoW Forever spell lists published around launch (Conquest Capped, Metabot). Your trainer's list is the final word.</p>
-</section>
-
-<!-- STATS -->
-<section data-view="stats" class="band">
-  <h2>Stats: what to look for on gear</h2>
+<!--@statsIntro-->
   <div class="disc" role="note"><b>Disclaimer: estimates, not simulations.</b> The stat values on this page (the "≈ SP" numbers on each card and the weights in the gear comparison) are on-paper estimates worked out for this 32/16/3 build. They don't come from a combat simulator or from logs of real fights, and Forever is new, so they may change as players test it. Use them to make quick choices between items; for a close call, trust a sim or your own testing.</div>
   <p>In Forever, hit and crit are one stat each for spells, melee and ranged, and Haste exists as a new secondary stat. For this build the order is below. Intellect sits higher than in most mage guides, because Arcane Blast stacks turn Intellect into spell damage and Arcane Wrath scales with maximum mana.</p>
-  <div class="statorder" id="statOrder"></div>
-  <div class="stgrid" id="statCards"></div>
+<!--@statsOrder-->
   <p class="lbl">Sources rank these a little differently: Warcraft Tavern puts Spell Power first, then Hit, Haste, Intellect, Crit, Spirit and Mp5. Icy Veins puts Hit to 17% first, then Spell Power, Crit, Intellect, Mp5 and Spirit. Wowhead (which calls its list speculative until level 60 testing) goes Hit to 17%, Spell Damage, Crit, Spell Piercing, Haste, Intellect, Spirit, Stamina. This page ranks Intellect higher than Wowhead does, because in this build Intellect also feeds Arcane Blast stacks and Arcane Wrath (Wowhead itself notes both).</p>
-
-  <h2 style="margin-top:30px">Compare gear for one slot</h2>
+<!--@cmpIntro-->
   <p>Type in the stats from each item's tooltip. Every stat is converted into <b>spell power equivalents</b> (how much generic Spell Power it's worth), then added up. The bars show where each item's value comes from. The weights are estimates: see the disclaimer at the top of this tab.</p>
-  <div class="card cmpset">
-    <div class="tg" id="cmpPreset"><button data-p="raid" aria-pressed="true">Raid boss weights</button><button data-p="lvl" aria-pressed="false">Leveling / questing weights</button></div>
-    <div class="cmprow">
+<!--@cmpInputs-->
       <label>Your hit % without either item<input type="number" id="cmpHit" min="0" max="30" step="0.5" value="6"></label>
       <label>Hit you need %<input type="number" id="cmpCap" min="0" max="30" step="0.5" value="17"></label>
       <label>Tooltips show hit/crit/haste as<select id="cmpUnit"><option value="pct">Percent (+1% hit)</option><option value="rat">Rating (+10 hit rating)</option></select></label>
     </div>
     <details><summary>Edit the stat weights (spell power per point)</summary><div class="wgrid" id="wGrid"></div><p class="lbl">See the disclaimer at the top of this tab. Rating conversions (10 hit rating and 14 crit rating per 1% at level 60, from RankedBoost's read of the game files; haste is a guess) are only used when "Rating" is selected.</p></details>
-  </div>
-  <div class="cmpitems" id="cmpItems"></div>
+<!--@cmpButtons-->
   <div class="row" style="margin-top:10px"><button class="btn" id="cmpAdd">Add another item</button><button class="btn" id="cmpEx">Load the Intellect + Spirit vs Spirit + Spell Power example</button></div>
-  <div class="card" style="margin-top:14px"><h3 id="cmpVerdict">Result</h3><div id="cmpBars"></div><div id="cmpWhy" style="margin-top:10px"></div></div>
-</section>
-
-<!-- THEORY -->
-<section data-view="theory" class="band theory">
-  <h2>Min-max theory: why the rotation works</h2>
+<!--@theory-->
   <div class="disc" role="note"><b>Theorycraft, not tested fact.</b> This is reasoning from the talent and spell text available at launch. Where something depends on an untested mechanic, it's marked <span class="test">Test in game</span>. Treat those as hypotheses until you or your guild confirm them.</div>
   <div class="scroll thnav" id="thNav"><a href="#th-model">The core idea</a><a href="#th-window">Window economics</a><a href="#th-mana">Mana as a resource</a><a href="#th-procs">Proc interactions</a><a href="#th-juggle">Juggling several procs</a><a href="#th-cds">Cooldown stacking</a><a href="#th-micro">Micro-optimizations</a><a href="#th-dung">Dungeons</a><a href="#th-open">The opener</a></div>
 
@@ -162,41 +113,24 @@
 
   <div class="thsec" id="th-open"><h3>The opener</h3>
   <p>Kami Labs' simulation priority starts with Pyroblast about 6 s before the pull, Arcane Wrath at about 3.5 s and Arcane Blast at about 2.5 s, so the long casts land as the fight starts and the window opens on the pull. Arcane Blast is a 1.5 s cast, so starting it about 1.5 s out lands it right on the pull timer. Then build, and line up Arcane Power and the potion with the first 4-stack phase. Any Heating Up you bank from Fire Blasts in the first seconds carries into the first full-stack phase, since it lasts 20 s.</p></div>
-</section>
-
-<!-- CONSUMABLES -->
-<section data-view="consumables" class="band">
-  <h2>Consumables: what to stock up on</h2>
+<!--@consNote-->
   <div class="disc" role="note"><b>Check before you buy in bulk.</b> This list comes from WoW Forever consumable guides written around launch (Method, RankedBoost, Warcraft Tavern). Stacking rules in particular are hedged: Method says flasks now stack with elixirs, and RankedBoost says there are no battle or guardian elixir slots but two elixirs for the same stat don't stack. Values in "SP" use this site's estimated weights.</div>
-  <div class="card stack-sum" id="cnSum"></div>
-  <div class="tg" id="cnTier" style="margin:14px 0 4px"><button data-t="all" aria-pressed="true">Everything</button><button data-t="core" aria-pressed="false">Every raid</button><button data-t="prog" aria-pressed="false">Hard bosses</button><button data-t="sit" aria-pressed="false">Situational</button><button data-t="lvl" aria-pressed="false">Leveling</button></div>
-  <div id="cnList"></div>
-  <h3 style="margin-top:22px">When to use them in the rotation</h3>
-  <ul class="tight">
+<!--@consList-->
    <li><b>Before the pull:</b> flask, elixirs, food, weapon oil. Flasks last through death; elixirs don't, so carry spares.</li>
    <li><b>First 4-stack window:</b> Major Spellblasting Potion together with Arcane Power (both start the moment the 4th stack lands).</li>
    <li><b>Under 40% mana:</b> Mana Gem first (its own cooldown), then a Major Mana Potion when the shared 2-minute potion cooldown is up. A Dark or Demonic Rune is a separate cooldown that costs health.</li>
    <li><b>Every window after:</b> potions on cooldown, mana potions unless the fight is nearly over and you're full.</li>
   </ul>
   <p class="lbl">Sources: <a href="https://www.method.gg/wow-forever/list-of-all-consumables-and-enchants-in-wow-forever">Method: consumables and enchants</a> · <a href="https://rankedboost.com/world-of-warcraft/forever/buffs/consumables/">RankedBoost: best consumables</a> · <a href="https://www.method.gg/wow-forever/mage-comprehension-and-study-guide-in-wow-forever-how-scrolls-work-and-all-scroll-effects">Method: mage scrolls</a></p>
-</section>
-
-<!-- SOURCES -->
-<section data-view="sources" class="band">
-  <h2>Sources</h2>
+<!--@srcIntro-->
   <p>Everything on this page came from the sources below, from your own in-game testing, or from my own theorycrafting on top of them. All sources are WoW Forever guides and data published around the November 2026 launch, and some were written during the beta, so numbers can change with patches.</p>
-  <div class="srcgrid" id="srcList"></div>
+<!--@srcOwn-->
   <div class="card" style="margin-top:16px"><h3>Confirmed in game by you</h3><ul class="tight"><li>Arcane Blast is a 1.5 s cast.</li><li>Arcane Missiles fired with Missile Barrage don't use up Clearcasting.</li></ul>
   <h3 style="margin-top:14px">My own theorycraft (not from a source)</h3><ul class="tight"><li>The 32/16/3 build choice and the leveling order.</li><li>The decision rules behind Practice, the Spell map and the hints.</li><li>The example Arcane Blast windows.</li><li>The stat weights and spell power equivalents on the Stats and Consumables tabs.</li><li>The Min-Max Theory reasoning, apart from the parts credited above.</li></ul></div>
-</section>
-
-<!-- ROTATION -->
-<section data-view="rotation" class="band">
-  <h2>The rotation at a glance</h2>
+<!--@rotIntro-->
   <p>Open an <b>Arcane Blast window</b>: each Blast adds a stack (up to 4), and each stack turns 12% of your Intellect into spell damage for every spell, Fire included. The window lasts 18 s from the first Blast and isn't extended by later Blasts. Build to 4 stacks quickly, land your biggest hits (Pyroblast, Arcane Wrath, Barrage Missiles) while the bonus is maxed, keep Fire Blast rolling for Heating Up, then let the window drop and start again. With 3+ enemies, switch to Arcane Explosion.</p>
   <p class="lbl">Work down each list and cast the first line that applies. Everything here is explained in more detail on the other tabs: <a href="#window">Arcane Blast Window</a> for a worked example, <a href="#map">Spell map</a> to see how the answer changes, <a href="#theory">Min-Max Theory</a> for the reasoning, and <a href="#practice">Practice</a> to drill it.</p>
-  <div class="rotgrid">
-    <div class="card"><h3>Always check first</h3><ol class="prio" id="rotPre"></ol></div>
+<!--@rotCards-->
     <div class="card"><h3>3+ enemies (AoE)</h3><ol class="prio" id="rotAoe"></ol></div>
     <div class="card"><h3>Single target: no window running</h3><ol class="prio" id="rotOpen"></ol></div>
     <div class="card rotmain"><h3>Single target: window running</h3><ol class="prio" id="rotWin"></ol></div>
@@ -204,115 +138,32 @@
   <p class="lbl" style="margin-top:12px">Clearcasting goes on your most expensive cast. Barrage Missiles don't use it up, so with both procs fire the Missiles first.</p>
 </section>
 
-<!-- PRACTICE -->
-<section data-view="practice" class="band">
-  <div id="results" hidden></div>
-  <div class="grid2" id="drill">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
-        <div><h2 style="margin:0">What do you press?</h2><div class="lbl" id="progT" style="margin-top:2px">State 1</div></div>
-        <div class="tg modes" id="modeTg" style="margin:0"><button data-m="practice" aria-pressed="true">Practice</button><button data-m="tutor" aria-pressed="false">Tutor</button></div>
-      </div>
-      <div class="row" style="justify-content:space-between;margin-top:8px">
-        <div class="row ctlrow">
-          <select id="focus" class="sm" aria-label="Fight type"><option value="raid">Raid boss</option><option value="dungeon">Dungeon packs</option><option value="world">Open world (1–5)</option></select>
-          <button class="btn sm" id="gcdBtn" aria-pressed="false">GCD timer: off</button>
-          <button class="btn sm" id="autoBtn" aria-pressed="true" title="Move on to the next state automatically after you answer">Auto-advance: on</button>
+<!--@glowBtn-->
           <button class="btn sm" id="glowBtn" aria-pressed="true" title="Like the game, Arcane Missiles glows with Missile Barrage and Pyroblast glows at 3 Heating Up">Proc glows: on</button>
-        </div>
-      </div>
-      <div class="prog" id="prog" aria-hidden="true"></div>
-      <div class="hintrow"><div class="clog" id="clog" role="status"></div><button class="btn sm" id="toMap">Give me a hint</button></div>
-      <div class="fb hintbox" id="hintBox" hidden></div>
-      <div class="cdhead" style="margin-top:12px"><span class="lbl" style="font-weight:600;color:var(--ink)">Situation</span><span class="cdkey">lit up = happening right now</span></div>
-      <div class="sits" id="chips"></div>
-      <div class="hudtop" id="hudTop"><div class="fct" id="fct" aria-live="polite"></div>
-        <div class="miss-pop" id="missPop" role="alertdialog" aria-modal="false" aria-labelledby="missT" hidden></div>
+<!--@targetFrame-->
         <div class="tgtf" id="tgtF"><div class="ecount" id="tgtL">1 enemy</div><div class="plates" id="pips"></div></div>
-        <div class="prdgrid"><div aria-hidden="true"></div>
-        <div class="prd">
-          <div class="buffbar" id="auras" aria-label="Buff bar"></div>
-          <div class="rbar hp" id="hpBar"><i id="hpI"></i><span id="hpT"></span></div>
+<!--@resBars-->
           <div class="rbar mp" id="mpBar"><i id="mpI"></i><span id="mpT"></span></div>
           <div class="actbar cdmain" id="actbar" aria-label="Spells"></div>
-        </div>
-        <div class="actbar cdutil" id="actbar2" aria-label="Utility"></div>
-        </div>
-      </div>
-      <div id="cds" hidden></div>
-      <div class="timer" id="timerW" hidden><i id="timerI"></i></div>
-      <div id="autoWrap" class="autowrap"></div>
+<!--@feedback-->
       <div class="fb" id="fb"><h3>Read the state, then pick a spell</h3><p class="lbl">Click a button or use the number/letter keys shown on each one. Enter or Space loads the next state.</p></div>
-      <div class="row" id="pracBtns" style="margin-top:10px" hidden><button class="btn pri" id="next">Next state</button></div>
-    </div>
-    <div>
-      <div class="card tutpanel" id="tutCard" hidden>
-        <div id="tutBody"></div>
-      </div>
-      <div class="card" id="sessCard">
-        <h3>This session</h3>
-        <div class="stats"><div><b id="sN">0/20</b>answered</div><div><b id="sAcc">–</b>accuracy</div><div><b id="sStr">0</b>streak</div><div><b id="sBest">0</b>best streak ever</div></div>
-        <div id="weak" hidden></div>
-        <div class="row" style="margin-top:4px"><button class="btn sm" id="reset">Restart session</button><span class="lbl" id="resetMsg" role="status"></span></div>
-      </div>
-      <div class="card" id="histCard" style="margin-top:16px">
-        <h3>Cast history</h3>
-        <p class="lbl" style="margin:0 0 6px">Why each answer was right or wrong, newest at the bottom. Click an entry to see it on the map below.</p>
-        <ol class="hist" id="hist"></ol>
-      </div>
-      <div class="card" id="miniCard" style="margin-top:16px">
-        <h3 id="miniTitle">Where this state sits</h3>
-        <p class="lbl" id="miniCap">Answer first; the map appears after you pick, with this state marked.</p>
-        <div id="mini" hidden></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- MAP -->
-<section data-view="map" class="band">
+<!--@mapIntro-->
   <h2>The spell map</h2>
   <p>Every cell is a game state; its colour is the spell to cast there. Pick the two conditions you want on the axes, set everything else with the sliders and toggles, and watch the regions move. Tap a cell to read why.</p>
-  <div class="grid2">
-    <div class="card">
-      <div class="row"><label class="lbl">Across <select id="xv"></select></label><label class="lbl">Down <select id="yv"></select></label></div>
-      <div id="bigmap" style="margin-top:12px"></div>
-      <div class="legend" id="legend"></div>
-    </div>
-    <div class="card">
-      <h3>Everything else about this moment</h3>
-      <div class="ctl" id="sliders"></div>
-      <div class="tg" id="toggles"></div>
-      <p class="lbl" id="lockNote" hidden>Locked to your practice state until you answer.</p>
-      <p class="fb" id="cellPeek" hidden style="min-height:0;font-size:14px"></p>
-      <div class="fb" id="why" style="margin-top:16px"><h3>Tap a cell</h3><p class="lbl">The rule that decides it shows here.</p></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="randMap">Random state</button></div>
-    </div>
-  </div>
-</section>
-
-<!-- WINDOW -->
-<section data-view="window" class="band">
+<!--@winIntro-->
   <h2>The Arcane Blast window</h2>
   <p>The whole build is a loop: open an Arcane Blast window, stack it, then dump your biggest hits into it while every stack adds spell damage to <em>all</em> your spells, Fire included. The first Blast starts the 18 s timer; later Blasts don't refresh it, so the window is a race.</p>
   <div class="row" style="align-items:center;gap:12px"><div class="tg" id="winPick" style="margin:0"><button aria-pressed="true" data-w="std">Standard window</button><button aria-pressed="false" data-w="burst">Burst window (Arcane Power + PoM)</button></div><button class="btn pri" id="winPlay">▶ Play window</button></div>
-  <div class="card" style="margin-top:12px">
+<!--@winCastbar-->
     <div class="castbar" id="castbar"><i id="cbI"></i><span id="cbT">Press Play to watch the window</span></div>
-    <div class="tl" id="tl"></div>
-    <div class="stk" id="stk"></div>
-    <div class="ticks" id="ticks"></div>
+<!--@winNote-->
     <p class="lbl" id="tlNote" style="margin:6px 0 0">* Dashed block: only happens if Missile Barrage procs. See its row below for what to do without the proc.</p>
     <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Time</th><th>Cast</th><th>Why here</th></tr></thead><tbody id="wtab"></tbody></table></div>
-  </div>
-  <div class="phase">
+<!--@winSteps-->
     <div class="card" style="--c:var(--arc)"><h3>1 · Build</h3><p>Arcane Blast to 3–4 stacks. Weave Fire Blast at 1–2 stacks for Heating Up. Spend Clearcasting on a Blast, because each one costs double the last.</p></div>
     <div class="card" style="--c:var(--fire)"><h3>2 · Spend</h3><p>At 3–4 stacks: Missile Barrage missiles, Arcane Wrath, then Pyroblast at 3 Heating Up (1.5 s cast) or PoM for an instant full Pyroblast. Arcane Power only at 4 stacks with 6+ s left.</p></div>
     <div class="card" style="--c:#14b8a6"><h3>3 · Reset</h3><p>Let the window drop, then restart with a fresh Blast. If mana is under 30 %, don't open a new window: fish with rank 1 Frostbolt, use gem/Evocation first.</p></div>
-  </div>
-</section>
-
-<!-- BUILD -->
-<section data-view="build" class="band">
+<!--@buildIntro-->
   <h2>The build: 32 / 16 / 3</h2>
   <p>Arcane to Arcane Power for the core loop, 16 Fire for <strong>Incineration</strong> (+10 % crit on Arcane Blast and Fire Blast), <strong>Accelerant</strong> (−0.5 s Arcane Wrath), <strong>Pyroblast</strong> and <strong>Heating Up</strong>, and the last 3 points in Frost <strong>Precision</strong> for +6 % spell hit, worth more than any 3 points left in Arcane or Fire. Hover a talent for a quick summary, or tap it for what it does and why.</p>
   <div class="card lvl">
@@ -322,10 +173,9 @@
     <div class="lvlticks"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div>
     <div class="lvlnew" id="lvlNew"></div>
   </div>
-  <div class="trees" id="trees"></div>
+<!--@buildLevelOrder-->
   <details class="card" style="margin-top:14px" open><summary>Full leveling order (tap a row to jump the slider there)</summary><div class="lvlorder" id="lvlList"></div></details>
-  <div class="card note" id="tnote"><h3>Hover or tap a talent</h3><p class="lbl">Hover for a quick summary; click or tap for what it does and why it's in or out of the build.</p></div>
-  <div id="tip" role="tooltip" hidden></div>
+<!--@buildCompare-->
   <h3 style="margin-top:22px">How this compares with the published builds</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Source</th><th>Split</th><th>What differs</th></tr></thead><tbody>
     <tr><td><a href="https://www.wowhead.com/forever/guide/classes/mage/arcane/talent-builds-pve-dps">Wowhead</a></td><td class="n">Arcane + Fire</td><td>Calls Arcane sub-specced into Fire the best raid and dungeon option (still "more of a concept" until level 60 gear is tested). Suggests pure Arcane for Fire-immune bosses or very long, mana-heavy fights.</td></tr>
@@ -336,14 +186,9 @@
     <tr><td><a href="https://www.warcrafttavern.com/forever/guides/arcane-mage/">Warcraft Tavern</a></td><td class="n">Arcane + Fire to Heating Up</td><td>Same core and the same window rotation; Arcane Instability listed at 1 point.</td></tr>
   </tbody></table></div>
   <p class="lbl" style="margin-top:8px"><b>Fire-immune boss or a very long fight?</b> Wowhead suggests a pure Arcane variant: the Fire points go back into Arcane (extra AoE, Improved Counterspell and similar). This trainer's rotation still works for it, minus the Fire Blast, Scorch and Pyroblast steps.</p>
-  <details><summary>Assumptions and what's been confirmed</summary>
-    <ul class="tight">
+<!--@buildAssumptions-->
       <li>Arcane Blast: 1.5 s cast and 12% of Intellect per stack (confirmed in game and by Wowhead; some older guides say 15%).</li>
       <li>The window lasts 18 s from the first Blast and isn't refreshed by later ones (Leprestore and Wowhead). Beta builds used 8 s and then 15 s, so older guides may differ.</li>
       <li>Fire Blast cooldown is 6 s with Improved Fire Blast; Pyroblast drops 25 % cast time per Heating Up stack (6 s → 1.5 s at 3).</li>
       <li>Arcane Instability is 3 ranks on Guild Order's tree data; Warcraft Tavern says only 1 point. If it's 1, move the 2 spare points to Arcane Geometry or Improved Counterspell.</li>
       <li>Hit target vs raid bosses: 17% per Icy Veins (Forever removed the guaranteed 1% miss; Warcraft Tavern lists a 16% base miss). Precision covers 6% of it; gear the rest. See the Stats tab.</li>
-    </ul></details>
-</section>
-</main>
-

@@ -1,9 +1,10 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
+import { floatText, burst, bolt } from '../../render/domFx.js';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
 /**
  * WoW Forever Feral Druid, Cat Form (9/32/10: Shifting Power, Predatory Discipline, Shredding Attacks and
- * Rend and Tear): what the shared Forever engine needs to know about this spec (spells, priority rules,
+ * Rend and Tear): what the shared engine needs to know about this spec (spells, priority rules,
  * combat model, HUD pieces and tab content).
  * Sourced: the priority list (Icy Veins' cat-only list, which matches this build's Predatory Discipline and
  * Shredding Attacks, and Warcraft Tavern), the talent trees and the popular level 60 builds (Blizzard's
@@ -13,11 +14,10 @@ import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
  * says so: the energy Shifting Power gives (Warcraft Tavern's article says 40), the size of the mana bar and
  * its regeneration, the potions, Omen of Clarity's proc chance, crit chance, every damage number, and how
  * often the target moves, you lose your position behind it, or you get hit.
- * E is the engine API; HOOKS are this spec's page set-up steps (see src/engine/forever.js).
+ * E is the engine API (see src/engine/trainer.js).
  */
 export function defineDruid(V, E) {
-const { tutorShow, tutSteps, spIcon, icon, aura, mapHTML, fightProg, tick, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML } = E;
-const HOOKS = {};
+const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const tlv=n=>ORDER.indexOf(n)+10;
 const NS='dr.';
@@ -118,8 +118,7 @@ const BOOL={oc:'Omen of Clarity (free cast)',sp:'Shifting Power ready',behind:'B
 /* ---------- map ---------- */
 const MX='cp',MY='energy',MAPN='ability map';
 /* ---------- state ---------- */
-const DEF_ST={cp:3,energy:60,rake:6,rip:8,ff:30,mana:80,ttd:90,hp:90,targets:1,st:false,oc:false,sp:true,behind:true,mp:true,pot:true,moving:false,hit:false}; let ax=store.get(NS+'ax',{x:MX,y:MY});
-/* ---------- combat simulator: each state follows from the last ---------- */
+const DEF_ST={cp:3,energy:60,rake:6,rip:8,ff:30,mana:80,ttd:90,hp:90,targets:1,st:false,oc:false,sp:true,behind:true,mp:true,pot:true,moving:false,hit:false}; /* ---------- combat simulator: each state follows from the last ---------- */
 // Shifting Power's 8 s cooldown is the game files'; the potion cooldowns are my assumption.
 const CDMAX={POW:8,MP:120,DEF:120};
 const EV_RATE={raid:{mv:.04,hit:.06,fr:.03},dungeon:{mv:.05,hit:.1,fr:.05},world:{mv:.06,hit:.09,fr:.05}};
@@ -214,16 +213,6 @@ function simStep(f,a,rule){
  const txt=a==='AA'?`Pooled energy (${dt} s)`:`${SP[a].n}${dt>0?` (${dt} s)`:' (off the GCD)'}`;
  f.log=`Last: ${txt}${notes.length?' · '+notes.join(' · '):''}`;
 }
-function advance(){if(E.FIGHT&&E.cur&&!E.FIGHT.adv&&!E.FIGHT.over){const[a,r]=decide(E.cur);simStep(E.FIGHT,a,r);E.FIGHT.adv=1;if(E.MODE==='practice')store.set(NS+'fight',E.FIGHT)}}
-function simNext(){
- const fo=$('focus').value;let won='';
- if(E.FIGHT&&E.FIGHT.over&&E.MODE==='tutor'){won=`${E.FTN[E.FIGHT.focus]} cleared in ${Math.round(E.FIGHT.t)} s. `;E.FIGHT=null}
- if(!E.FIGHT||E.FIGHT.focus!==fo){E.FIGHT=newFight(fo);if(won)E.FIGHT.log=won+'A new fight begins.'}
- else if(!E.FIGHT.adv){const[a,r]=decide(E.cur);simStep(E.FIGHT,a,r)}
- E.FIGHT.adv=0;if(E.MODE==='practice')store.set(NS+'fight',E.FIGHT);
- $('clog').textContent=`${E.FIGHT.n?Math.round(E.FIGHT.t)+' s into the fight · ':''}${E.FIGHT.log}`;
- return view(E.FIGHT);
-}
 function genState(){
  const s={...DEF_ST};
  s.cp=rnd(0,5);s.energy=pick([0,10,20,30,40,50,60,70,80,90,100]);
@@ -264,7 +253,6 @@ const AGL={
  AA:'<rect x="13" y="5" width="14" height="30" rx="4" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="16" y="21" width="8" height="11" rx="1.5" fill="#fde047"/><path d="M20 18v-8M16.500 13.500L20 10l3.500 3.500" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
  MOVE:'<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20h20M26 12l8 8-8 8"/><path d="M5 14h7M3 20h6M5 26h7" opacity=".6"/></g>'
 };
-const slot=([k,s])=>`<button class="act slot" id="slot-${k}" data-a="${k}" title="${s.n} (${s.k})${COST[k]?' · '+COST[k]+' energy':k==='POW'?' · '+MANA.POW+'% of your mana (55% of base)':''}" aria-label="${s.n}, key ${s.k}"><span class="aic">${spIcon(k)}<span class="cdo"></span><span class="cdt"></span><span class="pg"></span><span class="bl"></span><kbd>${s.k}</kbd>${COST[k]?`<em class="cost">${COST[k]}</em>`:''}</span><span class="anm">${s.n}</span></button>`;
 const BAR1=['FF','RAKE','RIP','CLAW','SHRED','BITE','POW','AA'],BAR2=['MP','DEF','MOVE'];
 const GLY={
  oc:'<circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="20" cy="20" r="5" fill="#fff"/><path d="M20 3v6M20 31v6M3 20h6M31 20h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
@@ -272,7 +260,6 @@ const GLY={
  ff:AGL.FF,rake:AGL.RAKE,rip:AGL.RIP
 };
 const DEB=[['ff','#d8b4fe','#581c87','Faerie Fire'],['rake','#fca5a5','#7f1d1d','Rake'],['rip','#fb7185','#881337','Rip']];
-const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n])=>{const v=s[g]||0,fresh=E.lastHud&&E.lastHud.fid===s.fid&&!(E.lastHud[g]>0)&&v>0;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${v?': '+v+' s left':' (not on the target)'}"><span class="ic">${icon(g,c1,c2)}${gameIcon(ICONS,n)}</span><b>${v?v:''}</b></span>`}).join('')}</span>`;
 const CDK={POW:'sp',MP:'mp',DEF:'pot'};
 function cdTimes(){return{POW:1+R()*7,MP:20+R()*100,DEF:20+R()*100}}
 function blockOf(k,s){
@@ -284,45 +271,9 @@ function blockOf(k,s){
  if(k==='POW'&&s.mana<MANA.POW)return'mana';
  if(COST[k]&&s.energy<COST[k]&&!(s.oc&&OMEN.includes(k)))return'energy';
  return'';}
-function paintBars(s){
- document.querySelectorAll('.slot').forEach(b=>{const k=b.dataset.a,ck=CDK[k],on=ck&&!s[ck];b.classList.toggle('oncd',!!on);
-  const t=on?s.cdT[k]:0,max=CDMAX[k]||1;
-  b.querySelector('.cdo').style.background=on?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
-  b.querySelector('.cdt').textContent=on?E.fmtCd(t):'';
-  const why=blockOf(k,s);b.classList.toggle('nores',why==='energy'||why==='mana');b.classList.toggle('nouse',why==='range'||why==='behind'||why==='cp'||why==='full');
-  b.classList.toggle('proc',E.GLOW&&s.oc&&OMEN.includes(k)&&!s.moving&&!(k==='SHRED'&&!s.behind));
-  b.classList.remove('press','bling','cdready');
-  if(ck&&!on&&E.lastHud&&s.fid&&E.lastHud.fid===s.fid&&!E.lastHud[ck]&&!RM.matches){void b.offsetWidth;b.classList.add('cdready')}});
-}
-function gcdSweep(){
- cancelAnimationFrame(E.gcdRaf);if(RM.matches)return;const st=performance.now(),D=1000;
- const els=[...document.querySelectorAll('.slot:not(.oncd)')].filter(b=>!['MP','DEF','AA','MOVE'].includes(b.dataset.a));
- const f=now=>{const p=Math.min(1,(now-st)/D);els.forEach(b=>{b.querySelector('.cdo').style.background=p<1?`conic-gradient(transparent 0 ${p*360}deg,rgba(0,0,0,.6) ${p*360}deg 360deg)`:''});
-  if(p<1)E.gcdRaf=requestAnimationFrame(f);else els.forEach(b=>{b.classList.remove('bling');void b.offsetWidth;b.classList.add('bling')})};
- E.gcdRaf=requestAnimationFrame(f);
-}
-function floatText(txt,cls){$('fct').querySelectorAll('.'+cls).forEach(e=>e.remove());const hb=$('hudTop').getBoundingClientRect(),ab=$('auras').getBoundingClientRect();const el=document.createElement('div');el.className=cls;el.textContent=txt;if(cls==='ft')el.style.top=(ab.top-hb.top-30)+'px';$('fct').appendChild(el);setTimeout(()=>el.remove(),2100)}
 const ERR={cd:'Ability is not ready yet',range:'Out of range',behind:'You must be behind your target',cp:'That ability requires combo points',energy:'Not enough energy',mana:'Not enough mana',full:'You are at full energy'};
-function fxAnswer(a,right,ok){
- const b=a&&document.querySelector(`.slot[data-a="${a}"]`);
- if(b){b.classList.remove('press');void b.offsetWidth;b.classList.add('press')}
- const why=a?blockOf(a,E.cur):'';
- if(a&&!why&&!['MP','DEF','AA','MOVE'].includes(a))gcdSweep();
- if(!a)floatText('Too slow','err');
- else if(why)floatText(ERR[why],'err');
- else if(ok)floatText(a==='AA'?'Pooling energy…':SP[right].n,'ft');
- else floatText('Not the best choice','err');
- if(a&&!why)spellFx(a);
-}
 function spellFx(a){
  if(RM.matches)return;const plates=[...document.querySelectorAll('#pips .np:not(.dying)')];if(!plates.length)return;
- const layer=$('fct'),box=$('hudTop').getBoundingClientRect(),o=$('auras').getBoundingClientRect(),ox=o.left+o.width/2-box.left,oy=o.top-box.top;
- const ctr=np=>{const r=np.querySelector('.sprw').getBoundingClientRect();return[r.left+r.width/2-box.left,r.top+r.height/2-box.top]};
- const burst=(np,cls,delay=0,shake=true)=>setTimeout(()=>{const w=np.querySelector('.sprw');if(!w)return;const e=document.createElement('span');e.className='fxb '+cls;w.appendChild(e);setTimeout(()=>e.remove(),1200);
-  if(shake){np.classList.remove('hit');void np.offsetWidth;np.classList.add('hit')}},delay);
- const bolt=(cls,np,dur,delay,then)=>setTimeout(()=>{const[x,y]=ctr(np),p=document.createElement('div');p.className='proj '+cls;layer.appendChild(p);
-  const an=p.animate([{transform:`translate(${ox}px,${oy}px) scale(.5)`,opacity:.6},{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1}],{duration:dur,easing:'cubic-bezier(.45,0,.9,.6)'});
-  an.onfinish=()=>{p.remove();then&&then()}},delay);
  const t=plates[0];
  ({FF:()=>burst(t,'b-mark',0,false),
    RAKE:()=>{burst(t,'b-slash b-rup');burst(t,'b-blood',160,false)},
@@ -331,47 +282,19 @@ function spellFx(a){
    SHRED:()=>{burst(t,'b-slash b-ev1');burst(t,'b-slash b-ev2',90);burst(t,'b-slash b-amb1',180)},
    BITE:()=>{burst(t,'b-stab');burst(t,'b-blood',120,false)}}[a]||(()=>{}))();
 }
-function renderPlates(s){
- const mobs=s.mobs||Array.from({length:s.targets},(_,i)=>({id:'r'+i,n:s.targets===1?'Boss':'Enemy',hp:Math.round(40+Math.random()*60),boss:s.targets===1}));
- const prev=(E.lastHud&&E.lastHud.fid===s.fid&&E.lastHud.mobs)||[],prevIds=new Set(prev.map(m=>m.id)),nowIds=new Set(mobs.map(m=>m.id));
- const gone=prev.filter(m=>!nowIds.has(m.id));
- const plate=(m,i,cls)=>`<div class="np${m.boss?' boss':''}${m.n==='Add'?' add':''}${i===0&&!cls?' tgt':''}${cls||''}${i===0&&!cls&&s.cast?' casting':''}" style="--dy:${E.DY[i%8]}px"><span class="nm">${m.n}</span><span class="hb"><i style="width:${m.hp}%"></i></span>${i===0&&!cls?debHTML(s)+(s.cast?'<span class="castb"><i></i><b>Casting…</b></span>':''):''}<span class="sprw">${E.SPRITE}</span></div>`;
- $('pips').innerHTML=mobs.map((m,i)=>plate(m,i,prev.length&&!prevIds.has(m.id)?' enter':'')).join('')+gone.map((m,i)=>plate(m,mobs.length+i,' dying')).join('');
- const L=$('tgtL');L.textContent=`${s.targets} ${s.targets===1?'enemy':'enemies'}`;
- L.classList.remove('chg');if(E.lastHud&&E.lastHud.fid===s.fid&&E.lastHud.targets!==s.targets){void L.offsetWidth;L.classList.add('chg')}
- const tb=$('ttdB');tb.innerHTML=s.targets?`Target lives <b>~${s.ttd} s</b>`:'';tb.className='ttdb'+(s.ttd<6?' t1':s.ttd<12?' t2':'');
- setTimeout(()=>document.querySelectorAll('.np.dying').forEach(e=>e.remove()),800);
-}
-const SIT={move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1M11 15l-1-4"/></svg>',
- hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6 6.5.5-5 4 1.8 6.5L12 15l-5.8 4 1.8-6.5-5-4 6.5-.5z"/></svg>',
- behind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L17 7"/><path d="M15 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="M19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z"/></svg>'};
-function renderHUD(s){
- if(!s.cdT)s.cdT=cdTimes();
- const same=E.lastHud&&s.fid&&E.lastHud.fid===s.fid;
- $('hpI').style.width=s.hp+'%';$('hpT').textContent=`${s.hp}%`;$('mpI').style.width=s.energy+'%';$('mpT').textContent=`${s.energy} / 100`;$('hpBar').title=`Health ${s.hp}%`;$('mpBar').title=`Energy ${s.energy} of 100`;
+// Situation icon this spec adds to the engine's set.
+const SIT_X={behind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L17 7"/><path d="M15 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="M19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z"/></svg>'};
+function renderRes(s,same){
+ $('mpI').style.width=s.energy+'%';$('mpT').textContent=`${s.energy} / 100`;$('mpBar').title=`Energy ${s.energy} of 100`;
  $('manaI').style.width=s.mana+'%';$('manaT').textContent=`${s.mana}%`;$('manaBar').title=`Mana ${s.mana}%. Shifting Power costs ${MANA.POW}% of it.`;
  const was=same?E.lastHud.cp:s.cp;
  $('cpRow').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<s.cp?'on':''}${i<s.cp&&i>=was?' gain':''}${i>=s.cp&&i<was?' spent':''}" style="animation-delay:${Math.max(0,i-was)*70}ms"></i>`).join('');
  $('cpRow').title=`${s.cp} combo point${s.cp===1?'':'s'}`;$('cpRow').classList.toggle('full',s.cp===5);
- renderPlates(s);
  $('auras').innerHTML=aura(true,'cat','#fdba74','#7c2d12','Cat Form','')+
   aura(s.oc,'oc','#fde68a','#92400e','Omen of Clarity (free cast)','');
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${SIT_X[ic]||E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','OUT OF RANGE','In melee range')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(!s.behind,'behind','#7c3aed','IN FRONT OF TARGET','Behind the target');
- document.querySelectorAll('#auras .buff:not(.off)').forEach((e,i)=>{e.classList.add('pop');e.querySelector('.ic').style.animationDelay=(i*60)+'ms'});
- cancelAnimationFrame(E.gcdRaf);paintBars(s);
- E.lastHud={...s};
 }
-function renderHistory(){
- const L=E.sess.log,el=$('hist');if(!el)return;
- if(L.length<E.histN||!L.length){el.innerHTML='';E.histN=0}
- for(let i=E.histN;i<L.length;i++){const x=L[i],li=document.createElement('li');li.className=(x.ok?(x.hints?'hint':'ok'):'no')+(i===L.length-1&&E.histN?' new':'');li.dataset.i=i;
-  li.innerHTML=`<span class="hm">${x.ok?'✓':'✗'}</span><span class="ht"><span class="hn">State ${i+1}</span> · ${x.ok?'':'<b style="color:var(--bad)">'+(x.pick?'Not quite':'Too slow')+'</b> · '}<span class="tag" style="background:${SP[x.right].c};color:${SP[x.right].t}">${x.right}</span> <b>${SP[x.right].n}</b>${!x.ok&&x.pick?` <span class="hn">(you picked ${SP[x.pick].n})</span>`:''}${x.hints?` <span class="hn">· ${x.hints} hint${x.hints>1?'s':''}</span>`:''}<span class="hr">${ruleTx(x.rule)}</span></span>`;
-  el.appendChild(li)}
- if(L.length>E.histN)el.scrollTop=el.scrollHeight;E.histN=L.length;
-}
-function showMini(i){const x=E.sess.log[i];if(!x)return;$('mini').innerHTML=mapHTML(x.s,MX,MY,true);$('mini').hidden=false;$('miniCap').hidden=true;$('miniTitle').textContent=`State ${i+1} on the map`;
- document.querySelectorAll('#hist li').forEach(l=>l.classList.toggle('sel',+l.dataset.i===i))}
 function tutorSteps(o){
  const s={...o},L=[];
  const add=(area,q,a,mk,act,sh)=>L.push({area,q,a,mk,act,sh});
@@ -405,94 +328,6 @@ function tutorSteps(o){
  if(s.cp>=5){add(['cpRow','mpBar'],'5 points, everything up: what now?',s.rip>=3?'Rip is healthy, so pool for Ferocious Bite: Predatory Discipline turns the extra energy into damage.':'Rip is about to fall off. Another builder would waste its point, so hold until it does.','n','AA');return L}
  add(['chips'],'Are you behind the target?',s.behind?'Yes: Shred.':'No: Shred would fail, so Claw.','i');
  chk(true,builder(),['cpRow','slot-'+builder()],'nothing else applies, so build a combo point',[],'Otherwise?');return afford(builder());
-}
-function showMiss(a,right,rule){
- clearTimeout(E.autoT);E.autoT=0;cancelAnimationFrame(E.gcdRaf);E.missOpen=true;
- const ic=k=>`<span class="aic">${spIcon(k)}</span>`;
- $('missPop').innerHTML=`<div class="tip"><h4 id="missT">${a?'Not the best choice':'Too slow'}</h4>${a?`<div class="row2 bad">${ic(a)}<span><small>You picked</small><b>${SP[a].n}</b></span></div>`:''}<div class="row2">${ic(right)}<span><small>Cast instead</small><b>${SP[right].n}</b></span></div><p>${ruleTx(rule)}</p><button class="btn" id="missOk">OK</button> <span style="font-size:12px;color:#a9a6c4">or press Enter</span></div>`;
- $('missPop').hidden=false;$('hudTop').scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'});setTimeout(()=>$('missOk')&&$('missOk').focus({preventScroll:true}),30);
-}
-function nextState(){
- document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
- if(E.MODE==='tutor'){E.cur=simNext();E.answered=false;renderHUD(E.cur);document.querySelectorAll('.act').forEach(b=>b.classList.remove('good','bad'));
-  $('mini').hidden=true;$('miniCap').hidden=false;$('miniCard').hidden=true;$('progT').textContent='Tutor mode · not scored';E.TS=tutSteps();E.TI=0;tutorShow();return}
- if(E.sess.log.length&&E.FIGHT&&E.FIGHT.over){showResults();return}
- if(E.sess.log.length===0&&!(E.FIGHT&&E.FIGHT.adv))E.FIGHT=null;E.cur=simNext();
- if(E.FIGHT.over&&E.sess.log.length){showResults();return}
- E.progCache=fightProg(E.FIGHT);E.answered=false;E.tShown=performance.now();E.hintMode=false;E.hintN=0;E.hintUsed=0;renderHUD(E.cur);
- document.querySelectorAll('.act').forEach(b=>b.classList.remove('good','bad'));
- clearTimeout(E.autoT);$('autoWrap').innerHTML='';E.missOpen=false;$('missPop').hidden=true;
- if(E.lastRes){const r=E.lastRes;$('fb').className='fb prev '+(r.ok?'ok':'no');$('fb').innerHTML=`<p class="lbl" style="margin:0 0 2px">Last state</p><h3>${r.ok?'<span class="ok">Correct.</span>':`<span class="no">${r.a?'Not quite.':'Too slow.'}</span>`} ${SP[r.right].n}${!r.ok&&r.a?` <span class="lbl" style="font:400 14px 'IBM Plex Sans'">(you picked ${SP[r.a].n})</span>`:''}</h3><p>${ruleTx(r.rule)}</p>`}
- else{$('fb').className='fb';$('fb').innerHTML='<h3>Read the state, then pick an ability</h3><p class="lbl">Click a button or press its key. Stuck? Press H or Give me a hint. With auto-advance on, the next state loads by itself after you answer.</p>'}
- if(E.sess.log.length)showMini(E.sess.log.length-1);else{$('mini').hidden=true;$('miniCap').hidden=false;$('miniTitle').textContent='Where this state sits'}$('hintBox').hidden=true;$('toMap').textContent='Give me a hint';$('toMap').disabled=false;
- cancelAnimationFrame(E.tRaf);if(E.gcdOn){E.tStart=performance.now();$('timerW').hidden=false;tick()}else $('timerW').hidden=true;
- $('next').textContent='Next state';E.autoPaused=false;renderStats();syncNext();
-}
-function answer(a){
- if(E.MODE==='tutor'){if(E.cur&&a)tutorPick(a);return}
- if(E.answered||!E.cur)return;E.answered=true;cancelAnimationFrame(E.tRaf);
- const[right,rule]=decide(E.cur);const ok=a===right;
- E.sess.log.push({s:{...E.cur},right,rule,pick:a,ok,hints:E.hintUsed,ms:Math.round(performance.now()-E.tShown)});
- E.life.best=Math.max(E.life.best,E.sStreak());store.set(NS+'sess',E.sess);store.set(NS+'life',E.life);renderStats();if(ok)fxAnswer(a,right,ok);
- advance();renderStats();if(E.FIGHT&&E.FIGHT.over)$('next').textContent='See my results';
- E.lastRes={ok,a,right,rule};
- document.querySelectorAll('.act').forEach(b=>{if(b.dataset.a===right)b.classList.add('good');else if(b.dataset.a===a)b.classList.add('bad')});
- $('fb').className='fb '+(ok?'ok':'no');
- $('fb').innerHTML=`<h3>${ok?'<span class="ok">Correct.</span>':`<span class="no">${a?'Not quite.':'Too slow.'}</span>`} ${SP[right].n}</h3><p>${ruleTx(rule)}</p>${!ok&&a?`<p class="lbl">You picked ${SP[a].n}.</p>`:''}${E.hintUsed?`<p class="lbl">Answered with ${E.hintUsed} hint${E.hintUsed>1?'s':''}.</p>`:''}`;
- showMini(E.sess.log.length-1);
- $('toMap').textContent='Open this state on the ability map';$('toMap').disabled=false;
- if(ok){if(E.AUTO)startAuto(1000)}else showMiss(a,right,rule);
- syncNext();
- if(E.hintMode){E.hintMode=false;E.mapSt={...E.cur};renderMap();
-  $('why').className='fb '+(ok?'ok':'no');
-  $('why').innerHTML=`<h3>${ok?'<span class="ok">Correct.</span>':`<span class="no">${a?'Not quite.':'Too slow.'}</span>`} ${SP[right].n}</h3><p>${ruleTx(rule)}</p>${!ok&&a?`<p class="lbl">You picked ${SP[a].n}.</p>`:''}<p class="lbl">Your state is now revealed and outlined on the map.</p><div class="row"><button class="btn pri" id="backNext">Back to practice: next state</button></div>`;}
-}
-function showResults(){
- clearTimeout(E.autoT);E.autoT=0;
- const L=E.sess.log,ok=L.filter(x=>x.ok).length,pct=Math.round(ok/L.length*100),hinted=L.filter(x=>x.hints).length,slow=L.filter(x=>!x.pick).length;
- const avg=(L.reduce((a,x)=>a+x.ms,0)/L.length/1000).toFixed(1);
- if(!E.sess.done){E.sess.done=1;E.life.sessions++;E.life.top=Math.max(E.life.top,ok);store.set(NS+'life',E.life);store.set(NS+'sess',E.sess)}
- const V=pct>=90?['Raid ready','You read almost every state correctly. Turn on the GCD timer or switch fight type to keep it sharp.']:pct>=75?['Solid','The core loop is there. Clean up the categories below and you\'re raid ready.']:pct>=50?['Getting there','You know the basics. The categories in red are costing you the most; drill them next.']:['Keep drilling','Use hints freely next session, and read the tips below before you start.'];
- const C=Object.entries(CAT).map(([k,c])=>{const xs=L.filter(x=>catOf(x.rule)===k);return{k,c,n:xs.length,ok:xs.filter(x=>x.ok&&!x.hints).length,h:xs.filter(x=>x.ok&&x.hints).length,miss:xs.filter(x=>!x.ok)}}).filter(x=>x.n);
- const good=C.filter(x=>!x.miss.length);const bad=C.filter(x=>x.miss.length).sort((a,b)=>b.miss.length/b.n-a.miss.length/a.n||b.miss.length-a.miss.length);
- const needHints=C.filter(x=>!x.miss.length&&x.h);
- const strip=L.map((x,i)=>`<i style="animation-delay:${i*45}ms;background:${x.ok?(x.hints?'#d4a106':'var(--ok)'):'var(--bad)'}" title="State ${i+1}: ${x.ok?'correct':'missed'}">${i+1}</i>`).join('');
- const top=bad[0];
- $('results').innerHTML=`<div class="card">
-  <div class="res-top"><div class="score">${ok}<small>/${L.length}</small></div>
-  <div><div class="verdict">${V[0]} · ${pct}%</div><p>${V[1]}</p><p class="lbl">${E.FIGHT?`${E.FTN[E.FIGHT.focus]} cleared in ${Math.round(E.FIGHT.t)} s over ${L.length} states · `:''}${hinted?`${hinted} answered with hints · `:''}${slow?`${slow} too slow · `:''}${avg} s average per answer · best streak ever ${E.life.best}</p></div></div>
-  <div class="res-strip">${strip}</div>
-  <div class="legend"><span><i style="background:var(--ok)"></i>Correct</span><span><i style="background:#d4a106"></i>Correct with hints</span><span><i style="background:var(--bad)"></i>Missed</span></div>
-  <div class="row" style="margin-top:14px"><button class="btn pri" id="again">Start a new session</button>${top?`<button class="btn" id="drillWeak" data-f="${top.c.f}">Drill my weakest area (${E.FOCUSN[top.c.f]})</button>`:''}</div></div>
- <div class="resgrid">
-  <div class="card"><h3>How you did in each area</h3><div class="cats">${C.map(x=>`<div class="catrow"><span>${x.c.n}</span><span class="catbar"><b style="width:${x.ok/x.n*100}%"></b><em style="width:${x.h/x.n*100}%"></em></span><span class="n" style="text-align:right;font-variant-numeric:tabular-nums">${x.ok+x.h}/${x.n}</span></div>`).join('')}</div>
-   <h3 style="margin-top:18px">What you did right</h3>${good.length?`<ul class="tight">${good.map(x=>`<li><b>${x.c.n}</b>: ${x.n}/${x.n}${x.h?` (${x.h} with hints)`:''}</li>`).join('')}</ul>`:'<p class="lbl">No area was perfect this time. Each one below has a tip.</p>'}
-   ${needHints.length?`<p class="lbl">You got ${needHints.map(x=>x.c.n.toLowerCase()).join(' and ')} right but leaned on hints. Try those without hints next time.</p>`:''}</div>
-  <div class="card"><h3>What to work on</h3>${bad.length?bad.slice(0,3).map(x=>`<div class="work" style="margin-top:10px"><b>${x.c.n}</b> <span class="lbl">· missed ${x.miss.length} of ${x.n}</span><p style="margin:6px 0">${x.c.tip}</p><button class="btn" data-f="${x.c.f}">Drill this (${E.FOCUSN[x.c.f]})</button></div>`).join(''):'<p>Nothing! Every state was correct. Raise the difficulty: another fight type with the GCD timer on.</p>'}</div>
- </div>
- ${L.some(x=>!x.ok)?`<div class="card" style="margin-top:16px"><h3>Every miss, explained</h3><div class="cats">${L.map((x,i)=>x.ok?'':`<div class="miss"><div class="st">State ${i+1} · ${descState(x.s)}</div><div class="pk">${x.pick?`You picked <b>${SP[x.pick].n}</b>`:'<b>Too slow</b>'} → the answer was <span style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;background:${SP[x.right].c}"></span> <b>${SP[x.right].n}</b></div><div style="font-size:15px">${ruleTx(x.rule)}</div></div>`).join('')}</div></div>`:''}`;
- $('drill').hidden=true;$('results').hidden=false;
- {const sc=$('results').querySelector('.score');if(sc&&!RM.matches){const tgt=ok,st=performance.now(),D=900,sm=sc.querySelector('small').outerHTML;const f=n=>{const p=Math.min(1,(n-st)/D),v=Math.round(tgt*(1-(1-p)**3));sc.innerHTML=v+sm;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}}cancelAnimationFrame(E.tRaf);scrollTo({top:0});
-}
-function renderMap(){
- if(ax.x===ax.y)ax.y=ax.x===MY?MX:MY;
- $('xv').value=ax.x;$('yv').value=ax.y;
- if(E.hintMode)E.mapSt={...E.cur};
- $('bigmap').innerHTML=mapHTML(E.mapSt,ax.x,ax.y,false,E.hintMode);
- $('sliders').innerHTML=Object.entries(VARS).filter(([k])=>k!==ax.x&&k!==ax.y).map(([k,v])=>{const lo=Math.min(...v.v),hi=Math.max(...v.v),stp=k==='energy'||k==='hp'?5:1;
-  return`<label>${v.l}: <b id="v-${k}" style="color:var(--ink)">${E.mapSt[k]}</b><input type="range" id="r-${k}" min="${lo}" max="${hi}" step="${stp}" value="${E.mapSt[k]}"${E.hintMode?' disabled':''}></label>`}).join('');
- $('toggles').innerHTML=Object.entries(BOOL).map(([k,l])=>`<button data-b="${k}" aria-pressed="${!!E.mapSt[k]}"${E.hintMode?' disabled':''}>${l}</button>`).join('');
- $('randMap').disabled=E.hintMode;$('lockNote').hidden=!E.hintMode;
- if(E.hintMode)renderHints();else{$('cellPeek').hidden=true;if($('why').querySelector('.hintflag')){$('why').className='fb';$('why').innerHTML='<h3>Tap a cell</h3><p class="lbl">The rule that decides it shows here.</p>'}}
- store.set(NS+'map',E.mapSt);store.set(NS+'ax',ax);
-}
-function renderHints(){
- const H=hintsFor(E.cur);
- $('why').className='fb';
- $('why').innerHTML=`<span class="hintflag">Hint mode</span><h3>Work out your practice state</h3><p class="lbl">The striped <b>?</b> cell is your state. The cells around it show what you'd cast if just that one condition were different, so compare them. Pick an ability below (or use the same keys) when you're ready.</p>`+
-  (E.hintN?`<ol class="hints">${H.slice(0,E.hintN).map(h=>`<li>${h}</li>`).join('')}</ol>`:'')+
-  `<div class="row">${E.hintN<H.length?`<button class="btn" id="moreHint">${E.hintN?'Another hint':'Give me a hint'} (${E.hintN}/${H.length})</button>`:'<span class="lbl">That\'s every hint.</span>'}<a href="#practice" class="lbl">Back to the practice page</a></div>`+
-  `<div class="hintbar">${Object.entries(SP).map(([k,x])=>`<button class="act" data-a="${k}" style="background:${x.c};color:${x.t}"><kbd>${x.k}</kbd><b>${k}</b>${x.n}</button>`).join('')}</div>`;
 }
 /* ---------- cat window timeline ---------- */
 const WL=14;
@@ -641,7 +476,6 @@ const LWHY={
  'Nature\'s Majesty':'+4% crit, and the step to Nature\'s Reach.',
  'Nature\'s Reach':'+4% hit: the last piece to reach the hit cap.'
 };
-const whyOf=x=>x[3]||'Not part of this build.';
 const LAD=[
  ['#94a3b8','Health under 35%, being hit, potion ready?',`${tag('DEF')} drink it (doesn't cancel the form)`],
  ['#2563eb','Out of melee range?',`${tag('FF')} if it is missing, else ${tag('MOVE')}`],
@@ -703,15 +537,6 @@ const OPT=[
  [44,'Barkskin','form','Damage reduction.'],
  [50,'Gift of the Wild','util','Group Mark of the Wild.']
 ];
-let SBL=Math.min(60,Math.max(1,+store.get(NS+'sbl',60)||60));
-function renderSB(){
- const nR=sbList(REQ,'sbReq');sbList(OPT,'sbOpt');
- $('sbLv').value=SBL;$('sbLvT').textContent=`Level ${SBL}`;
- const now=REQ.filter(x=>x[0]===SBL).map(x=>x[1]);
- const nxt=nR?REQ.filter(x=>x[0]===nR).map(x=>x[1]):[];
- $('sbNext').innerHTML=(now.length?`<b>New at ${SBL}:</b> ${now.join(', ')}. `:'')+(nR?`<b>Next required at ${nR}:</b> ${nxt.join(', ')}.`:'<b>You have every required ability.</b>')+(SBL%2===0||now.length?' Don\'t forget new ranks of the abilities you already use.':'');
- store.set(NS+'sbl',SBL);
-}
 /* ---------- stats ---------- */
 // Every weight below is my estimate in attack power points: the sources give an order, not numbers.
 const ST=[
@@ -728,36 +553,6 @@ const ORDTXT=[['hit','Hit to 9%'],['exp','Expertise'],['crit','Crit'],['haste','
 const RATE={hit:10,crit:14,haste:10,exp:10};
 const ICOL=['#ea580c','#ca8a04','#0d9488','#7c3aed'];
 const exItems=()=>[{n:'Ring A (Strength + Hit)',s:{str:10,hit:1}},{n:'Ring B (Attack Power + Crit)',s:{ap:30,crit:1}}];
-function contrib(it){ // attack power equivalents; hit past the cap counts for nothing
- const hitRoom=Math.max(0,E.CMP.cap-E.CMP.hit);
- return ST.map(x=>{let a=+it.s[x.k]||0;if(!a)return{k:x.k,v:0,a:0};
-  if(x.u&&E.CMP.unit==='rat'&&E.CMP.rate[x.k])a=a/E.CMP.rate[x.k];
-  const w=+E.CMP.w[x.k]||0;
-  if(x.k==='hit'){const eff=Math.min(a,hitRoom);return{k:x.k,v:eff*w,a,eff}}
-  return{k:x.k,v:a*w,a,eff:a}});
-}
-function renderCmp(full){
- if(full){$('cmpItems').innerHTML=E.CMP.items.map(itemHTML).join('');
-  $('wGrid').innerHTML=ST.map(x=>`<label>${x.n}${x.u?' (per 1%)':''}<input type="number" step="any" data-w="${x.k}" value="${E.CMP.w[x.k]}"></label>`).join('')+Object.keys(RATE).map(k=>`<label>${E.SC[k].n} rating per 1%<input type="number" step="any" data-r="${k}" value="${E.CMP.rate[k]}"></label>`).join('');
-  $('cmpHit').value=E.CMP.hit;$('cmpCap').value=E.CMP.cap;$('cmpUnit').value=E.CMP.unit;
-  document.querySelectorAll('#cmpPreset button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===E.CMP.preset));}
- const R=E.CMP.items.map((it,i)=>{const c=contrib(it);return{i,n:it.n||`Item ${i+1}`,c,t:c.reduce((a,x)=>a+x.v,0)}});
- const max=Math.max(1,...R.map(r=>r.t)),best=[...R].sort((a,b)=>b.t-a.t);
- $('cmpBars').innerHTML=R.map(r=>`<div class="cbar${r===best[0]&&best[0].t>0?' win':''}"><span>${r.n}</span><span class="trk">${r.c.filter(x=>x.v>0).map(x=>`<i style="width:${x.v/max*100}%;background:${E.SC[x.k].c}" title="${E.SC[x.k].n}: ${x.v.toFixed(1)}"></i>`).join('')}</span><span class="n">${r.t.toFixed(1)}</span></div>`).join('')+
-  `<div class="legend">${ST.filter(x=>R.some(r=>r.c.find(c=>c.k===x.k).v>0)).map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')}</div>`;
- const[a,b]=best;
- if(!a||a.t===0){$('cmpVerdict').textContent='Enter some stats to compare';$('cmpWhy').innerHTML='';}
- else if(b&&Math.abs(a.t-b.t)<0.05*Math.max(a.t,b.t)){$('cmpVerdict').textContent=`Too close to call: ${a.n} and ${b.n}`;$('cmpWhy').innerHTML=`<p>They're within 5% of each other (${a.t.toFixed(1)} vs ${b.t.toFixed(1)} attack power equivalent). Pick the one with more Hit if you're under 9%, more Expertise next, or more Stamina if you're dying.</p>`;}
- else{const diff=b?a.t-b.t:a.t;
-  const edges=ST.map(x=>{const da=a.c.find(c=>c.k===x.k).v,db=b?b.c.find(c=>c.k===x.k).v:0;return{x,d:da-db}}).filter(e=>Math.abs(e.d)>=0.05).sort((p,q)=>q.d-p.d);
-  const pro=edges.filter(e=>e.d>0).slice(0,3),con=edges.filter(e=>e.d<0).slice(-3).reverse();
-  const capped=E.CMP.items.some(it=>(+it.s.hit||0)>0)&&E.CMP.hit>=E.CMP.cap;
-  $('cmpVerdict').textContent=`${a.n} wins${b?` by ${diff.toFixed(1)} (${b.t>0?Math.round(diff/b.t*100)+'% more':'much more'} value)`:''}`;
-  $('cmpWhy').innerHTML=(pro.length?`<p><b>Where it pulls ahead:</b> ${pro.map(e=>`${e.x.n} (+${e.d.toFixed(1)})`).join(', ')}.</p>`:'')+(con.length&&b?`<p><b>What ${b.n} does better:</b> ${con.map(e=>`${e.x.n} (+${(-e.d).toFixed(1)})`).join(', ')}.</p>`:'')+
-   (capped?'<p class="lbl">You\'re already at the hit you need for abilities, so hit on these items counts for nothing.</p>':'')+
-   `<p class="lbl">Numbers are attack power equivalents using the ${E.CMP.preset==='raid'?'raid boss':'leveling'} weights. Shared stats cancel out, so only the differences decide.</p>`;}
- store.set(NS+'cmp',E.CMP);
-}
 /* ---------- consumables ---------- */
 const TIER={core:['Every raid','#0f7a4a'],prog:['Hard bosses','#7c3aed'],sit:['Situational','#64748b'],lvl:['Leveling','#0891b2']};
 // Icy Veins names Dark Runes and Major Mana Potions for Shifting Power's mana. The rest is the same melee list as the Rogue page
@@ -783,11 +578,6 @@ const CONS=[
   ['Free Action Potion','Immune to stuns and roots for a short time.','sit','For bosses that root or stun melee.',null],
   ['Nature\'s Grasp','Roots attackers.','sit','Does not drop your form (Icy Veins).',null]]]
 ];
-function renderCons(){
- $('cnList').innerHTML=CONS.map(([cat,items])=>{const it=items.filter(x=>E.CNT==='all'||x[2]===E.CNT);if(!it.length)return'';
-  return`<div class="cncat"><h3>${cat}</h3><div class="cngrid">${it.map(([n,e,t,why,ap])=>`<div class="cn" style="--tc:${TIER[t][1]}"><h4>${n}<span class="ptag" style="--pc:${TIER[t][1]}">${TIER[t][0]}</span></h4><p class="eff">${e}</p><p class="nt">${why}</p>${ap?`<p class="nt"><span class="sp">≈ ${ap} AP equivalent</span></p>`:''}</div>`).join('')}</div></div>`}).join('');
- document.querySelectorAll('#cnTier button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===E.CNT));
-}
 /* ---------- sources ---------- */
 const SRC=[
  ['Rotation and talents',[
@@ -801,60 +591,16 @@ const SRC=[
  ['Beta-era (may have changed)',[
   ['Blizzard hotfix notes, 1, 8 and 16 October and 3 November 2026','https://worldofwarcraft.blizzard.com/en-us/news','Faerie Fire no longer resets your swing timer and cannot trigger Omen of Clarity in Cat Form; Shifting Power cannot be used at full Energy; Predatory Discipline and Shifting Power moved to rows 4 and 7. Quoted on thott.bot']]]
 ];
-// runs after shared step 5
-HOOKS[5] = () => {
-if(!VARS[ax.x]||!VARS[ax.y])ax={x:MX,y:MY};
-};
 
-// runs after shared step 27
-HOOKS[27] = () => {
-$('glowBtn').textContent='Ability glows: '+(E.GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',E.GLOW);
-$('glowBtn').onclick=()=>{E.GLOW=!E.GLOW;store.set(NS+'glow',E.GLOW);$('glowBtn').textContent='Ability glows: '+(E.GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',E.GLOW);if(E.cur)paintBars(E.cur)};
-};
 
-// runs after shared step 72
-HOOKS[72] = () => {
-$('bigmap').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;
- if(E.hintMode){if(c.dataset.me){c.animate?.([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],250);return}
-  const s={...E.mapSt,[ax.x]:+c.dataset.x,[ax.y]:+c.dataset.y};const[a,r]=decide(s);$('cellPeek').innerHTML=`<b>${VARS[ax.x].l} ${c.dataset.x}, ${VARS[ax.y].l} ${c.dataset.y}:</b> ${SP[a].n}. ${ruleTx(r)}`;$('cellPeek').hidden=false;return}
- const s={...E.mapSt,[ax.x]:+c.dataset.x,[ax.y]:+c.dataset.y};const[a,r]=decide(s);
- $('why').className='fb';$('why').innerHTML=`<h3><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${SP[a].c}"></span> ${SP[a].n}</h3><p class="lbl">${VARS[ax.x].l}: ${c.dataset.x} · ${VARS[ax.y].l}: ${c.dataset.y}</p><p>${ruleTx(r)}</p>`;});
-$('randMap').onclick=()=>{E.mapSt=genState();renderMap()};
-};
 
-// runs after shared step 75
-HOOKS[75] = () => {
-$('winPlay').onclick=()=>{if(E.wRaf){stopPlay();return}
- const L=WIN[E.wsel],blocks=[...$('tl').children],rows=[...$('wtab').rows],ph=document.createElement('div');ph.className='playhead';$('tl').appendChild(ph);
- $('winPlay').textContent='■ Stop';const st=performance.now(),SPD=RM.matches?6:1;
- const f=n=>{const t=Math.min(WL,(n-st)/1000*SPD);ph.style.left=(t/WL*100)+'%';
-  const idx=L.findIndex(([,a,b])=>t>=a&&t<b);
-  blocks.forEach((b,i)=>b.classList.toggle('now',i===idx));rows.forEach((r,i)=>r.classList.toggle('now',i===idx));
-  if(idx>=0){const[k,a,b]=L[idx];$('castbar').classList.remove('inst');$('cbI').style.width=(Math.min(1,(t-a)/Math.min(1,b-a))*100)+'%';
-   $('cbT').textContent=k==='AA'?`Pooling energy… ${Math.max(0,b-t).toFixed(1)}`:`${SP[k].n} · global cooldown`}
-  else{$('cbI').style.width='0';$('cbT').textContent=t>=WL?'Rip and Rake are back up: the loop starts again':'—'}
-  if(t<WL)E.wRaf=requestAnimationFrame(f);else{E.wRaf=0;$('winPlay').textContent='▶ Play again';setTimeout(()=>{ph.remove();blocks.forEach(b=>b.classList.remove('now'))},1200)}};
- E.wRaf=requestAnimationFrame(f)};
-};
 
-// runs after shared step 103
-HOOKS[103] = () => {
-$('statCards').innerHTML=ST.map(x=>`<div class="stc" style="--sc:${x.c}"><h3>${x.n}<small>≈ ${x.w.raid}${x.u?' per 1'+x.u:x.k==='wdps'?' per 1 DPS':''} AP</small></h3><p>${x.what}</p><p class="why">${x.why}</p></div>`).join('');
-};
 
-// runs after shared step 104
-HOOKS[104] = () => {
-if(!E.CMP||!Array.isArray(E.CMP.items))E.CMP={preset:'raid',hit:4,cap:9,unit:'pct',w:Object.fromEntries(ST.map(x=>[x.k,x.w.raid])),rate:{...RATE},items:exItems()};
-};
 
-// runs after shared step 113
-HOOKS[113] = () => {
-$('cmpPreset').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E.CMP.preset=b.dataset.p;E.CMP.w=Object.fromEntries(ST.map(x=>[x.k,x.w[E.CMP.preset]]));E.CMP.cap=E.CMP.preset==='raid'?9:5;renderCmp(1)});
-};
 
 
 // runs after shared step 115
-HOOKS[115] = () => {
+function drawTheory(){
 {const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
  const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/100*ih;
  const line=(P,c,w,dash)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
@@ -866,15 +612,13 @@ HOOKS[115] = () => {
  `<text x="${m.l+6}" y="${y(50)-6}" font-size="12" font-weight="700" fill="currentColor" opacity=".7">${W<520?'50: Shifting Power':'50: Shifting Power at or below this'}</text>`+
  `<g font-size="12" font-weight="700"><text x="${W-m.r}" y="${m.t-8}" text-anchor="end" fill="#ea580c">— From the pull</text><text x="${W-m.r-(W<520?84:96)}" y="${m.t-8}" text-anchor="end" fill="#0891b2">- - Mid-fight with Bite</text></g>`;
  s.style.color=getComputedStyle(document.body).color};new ResizeObserver(draw).observe(s);draw();}
-};
+}
 
 // runs after shared step 116
-HOOKS[116] = () => {
-$('cnSum').innerHTML=`<h3>The every-raid stack adds up to</h3><div><b>≈139</b>attack power equivalent (Mongoose, Juju Power)</div><div><b>+2%</b>crit (Mongoose)</div><div><b>2</b>mana sources Icy Veins names for Shifting Power (Major Mana Potion, Dark Rune)</div>`;
-};
+const CNSUM=`<h3>The every-raid stack adds up to</h3><div><b>≈139</b>attack power equivalent (Mongoose, Juju Power)</div><div><b>+2%</b>crit (Mongoose)</div><div><b>2</b>mana sources Icy Veins names for Shifting Power (Major Mana Potion, Dark Rune)</div>`;
 
 // runs after shared step 119
-HOOKS[119] = () => {
+function fillRotation(){
 /* ---------- rotation tab ---------- */
 {const L=(id,rows)=>$(id).innerHTML=rows.map(([k,t,n])=>`<li>${k.split(' ').map(tag).join(' ')}<b>${t}</b>${n?`<small>${n}</small>`:''}</li>`).join('');
  L('rotPre',[['DEF','Healing Potion','Under 35% health, being hit, potion ready. It does not cancel your form.'],['FF MOVE','Out of range','Faerie Fire first if it is missing, then get back to the target.'],['MP','Mana Potion','Under 25% mana. Off the GCD.']]);
@@ -882,9 +626,14 @@ HOOKS[119] = () => {
  L('rotOpen',[['SHRED CLAW','Omen of Clarity','A free cast goes on Shred (or Claw from the front), unless you are at 5 points.'],['BITE','Bite on a dying target','5 points and the target lives under 10 s.'],['RIP','Rip','5 points and it is missing, target lives 10 s+.'],['RAKE','Rake','Missing and the target lives 6 s+.']]);
  L('rotWin',[['AA','Pool or hold','At 5 points: pool for Bite if Rip is healthy, hold if Rip is under 3 s.'],['SHRED','Shred','Your builder, from behind the target.'],['CLAW','Claw','When you cannot get behind.'],['AA','Pool energy','When the right press costs more than you have, wait.']]);
 }
-};
+}
 
 
 const ICONS = iconData.icons;
-return { ICONS, HOOKS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, advance, simNext, genState, CAT, catOf, descState, drop, AGL, slot, BAR1, BAR2, GLY, DEB, debHTML, CDK, cdTimes, blockOf, paintBars, gcdSweep, floatText, ERR, fxAnswer, spellFx, renderPlates, SIT, renderHUD, renderHistory, showMini, tutorSteps, MAPN, showMiss, nextState, answer, showResults, renderMap, renderHints, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
+const NOGCD=['MP','DEF','AA','MOVE'],NORES=['energy','mana'],NOUSE=['range','behind','cp','full'],OKTXT={AA:'Pooling energy…'};
+const glowOf=(k,s)=>s.oc&&OMEN.includes(k)&&!s.moving&&!(k==='SHRED'&&!s.behind);
+const costTip=k=>COST[k]?' · '+COST[k]+' energy':k==='POW'?' · '+MANA.POW+'% of your mana (55% of base)':'';
+const CMPX={ unit: 'attack power', short: 'AP', hit: 4, cap: 9, capLvl: 5, per: { wdps: ' per 1 DPS' }, close: 'Pick the one with more Hit if you\'re under 9%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items counts for nothing.' };
+const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'Rip and Rake are back up: the loop starts again' };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, costTip, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, drop, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
 }

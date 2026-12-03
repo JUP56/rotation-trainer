@@ -4,7 +4,7 @@ import { $, rnd, ch, pick, R, rr, sec, RM } from '../../core/util.js';
 /**
  * Retail Arcane Mage: everything the shared retail engine needs to know about this spec
  * (spells, priority rules, combat model, HUD pieces and tab content).
- * E is the engine API (see src/engine/retail.js).
+ * E is the engine API (see src/engine/trainer.js).
  */
 export function defineArcane(V, E) {
 const { baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura } = E;
