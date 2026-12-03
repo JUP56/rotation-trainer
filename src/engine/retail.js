@@ -214,6 +214,7 @@ const SIT={move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
  cast:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L17 7"/><path d="M15 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="M19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z"/></svg>'};
 function renderHUD(s){
  if(!s.cdT)s.cdT=cdTimes();
+ $('hudTop').dataset.fight=FIGHT?FIGHT.focus:'';
  const same=lastHud&&s.fid&&lastHud.fid===s.fid;
  $('hpI').style.width=s.hp+'%';$('hpT').textContent=`${s.hp}%`;$('hpBar').title=`Health ${s.hp}%`;
  renderPlates(s);renderRes(s,same);
