@@ -1,0 +1,92 @@
+{
+ "namespace": "static-forever-us",
+ "icons": {
+  "Shank": {},
+  "Garrote": {
+   "id": 703,
+   "file": 7195162,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7195162.jpg",
+   "namespace": "static-us"
+  },
+  "Ambush": {
+   "id": 8676,
+   "file": 132282,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132282.jpg",
+   "namespace": "static-us"
+  },
+  "Slice and Dice": {
+   "id": 315496,
+   "file": 132306,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132306.jpg",
+   "namespace": "static-us"
+  },
+  "Rupture": {
+   "id": 1943,
+   "file": 132302,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132302.jpg",
+   "namespace": "static-us"
+  },
+  "Eviscerate": {
+   "id": 2098,
+   "file": 236286,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/236286.jpg",
+   "namespace": "static-us"
+  },
+  "Thistle Tea": {
+   "id": 381623,
+   "file": 132819,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132819.jpg",
+   "namespace": "static-us"
+  },
+  "Kick": {
+   "id": 1766,
+   "file": 132219,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132219.jpg",
+   "namespace": "static-us"
+  },
+  "Survive: Evasion + Feint": {
+   "id": 5277,
+   "file": 136205,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136205.jpg",
+   "namespace": "static-us"
+  },
+  "Get back in range": {
+   "id": 2983,
+   "file": 132307,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132307.jpg",
+   "namespace": "static-us"
+  },
+  "Stealth": {
+   "id": 1784,
+   "file": 132320,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132320.jpg",
+   "namespace": "static-us"
+  },
+  "Ghostly window": {
+   "spell": "Ghostly Strike",
+   "id": 14278,
+   "file": 136136,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/136136.jpg"
+  },
+  "Mutilate": {
+   "id": 1329,
+   "file": 132304,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132304.jpg",
+   "namespace": "static-us"
+  },
+  "Sinister Strike": {
+   "id": 1752,
+   "file": 136189,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136189.jpg",
+   "namespace": "static-us"
+  },
+  "Cold Blood": {
+   "id": 14177,
+   "file": 135988,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/135988.jpg"
+  }
+ },
+ "fallback": [
+  "static-us"
+ ]
+}

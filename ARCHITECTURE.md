@@ -15,6 +15,7 @@ src/
     forever-paladin/       WoW Forever Retribution Paladin (template + spec.js). Its sources give no talent ranks, so it exports an empty ORDER and the talent tab lists talents without ranks or a level slider
     forever-hunter/        WoW Forever Beast Mastery Hunter 31/20/0 (template + spec.js), with a real leveling order and a level slider
     forever-druid/         WoW Forever Feral Druid (Cat) 9/32/10 (template + spec.js), with a leveling order, a mana bar for Shifting Power and a "behind the target" condition
+    forever-assassination/ WoW Forever Assassination Rogue 31/19/1 (template + spec.js), built on the Rogue spec: Mutilate, Shank, Cold Blood and Expose Armor, with a leveling order
   engine/
     retail.js              shared retail engine: fight sim, HUD, practice, tutor, map, tabs
     gcdTimer.ts            the practice timer settings (off, 1 s game speed, 2 s, 4 s), saved in localStorage
