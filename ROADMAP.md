@@ -27,7 +27,7 @@ Patch-day fixes for rotation-breaking changes jump the queue at any point.
 2. **Forever fact-checks and patch watch.** (First pass done, see `docs/audit-2026-12-03.md`: SimC spell audit script, Elemental AoE matched to SimC, Forever spell data checked against thott.bot, weekly SimC and monthly Forever watch scheduled.) Still to do: the Forever specs' remaining spells, per-spell damage from WoWSims' measured shares, and SimC proc and aura audits.
 3. **Talent import and level filtering.** (First pass done: strings decode in the page against embedded tree data, spells follow the build, level trims the build by an approximate point schedule. Still to do: rotation rules that change with talents beyond spell availability, Forever's hybrid trees, a visual tree, and more specs as they are added.)
 4. **Training dummy and Combat sim.** The training dummy becomes the default Practice mode (toggle off interrupts, movement and defensives); a separate Combat sim mode keeps the fight-style simulation.
-5. **Learn page and tab cleanup.** A Learn page, then tidy the tabs. A test round with friends follows.
+5. **Learn page and tab cleanup.** (The text is written: structured per-spec Learn content for every spec, see `docs/learn-content.md`. Still to do: the page that renders it, merging Tutorial, Rotation and Spellbook, and the tab cleanup.) A test round with friends follows.
 6. **Saved progress, leaderboard, run review.**
 7. **Spell animations and stylized 2D enemies.**
 8. **Avatar and movement, then UI customization.**

@@ -7,7 +7,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.ported.json",
     "simc": "node scripts/simc/compare.mjs",
-    "test": "node tests/talents.test.ts && npm run build && node tests/size.mjs && node tests/talents-page.mjs && node tests/golden.mjs tests/reference.html tests/baseline.json && node tests/golden.mjs dist/index.html tests/out.json && node tests/compare.mjs tests/baseline.json tests/out.json"
+    "test": "node tests/talents.test.ts && node tests/learn.test.ts && npm run build && node tests/size.mjs && node tests/talents-page.mjs && node tests/golden.mjs tests/reference.html tests/baseline.json && node tests/golden.mjs dist/index.html tests/out.json && node tests/compare.mjs tests/baseline.json tests/out.json"
   },
   "devDependencies": {
     "@fontsource/cinzel": "^5.3.0",
