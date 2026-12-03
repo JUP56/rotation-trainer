@@ -261,6 +261,7 @@ function tutorSteps(o){
 }
 /* ---------- Arcane (retail) tab content ---------- */
 const CLS={
+ cls:'Mage',col:'#3FC7EB',
  title:'Arcane Mage Rotation Trainer',
  sub:V==='m'?'World of Warcraft: Midnight · patch 12.1.7 · Wowhead\'s Sunfury Mythic+ build':'World of Warcraft: Midnight · patch 12.1.7 · Wowhead\'s Sunfury raid build',
  tag:`<b>Sunfury</b> · ${V==='m'?'Mythic+':'Raid'} · Prismatic Bolt apex`,
