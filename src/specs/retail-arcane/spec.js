@@ -43,7 +43,7 @@ const RULE={
  poolAB:'Arcane Surge is about to end with 12+ Salvo (not moving, mana above 8): keep building with Blast instead of Barraging. (A habit from Jeff\'s play, not a guide rule.) Barrage now would reset Salvo to 0 just before Arcane Soul, where every GCD is a Barrage. Arrive in Soul as close to 25 stacks as you can.',
  poolHold:'Arcane Surge is about to end and Salvo is already 25: hold it. Cast Blast (more Salvo is wasted, but nothing is lost) and let Surge end, so Soul\'s Barrages start from the cap.',
  ab:'Nothing else applies: Arcane Blast, your filler in single target and AoE. It builds a charge and 2 Salvo.',
- abHold:'Arcane Blast. 12+ Salvo alone isn\'t a reason to Barrage: you Barrage at 12+ Salvo only with Clearcasting (check 4), at 25 Salvo (check 5), or on 5+ targets with Orb ready (check 6). Until then Blast keeps building: +2 Salvo and a charge, and a bigger Barrage later hits harder (3% per stack) and has more chances to proc Prismatic Bolt (2% per stack).'
+ abHold:'Arcane Blast. 12+ Salvo alone isn\'t a reason to Barrage: you Barrage at 12+ Salvo only with 4 charges plus Clearcasting, at 25 Salvo (with 4 charges), or on 5+ targets with Orb ready. Until then Blast keeps building: +2 Salvo and a charge, and a bigger Barrage later hits harder (3% per stack) and has more chances to proc Prismatic Bolt (2% per stack).'
 };
 function decide(o){
  const s={...o},mv=s.moving;
