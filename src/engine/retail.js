@@ -156,6 +156,7 @@ drawBars();if(BAR_COLS)$('actbar').style.setProperty('--n',BAR_COLS);
 let GLOW=store.get(NS+'glow',true)!==false,gcdRaf=0,lastHud=null;
 const fmtCd=t=>t>=60?Math.ceil(t/60)+'m':String(Math.ceil(t));
 const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n,k])=>{const v=s[k]||0,fresh=lastHud&&lastHud.fid===s.fid&&!(lastHud[k]>0)&&v>0;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${v?': '+v+' s left':' (not on the target)'}"><span class="ic">${icon(g,c1,c2)}${gameIcon(ICONS,n)}</span><b>${v?v:''}</b></span>`}).join('')}</span>`;
+let quietProcs=false;
 function paintBars(s){
  if(typeof morph==='function')morph(s);
  document.querySelectorAll('.slot').forEach(b=>{const k=b.dataset.a,on=onCd(k,s),cdk=k;b.classList.toggle('oncd',!!on);
@@ -164,7 +165,7 @@ function paintBars(s){
   b.querySelector('.cdo').style.background=t>0?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
   b.querySelector('.cdt').textContent=t>0?fmtCd(t):'';
   const why=blockOf(k,s);b.classList.toggle('nores',why==='mana'||why==='ms');b.classList.toggle('nouse',why&&why!=='cd'&&why!=='mana'&&why!=='ms');
-  {const was=b.classList.contains('proc'),now=!!(GLOW&&glowOf(k,s));b.classList.toggle('proc',now);if(now&&!was&&lastHud)bus.emit('proc',{spell:k})}
+  {const was=b.classList.contains('proc'),now=!!(GLOW&&glowOf(k,s));b.classList.toggle('proc',now);if(now&&!was&&lastHud&&!quietProcs)bus.emit('proc',{spell:k})}
   b.classList.remove('press','bling','cdready');
   if(!on&&lastHud&&s.fid&&lastHud.fid===s.fid&&onCd(k,lastHud)&&!RM.matches){void b.offsetWidth;b.classList.add('cdready')}});
 }
@@ -241,7 +242,7 @@ $('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttri
 $('soundBtn').onclick=()=>{sound.set(!sound.on);$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',sound.on)};
 bus.on('answer',e=>{if(!e.pick)sound.play('bad');else if(!e.correct)sound.play('bad');else if(!INTR.test(SP[e.pick].n))sound.play('ok')});
 bus.on('proc',()=>{sound.play('proc');shake()});
-$('glowBtn').onclick=()=>{GLOW=!GLOW;store.set(NS+'glow',GLOW);$('glowBtn').textContent='Proc glows: '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',GLOW);if(cur)paintBars(cur)};
+$('glowBtn').onclick=()=>{GLOW=!GLOW;quietProcs=true;store.set(NS+'glow',GLOW);$('glowBtn').textContent='Proc glows: '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',GLOW);if(cur)paintBars(cur);quietProcs=false};
 let cur=null,answered=false,tShown=0,sess=store.get(NS+'sess',{log:[]}),life=store.get(NS+'life',{best:0,sessions:0,top:0});
 if(!Array.isArray(sess.log)||sess.done)sess={log:[]};
 {const ff=$('focus');const sv=store.get(NS+'fo',FDEF);if(FOC[sv])ff.value=sv}
