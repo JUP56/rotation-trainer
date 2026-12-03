@@ -5,9 +5,10 @@
 // per-focus and total recommendation counts (by spell name) and the time spent casting each.
 import { chromium } from 'playwright-core';
 import path from 'path';
+import fs from 'fs';
 const [,, file, spec, nArg] = process.argv;
 const N = +(nArg || 20);
-const browser = await chromium.launch({ executablePath: process.env.PW_CHROME_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
+const browser = await chromium.launch({ ...(process.env.PW_CHROME_PATH ? { executablePath: process.env.PW_CHROME_PATH } : fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : { channel: 'chrome' }), args: ['--no-sandbox'] });
 const errors = [];
 const out = { spec, errors, fights: 0, steps: 0, counts: {}, perFocus: {}, byTargets: {} };
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });

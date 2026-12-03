@@ -26,7 +26,7 @@ for (const [spec, key, level, banned] of CASES) {
 }
 
 // 1. the Build tab
-const browser = await chromium.launch({ executablePath: process.env.PW_CHROME_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
+const browser = await chromium.launch({ ...(process.env.PW_CHROME_PATH ? { executablePath: process.env.PW_CHROME_PATH } : fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : { channel: 'chrome' }), args: ['--no-sandbox'] });
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
 const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
