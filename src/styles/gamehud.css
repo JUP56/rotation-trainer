@@ -45,15 +45,8 @@
   transform-origin:50% 100%;background:linear-gradient(#fff,#fff8 60%,transparent);box-shadow:0 0 4px 1px #fffc}
 @media(prefers-reduced-motion:reduce){.slot .gsp{display:none}}
 
-/* ---- wider HUD on big screens ---- */
-@media(min-width:1000px){
-  [data-view=practice].band{max-width:1680px}
-  #drill{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
-  .prdgrid{grid-template-columns:minmax(0,1fr) minmax(0,560px) minmax(0,1fr)}
-  .prdgrid .slot .aic{width:56px;height:56px}
-  .tgtf{min-height:230px}
-  .np{width:128px}.np.boss{width:180px}
-}
+/* ---- wider HUD: see the whole-width rules below ---- */
+@media(min-width:1000px){.tgtf{min-height:230px}.np{width:128px}.np.boss{width:180px}}
 
 /* ---- floating combat text over the target ---- */
 .fct .ct{position:absolute;transform:translateX(-50%);font:800 24px/1 "IBM Plex Sans",sans-serif;white-space:nowrap;pointer-events:none;
@@ -91,17 +84,36 @@
 @keyframes arrowBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){.focus::after{animation:none}}
 
-/* ---- player + target frames side by side, like a standard game UI ---- */
-.frames{position:absolute;top:0;left:0;right:0;display:flex;gap:14px;justify-content:center;z-index:3;padding:0 4px}
-.frames .unitf{position:static;width:min(47%,310px);margin:0;flex:1 1 0;min-width:0;align-items:center;max-width:310px}
+/* ---- player + target frames: under the spells, 20% narrower than before ---- */
+.frames{display:flex;gap:14px;justify-content:center;margin-top:12px;padding:0 4px}
+.frames .unitf{position:static;width:min(47%,248px);margin:0;flex:1 1 0;min-width:0;max-width:248px}
 .frames .pf{border-radius:30px 6px 6px 30px}
 .frames .tf{border-radius:6px 30px 30px 6px}
-.tgtf{padding-top:104px}
-.tgtf .ecount{top:76px}.tgtf .ttdb{top:80px;left:auto;right:2px}
-@media(max-width:600px){.tgtf{padding-top:104px}.tgtf .ttdb{top:80px;left:auto;right:2px}.frames .unitf{width:auto}.frames .port{width:38px;height:38px}.unitf .port b{font-size:18px}.frames .tf{position:static;width:auto;margin:0}}
+.tgtf{padding-top:38px}
+.tgtf .ecount{top:0}.tgtf .ttdb{top:0;left:auto;right:2px}
+@media(max-width:600px){.frames .unitf{width:auto}.frames .port{width:38px;height:38px}.unitf .port b{font-size:18px}}
+
+/* ---- whole page width; spells in tight rows (5 px gaps), utility row below like the cooldown manager bars ---- */
+[data-view=practice].band{max-width:none}
+@media(min-width:1000px){
+  #drill{grid-template-columns:minmax(0,1fr)}
+  #drill>div:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+  #drill>div:last-child>.card{margin:0!important}
+}
+.prdgrid{grid-template-columns:minmax(0,1fr)!important;row-gap:8px}
+.prdgrid>div:first-child{display:none}
+.prd{width:min(100%,980px)!important;margin:0 auto}
+.actbar.cdmain,.actbar.cdutil{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;justify-content:center;gap:5px!important;width:100%;margin:6px auto 0;padding:0;border:0;justify-self:center;align-self:auto}
+.actbar.cdutil{margin-top:0;padding-top:8px;border-top:1px solid #ffffff26}
+.actbar .slot{flex:0 1 64px;min-width:0;width:auto}
+.actbar.cdutil .slot{flex-basis:52px}
+.prdgrid .slot .aic{width:100%;height:auto;aspect-ratio:1}
+.prdgrid .slot .anm{font-size:10px;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+:root[data-game=retail] .actbar.cdutil .slot .anm{max-width:100%}
+.np{width:128px}
 
 /* ---- tutor notes and hints: compact callouts inside the HUD ---- */
-.callout{position:absolute;z-index:6;width:min(300px,calc(100% - 16px));max-height:62%;overflow:auto;margin:0!important;padding:10px 12px!important;font-size:13px}
+.callout{position:absolute;z-index:6;width:300px;max-height:62%;overflow:auto;margin:0!important;padding:10px 12px!important;font-size:13px}
 .callout h3{font-size:15px;margin:0 0 4px}
 .callout .tsteps li{font-size:13px;padding:5px 0}
 .callout .btn{font-size:13px;min-height:34px;padding:4px 10px}
