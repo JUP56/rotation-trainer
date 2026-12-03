@@ -336,9 +336,8 @@ function spellFx(a){
    PET:()=>burst(t,'b-kick'),
    BW:()=>burst(t,'b-kick')}[a]||(()=>{}))();
 }
-const SIT={move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1M11 15l-1-4"/></svg>',
- hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6 6.5.5-5 4 1.8 6.5L12 15l-5.8 4 1.8-6.5-5-4 6.5-.5z"/></svg>',
- pet:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4"/><ellipse cx="5.5" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="6.5" rx="2" ry="2.7"/><ellipse cx="14.5" cy="6.5" rx="2" ry="2.7"/><ellipse cx="18.5" cy="11" rx="2" ry="2.6"/></svg>'};
+// Situation icon this spec adds to the engine's set.
+const SIT_X={pet:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4"/><ellipse cx="5.5" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="6.5" rx="2" ry="2.7"/><ellipse cx="14.5" cy="6.5" rx="2" ry="2.7"/><ellipse cx="18.5" cy="11" rx="2" ry="2.6"/></svg>'};
 function renderRes(s,same){
  $('mpI').style.width=s.mana+'%';$('mpT').textContent=`${s.mana}%`;$('mpBar').title=`Mana ${s.mana}%`;
  const was=same?E.lastHud.hawks:s.hawks;
@@ -347,7 +346,7 @@ function renderRes(s,same){
  $('auras').innerHTML=aura(true,'asp','#fbbf24','#78350f','Aspect of the Hawk','')+
   aura(s.rfT>0,'rf','#fde047','#854d0e','Rapid Fire',s.rfT||'')+
   aura(s.bwT>0,'bw','#fda4af','#881337','Bestial Wrath',s.bwT||'');
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${SIT_X[ic]||E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','HAVE TO MOVE','Standing still')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.pethp<50,'pet','#16a34a','PET HURT','Pet healthy');
 }
 function tutorSteps(o){
@@ -663,5 +662,5 @@ const NOGCD=['MP','AA','MOVE','PET','RF','BW','DEF'],NORES=['mana'],NOUSE=['rang
 const glowOf=(k,s)=>(k==='BW'&&s.bw&&s.pet)||(k==='RF'&&s.rf);
 const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 8, capLvl: 5, overDiv: 3, close: 'Pick the one with more Hit if you\'re under 8%, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items only counts a third (white hits).' };
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Swinging… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle repeats' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, WL, WIN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
 }

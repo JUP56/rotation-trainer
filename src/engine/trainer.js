@@ -29,7 +29,8 @@ const legendHTML=()=>Object.entries(SP).map(([k,s])=>`<span><i style="background
 const sStreak=()=>{let n=0;for(let i=sess.log.length-1;i>=0&&sess.log[i].ok;i--)n++;return n};
 const shade=(h,p)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=p<0?0:255,t=Math.abs(p);r=Math.round(r+(f-r)*t);g=Math.round(g+(f-g)*t);b=Math.round(b+(f-b)*t);return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)};
 // The engine API a spec's set-up may use (getters for state that changes or is declared later).
-const E = { baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura, get slot() { return slot; }, get SIT() { return SIT; }, get cur() { return cur; }, get lastHud() { return lastHud; }, get nudge() { return nudge; }, get wsel() { return T.wsel; } };
+const E = { baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura, get slot() { return slot; }, get SIT() { return SIT; }, get cur() { return cur; }, get lastHud() { return lastHud; }, get nudge() { return nudge; }, get wsel() { return T?.wsel; } };
+let T = null; // the reference tabs, mounted once the page is set up
 const S = defineSpec(V, E);
 const { ICONS, CAST, RULE, NUDGE, VARS, decide, SP, NS, DEF_ST, MX, MY, onTargetDeath, onNewPack, simStep, newFight, view, CAT, AGL, GLY, BAR1, BAR2, DEB, morph, CDMAX, CDK, chargeOf, blockOf, glowOf, spellFx, cdTimes, renderRes, hudExtra, tutorSteps, mapAct, descState, hintsFor, BOOL, genState, CLS, BAR_COLS } = S;
 
@@ -515,7 +516,7 @@ if(G)$('pips').addEventListener('click',e=>{const p=e.target.closest('.np:not(.d
  if(!pickTarget(p.dataset.id))return;cur=view(FIGHT);renderHUD(cur);
  if(MODE==='tutor'){TS=tutSteps();TI=0;tutorShow()}});
 /* ---------- reference tabs ---------- */
-const T=(G?mountRetailTabs:mountForeverTabs)(S,{V,NS,SP,FOC,drawKeys,SPELL,SPELLW});
+T=(G?mountRetailTabs:mountForeverTabs)(S,{V,NS,SP,FOC,drawKeys,SPELL,SPELLW});
 /* routing */
 document.querySelectorAll('section[data-view]').forEach(s=>s.id=s.dataset.view+'-v');
 function route(){const v=['tutorial','rotation','practice','map','window','build','spells','stats','theory','consumables','sources'].includes(location.hash.slice(1))?location.hash.slice(1):'practice';

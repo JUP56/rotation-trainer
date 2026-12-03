@@ -1,5 +1,5 @@
 /** Matches a slot marker: a line holding only `<!--@name-->`. */
-const SLOT = /^<!--@(\w+)-->\n/gm;
+const SLOT = /^<!--@(\w+)-->\r?\n/gm;
 
 /**
  * Fills a shared page template with one spec's text. The template marks each spot
