@@ -264,6 +264,7 @@ function tutorSteps(o){
 }
 /* ---------- Elemental (retail) tab content ---------- */
 const CLS={
+ cls:'Shaman',col:'#0070DD',
  title:'Elemental Shaman Rotation Trainer',
  sub:V==='m'?'World of Warcraft: Midnight · patch 12.1.7 · Wowhead\'s Farseer Mythic+ build':'World of Warcraft: Midnight · patch 12.1.7 · Wowhead\'s Farseer raid build',
  tag:`<b>Farseer</b> · ${V==='m'?'Mythic+':'Raid'}`,

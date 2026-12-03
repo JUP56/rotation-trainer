@@ -300,6 +300,7 @@ function tutorSteps(o){
 }
 /* ---------- Devourer (retail) tab content ---------- */
 const CLS={
+ cls:'Demon Hunter',col:'#A330C9',
  title:'Devourer Demon Hunter Rotation Trainer',
  sub:`World of Warcraft: Midnight · patch 12.1.7 · SimulationCraft\'s Annihilator priority list, ${V==='m'?'Mythic+':'raid'}`,
  tag:`<b>Annihilator</b> · ${V==='m'?'Mythic+':'Raid'}`,

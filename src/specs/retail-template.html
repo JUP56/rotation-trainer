@@ -63,22 +63,24 @@
       </div>
       <div class="prog" id="prog" aria-hidden="true"></div>
       <div class="hintrow"><div class="clog" id="clog" role="status"></div><button class="btn sm" id="toMap">Give me a hint</button></div>
-      <div class="fb hintbox" id="hintBox" hidden></div>
       <div class="cdhead" style="margin-top:12px"><span class="lbl" style="font-weight:600;color:var(--ink)">Situation</span><span class="cdkey">lit up = happening right now</span></div>
       <div class="sits" id="chips"></div>
       <div class="hudtop" id="hudTop"><div class="fct" id="fct" aria-live="polite"></div>
+        <div class="fb hintbox callout" id="hintBox" hidden></div>
         <div class="miss-pop" id="missPop" role="alertdialog" aria-modal="false" aria-labelledby="missT" hidden></div>
         <div class="tgtf" id="tgtF"><div class="ecount" id="tgtL">1 enemy</div><div class="ttdb" id="ttdB"></div><div class="plates" id="pips"></div></div>
-        <div class="prdgrid"><div aria-hidden="true"></div>
+        <div class="prdgrid">
         <div class="prd">
           <div class="sao" id="sao" aria-label="Proc overlays" role="img"></div>
           <div class="buffbar" id="auras" aria-label="Buff bar"></div>
-          <div class="rbar hp" id="hpBar"><i id="hpI"></i><span id="hpT"></span></div>
-          <div class="rbar" id="mpBar"><i id="mpI"></i><span id="mpT"></span><u class="mk"></u></div>
           <div class="resrow"><div class="cprow" id="cpRow" aria-label="Arcane Charges"></div><div class="salvo" id="salvo"></div></div>
           <div class="actbar cdmain" id="actbar" aria-label="Spells"></div>
+          <div class="actbar cdutil" id="actbar2" aria-label="Utility"></div>
+          <div class="unitf pf" id="plF"><span class="port"><b id="plI"></b></span><div class="uf-body"><div class="uf-name"><span class="un" id="plN"></span><span class="ul">90</span></div>
+          <div class="rbar hp" id="hpBar"><i id="hpI"></i><span id="hpT"></span></div>
+          <div class="rbar" id="mpBar"><i id="mpI"></i><span id="mpT"></span><u class="mk"></u></div></div></div>
+          <div class="unitf tf" id="tgtFrame"></div>
         </div>
-        <div class="actbar cdutil" id="actbar2" aria-label="Utility"></div>
         </div>
       </div>
       <div id="cds" hidden></div>
