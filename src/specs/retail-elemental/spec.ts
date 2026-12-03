@@ -65,7 +65,7 @@ const RULE={
 };
 /** The priority list, then swapped for what the build has: Earth Shock for Elemental Blast, Chain Lightning or Lightning Bolt for Earthquake. */
 function decide(o){if(!known('DEF'))o={...o,hit:false};const r=decide0(o);
- if(r[0]==='EB'&&!known('EB'))return known('ES')&&o.ms>=60?['ES',r[1]]:['LB','lb'];
+ if(r[0]==='EB'&&!known('EB'))return known('ES')&&(o.ms>=60||o.free)?['ES',r[1]]:['LB','lb'];
  if(r[0]==='EQ'&&!known('EQ'))return known('CL')?['CL','cl']:['LB','lb'];
  if(r[0]==='CL'&&!known('CL'))return['LB','lb'];
  return r}
@@ -155,16 +155,16 @@ function simStep(f,a,rule){
  let st=0,aoe=0,cap=99;const amp=(x.asc>0?1.3:1)*(x.mote&&['LB','CL','EB','EQ','ES'].includes(a)?1.15:1);
  const spend=c=>{if(x.free){x.free=false;notes.push('free spender (4-piece)')}else x.ms-=c};
  const ol=()=>R()<.45?1:0;
- if(a==='LB'){const b=x.sk>0;st=(1+(b?1.5:0))*amp*(1+.75*ol());x.ms+=8+3*ol();if(b){x.sk--;if(!x.sk){x.free=true;notes.push('Stormkeeper fades: next spender free')}}if(R()<.05){x.anc=Math.max(x.anc,AN?12:0);notes.push('an Ancestor answers your call')}}
- if(a==='CL'){const b=x.sk>0;const k=Math.min(5,n);st=.7*amp*(b?1.6:1);aoe=st;cap=4;x.ms+=4*k+(b?4*k:0);if(b){x.sk--;if(!x.sk){x.free=true;notes.push('Stormkeeper fades: next spender free')}}if(R()<.05){x.anc=Math.max(x.anc,AN?12:0);notes.push('an Ancestor answers your call')}}
+ if(a==='LB'){const b=x.sk>0;st=(1+(b?1.5:0))*amp*(1+.75*ol());x.ms+=8+3*ol();if(b){x.sk--;if(!x.sk){x.free=true;notes.push('Stormkeeper fades: next spender free')}}if(AN&&R()<.05){x.anc=Math.max(x.anc,12);notes.push('an Ancestor answers your call')}}
+ if(a==='CL'){const b=x.sk>0;const k=Math.min(5,n);st=.7*amp*(b?1.6:1);aoe=st;cap=4;x.ms+=4*k+(b?4*k:0);if(b){x.sk--;if(!x.sk){x.free=true;notes.push('Stormkeeper fades: next spender free')}}if(AN&&R()<.05){x.anc=Math.max(x.anc,12);notes.push('an Ancestor answers your call')}}
  if(a==='LVB'){if(x.surge)x.surge=false;else x.lvb--;st=(x.fs>0?1.9:1)*(x.asc>0?1.3:1);x.ms+=11;x.mote=true;if(x.lvb<3&&x.lvbT<=0)x.lvbT=8/hs}
  if(a!=='LVB'&&x.mote&&['LB','CL','EB','EQ','ES'].includes(a))x.mote=false;
  if(a==='EB'){spend(EBC);st=3.3*amp}
  if(a==='ES'){spend(60);st=2.0*amp}
  if(a==='EQ'){spend(EQC);st=.9*amp;aoe=.9*amp}
  if(a==='FS'){if(V==='m'){st=.6;aoe=.4;cap=5;x.fs=18;x.fsO=n>1?18:0}else{st=.3;x.fs=18}}
- if(a==='SK'){x.sk=2;x.anc=Math.max(x.anc,AN?12:0);notes.push('Stormkeeper: 2 empowered Lightning spells, and an Ancestor')}
- if(a==='AS'){x.anc=Math.max(x.anc,AN?12:0);x.inst=true;notes.push('an Ancestor joins you; your next cast is instant')}
+ if(a==='SK'){x.sk=2;x.anc=Math.max(x.anc,AN?12:0);notes.push(AN?'Stormkeeper: 2 empowered Lightning spells, and an Ancestor':'Stormkeeper: 2 empowered Lightning spells')}
+ if(a==='AS'){x.anc=Math.max(x.anc,AN?12:0);x.inst=true;notes.push(AN?'an Ancestor joins you; your next cast is instant':'your next cast is instant')}
  if(a==='ASC'){x.asc=15;x.fs=18;x.fsO=n>1?18:0;st=1.6;aoe=1.0;cap=5;notes.push('Ascendance: Flame Shock and Lava Burst on up to 6 enemies')}
  if(a==='SWG'){x.swgA=15;x.moving=false}
  if(a==='WS'){if(x.cast)notes.push('interrupted');x.cast=false}
