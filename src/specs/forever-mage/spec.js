@@ -1,5 +1,5 @@
 import iconData from './icons.json';
-import { floatText } from '../../render/domFx.js';
+import { floatText, burst, bolt } from '../../render/domFx.js';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
 
 /**
@@ -253,7 +253,6 @@ const AGL={
  DEF:'<path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z" fill="#fff" opacity=".95"/><path d="M20 9l8 3v6c0 6-4 10-8 12" fill="none" stroke="#475569" stroke-width="2" opacity=".6"/>',
  MOVE:'<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20h20M26 12l8 8-8 8"/><path d="M5 14h7M3 20h6M5 26h7" opacity=".6"/></g>'
 };
-const slot=([k,s])=>`<button class="act slot" id="slot-${k}" data-a="${k}" title="${s.n} (${s.k})" aria-label="${s.n}, key ${s.k}"><span class="aic">${spIcon(k)}<span class="cdo"></span><span class="cdt"></span><span class="pg"></span><span class="bl"></span><kbd>${s.k}</kbd></span><span class="anm">${s.n}</span></button>`;
 const BAR1=['AB','AM','AW','FB','PY','POM','AP','SC','AE','FS','EV','FBR'],BAR2=['GEM','DEF','MOVE'];
 const GLY={
  ab:'<circle cx="20" cy="20" r="6.5" fill="#fff"/><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M20 3v4M20 33v4M3 20h4M33 20h4M8 8l3 3M29 29l3 3M32 8l-3 3M11 29l-3 3"/></g>',
@@ -263,43 +262,8 @@ const GLY={
 };
 const CDK={FB:'fb',AW:'aw',POM:'pom',AP:'ap',EV:'evo',GEM:'gem'};
 function cdTimes(){return{FB:1+Math.random()*4.5,AW:1+Math.random()*4.5,POM:8+Math.random()*160,AP:8+Math.random()*160,EV:20+Math.random()*450,GEM:5+Math.random()*110}}
-function paintBars(s){
- document.querySelectorAll('.slot').forEach(b=>{const k=b.dataset.a,ck=CDK[k],on=ck&&!s[ck];b.classList.toggle('oncd',!!on);
-  const t=on?s.cdT[k]:0,max={FB:6,AW:6,POM:180,AP:180,EV:480,GEM:120}[k]||1;
-  b.querySelector('.cdo').style.background=on?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
-  b.querySelector('.cdt').textContent=on?E.fmtCd(t):'';
-  b.classList.toggle('proc',E.GLOW&&((k==='AM'&&s.mb)||(k==='PY'&&s.hu===3&&!s.moving)));
-  b.classList.remove('press','bling','cdready');
-  if(ck&&!on&&E.lastHud&&s.fid&&E.lastHud.fid===s.fid&&!E.lastHud[ck]&&!RM.matches){void b.offsetWidth;b.classList.add('cdready')}});
-}
-function gcdSweep(){
- cancelAnimationFrame(E.gcdRaf);if(RM.matches)return;const st=performance.now(),D=1500;
- const els=[...document.querySelectorAll('.slot:not(.oncd)')];
- const f=now=>{const p=Math.min(1,(now-st)/D);els.forEach(b=>{b.querySelector('.cdo').style.background=p<1?`conic-gradient(transparent 0 ${p*360}deg,rgba(0,0,0,.6) ${p*360}deg 360deg)`:''});
-  if(p<1)E.gcdRaf=requestAnimationFrame(f);else els.forEach(b=>{b.classList.remove('bling');void b.offsetWidth;b.classList.add('bling')})};
- E.gcdRaf=requestAnimationFrame(f);
-}
-function fxAnswer(a,right,ok){
- const b=a&&document.querySelector(`.slot[data-a="${a}"]`);
- if(b){b.classList.remove('press');void b.offsetWidth;b.classList.add('press')}
- if(a&&!['MOVE','AP','GEM'].includes(a)&&!(CDK[a]&&!E.cur[CDK[a]]))gcdSweep();
- if(!a)floatText('Too slow','err');
- else if(a&&CDK[a]&&!E.cur[CDK[a]])floatText('That spell is not ready yet','err');
- else if(E.cur.moving&&['AB','AW','SC','FS','EV','FBR','AM'].includes(a)||E.cur.moving&&a==='PY'&&E.cur.hu<3)floatText('You can\'t do that while moving','err');
- else if(ok)floatText(SP[right].n,'ft');
- else floatText('Not the best choice','err');
- const blocked=!a||(CDK[a]&&!E.cur[CDK[a]])||(E.cur.moving&&['AB','AW','SC','FS','EV','FBR','AM'].includes(a))||(E.cur.moving&&a==='PY'&&E.cur.hu<3);
- if(!blocked)spellFx(a);
-}
 function spellFx(a){
  if(RM.matches)return;const plates=[...document.querySelectorAll('#pips .np:not(.dying)')];if(!plates.length)return;
- const layer=$('fct'),box=$('hudTop').getBoundingClientRect(),o=$('auras').getBoundingClientRect(),ox=o.left+o.width/2-box.left,oy=o.top-box.top;
- const ctr=np=>{const r=np.querySelector('.sprw').getBoundingClientRect();return[r.left+r.width/2-box.left,r.top+r.height/2-box.top]};
- const burst=(np,cls,delay=0,shake=true)=>setTimeout(()=>{const w=np.querySelector('.sprw');if(!w)return;const e=document.createElement('span');e.className='fxb '+cls;w.appendChild(e);setTimeout(()=>e.remove(),1100);
-  if(shake){np.classList.remove('hit');void np.offsetWidth;np.classList.add('hit')}},delay);
- const bolt=(cls,np,dur,delay,then)=>setTimeout(()=>{const[x,y]=ctr(np),p=document.createElement('div');p.className='proj '+cls;layer.appendChild(p);
-  const an=p.animate([{transform:`translate(${ox}px,${oy}px) scale(.5)`,opacity:.6},{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1}],{duration:dur,easing:'cubic-bezier(.45,0,.9,.6)'});
-  an.onfinish=()=>{p.remove();then&&then()}},delay);
  const t=plates[0];
  ({AB:()=>bolt('arc',t,260,0,()=>burst(t,'b-arc')),
    AM:()=>{for(let i=0;i<5;i++)bolt('mis',t,240,i*140,()=>burst(t,'b-mis'))},
@@ -313,25 +277,12 @@ function spellFx(a){
    FS:()=>plates.forEach((np,i)=>burst(np,'b-fs',i*50)),
    DEF:()=>plates.forEach(np=>burst(np,'b-nova',0,false))}[a]||(()=>{}))();
 }
-function renderPlates(s){
- const mobs=s.mobs||Array.from({length:s.targets},(_,i)=>({id:'r'+i,n:s.targets===1?'Boss':'Enemy',hp:Math.round(40+Math.random()*60),boss:s.targets===1}));
- const prev=(E.lastHud&&E.lastHud.fid===s.fid&&E.lastHud.mobs)||[],prevIds=new Set(prev.map(m=>m.id)),nowIds=new Set(mobs.map(m=>m.id));
- const gone=prev.filter(m=>!nowIds.has(m.id));
- const plate=(m,i,cls)=>`<div class="np${m.boss?' boss':''}${m.n==='Add'?' add':''}${i===0&&!cls?' tgt':''}${cls||''}" style="--dy:${E.DY[i%8]}px"><span class="nm">${m.n}</span><span class="hb"><i style="width:${m.hp}%"></i></span><span class="sprw">${E.SPRITE}</span></div>`;
- $('pips').innerHTML=mobs.map((m,i)=>plate(m,i,prev.length&&!prevIds.has(m.id)?' enter':'')).join('')+gone.map((m,i)=>plate(m,mobs.length+i,' dying')).join('');
- const L=$('tgtL');L.textContent=`${s.targets} ${s.targets===1?'enemy':'enemies'}${s.targets>=3?' · AoE':''}`;
- L.classList.remove('chg');if(E.lastHud&&E.lastHud.fid===s.fid&&E.lastHud.targets!==s.targets){void L.offsetWidth;L.classList.add('chg')}
- setTimeout(()=>document.querySelectorAll('.np.dying').forEach(e=>e.remove()),800);
-}
-function renderHUD(s){
- if(!s.cdT)s.cdT=cdTimes();
- $('hpI').style.width=s.hp+'%';$('hpT').textContent=`${s.hp}%`;$('mpI').style.width=s.mana+'%';$('mpT').textContent=`${s.mana}%`;$('hpBar').title=`Health ${s.hp}%`;$('mpBar').title=`Mana ${s.mana}%`;
- renderPlates(s);
+function renderRes(s,same){
+ $('mpI').style.width=s.mana+'%';$('mpT').textContent=`${s.mana}%`;$('mpBar').title=`Mana ${s.mana}%`;
  $('auras').innerHTML=aura(s.stacks>0,'ab','#b48cff','#3b1d8f','Arcane Blast',s.stacks?`${Math.ceil(s.win)}s`:'',s.stacks)+
   aura(s.hu>0,'hu','#ff8a3d','#8f1b0e','Heating Up','',s.hu)+
   aura(s.cc,'cc','#c9b8ff','#4b2bb5','Clear­casting','')+
   aura(s.mb,'mb','#f08cff','#6d1580','Missile Barrage','');
- const same=E.lastHud&&s.fid&&E.lastHud.fid===s.fid;
  const cd=(r,n,k)=>`<span class="cd ${r?'r':'n'}${r&&same&&!E.lastHud[k]?' justready':''}">${n}</span>`;
  $('cds').innerHTML=cd(s.fb,'Fire Blast','fb')+cd(s.aw,'Arcane Wrath','aw')+cd(s.pom,'Presence of Mind','pom')+cd(s.ap,'Arcane Power','ap')+cd(s.evo,'Evocation','evo')+cd(s.gem,'Mana Gem','gem');
  const IC={move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1M11 15l-1-4"/></svg>',
@@ -341,9 +292,6 @@ function renderHUD(s){
  const sit=(on,ic,c,yes,no,na)=>`<div class="sit${on?' on':''}${na?' na':''}" style="--sc:${c}">${IC[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','MOVING','Standing still')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+
   sit(aoe&&s.fs,'fs','#c2410c','FLAMESTRIKE TICKING',aoe?'No Flamestrike down':'Flamestrike n/a (1–2 enemies)',!aoe);
- document.querySelectorAll('#auras .buff:not(.off)').forEach((e,i)=>{e.classList.add('pop');e.querySelector('.ic').style.animationDelay=(i*60)+'ms'});
- cancelAnimationFrame(E.gcdRaf);paintBars(s);
- E.lastHud={...s};
 }
 function tutorSteps(o){
  const s={...o};if(s.win<=0||s.stacks<=0){s.stacks=0;s.win=0}
@@ -714,11 +662,6 @@ const SRC=[
   ['Blizzard beta development notes, 3 November (Wowhead blue tracker)','https://www.wowhead.com/blue-tracker/topic/eu/wow-forever-beta-development-notes-updated-3-november-631316','History of the Arcane Blast buff duration']]]
 ];
 
-// runs after shared step 26
-HOOKS[26] = () => {
-$('glowBtn').textContent='Proc glows: '+(E.GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',E.GLOW);
-$('glowBtn').onclick=()=>{E.GLOW=!E.GLOW;store.set(NS+'glow',E.GLOW);$('glowBtn').textContent='Proc glows: '+(E.GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',E.GLOW);if(E.cur)paintBars(E.cur)};
-};
 
 
 // runs after shared step 75
@@ -795,5 +738,11 @@ HOOKS[119] = () => {
 };
 
 const ICONS = iconData.icons;
-return { MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, HOOKS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, slot, BAR1, BAR2, GLY, CDK, cdTimes, paintBars, gcdSweep, fxAnswer, spellFx, renderPlates, renderHUD, tutorSteps, MAPN, WIN, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, TRAV, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
+// The GCD sweep also runs over Mage's off-GCD buttons (SWEEP_SKIP empty).
+const NOGCD=['MOVE','AP','GEM'],SWEEP_SKIP=[],SWEEP_BLOCKED=['move'],GCD_MS=1500,GLOWTXT='Proc glows';
+const MOVEBLOCK=['AB','AW','SC','FS','EV','FBR','AM'];
+function blockOf(k,s){if(CDK[k]&&!s[CDK[k]])return'cd';if(s.moving&&(MOVEBLOCK.includes(k)||k==='PY'&&s.hu<3))return'move';return''}
+const ERR={cd:'That spell is not ready yet',move:'You can\'t do that while moving'};
+const glowOf=(k,s)=>(k==='AM'&&s.mb)||(k==='PY'&&s.hu===3&&!s.moving);
+return { NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, HOOKS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, WIN, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, TRAV, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
 }

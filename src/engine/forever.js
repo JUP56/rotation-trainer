@@ -4,6 +4,7 @@ import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util.js';
 import { createKeybinds, actionForKey, keyOfEvent, keyShort, keyLabel } from '../input/keybinds';
 import { mountKeybindMode, listenPointerBinds } from '../input/keybindMode';
 import { compactSteps, markFocus, tutorHTML } from './tutor';
+import { floatText } from '../render/domFx.js';
 import { loadGcd, nextGcd, gcdLabel } from './gcdTimer';
 
 /**
@@ -15,13 +16,15 @@ export function foreverTrainer(V, defineSpec) {
 const legendHTML=()=>Object.entries(SP).map(([k,s])=>`<span><i style="background:${s.c}"></i>${k} · ${s.n}</span>`).join('');
 const sStreak=()=>{let n=0;for(let i=sess.log.length-1;i>=0&&sess.log[i].ok;i--)n++;return n};
 const shade=(h,p)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=p<0?0:255,t=Math.abs(p);r=Math.round(r+(f-r)*t);g=Math.round(g+(f-g)*t);b=Math.round(b+(f-b)*t);return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)};
-const fmtCd=t=>t>=60?Math.ceil(t/60)+'m':String(Math.ceil(t));
 const setLV=v=>{LV=Math.min(60,Math.max(10,v));renderTrees()};
 const talAt=b=>{const[ti,ri,i]=b.dataset.t.split('-').map(Number);return[TREES[ti],TREES[ti].t[ri][i],ri]};
 
 const E = { tick, tutorShow, tutSteps, spIcon, aura, mapHTML, fightProg, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML, icon, get FIGHT() { return FIGHT; }, set FIGHT(v) { FIGHT = v; }, get cur() { return cur; }, set cur(v) { cur = v; }, get MODE() { return MODE; }, get FTN() { return FTN; }, get fmtCd() { return fmtCd; }, get GLOW() { return GLOW; }, set GLOW(v) { GLOW = v; }, get lastHud() { return lastHud; }, set lastHud(v) { lastHud = v; }, get gcdRaf() { return gcdRaf; }, set gcdRaf(v) { gcdRaf = v; }, get DY() { return DY; }, get SPRITE() { return SPRITE; }, get sess() { return sess; }, get histN() { return histN; }, set histN(v) { histN = v; }, get TI() { return TI; }, set TI(v) { TI = v; }, get TS() { return TS; }, set TS(v) { TS = v; }, get answered() { return answered; }, set answered(v) { answered = v; }, get autoT() { return autoT; }, set autoT(v) { autoT = v; }, get missOpen() { return missOpen; }, set missOpen(v) { missOpen = v; }, get progCache() { return progCache; }, set progCache(v) { progCache = v; }, get tShown() { return tShown; }, set tShown(v) { tShown = v; }, get hintMode() { return hintMode; }, set hintMode(v) { hintMode = v; }, get hintN() { return hintN; }, set hintN(v) { hintN = v; }, get hintUsed() { return hintUsed; }, set hintUsed(v) { hintUsed = v; }, get lastRes() { return lastRes; }, set lastRes(v) { lastRes = v; }, get tRaf() { return tRaf; }, get gcdOn() { return gcdOn; }, get tStart() { return tStart; }, set tStart(v) { tStart = v; }, get autoPaused() { return autoPaused; }, set autoPaused(v) { autoPaused = v; }, get life() { return life; }, get sStreak() { return sStreak; }, get AUTO() { return AUTO; }, get mapSt() { return mapSt; }, set mapSt(v) { mapSt = v; }, get FOCUSN() { return FOCUSN; }, get wsel() { return wsel; }, get wRaf() { return wRaf; }, set wRaf(v) { wRaf = v; }, get CMP() { return CMP; }, set CMP(v) { CMP = v; }, get SC() { return SC; }, get CNT() { return CNT; } };
 const S = defineSpec(V, E);
-const { ICONS, HOOKS, tag, tlv, VARS, BOOL, decide, simStep, newFight, view, renderHUD, CAT, catOf, descState, genState, MX, MY, SP, NS, DEF_ST, AGL, BAR1, slot, BAR2, GLY, fxAnswer, hintsFor, renderWin, ORDER, TREES, LWHY, EFF, whyOf, LAD, PUR, renderSB, ST, ORDTXT, ICOL, RATE, renderCmp, exItems, renderCons, SRC } = S;
+const { ICONS, HOOKS, tag, tlv, VARS, BOOL, decide, simStep, newFight, view, renderRes, hudExtra, spellFx, cdTimes, CDK, CDMAX, DEB, blockOf, glowOf, CAT, catOf, descState, genState, MX, MY, SP, NS, DEF_ST, AGL, BAR1, BAR2, GLY, hintsFor, renderWin, ORDER, TREES, LWHY, EFF, whyOf, LAD, PUR, renderSB, ST, ORDTXT, ICOL, RATE, renderCmp, exItems, renderCons, SRC } = S;
+const NOGCD=S.NOGCD||[],ERR=S.ERR||{},errOf=S.errOf||(why=>ERR[why]),OKTXT=S.OKTXT||{},COST=S.BARCOST||{},costTip=S.costTip||(k=>COST[k]?' · '+COST[k]+' energy':'');
+const NORES=S.NORES||[],NOUSE=S.NOUSE||[],SWEEP_BLOCKED=S.SWEEP_BLOCKED||[],GCD_MS=S.GCD_MS||1000,SWEEP_SKIP=S.SWEEP_SKIP||NOGCD;
+const onCd=S.onCd||((k,s)=>!!CDK[k]&&!s[CDK[k]]);
 // Words that differ by spec: "spell" for casters, "ability" otherwise.
 const SPELL=S.SPELL||'ability',ANSPELL=(/^[aeiou]/.test(SPELL)?'an ':'a ')+SPELL;
 const RESTXT=S.RESTXT||{sharp:'switch fight type',harder:'another fight type with the GCD timer on'};
@@ -168,16 +171,76 @@ if(!Array.isArray(sess.log)||sess.done)sess={log:[]};
 if(sess.log.length){FIGHT=store.get(NS+'fight',null);if(!FIGHT||FIGHT.over||!FIGHT.x){sess={log:[]};FIGHT=null}else{FIGHT.adv=1;$('focus').value=FIGHT.focus}}
 let gcdMs=loadGcd(),gcdOn=gcdMs>0,tStart=0,tRaf=0,hintMode=false,hintN=0,hintUsed=0;
 function spIcon(k){const c=SP[k].c;return`<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="ag-${k}" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.55)}"/></radialGradient></defs><rect width="40" height="40" fill="url(#ag-${k})"/>${AGL[k]}</svg>${gameIcon(ICONS,SP[k].n)}`}
+const slot=([k,s])=>`<button class="act slot" id="slot-${k}" data-a="${k}" title="${s.n} (${s.k})${costTip(k)}" aria-label="${s.n}, key ${s.k}"><span class="aic">${spIcon(k)}<span class="cdo"></span><span class="cdt"></span><span class="pg"></span><span class="bl"></span><kbd>${s.k}</kbd>${COST[k]?`<em class="cost">${COST[k]}</em>`:''}</span><span class="anm">${s.n}</span></button>`;
 function drawBars(){$('actbar').innerHTML=BAR1.map(k=>slot([k,SP[k]])).join('');$('actbar2').innerHTML=BAR2.map(k=>slot([k,SP[k]])).join('');document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-label',`${SP[b.dataset.a].n}, ${KB.keyOf(b.dataset.a)?'key '+keyLabel(KB.keyOf(b.dataset.a)):'no key bound'}`))}
 drawBars();
 function icon(g,c1,c2){return iconWith(GLY,g,c1,c2)}
 function aura(on,g,c1,c2,name,tm,n){return auraWith(icon,on,g,c1,c2,name,tm,n,gameIcon(ICONS,name))}
 let GLOW=store.get(NS+'glow',true)!==false,gcdRaf=0;
-HOOKS[26]?.();
 let lastHud=null;
-HOOKS[27]?.();
+const GLOWTXT=S.GLOWTXT||'Ability glows';
+$('glowBtn').textContent=GLOWTXT+': '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',GLOW);
+$('glowBtn').onclick=()=>{GLOW=!GLOW;store.set(NS+'glow',GLOW);$('glowBtn').textContent=GLOWTXT+': '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',GLOW);if(cur)paintBars(cur)};
 const SPRITE='<svg class="spr" viewBox="0 0 60 62" aria-hidden="true"><defs><radialGradient id="enG" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#7a6c8f"/><stop offset=".6" stop-color="#40354f"/><stop offset="1" stop-color="#211a2b"/></radialGradient></defs><ellipse cx="30" cy="58" rx="18" ry="3.6" fill="#000" opacity=".5"/><path d="M15 56c-3-14 1-27 15-29 14 2 18 15 15 29z" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#2c2338" stroke-width="5" stroke-linecap="round"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#0b0812" stroke-width="1.2" stroke-linecap="round" opacity=".6"/><circle cx="30" cy="22" r="11" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M22 15l-5-10 9 7zM38 15l5-10-9 7z" fill="#d9ccb0" stroke="#0b0812" stroke-width="1"/><ellipse cx="25.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><ellipse cx="34.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><path d="M24 29q6 3 12 0" fill="none" stroke="#0b0812" stroke-width="1.4" stroke-linecap="round"/><path d="M20 30c3-2 7-3 10-3" fill="none" stroke="#fff" stroke-width="1.2" opacity=".18" stroke-linecap="round"/></svg>';
 const DY=[0,14,5,18,2,12,7,16];
+/* ---------- HUD: action bar, target plates, buffs (the spec paints its own resources and auras) ---------- */
+const fmtCd=t=>t>=60?Math.ceil(t/60)+'m':String(Math.ceil(t));
+/** The target's debuffs. A DEB entry is [glyph, colour, colour, name, state key, options]; options can say
+ *  how to read the value (v), that the value is not a timer (noT), what to say when it's missing (off),
+ *  or that someone else applied it (ext, with its title and label). */
+const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n,k=g,x={}])=>{const ext=!!(x.ext&&x.ext(s)),val=h=>x.v?x.v(h):(h[k]||0),v=ext?1:val(s),fresh=lastHud&&lastHud.fid===s.fid&&!(val(lastHud)>0)&&v>0&&!ext;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${ext?x.extT:v?(x.noT?'':': '+v+' s left'):(x.off||' (not on the target)')}"><span class="ic">${icon(g,c1,c2)}${gameIcon(ICONS,n)}</span><b>${ext?x.extB:v&&!x.noT?v:''}</b></span>`}).join('')}</span>`;
+function paintBars(s){
+ document.querySelectorAll('.slot').forEach(b=>{const k=b.dataset.a,ck=CDK[k],on=onCd(k,s);b.classList.toggle('oncd',on);
+  const t=on?s.cdT[k]:0,max=CDMAX[k]||1;
+  b.querySelector('.cdo').style.background=on?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
+  b.querySelector('.cdt').textContent=on?fmtCd(t):'';
+  const why=blockOf(k,s);b.classList.toggle('nores',NORES.includes(why));b.classList.toggle('nouse',NOUSE.includes(why));
+  b.classList.toggle('proc',!!(GLOW&&glowOf(k,s)));
+  b.classList.remove('press','bling','cdready');
+  if(ck&&!on&&lastHud&&s.fid&&lastHud.fid===s.fid&&!lastHud[ck]&&!RM.matches){void b.offsetWidth;b.classList.add('cdready')}});
+}
+function gcdSweep(){
+ cancelAnimationFrame(gcdRaf);if(RM.matches)return;const st=performance.now(),D=GCD_MS;
+ const els=[...document.querySelectorAll('.slot:not(.oncd)')].filter(b=>!SWEEP_SKIP.includes(b.dataset.a));
+ const f=now=>{const p=Math.min(1,(now-st)/D);els.forEach(b=>{b.querySelector('.cdo').style.background=p<1?`conic-gradient(transparent 0 ${p*360}deg,rgba(0,0,0,.6) ${p*360}deg 360deg)`:''});
+  if(p<1)gcdRaf=requestAnimationFrame(f);else els.forEach(b=>{b.classList.remove('bling');void b.offsetWidth;b.classList.add('bling')})};
+ gcdRaf=requestAnimationFrame(f);
+}
+function fxAnswer(a,right,ok){
+ const b=a&&document.querySelector(`.slot[data-a="${a}"]`);
+ if(b){b.classList.remove('press');void b.offsetWidth;b.classList.add('press')}
+ const why=a?blockOf(a,cur):'';
+ if(a&&(!why||SWEEP_BLOCKED.includes(why))&&!NOGCD.includes(a))gcdSweep();
+ if(!a)floatText('Too slow','err');
+ else if(why)floatText(errOf(why,a),'err');
+ else if(ok)floatText(OKTXT[a]||SP[right].n,'ft');
+ else floatText('Not the best choice','err');
+ if(a&&!why)spellFx(a);
+}
+function renderPlates(s){
+ const mobs=s.mobs||Array.from({length:s.targets},(_,i)=>({id:'r'+i,n:s.targets===1?'Boss':'Enemy',hp:Math.round(40+Math.random()*60),boss:s.targets===1}));
+ const prev=(lastHud&&lastHud.fid===s.fid&&lastHud.mobs)||[],prevIds=new Set(prev.map(m=>m.id)),nowIds=new Set(mobs.map(m=>m.id));
+ const gone=prev.filter(m=>!nowIds.has(m.id));
+ // A spec without target debuffs (Mage) shows plain plates and an AoE note on the enemy count.
+ const plate=DEB?(m,i,cls)=>`<div class="np${m.boss?' boss':''}${m.n==='Add'?' add':''}${i===0&&!cls?' tgt':''}${cls||''}${i===0&&!cls&&s.cast?' casting':''}" style="--dy:${DY[i%8]}px"><span class="nm">${m.n}${m.u?' · Undead':''}</span><span class="hb"><i style="width:${m.hp}%"></i></span>${i===0&&!cls?debHTML(s)+(s.cast?'<span class="castb"><i></i><b>Casting…</b></span>':''):''}<span class="sprw">${SPRITE}</span></div>`
+  :(m,i,cls)=>`<div class="np${m.boss?' boss':''}${m.n==='Add'?' add':''}${i===0&&!cls?' tgt':''}${cls||''}" style="--dy:${DY[i%8]}px"><span class="nm">${m.n}</span><span class="hb"><i style="width:${m.hp}%"></i></span><span class="sprw">${SPRITE}</span></div>`;
+ $('pips').innerHTML=mobs.map((m,i)=>plate(m,i,prev.length&&!prevIds.has(m.id)?' enter':'')).join('')+gone.map((m,i)=>plate(m,mobs.length+i,' dying')).join('');
+ const L=$('tgtL');L.textContent=`${s.targets} ${s.targets===1?'enemy':'enemies'}${!DEB&&s.targets>=3?' · AoE':''}`;
+ L.classList.remove('chg');if(lastHud&&lastHud.fid===s.fid&&lastHud.targets!==s.targets){void L.offsetWidth;L.classList.add('chg')}
+ if(DEB){const tb=$('ttdB');tb.innerHTML=s.targets?`Target lives <b>~${s.ttd} s</b>`:'';tb.className='ttdb'+(s.ttd<6?' t1':s.ttd<12?' t2':'');}
+ setTimeout(()=>document.querySelectorAll('.np.dying').forEach(e=>e.remove()),800);
+}
+function renderHUD(s){
+ if(!s.cdT)s.cdT=cdTimes();
+ const same=lastHud&&s.fid&&lastHud.fid===s.fid;
+ $('hpI').style.width=s.hp+'%';$('hpT').textContent=`${s.hp}%`;$('hpBar').title=`Health ${s.hp}%`;
+ renderRes(s,same);
+ renderPlates(s);
+ document.querySelectorAll('#auras .buff:not(.off)').forEach((e,i)=>{e.classList.add('pop');e.querySelector('.ic').style.animationDelay=(i*60)+'ms'});
+ if(hudExtra)hudExtra(s,same);
+ cancelAnimationFrame(gcdRaf);paintBars(s);
+ lastHud={...s};
+}
 let histN=0,progCache='';
 $('hist').addEventListener('click',e=>{const li=e.target.closest('li');if(li)showMini(+li.dataset.i)});
 function renderStats(){
@@ -267,7 +330,7 @@ document.addEventListener('keydown',e=>{
 });
 /* key bindings: quick keybind mode, plus mouse-button and wheel binds while practising */
 function drawKeys(){$('keys').innerHTML=Object.entries(SP).map(([k,x])=>`<span><kbd>${keyLabel(KB.keyOf(k))}</kbd>${x.n}</span>`).join('')+'<span><kbd>H</kbd>Hint (before answering)</span><span><kbd>Enter</kbd>Continue / OK</span>'}
-const KBM=mountKeybindMode({KB,nameOf:a=>SP[a].n,anchor:$('glowBtn'),panelBefore:$('hudTop'),redraw(){syncKeys();drawBars();if(cur)S.paintBars(cur);drawKeys()},onOpen(){if(!answered&&gcdOn){cancelAnimationFrame(tRaf);$('timerW').hidden=true}}});
+const KBM=mountKeybindMode({KB,nameOf:a=>SP[a].n,anchor:$('glowBtn'),panelBefore:$('hudTop'),redraw(){syncKeys();drawBars();if(cur)paintBars(cur);drawKeys()},onOpen(){if(!answered&&gcdOn){cancelAnimationFrame(tRaf);$('timerW').hidden=true}}});
 listenPointerBinds(KB,()=>$('practice-v').classList.contains('on')&&$('results').hidden?$('drill'):null,a=>{if(missOpen||!SP[a])return false;answer(a);return true},KBM);
 /* ---------- big map ---------- */
 const opts=Object.entries(VARS).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');

@@ -1,6 +1,6 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
-import { floatText } from '../../render/domFx.js';
+import { floatText, burst, bolt } from '../../render/domFx.js';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util.js';
 /**
  * WoW Forever Feral Druid, Cat Form (9/32/10: Shifting Power, Predatory Discipline, Shredding Attacks and
@@ -255,7 +255,6 @@ const AGL={
  AA:'<rect x="13" y="5" width="14" height="30" rx="4" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="16" y="21" width="8" height="11" rx="1.5" fill="#fde047"/><path d="M20 18v-8M16.500 13.500L20 10l3.500 3.500" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
  MOVE:'<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20h20M26 12l8 8-8 8"/><path d="M5 14h7M3 20h6M5 26h7" opacity=".6"/></g>'
 };
-const slot=([k,s])=>`<button class="act slot" id="slot-${k}" data-a="${k}" title="${s.n} (${s.k})${COST[k]?' · '+COST[k]+' energy':k==='POW'?' · '+MANA.POW+'% of your mana (55% of base)':''}" aria-label="${s.n}, key ${s.k}"><span class="aic">${spIcon(k)}<span class="cdo"></span><span class="cdt"></span><span class="pg"></span><span class="bl"></span><kbd>${s.k}</kbd>${COST[k]?`<em class="cost">${COST[k]}</em>`:''}</span><span class="anm">${s.n}</span></button>`;
 const BAR1=['FF','RAKE','RIP','CLAW','SHRED','BITE','POW','AA'],BAR2=['MP','DEF','MOVE'];
 const GLY={
  oc:'<circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="20" cy="20" r="5" fill="#fff"/><path d="M20 3v6M20 31v6M3 20h6M31 20h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
@@ -263,7 +262,6 @@ const GLY={
  ff:AGL.FF,rake:AGL.RAKE,rip:AGL.RIP
 };
 const DEB=[['ff','#d8b4fe','#581c87','Faerie Fire'],['rake','#fca5a5','#7f1d1d','Rake'],['rip','#fb7185','#881337','Rip']];
-const debHTML=s=>`<span class="debs" id="tgtDeb">${DEB.map(([g,c1,c2,n])=>{const v=s[g]||0,fresh=E.lastHud&&E.lastHud.fid===s.fid&&!(E.lastHud[g]>0)&&v>0;return`<span class="db${v?'':' off'}${fresh?' fresh':''}" title="${n}${v?': '+v+' s left':' (not on the target)'}"><span class="ic">${icon(g,c1,c2)}${gameIcon(ICONS,n)}</span><b>${v?v:''}</b></span>`}).join('')}</span>`;
 const CDK={POW:'sp',MP:'mp',DEF:'pot'};
 function cdTimes(){return{POW:1+R()*7,MP:20+R()*100,DEF:20+R()*100}}
 function blockOf(k,s){
@@ -275,44 +273,9 @@ function blockOf(k,s){
  if(k==='POW'&&s.mana<MANA.POW)return'mana';
  if(COST[k]&&s.energy<COST[k]&&!(s.oc&&OMEN.includes(k)))return'energy';
  return'';}
-function paintBars(s){
- document.querySelectorAll('.slot').forEach(b=>{const k=b.dataset.a,ck=CDK[k],on=ck&&!s[ck];b.classList.toggle('oncd',!!on);
-  const t=on?s.cdT[k]:0,max=CDMAX[k]||1;
-  b.querySelector('.cdo').style.background=on?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
-  b.querySelector('.cdt').textContent=on?E.fmtCd(t):'';
-  const why=blockOf(k,s);b.classList.toggle('nores',why==='energy'||why==='mana');b.classList.toggle('nouse',why==='range'||why==='behind'||why==='cp'||why==='full');
-  b.classList.toggle('proc',E.GLOW&&s.oc&&OMEN.includes(k)&&!s.moving&&!(k==='SHRED'&&!s.behind));
-  b.classList.remove('press','bling','cdready');
-  if(ck&&!on&&E.lastHud&&s.fid&&E.lastHud.fid===s.fid&&!E.lastHud[ck]&&!RM.matches){void b.offsetWidth;b.classList.add('cdready')}});
-}
-function gcdSweep(){
- cancelAnimationFrame(E.gcdRaf);if(RM.matches)return;const st=performance.now(),D=1000;
- const els=[...document.querySelectorAll('.slot:not(.oncd)')].filter(b=>!['MP','DEF','AA','MOVE'].includes(b.dataset.a));
- const f=now=>{const p=Math.min(1,(now-st)/D);els.forEach(b=>{b.querySelector('.cdo').style.background=p<1?`conic-gradient(transparent 0 ${p*360}deg,rgba(0,0,0,.6) ${p*360}deg 360deg)`:''});
-  if(p<1)E.gcdRaf=requestAnimationFrame(f);else els.forEach(b=>{b.classList.remove('bling');void b.offsetWidth;b.classList.add('bling')})};
- E.gcdRaf=requestAnimationFrame(f);
-}
 const ERR={cd:'Ability is not ready yet',range:'Out of range',behind:'You must be behind your target',cp:'That ability requires combo points',energy:'Not enough energy',mana:'Not enough mana',full:'You are at full energy'};
-function fxAnswer(a,right,ok){
- const b=a&&document.querySelector(`.slot[data-a="${a}"]`);
- if(b){b.classList.remove('press');void b.offsetWidth;b.classList.add('press')}
- const why=a?blockOf(a,E.cur):'';
- if(a&&!why&&!['MP','DEF','AA','MOVE'].includes(a))gcdSweep();
- if(!a)floatText('Too slow','err');
- else if(why)floatText(ERR[why],'err');
- else if(ok)floatText(a==='AA'?'Pooling energy…':SP[right].n,'ft');
- else floatText('Not the best choice','err');
- if(a&&!why)spellFx(a);
-}
 function spellFx(a){
  if(RM.matches)return;const plates=[...document.querySelectorAll('#pips .np:not(.dying)')];if(!plates.length)return;
- const layer=$('fct'),box=$('hudTop').getBoundingClientRect(),o=$('auras').getBoundingClientRect(),ox=o.left+o.width/2-box.left,oy=o.top-box.top;
- const ctr=np=>{const r=np.querySelector('.sprw').getBoundingClientRect();return[r.left+r.width/2-box.left,r.top+r.height/2-box.top]};
- const burst=(np,cls,delay=0,shake=true)=>setTimeout(()=>{const w=np.querySelector('.sprw');if(!w)return;const e=document.createElement('span');e.className='fxb '+cls;w.appendChild(e);setTimeout(()=>e.remove(),1200);
-  if(shake){np.classList.remove('hit');void np.offsetWidth;np.classList.add('hit')}},delay);
- const bolt=(cls,np,dur,delay,then)=>setTimeout(()=>{const[x,y]=ctr(np),p=document.createElement('div');p.className='proj '+cls;layer.appendChild(p);
-  const an=p.animate([{transform:`translate(${ox}px,${oy}px) scale(.5)`,opacity:.6},{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1}],{duration:dur,easing:'cubic-bezier(.45,0,.9,.6)'});
-  an.onfinish=()=>{p.remove();then&&then()}},delay);
  const t=plates[0];
  ({FF:()=>burst(t,'b-mark',0,false),
    RAKE:()=>{burst(t,'b-slash b-rup');burst(t,'b-blood',160,false)},
@@ -321,36 +284,19 @@ function spellFx(a){
    SHRED:()=>{burst(t,'b-slash b-ev1');burst(t,'b-slash b-ev2',90);burst(t,'b-slash b-amb1',180)},
    BITE:()=>{burst(t,'b-stab');burst(t,'b-blood',120,false)}}[a]||(()=>{}))();
 }
-function renderPlates(s){
- const mobs=s.mobs||Array.from({length:s.targets},(_,i)=>({id:'r'+i,n:s.targets===1?'Boss':'Enemy',hp:Math.round(40+Math.random()*60),boss:s.targets===1}));
- const prev=(E.lastHud&&E.lastHud.fid===s.fid&&E.lastHud.mobs)||[],prevIds=new Set(prev.map(m=>m.id)),nowIds=new Set(mobs.map(m=>m.id));
- const gone=prev.filter(m=>!nowIds.has(m.id));
- const plate=(m,i,cls)=>`<div class="np${m.boss?' boss':''}${m.n==='Add'?' add':''}${i===0&&!cls?' tgt':''}${cls||''}${i===0&&!cls&&s.cast?' casting':''}" style="--dy:${E.DY[i%8]}px"><span class="nm">${m.n}</span><span class="hb"><i style="width:${m.hp}%"></i></span>${i===0&&!cls?debHTML(s)+(s.cast?'<span class="castb"><i></i><b>Casting…</b></span>':''):''}<span class="sprw">${E.SPRITE}</span></div>`;
- $('pips').innerHTML=mobs.map((m,i)=>plate(m,i,prev.length&&!prevIds.has(m.id)?' enter':'')).join('')+gone.map((m,i)=>plate(m,mobs.length+i,' dying')).join('');
- const L=$('tgtL');L.textContent=`${s.targets} ${s.targets===1?'enemy':'enemies'}`;
- L.classList.remove('chg');if(E.lastHud&&E.lastHud.fid===s.fid&&E.lastHud.targets!==s.targets){void L.offsetWidth;L.classList.add('chg')}
- const tb=$('ttdB');tb.innerHTML=s.targets?`Target lives <b>~${s.ttd} s</b>`:'';tb.className='ttdb'+(s.ttd<6?' t1':s.ttd<12?' t2':'');
- setTimeout(()=>document.querySelectorAll('.np.dying').forEach(e=>e.remove()),800);
-}
 const SIT={move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1M11 15l-1-4"/></svg>',
  hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6 6.5.5-5 4 1.8 6.5L12 15l-5.8 4 1.8-6.5-5-4 6.5-.5z"/></svg>',
  behind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L17 7"/><path d="M15 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="M19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z"/></svg>'};
-function renderHUD(s){
- if(!s.cdT)s.cdT=cdTimes();
- const same=E.lastHud&&s.fid&&E.lastHud.fid===s.fid;
- $('hpI').style.width=s.hp+'%';$('hpT').textContent=`${s.hp}%`;$('mpI').style.width=s.energy+'%';$('mpT').textContent=`${s.energy} / 100`;$('hpBar').title=`Health ${s.hp}%`;$('mpBar').title=`Energy ${s.energy} of 100`;
+function renderRes(s,same){
+ $('mpI').style.width=s.energy+'%';$('mpT').textContent=`${s.energy} / 100`;$('mpBar').title=`Energy ${s.energy} of 100`;
  $('manaI').style.width=s.mana+'%';$('manaT').textContent=`${s.mana}%`;$('manaBar').title=`Mana ${s.mana}%. Shifting Power costs ${MANA.POW}% of it.`;
  const was=same?E.lastHud.cp:s.cp;
  $('cpRow').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<s.cp?'on':''}${i<s.cp&&i>=was?' gain':''}${i>=s.cp&&i<was?' spent':''}" style="animation-delay:${Math.max(0,i-was)*70}ms"></i>`).join('');
  $('cpRow').title=`${s.cp} combo point${s.cp===1?'':'s'}`;$('cpRow').classList.toggle('full',s.cp===5);
- renderPlates(s);
  $('auras').innerHTML=aura(true,'cat','#fdba74','#7c2d12','Cat Form','')+
   aura(s.oc,'oc','#fde68a','#92400e','Omen of Clarity (free cast)','');
  const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','OUT OF RANGE','In melee range')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(!s.behind,'behind','#7c3aed','IN FRONT OF TARGET','Behind the target');
- document.querySelectorAll('#auras .buff:not(.off)').forEach((e,i)=>{e.classList.add('pop');e.querySelector('.ic').style.animationDelay=(i*60)+'ms'});
- cancelAnimationFrame(E.gcdRaf);paintBars(s);
- E.lastHud={...s};
 }
 function tutorSteps(o){
  const s={...o},L=[];
@@ -698,11 +644,6 @@ HOOKS[5] = () => {
 if(!VARS[ax.x]||!VARS[ax.y])ax={x:MX,y:MY};
 };
 
-// runs after shared step 27
-HOOKS[27] = () => {
-$('glowBtn').textContent='Ability glows: '+(E.GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',E.GLOW);
-$('glowBtn').onclick=()=>{E.GLOW=!E.GLOW;store.set(NS+'glow',E.GLOW);$('glowBtn').textContent='Ability glows: '+(E.GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',E.GLOW);if(E.cur)paintBars(E.cur)};
-};
 
 
 // runs after shared step 75
@@ -769,5 +710,8 @@ HOOKS[119] = () => {
 
 
 const ICONS = iconData.icons;
-return { ICONS, HOOKS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, drop, AGL, slot, BAR1, BAR2, GLY, DEB, debHTML, CDK, cdTimes, blockOf, paintBars, gcdSweep, ERR, fxAnswer, spellFx, renderPlates, SIT, renderHUD, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
+const NOGCD=['MP','DEF','AA','MOVE'],NORES=['energy','mana'],NOUSE=['range','behind','cp','full'],OKTXT={AA:'Pooling energy…'};
+const glowOf=(k,s)=>s.oc&&OMEN.includes(k)&&!s.moving&&!(k==='SHRED'&&!s.behind);
+const costTip=k=>COST[k]?' · '+COST[k]+' energy':k==='POW'?' · '+MANA.POW+'% of your mana (55% of base)':'';
+return { NOGCD, NORES, NOUSE, OKTXT, glowOf, costTip, BARCOST: COST, renderRes, ICONS, HOOKS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, drop, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
 }
