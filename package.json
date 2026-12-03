@@ -6,6 +6,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "simc": "node scripts/simc/compare.mjs",
     "test": "npm run build && node tests/golden.mjs tests/reference.html tests/baseline.json && node tests/golden.mjs dist/index.html tests/out.json && node tests/compare.mjs tests/baseline.json tests/out.json"
   },
   "devDependencies": {

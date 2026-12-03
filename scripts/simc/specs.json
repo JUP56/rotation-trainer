@@ -1,0 +1,277 @@
+{
+  "dvR": {
+    "name": "Devourer Demon Hunter (Annihilator), raid",
+    "profile": "profiles/MID1/MID1_Demon_Hunter_Devourer.simc",
+    "scenarios": {
+      "boss": {
+        "targets": 1,
+        "style": "Patchwerk"
+      },
+      "adds": {
+        "targets": 3,
+        "style": "HecticAddCleave"
+      }
+    },
+    "groups": {
+      "Devour": {
+        "simc": [
+          "devour"
+        ],
+        "trainer": [
+          "DEV"
+        ]
+      },
+      "Consume": {
+        "simc": [
+          "consume"
+        ],
+        "trainer": [
+          "CON"
+        ]
+      },
+      "Void Ray": {
+        "simc": [
+          "void_ray"
+        ],
+        "trainer": [
+          "VR"
+        ]
+      },
+      "Collapsing Star": {
+        "simc": [
+          "collapsing_star"
+        ],
+        "trainer": [
+          "CS"
+        ]
+      },
+      "Reap / Cull / Eradicate": {
+        "simc": [
+          "reap",
+          "cull",
+          "eradicate"
+        ],
+        "trainer": [
+          "REAP",
+          "CULL",
+          "ERAD"
+        ]
+      },
+      "Void Metamorphosis": {
+        "simc": [
+          "metamorphosis"
+        ],
+        "trainer": [
+          "VM"
+        ]
+      }
+    },
+    "notModelled": [
+      "voidblade",
+      "the_hunt"
+    ],
+    "note": "SimC's profile takes The Hunt/Voidblade talents the trainer doesn't model, so those casts are left out of the trainer's side."
+  },
+  "dvM": {
+    "name": "Devourer Demon Hunter (Annihilator), Mythic+",
+    "extends": "dvR",
+    "scenarios": {
+      "mboss": {
+        "targets": 1,
+        "style": "Patchwerk"
+      },
+      "pack": {
+        "targets": 5,
+        "style": "HecticAddCleave"
+      },
+      "big": {
+        "targets": 5,
+        "style": "HecticAddCleave"
+      }
+    }
+  },
+  "arR": {
+    "name": "Arcane Mage (Sunfury), raid",
+    "profile": "profiles/MID2/MID2_Mage_Arcane_Sunfury.simc",
+    "scenarios": {
+      "boss": {
+        "targets": 1,
+        "style": "Patchwerk"
+      },
+      "cleave": {
+        "targets": 3,
+        "style": "HecticAddCleave"
+      }
+    },
+    "groups": {
+      "Arcane Missiles": {
+        "simc": [
+          "arcane_missiles"
+        ],
+        "trainer": [
+          "AM"
+        ]
+      },
+      "Arcane Barrage (incl. Touch macro)": {
+        "simc": [
+          "arcane_barrage",
+          "touch_of_the_magi"
+        ],
+        "trainer": [
+          "BAR",
+          "TOUCH"
+        ]
+      },
+      "Arcane Blast": {
+        "simc": [
+          "arcane_blast"
+        ],
+        "trainer": [
+          "AB"
+        ]
+      },
+      "Prismatic Bolt": {
+        "simc": [
+          "prismatic_bolt"
+        ],
+        "trainer": [
+          "PB"
+        ]
+      },
+      "Arcane Orb": {
+        "simc": [
+          "arcane_orb"
+        ],
+        "trainer": [
+          "ORB"
+        ]
+      },
+      "Arcane Surge": {
+        "simc": [
+          "arcane_surge"
+        ],
+        "trainer": [
+          "SURGE"
+        ]
+      }
+    },
+    "notModelled": [
+      "void_eruption",
+      "acidbrood_scourge"
+    ],
+    "note": "SimC counts Arcane Barrage and Touch of the Magi separately; the trainer's Touch is the Barrage-then-Touch macro."
+  },
+  "arM": {
+    "extends": "arR",
+    "name": "Arcane Mage (Sunfury), Mythic+",
+    "scenarios": {
+      "mboss": {
+        "targets": 1,
+        "style": "Patchwerk"
+      },
+      "pack": {
+        "targets": 5,
+        "style": "HecticAddCleave"
+      }
+    }
+  },
+  "elR": {
+    "name": "Elemental Shaman (Farseer), raid",
+    "profile": "profiles/MID2/MID2_Shaman_Elemental.simc",
+    "scenarios": {
+      "boss": {
+        "targets": 1,
+        "style": "Patchwerk"
+      },
+      "cleave": {
+        "targets": 3,
+        "style": "HecticAddCleave"
+      }
+    },
+    "groups": {
+      "Lightning Bolt": {
+        "simc": [
+          "lightning_bolt"
+        ],
+        "trainer": [
+          "LB"
+        ]
+      },
+      "Lava Burst": {
+        "simc": [
+          "lava_burst"
+        ],
+        "trainer": [
+          "LVB"
+        ]
+      },
+      "Chain Lightning": {
+        "simc": [
+          "chain_lightning"
+        ],
+        "trainer": [
+          "CL"
+        ]
+      },
+      "Elemental Blast": {
+        "simc": [
+          "elemental_blast",
+          "elemental_blast_foe"
+        ],
+        "trainer": [
+          "EB"
+        ]
+      },
+      "Earthquake": {
+        "simc": [
+          "earthquake"
+        ],
+        "trainer": [
+          "EQ"
+        ]
+      },
+      "Flame Shock / Voltaic Blaze": {
+        "simc": [
+          "flame_shock"
+        ],
+        "trainer": [
+          "FS"
+        ]
+      },
+      "Stormkeeper": {
+        "simc": [
+          "stormkeeper"
+        ],
+        "trainer": [
+          "SK"
+        ]
+      },
+      "Ascendance": {
+        "simc": [
+          "ascendance"
+        ],
+        "trainer": [
+          "ASC"
+        ]
+      }
+    },
+    "notModelled": [
+      "frost_shock"
+    ],
+    "note": "The SimC default list is a generic raid/dungeon-slice list; Warcraft Logs M+ runs (see knowledge notes) are the better reference for Mythic+ Elemental."
+  },
+  "elM": {
+    "extends": "elR",
+    "name": "Elemental Shaman (Farseer), Mythic+",
+    "scenarios": {
+      "mboss": {
+        "targets": 1,
+        "style": "Patchwerk"
+      },
+      "pack": {
+        "targets": 5,
+        "style": "HecticAddCleave"
+      }
+    }
+  }
+}
