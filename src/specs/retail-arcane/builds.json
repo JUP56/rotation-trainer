@@ -1,0 +1,20 @@
+{
+ "source": "Talent Anvil (Warcraft Logs and Mythic+ leaderboard aggregates), snapshot 2026-12-03",
+ "builds": [
+  {
+   "label": "Trainer build: Sunfury Mythic+",
+   "code": "C4DAAAAAAAAAAAAAAAAAAAAAAMzwYZmZmFMzQzMGAAAGAwMz0sssMDAEbAAsBzMDbWmxMLzYMzMzMswMzMzMAADAAwAMzAMAYYmZA",
+   "note": "The Mythic+ build this page's rotation was written for (Wowhead's M+ tree)."
+  },
+  {
+   "label": "Trainer build: Sunfury raid",
+   "code": "C4DAAAAAAAAAAAAAAAAAAAAAAYGGLzMzswMDamZGAAAGAwMz0sssMDAEbAAAmZG2sMjZWmxYmZmZYhZMzMDAwAAAMAzMgZAwwMzA",
+   "note": "The raid build this page's rotation was written for."
+  },
+  {
+   "label": "Popular: Mythic+, all dungeons",
+   "code": "C4DAche08tHz49KSVf7iKFnyuNzwMLzMmFMzQzMzAAAwAAmZmmlllZmZmZZZmJ2AAYDmZG2sMjZWmxYmZmZYhZmZmZAAGAAgZmFMzAMAYYmZA",
+   "note": "Most common choice at every node in 1,000 Mythic+ runs."
+  }
+ ]
+}

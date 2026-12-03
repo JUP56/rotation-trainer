@@ -1,4 +1,7 @@
 import iconData from './icons.json';
+import talentData from './talents.json';
+import buildList from './builds.json';
+import { loadTalents } from '../../core/talentBuild';
 import { $, rnd, ch, pick, R, rr, sec, RM } from '../../core/util';
 import type { FightState, SpecModule } from '../../engine/types';
 
@@ -10,6 +13,12 @@ import type { FightState, SpecModule } from '../../engine/types';
 export function defineArcane(V: string, E: any): SpecModule {
 const { baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura } = E;
 const NS='ra'+V+'.';
+/* Talents: the spells and procs the imported build has (everything, until a build is imported). */
+const GATES: Record<string,string[]>={AM:['Arcane Missiles'],ORB:['Arcane Orb'],TOUCH:['Touch of the Magi'],SURGE:['Arcane Surge'],PB:['Prismatic Bolt']};
+const TALENTS=loadTalents('arcane',talentData as any,buildList as any,'Sunfury',GATES,{AM:'Arcane Missiles',ORB:'Arcane Orb',TOUCH:'Touch of the Magi (Barrage → Touch macro)',SURGE:'Arcane Surge',PB:'Prismatic Bolt'});
+const TS=TALENTS.set;
+const known=(k:string)=>(GATES[k]||[]).every(n=>TS.has(n));
+const SLIP=TS.has('Slipstream'),SOULOK=TS.has('Memory of Al\'ar'),HV=TS.has('High Voltage'),OBAR=TS.has('Orb Barrage'),AEC=TS.has('Aegwynn\'s Technique'),OPM=TS.has('Overpowered Missiles'),PBR=TS.active?TS.rank('Prismatic Bolt'):4;
 const SP={
  AB:{n:'Arcane Blast',k:'1',c:'#c026d3',t:'#fff'}, AM:{n:'Arcane Missiles',k:'2',c:'#7c3aed',t:'#fff'},
  BAR:{n:'Arcane Barrage',k:'3',c:'#2563eb',t:'#fff'}, ORB:{n:'Arcane Orb',k:'4',c:'#0891b2',t:'#fff'},
@@ -108,33 +117,33 @@ function newFight(focus){
  const f=baseFight(focus);
  f.log='Pull. Opener: Arcane Surge, then Arcane Missiles, then the Barrage → Touch macro.';
  const x: FightState={hp:100,mana:100,ch:0,salvo:0,cc:0,pb:false,cpw:0,soul:0,surge:0,haste:0,lust:true,touchT:0,touchS:0,
-  moving:false,hit:false,cast:false,cd:{ORB:0,TOUCH:0,SURGE:0,CS:0}};
+  moving:false,hit:false,cast:false,cd:{ORB:known('ORB')?0:1e9,TOUCH:known('TOUCH')?0:1e9,SURGE:known('SURGE')?0:1e9,CS:0}};
  x.mobs=f.mobs0;delete f.mobs0;x.targets=x.mobs.length;f.x=x;return f;
 }
 function onTargetDeath(f,notes){const x=f.x;if(x.touchT>0){notes.push('Touch of the Magi\'s target died before it detonated');x.touchT=0;x.touchS=0}}
 function onNewPack(f,notes){}
 function view(f){const x=f.x;
- return{salvo:Math.round(x.salvo),ch:x.ch,cc:x.cc,mana:Math.floor(x.mana),srT:sec(x.cd.SURGE),soul:sec(x.soul),surge:sec(x.surge),cpw:x.cpw,targets:x.targets,ttd:ttdOf(f),hp:Math.round(x.hp),
+ return{salvo:Math.round(x.salvo),ch:x.ch,cc:x.cc,mana:Math.floor(x.mana),srT:known('SURGE')?sec(x.cd.SURGE):999,soul:sec(x.soul),surge:sec(x.surge),cpw:x.cpw,targets:x.targets,ttd:ttdOf(f),hp:Math.round(x.hp),
  pb:x.pb,op:!!x.op,ts:x.cd.TOUCH<=0,orb:x.cd.ORB<=0,lust:x.lust,cs:x.cd.CS<=0,moving:x.moving,hit:x.hit,cast:x.cast,touch:sec(x.touchT),
  cdT:Object.fromEntries(Object.entries(x.cd as Record<string, number>).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
-const INSTANT=['BAR','ORB','TOUCH','TW','CS','AE','MOVE','DEF','AM'];
+const INSTANT=['BAR','ORB','TOUCH','TW','CS','AE','MOVE','DEF'].concat(SLIP?['AM']:[]);
 function simStep(f,a,rule){
  const x=f.x,notes=[],n=x.mobs.length;
  const hs=1+(x.haste>0?.3:0)+(x.surge>0?.1:0);
  let dt=CAST[a]/hs;if(['TW','CS'].includes(a))dt=0;
  if(CDMAX[a])x.cd[a]=CDMAX[a];
  let st=0,aoe=0,cap=99;
- const gainCC=(src?)=>{x.cc=Math.min(3,x.cc+1);notes.push('Clearcasting'+(src?' ('+src+')':''));if(R()<.25){x.op=true;notes.push('Overpowered Missiles procced')}};
+ const gainCC=(src?)=>{if(!known('AM'))return;x.cc=Math.min(3,x.cc+1);notes.push('Clearcasting'+(src?' ('+src+')':''));if(OPM&&R()<.25){x.op=true;notes.push('Overpowered Missiles procced')}};
  const spendBar=()=>{const sv=x.salvo,c=x.ch;st=(1+.35*c+.06*sv)*(1+.08*Math.min(c,n-1));aoe=st*.4;cap=c;
-  if(x.soul>0){x.salvo=Math.min(25,x.salvo+5);x.ch=4;notes.push('Arcane Soul: Barrage keeps your Salvo, adds 5, and gives Clearcasting and 4 charges');gainCC('Arcane Soul');return}
-  const p=Math.min(.95,.02*sv);if(!x.pb&&R()<p){x.pb=true;notes.push('Prismatic Bolt procced')}
-  x.salvo=0;x.ch=0;if(R()<Math.min(.95,.04*sv)){x.ch=Math.min(4,2+n);aoe+=.9;notes.push('Orb Barrage launched a free Arcane Orb')}};
+  if(x.soul>0&&SOULOK){x.salvo=Math.min(25,x.salvo+5);x.ch=4;notes.push('Arcane Soul: Barrage keeps your Salvo, adds 5, and gives Clearcasting and 4 charges');gainCC('Arcane Soul');return}
+  const p=Math.min(.95,.02*sv*PBR/4);if(!x.pb&&R()<p){x.pb=true;notes.push('Prismatic Bolt procced')}
+  x.salvo=0;x.ch=0;if(OBAR&&R()<Math.min(.95,.04*sv)){x.ch=Math.min(4,2+n);aoe+=.9;notes.push('Orb Barrage launched a free Arcane Orb')}};
  if(a==='AB'){x.mana-=2+1.2*x.ch;x.ch=Math.min(4,x.ch+1);x.salvo=Math.min(25,x.salvo+2);st=1+.25*x.ch}
- if(a==='AM'){{let g=0;for(let w=0;w<8;w++)if(R()<.5)g++;if(g&&x.ch<4){x.ch=Math.min(4,x.ch+g);notes.push('High Voltage: +'+g+' Arcane Charge'+(g>1?'s':''))}}x.cc=Math.max(0,x.cc-1);const op=x.op;x.op=false;x.salvo=op?25:Math.min(25,x.salvo+8+Math.round(rr(2,5)));x.cpw=Math.min(8,x.cpw+8);st=2.6*(op?2:1);if(n>1){aoe=st*.5;cap=op?6:4}if(op)notes.push('Overpowered Missiles: hits up to 7 targets and maxes your Salvo')}
+ if(a==='AM'){{let g=0;for(let w=0;w<8;w++)if(R()<.5)g++;if(HV&&g&&x.ch<4){x.ch=Math.min(4,x.ch+g);notes.push('High Voltage: +'+g+' Arcane Charge'+(g>1?'s':''))}}x.cc=Math.max(0,x.cc-1);const op=x.op;x.op=false;x.salvo=op?25:Math.min(25,x.salvo+8+Math.round(rr(2,5)));x.cpw=Math.min(8,x.cpw+8);st=2.6*(op?2:1);if(n>1){aoe=st*.5;cap=op?6:4}if(op)notes.push('Overpowered Missiles: hits up to 7 targets and maxes your Salvo')}
  if(a==='BAR')spendBar();
  if(a==='ORB'){x.ch=Math.min(4,x.ch+2+n);x.salvo=Math.min(25,x.salvo+1);st=.9;aoe=.9}
  if(a==='PB'){x.pb=false;st=3.4*(1+.03*x.cpw);aoe=2.6*(1+.03*x.cpw);cap=5;x.cpw=0;x.ch=4;x.salvo=Math.min(25,x.salvo+4);gainCC('Prismatic Bolt')}
- if(a==='TOUCH'){spendBar();x.ch=4;x.touchT=12;x.touchS=0;notes.push('Barrage → Touch macro: Barrage in the air, Touch of the Magi storing damage · 4 charges');gainCC('Aegwynn\'s Technique')}
+ if(a==='TOUCH'){spendBar();x.ch=4;x.touchT=12;x.touchS=0;notes.push('Barrage → Touch macro: Barrage in the air, Touch of the Magi storing damage · 4 charges');if(AEC)gainCC('Aegwynn\'s Technique')}
  if(a==='SURGE'){x.mana=0;x.surge=15+dt;st=2.5;aoe=2.5;cap=5;notes.push('the Arcane Phoenix joins you');gainCC('Arcane Surge')}
  if(a==='AE'){x.mana-=3;st=.45;aoe=.45;if(n>1)x.ch=Math.min(4,x.ch+1)}
  if(a==='TW'){x.lust=false;x.haste=40;notes.push('Time Warp: +30% haste for the group')}
@@ -148,12 +157,16 @@ function simStep(f,a,rule){
   if(x.surge>0){st+=.5*dt;aoe+=.35*dt}
   if(x.touchT>0){x.touchS+=st*.25;x.touchT-=dt;if(x.touchT<=0){x.touchT=0;st+=x.touchS;{const sp=x.touchS*.3;x.mobs.slice(1).forEach(m=>m.hp-=sp*.32/(m.k||1))}notes.push('Touch of the Magi detonated');x.touchS=0}}
   x.mana=Math.min(100,x.mana+(x.surge>0?6:1.2)*dt);
-  const sEnd=x.surge>0&&x.surge-dt<=0;x.surge=Math.max(0,x.surge-dt);if(sEnd){x.soul=4;notes.push('Arcane Surge ended: Arcane Soul')}else x.soul=Math.max(0,x.soul-dt);
+  const sEnd=x.surge>0&&x.surge-dt<=0;x.surge=Math.max(0,x.surge-dt);if(sEnd&&SOULOK){x.soul=4;notes.push('Arcane Surge ended: Arcane Soul')}else x.soul=Math.max(0,x.soul-dt);
   x.haste=Math.max(0,x.haste-dt);for(const k in x.cd)x.cd[k]-=dt;
  }
  coreStep(f,a,dt,st,aoe,cap,notes,{instant:INSTANT.includes(a)});
 }
-function genState(){const s: Record<string, any>={...DEF_ST};
+/** Random practice states only offer what the build has. */
+function genState(){const s=genState0();
+ if(!known('ORB'))s.orb=false;if(!known('TOUCH'))s.ts=false;if(!known('SURGE')){s.srT=999;s.surge=0}if(!known('AM')){s.cc=0;s.op=false}if(!known('PB')){s.pb=false;s.cpw=0}if(!SOULOK)s.soul=0;
+ return s}
+function genState0(){const s: Record<string, any>={...DEF_ST};
  s.salvo=pick([0,3,8,11,12,15,20,24,25]);s.ch=rnd(0,4);s.cc=ch(.35)?rnd(1,3):0;s.mana=ch(.12)?pick([0,3,6]):pick([30,60,80,100]);
  s.srT=ch(.15)?0:pick([5,10,14,30,60,85]);s.soul=ch(.12)?rnd(1,4):0;s.surge=ch(.2)?rnd(1,15):0;s.cpw=pick([0,0,6,8]);s.targets=ch(.5)?1:(ch(.6)?5:rnd(2,3));s.ttd=pick([5,9,15,30,90]);
  s.hp=ch(.15)?pick([15,25,30]):pick([50,70,90]);s.pb=ch(.25);s.op=s.cc>0&&ch(.25);s.ts=ch(.35);s.orb=ch(.5);s.lust=ch(.1)&&s.surge>0;s.cs=ch(.6);s.moving=ch(.1);s.hit=ch(.25);s.cast=ch(.1);return s}
@@ -179,7 +192,7 @@ const AGL={
  TW:'<circle cx="20" cy="21" r="13" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 12v9l6 4" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M14 4h12" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/><path d="M4 14c-2 6 0 12 4 16M36 14c2 6 0 12-4 16" stroke="#fde68a" stroke-width="2" fill="none" opacity=".8"/>',
  CS:'<circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M11 29L29 11" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M15 16l5-6 5 6" stroke="#bae6fd" stroke-width="2" fill="none"/>'
 };
-const BAR1=['AB','AM','BAR','ORB','TOUCH','SURGE','AE'],BAR2=['CS','TW','DEF','MOVE'];
+const BAR1=['AB','AM','BAR','ORB','TOUCH','SURGE','AE'].filter(known),BAR2=['CS','TW','DEF','MOVE'];
 const GLY={ 
  pb:AGL.PB,
  surge:AGL.SURGE, cpw:'<g fill="#fff"><rect x="8" y="26" width="5" height="8" rx="1"/><rect x="15" y="20" width="5" height="14" rx="1"/><rect x="22" y="14" width="5" height="20" rx="1"/><rect x="29" y="8" width="5" height="26" rx="1"/></g>',
@@ -192,7 +205,7 @@ function cdTimes(){return{ORB:1+R()*18,TOUCH:2+R()*40,SURGE:2+R()*80,CS:1+R()*20
 function onCd(k,s){if(k==='SURGE')return s.srT>0;return CDK[k]?!s[CDK[k]]:false}
 function blockOf(k,s){
  if(onCd(k,s))return'cd';
- if(s.moving&&['AB','PB','SURGE'].includes(k))return'moving';
+ if(s.moving&&['AB','PB','SURGE'].concat(SLIP?[]:['AM']).includes(k))return'moving';
  if(k==='AM'&&!s.cc)return'proc';if(k==='PB'&&!s.pb)return'proc';if(k==='TW'&&!s.lust)return'used';
  if(s.mana<3&&['AB','AE','AM'].includes(k)&&k!=='AM')return'mana';
  return'';}
@@ -229,7 +242,7 @@ function renderRes(s,same){
 function tutorSteps(o){
  const s={...o},L=[];
  const add=(area,q,a,mk,act?)=>L.push({area,q,a,mk,act});
- const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
+ const chk=(ok,act,area,need,miss,lab)=>{if(!known(act))return false;add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const danger=s.hp<35&&s.hit;
  add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit: defensive first.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return L;
  const csOk=s.cast&&s.cs;
@@ -383,5 +396,5 @@ const CHART={title:'Arcane Salvo through the Arcane Surge opener',max:25,ticks:[
 const BAR_COLS=BAR1.length;
 
 const ICONS = iconData.icons;
-return { ICONS, BAR_COLS, NS, SP, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, CDMAP, cdTimes, onCd, blockOf, glowOf, ERR, NOGCD, spellFx, morph, mapAct, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, salvoStep, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART };
+return { ICONS, BAR_COLS, NS, SP, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, CDMAP, cdTimes, onCd, blockOf, glowOf, ERR, NOGCD, spellFx, morph, mapAct, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, salvoStep, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART, TALENTS };
 }

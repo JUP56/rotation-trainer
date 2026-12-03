@@ -10,6 +10,7 @@ This is the plan in plain language. It changes as we learn; the order below is t
 - Retail specs: Arcane Mage (Sunfury), Elemental Shaman (Farseer), Devourer Demon Hunter (Annihilator)
 - WoW Forever specs: Arcane/Fire Mage, Subtlety Rogue, Retribution Paladin, Beast Mastery Hunter, Feral Druid, Assassination Rogue
 - Visual overhaul, stages 1 to 4
+- Talent import (retail): paste a talent string or pick a popular build on the Build tab, set a level, and practice only the spells that build has (Arcane, Elemental, Devourer). The original build stays the default
 - SimulationCraft check (`npm run simc`, see `scripts/simc/README.md`): Devourer and Arcane rules now follow SimC's action lists
 
 ## In progress
@@ -24,7 +25,7 @@ Patch-day fixes for rotation-breaking changes jump the queue at any point.
 
 1. **Engine cleanup.** Merge the Forever templates onto the retail engine, add CI tests, move code to TypeScript. New classes and specs wait until this is done. Also page size: a size-budget check in `npm test`, subsetting the embedded fonts, and WebP icons at displayed size. After this, per-spec data is stored compressed and unpacked when a spec is picked; splitting into one page per game version is held in reserve.
 2. **Forever fact-checks and patch watch.** (First pass done, see `docs/audit-2026-12-03.md`: SimC spell audit script, Elemental AoE matched to SimC, Forever spell data checked against thott.bot, weekly SimC and monthly Forever watch scheduled.) Still to do: the Forever specs' remaining spells, per-spell damage from WoWSims' measured shares, and SimC proc and aura audits.
-3. **Talent import and level filtering.** Import retail talent strings; filter by level and known talents.
+3. **Talent import and level filtering.** (First pass done: strings decode in the page against embedded tree data, spells follow the build, level trims the build by an approximate point schedule. Still to do: rotation rules that change with talents beyond spell availability, Forever's hybrid trees, a visual tree, and more specs as they are added.)
 4. **Training dummy and Combat sim.** The training dummy becomes the default Practice mode (toggle off interrupts, movement and defensives); a separate Combat sim mode keeps the fight-style simulation.
 5. **Learn page and tab cleanup.** A Learn page, then tidy the tabs. A test round with friends follows.
 6. **Saved progress, leaderboard, run review.**

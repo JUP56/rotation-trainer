@@ -1,4 +1,7 @@
 import iconData from './icons.json';
+import talentData from './talents.json';
+import buildList from './builds.json';
+import { loadTalents } from '../../core/talentBuild';
 import { $, rnd, ch, pick, R, sec, RM } from '../../core/util';
 import type { FightState, SpecModule } from '../../engine/types';
 
@@ -12,6 +15,12 @@ import type { FightState, SpecModule } from '../../engine/types';
 export function defineDevourer(V: string, E: any): SpecModule {
 const { baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura } = E;
 const NS='dv'+V+'.';
+/* Talents: the spells and procs the imported build has (everything, until a build is imported). */
+const GATES: Record<string,string[]>={VR:['Void Ray'],CS:['Collapsing Star'],VM:['Void Metamorphosis'],IMM:['Soul Immolation'],ERAD:['Eradicate']};
+const TALENTS=loadTalents('devourer',talentData as any,buildList as any,'Annihilator',GATES,{VR:'Void Ray',CS:'Collapsing Star',VM:'Void Metamorphosis',IMM:'Soul Immolation',ERAD:'Eradicate'});
+const TS=TALENTS.set;
+const known=(k:string)=>(GATES[k]||[]).every(n=>TS.has(n));
+const VFALL=TS.has('Voidfall');
 /** Fury cap (100 + Unrestrained Fury), souls for Void Metamorphosis, souls per Collapsing Star, the soul cap in demon form. */
 const FMAX=120,VMS=50,CSS=30,SCAP=40;
 const SP={
@@ -49,7 +58,12 @@ const RULE={
  immM:'In demon form with Fury under 40 and Soul Immolation ready: use it to refill Fury. It\'s off the global cooldown.',
  dev:'In demon form and nothing else applies: Devour, your filler. It gives Fury against the drain and shortens Cull\'s cooldown.'
 };
-function decide(o){
+/** The priority list, then swapped for what the build has: spells it lacks fall back to the builder (Consume, Devour inside demon form) or Reap. */
+function decide(o){const r=decide0(o);
+ if(!known(r[0])&&r[0]!=='ERAD')return[o.vm?'DEV':'CON','con'];
+ if(r[0]==='ERAD'&&!known('ERAD'))return[o.vm?'CULL':'REAP',r[1]];
+ return r}
+function decide0(o){
  // Follows SimulationCraft's Annihilator action list (annihilator_out / annihilator_meta, see scripts/simc/README.md).
  const s={...o};const aoe=s.targets>=3;const C=s.vm?'DEV':'CON',RP=s.erad?'ERAD':s.vm?'CULL':'REAP';
  const rOk=s.reap>0,dump=rOk&&s.vf>=3&&!s.erad,still=!s.moving;
@@ -116,7 +130,7 @@ function onTargetDeath(f,notes){f.x.cat=0}
 function onNewPack(f,notes){f.x.cat=0}
 function view(f){const x=f.x;
  return{fury:Math.round(x.fury),souls:Math.floor(x.souls),targets:x.targets,frag:Math.floor(x.frag),vf:x.vf,reap:x.reap,ttd:ttdOf(f),hp:Math.round(x.hp),vm:x.vm,sb:x.sb,erad:x.erad,
- vrR:!x.vm||x.vrCd<=0,immR:x.imm>0,out:x.out,dis:x.cd.DIS<=0,blur:x.cd.DEF<=0,moving:x.moving,hit:x.hit,cast:x.cast,cat:sec(x.cat),immA:sec(x.immA),emp:Math.round(x.emp),reapT:x.reapT,vrT:Math.max(0,x.vrCd),
+ vrR:!x.vm||x.vrCd<=0,immR:known('IMM')&&x.imm>0,out:x.out,dis:x.cd.DIS<=0,blur:x.cd.DEF<=0,moving:x.moving,hit:x.hit,cast:x.cast,cat:sec(x.cat),immA:sec(x.immA),emp:Math.round(x.emp),reapT:x.reapT,vrT:Math.max(0,x.vrCd),
  cdT:{DIS:Math.max(0,x.cd.DIS),DEF:Math.max(0,x.cd.DEF),IMM:x.imm>0?0:Math.max(0,x.immT)},fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const INSTANT=['CON','DEV','REAP','CULL','ERAD','VM','IMM','DIS','DEF'];
 function simStep(f,a,rule){
@@ -133,7 +147,7 @@ function simStep(f,a,rule){
  let drainMul=1;
  const gain=k=>{x.frag+=k};
  if(a==='CON'||a==='DEV'){
-  st=(a==='DEV'?1.5:1)*amp;x.fury+=a==='DEV'?8:12;gain(1);x.souls+=a==='DEV'?3:1;if(x.vm)x.emp=Math.min(25,x.emp+(a==='DEV'?.5:.25));if(R()<.35&&x.vf<3){x.vf++;notes.push('Voidfall stack')}
+  st=(a==='DEV'?1.5:1)*amp;x.fury+=a==='DEV'?8:12;gain(1);x.souls+=a==='DEV'?3:1;if(x.vm)x.emp=Math.min(25,x.emp+(a==='DEV'?.5:.25));if(VFALL&&R()<.35&&x.vf<3){x.vf++;notes.push('Voidfall stack')}
   if(a==='DEV'&&x.reap<2){x.reapT-=1}
   if(x.sb){x.sb=false;st+=1.5*amp;aoe+=1.5*amp;gain(2);x.erad=true;notes.push('Soulburst: 2 souls and Moment of Craving')}
  }
@@ -149,14 +163,14 @@ function simStep(f,a,rule){
  if(a==='VR'){
   if(!x.vm)x.fury-=100;else{x.vrCd=8;drainMul=0}
   st=2.6*amp*(x.vm?1.5:1);aoe=n>=3?st*.6:0;cap=4;gain(3);
-  x.erad=true;x.reap=Math.min(2,x.reap+1);x.fury+=10;if(x.vf<3)x.vf++;
+  x.erad=true;x.reap=Math.min(2,x.reap+1);x.fury+=10;if(VFALL&&x.vf<3)x.vf++;
   notes.push('full Void Ray: Moment of Craving, Eradicate, a Voidfall stack');
  }
  if(a==='CS'){
   x.souls-=CSS;st=4*amp*(1+.2*x.stars);aoe=2*amp*(1+.2*x.stars);x.stars++;gain(3);drainMul=.4;
   if(!x.dm){x.dm=true;aoe+=1.5;st+=1;notes.push('Dark Matter: a meteor shower')}
  }
- if(a==='VM'){x.vm=true;x.vmT=0;x.fury=FMAX;x.souls=CSS;x.vf=3;x.reap=2;x.reapT=0;x.emp=0;x.stars=0;x.dm=false;x.vrCd=0;notes.push('Void Metamorphosis: full Fury, 3 Voidfall stacks, Reap reset');nova('nova')}
+ if(a==='VM'){x.vm=true;x.vmT=0;x.fury=FMAX;x.souls=CSS;x.vf=VFALL?3:0;x.reap=2;x.reapT=0;x.emp=0;x.stars=0;x.dm=false;x.vrCd=0;notes.push('Void Metamorphosis: full Fury, 3 Voidfall stacks, Reap reset');nova('nova')}
  if(a==='IMM'){x.imm--;if(x.immT<=0)x.immT=CDMAX.IMM;x.immA=5;x.fury+=30;x.hp=Math.min(100,x.hp+8)}
  if(a==='DIS'){x.cd.DIS=CDMAX.DIS;if(x.cast)notes.push('interrupted');x.cast=false}
  if(a==='DEF'){x.cd.DEF=CDMAX.DEF;x.hit=false}
@@ -180,7 +194,11 @@ function simStep(f,a,rule){
  x.fury=Math.max(0,Math.min(FMAX,x.fury));
  coreStep(f,a,dt,st,aoe,cap,notes,{instant:INSTANT.includes(a)});
 }
-function genState(){const s={...DEF_ST};
+/** Random practice states only offer what the build has. */
+function genState(){const s=genState0();
+ if(!known('IMM'))s.immR=false;if(!known('ERAD'))s.erad=false;if(!VFALL)s.vf=0;if(!known('VM')){s.vm=false;s.out=false}if(!known('VR'))s.vrR=false;
+ return s}
+function genState0(){const s={...DEF_ST};
  s.vm=ch(.5);s.fury=s.vm?pick([8,20,45,70,95,120]):pick([0,15,40,60,85,100,110,120]);
  s.souls=s.vm?pick([0,8,15,24,30,33,36,40]):pick([5,15,25,35,44,50]);s.targets=ch(.45)?1:pick([2,3,4,5,8]);
  s.frag=pick([0,1,2,3,4,5,6,8,10]);s.vf=rnd(0,3);s.reap=ch(.25)?0:rnd(1,2);s.ttd=pick([5,10,20,60]);
@@ -211,7 +229,7 @@ const AGL={
  DIS:'<circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M11 29L29 11" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>',
  DEF:'<path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z" fill="#fff" opacity=".95"/><path d="M12 16h16M12 21h16M14 26h12" stroke="#475569" stroke-width="2" opacity=".6"/>'
 };
-const BAR1=['CON','REAP','VR','CS','VM','IMM'],BAR2=['DIS','DEF'];
+const BAR1=['CON','REAP','VR','CS','VM','IMM'].filter(known),BAR2=['DIS','DEF'];
 const GLY={vm:AGL.VM,sb:AGL.DEV,erad:AGL.ERAD,vf:'<circle cx="20" cy="12" r="6" fill="#fff"/><path d="M14 16L6 34M20 18v16M26 16l8 18" stroke="#e9d5ff" stroke-width="2.4" stroke-linecap="round"/>',emp:AGL.CS,imm:AGL.IMM,cat:AGL.CS};
 const DEB=[['cat','#e9d5ff','#4c1d95','Catastrophe','cat']];
 const CDK={DIS:'dis',DEF:'blur',IMM:'immR'};
@@ -262,7 +280,7 @@ function tutorSteps(o){
  const s={...o},L=[];const aoe=s.targets>=3;const C=s.vm?'DEV':'CON',RP=s.erad?'ERAD':s.vm?'CULL':'REAP';
  const rOk=s.reap>0;
  const add=(area,q,a,mk,act?)=>L.push({area,q,a,mk,act});
- const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
+ const chk=(ok,act,area,need,miss,lab)=>{if(!known(act))return false;add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const danger=s.hp<35&&s.hit&&s.blur;
  add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit, and Blur is ready: Blur.':s.hp<35&&s.hit?'Low and being hit, but Blur is on cooldown. Keep going.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return L;
  const dOk=s.cast&&s.dis;
@@ -397,5 +415,5 @@ const CHART={title:'Fury through the single-target opener',max:FMAX,ticks:[0,30,
 const BAR_COLS=0;
 
 const ICONS = iconData.icons;
-return { ICONS, BAR_COLS, NS, SP, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, onCd, chargeOf, blockOf, glowOf, ERR, NOGCD, spellFx, morph, mapAct, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART };
+return { ICONS, BAR_COLS, NS, SP, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, onCd, chargeOf, blockOf, glowOf, ERR, NOGCD, spellFx, morph, mapAct, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART, TALENTS };
 }

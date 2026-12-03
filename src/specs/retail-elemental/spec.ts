@@ -1,4 +1,7 @@
 import iconData from './icons.json';
+import talentData from './talents.json';
+import buildList from './builds.json';
+import { loadTalents } from '../../core/talentBuild';
 import { $, rnd, ch, pick, R, sec, RM } from '../../core/util';
 import type { FightState, SpecModule } from '../../engine/types';
 
@@ -10,6 +13,12 @@ import type { FightState, SpecModule } from '../../engine/types';
 export function defineElemental(V: string, E: any): SpecModule {
 const { baseFight, ttdOf, coreStep, burst, bolt, nova, renderSAO, aura } = E;
 const NS='re'+V+'.';
+/* Talents: the spells the imported build has (everything, until a build is imported). */
+const GATES: Record<string,string[]>={SK:['Stormkeeper'],AS:['Ancestral Swiftness'],ASC:['Ascendance'],SWG:['Spiritwalker\'s Grace'],EQ:['Earthquake'],CL:['Chain Lightning'],EB:['Elemental Blast'],ES:['Earth Shock'],WS:['Wind Shear'],DEF:['Astral Shift'],FS:V==='m'?['Voltaic Blaze']:[]};
+const TALENTS=loadTalents('elemental',talentData as any,buildList as any,'Farseer',GATES,{SK:'Stormkeeper',AS:'Ancestral Swiftness',ASC:'Ascendance',SWG:'Spiritwalker\'s Grace',EQ:'Earthquake',CL:'Chain Lightning',EB:'Elemental Blast',ES:'Earth Shock',WS:'Wind Shear',DEF:'Astral Shift',FS:V==='m'?'Voltaic Blaze':'Flame Shock'});
+const TS=TALENTS.set;
+const known=(k:string)=>(GATES[k]||[]).every(n=>TS.has(n));
+const AN=TS.has('Call of the Ancestors');
 const MSC=V==='m'?175:125,EBC=90,EQC=60;
 const SP={
  LB:{n:'Lightning Bolt',k:'1',c:'#2563eb',t:'#fff'}, LVB:{n:'Lava Burst',k:'2',c:'#ea580c',t:'#fff'},
@@ -54,7 +63,13 @@ const RULE={
  ebNoAnc:'3–5 enemies, no Ancestors up and you can afford it: Elemental Blast. Without Ancestors to copy Earthquake, the single big hit is worth more.',
  cl:'3+ enemies and nothing else applies: Chain Lightning, your AoE builder.'
 };
-function decide(o){
+/** The priority list, then swapped for what the build has: Earth Shock for Elemental Blast, Chain Lightning or Lightning Bolt for Earthquake. */
+function decide(o){if(!known('DEF'))o={...o,hit:false};const r=decide0(o);
+ if(r[0]==='EB'&&!known('EB'))return known('ES')&&o.ms>=60?['ES',r[1]]:['LB','lb'];
+ if(r[0]==='EQ'&&!known('EQ'))return known('CL')?['CL','cl']:['LB','lb'];
+ if(r[0]==='CL'&&!known('CL'))return['LB','lb'];
+ return r}
+function decide0(o){
  const s={...o};const aoe=s.targets>=3;const canEB=s.ms>=EBC||s.free,canEQ=s.ms>=EQC||s.free;
  if(s.hp<35&&s.hit) return['DEF','def'];
  if(s.cast&&s.ws) return['WS','ws'];
@@ -120,7 +135,7 @@ function newFight(focus){
  const f=baseFight(focus);
  f.log='Pull. Method\'s opener: Stormkeeper, Lava Burst, Ancestral Swiftness, Ascendance.';
  const x: FightState={hp:100,ms:0,fs:0,fsO:0,lvb:3,lvbT:0,surge:false,mote:false,sk:0,asc:0,anc:0,free:false,swgA:0,inst:false,
-  moving:false,hit:false,cast:false,cd:{SK:0,AS:0,ASC:0,SWG:0,WS:0,FS:0}};
+  moving:false,hit:false,cast:false,cd:{SK:known('SK')?0:1e9,AS:known('AS')?0:1e9,ASC:known('ASC')?0:1e9,SWG:known('SWG')?0:1e9,WS:known('WS')?0:1e9,FS:known('FS')?0:1e9}};
  x.mobs=f.mobs0;delete f.mobs0;x.targets=x.mobs.length;f.x=x;return f;
 }
 function onTargetDeath(f,notes){const x=f.x;x.fs=x.fsO>0&&x.mobs.length?x.fsO:0}
@@ -140,16 +155,16 @@ function simStep(f,a,rule){
  let st=0,aoe=0,cap=99;const amp=(x.asc>0?1.3:1)*(x.mote&&['LB','CL','EB','EQ','ES'].includes(a)?1.15:1);
  const spend=c=>{if(x.free){x.free=false;notes.push('free spender (4-piece)')}else x.ms-=c};
  const ol=()=>R()<.45?1:0;
- if(a==='LB'){const b=x.sk>0;st=(1+(b?1.5:0))*amp*(1+.75*ol());x.ms+=8+3*ol();if(b){x.sk--;if(!x.sk){x.free=true;notes.push('Stormkeeper fades: next spender free')}}if(R()<.05){x.anc=Math.max(x.anc,12);notes.push('an Ancestor answers your call')}}
- if(a==='CL'){const b=x.sk>0;const k=Math.min(5,n);st=.7*amp*(b?1.6:1);aoe=st;cap=4;x.ms+=4*k+(b?4*k:0);if(b){x.sk--;if(!x.sk){x.free=true;notes.push('Stormkeeper fades: next spender free')}}if(R()<.05){x.anc=Math.max(x.anc,12);notes.push('an Ancestor answers your call')}}
+ if(a==='LB'){const b=x.sk>0;st=(1+(b?1.5:0))*amp*(1+.75*ol());x.ms+=8+3*ol();if(b){x.sk--;if(!x.sk){x.free=true;notes.push('Stormkeeper fades: next spender free')}}if(R()<.05){x.anc=Math.max(x.anc,AN?12:0);notes.push('an Ancestor answers your call')}}
+ if(a==='CL'){const b=x.sk>0;const k=Math.min(5,n);st=.7*amp*(b?1.6:1);aoe=st;cap=4;x.ms+=4*k+(b?4*k:0);if(b){x.sk--;if(!x.sk){x.free=true;notes.push('Stormkeeper fades: next spender free')}}if(R()<.05){x.anc=Math.max(x.anc,AN?12:0);notes.push('an Ancestor answers your call')}}
  if(a==='LVB'){if(x.surge)x.surge=false;else x.lvb--;st=(x.fs>0?1.9:1)*(x.asc>0?1.3:1);x.ms+=11;x.mote=true;if(x.lvb<3&&x.lvbT<=0)x.lvbT=8/hs}
  if(a!=='LVB'&&x.mote&&['LB','CL','EB','EQ','ES'].includes(a))x.mote=false;
  if(a==='EB'){spend(EBC);st=3.3*amp}
  if(a==='ES'){spend(60);st=2.0*amp}
  if(a==='EQ'){spend(EQC);st=.9*amp;aoe=.9*amp}
  if(a==='FS'){if(V==='m'){st=.6;aoe=.4;cap=5;x.fs=18;x.fsO=n>1?18:0}else{st=.3;x.fs=18}}
- if(a==='SK'){x.sk=2;x.anc=Math.max(x.anc,12);notes.push('Stormkeeper: 2 empowered Lightning spells, and an Ancestor')}
- if(a==='AS'){x.anc=Math.max(x.anc,12);x.inst=true;notes.push('an Ancestor joins you; your next cast is instant')}
+ if(a==='SK'){x.sk=2;x.anc=Math.max(x.anc,AN?12:0);notes.push('Stormkeeper: 2 empowered Lightning spells, and an Ancestor')}
+ if(a==='AS'){x.anc=Math.max(x.anc,AN?12:0);x.inst=true;notes.push('an Ancestor joins you; your next cast is instant')}
  if(a==='ASC'){x.asc=15;x.fs=18;x.fsO=n>1?18:0;st=1.6;aoe=1.0;cap=5;notes.push('Ascendance: Flame Shock and Lava Burst on up to 6 enemies')}
  if(a==='SWG'){x.swgA=15;x.moving=false}
  if(a==='WS'){if(x.cast)notes.push('interrupted');x.cast=false}
@@ -159,14 +174,18 @@ function simStep(f,a,rule){
  if(dt>0){
   const t1=Math.min(dt,x.fs),t2=Math.min(dt,x.fsO);st+=.3*t1;aoe+=.25*t2;
   const ticks=(t1+t2*Math.min(5,n-1))/(V==='m'?1.74:2);if(!x.surge&&ticks>0&&R()<1-Math.pow(.9,ticks)){x.surge=true;notes.push('Lava Surge')}
-  if(x.anc>0){const t=Math.min(dt,x.anc);st+=.55*t;aoe+=(n>=2?.4:0)*t;const end=x.anc-dt<=0;x.anc=Math.max(0,x.anc-dt);if(end&&R()<.2){x.anc=12;notes.push('Ancient Fellowship: another Ancestor')}}
+  if(x.anc>0){const t=Math.min(dt,x.anc);st+=.55*t;aoe+=(n>=2?.4:0)*t;const end=x.anc-dt<=0;x.anc=Math.max(0,x.anc-dt);if(end&&AN&&R()<.2){x.anc=12;notes.push('Ancient Fellowship: another Ancestor')}}
   x.fs=Math.max(0,x.fs-dt);x.fsO=Math.max(0,x.fsO-dt);x.asc=Math.max(0,x.asc-dt);x.swgA=Math.max(0,x.swgA-dt);
   if(x.lvb<3){x.lvbT-=dt;while(x.lvbT<=0&&x.lvb<3){x.lvb++;x.lvbT+=8/hs}if(x.lvb>=3)x.lvbT=0}
   for(const k in x.cd)x.cd[k]-=dt;
  }
  coreStep(f,a,dt,st,aoe,cap,notes,{instant:INSTANT.includes(a)||dt<1.2});
 }
-function genState(){const s={...DEF_ST};
+/** Random practice states only offer what the build has. */
+function genState(){const s=genState0();
+ if(!known('SK'))s.skR=false;if(!known('AS'))s.asR=false;if(!known('ASC'))s.ascR=false;if(!known('SWG'))s.swg=false;if(!known('FS'))s.fsR=false;if(!known('WS'))s.ws=false;if(!known('SK'))s.sk=0;if(!AN)s.anc=0;
+ return s}
+function genState0(){const s={...DEF_ST};
  s.ms=pick([0,20,40,55,60,75,90,110,140,165,175]);s.targets=ch(.45)?1:pick([2,3,4,5,6,8]);s.fs=pick([0,3,5,8,14,18]);s.lvb=rnd(0,3);s.sk=ch(.3)?rnd(1,2):0;s.anc=ch(.35)?rnd(1,6):0;
  s.ttd=pick([5,10,20,60]);s.hp=ch(.15)?pick([15,25,30]):pick([50,70,90]);s.surge=ch(.25);s.mote=ch(.35);s.free=ch(.12);s.skR=ch(.2);s.asR=ch(.25);s.ascR=ch(.12);s.fsR=ch(.6);s.swg=ch(.5);s.ws=ch(.6);
  s.moving=ch(.1);s.hit=ch(.25);s.cast=ch(.1);return s}
@@ -198,7 +217,7 @@ const AGL={
  WS:'<path d="M6 14c8-4 18-4 26 0M6 22c8-4 18-4 26 0M10 30c6-3 14-3 20 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M10 34L32 6" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>',
  DEF:'<path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z" fill="#fff" opacity=".95"/><path d="M20 9l8 3v6c0 6-4 10-8 12" fill="none" stroke="#475569" stroke-width="2" opacity=".6"/>', MOVE:'<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20h20M26 12l8 8-8 8"/><path d="M5 14h7M3 20h6M5 26h7" opacity=".6"/></g>'
 };
-const BAR1=['LB','LVB','EB','FS','CL','EQ','SK','AS','ASC','ES','SWG'],BAR2=['WS','DEF','MOVE'];
+const BAR1=['LB','LVB','EB','FS','CL','EQ','SK','AS','ASC','ES','SWG'].filter(known),BAR2=['WS','DEF','MOVE'].filter(known);
 const GLY={mote:AGL.EB,sk:AGL.SK,anc:AGL.AS,asc:AGL.ASC,swg:AGL.SWG,fs:AGL.FS};
 const DEB=[['fs','#fdba74','#7f1d1d','Flame Shock','fs']];
 const CDK={SK:'skR',AS:'asR',ASC:'ascR',SWG:'swg',WS:'ws',FS:'fsR'};
@@ -240,7 +259,7 @@ function renderRes(s,same){
 function tutorSteps(o){
  const s={...o},L=[];const aoe=s.targets>=3;const canEB=s.ms>=EBC||s.free,canEQ=s.ms>=EQC||s.free;
  const add=(area,q,a,mk,act?)=>L.push({area,q,a,mk,act});
- const chk=(ok,act,area,need,miss,lab)=>{add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
+ const chk=(ok,act,area,need,miss,lab)=>{if(!known(act))return false;add(area,lab||`${SP[act].n}?`,ok?`Yes: ${need}.`:`Not this one: ${miss.filter(Boolean).join(', ')}.`,ok?'y':'n',ok?act:null);return ok};
  const danger=s.hp<35&&s.hit;
  add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit: Astral Shift.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return L;
  const wsOk=s.cast&&s.ws;
@@ -391,5 +410,5 @@ const CHART={title:'Maelstrom through the single-target opener',max:MSC,ticks:[0
 const BAR_COLS=0;
 
 const ICONS = iconData.icons;
-return { ICONS, BAR_COLS, NS, MSC, EBC, EQC, SP, COST, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, ZAP, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, onCd, chargeOf, CASTS, blockOf, glowOf, ERR, NOGCD, spellFx, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART };
+return { ICONS, BAR_COLS, NS, MSC, EBC, EQC, SP, COST, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, ZAP, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, onCd, chargeOf, CASTS, blockOf, glowOf, ERR, NOGCD, spellFx, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART, TALENTS };
 }

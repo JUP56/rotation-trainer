@@ -18,6 +18,7 @@ src/
     forever-druid/         WoW Forever Feral Druid (Cat) 9/32/10 (content.html + spec.ts), with a leveling order, a mana bar for Shifting Power and a "behind the target" condition
     forever-assassination/ WoW Forever Assassination Rogue 31/19/1 (content.html + spec.ts), built on the Rogue spec: Mutilate, Shank, Cold Blood and Expose Armor, with a leveling order
   engine/
+    talentPanel.ts         the Build tab's "Your talents" card: paste a string or pick a popular build, set a level, preview, apply (saves and reloads)
     trainer.ts             the one engine every spec runs on: fight sim, HUD, practice, tutor, hints, map, results
     tabs-retail.ts         retail reference tabs (tutorial, rotation, talents, spells, stats, theory, sources)
     tabs-forever.ts        Forever reference tabs (spellbook, talent build, stat calculator, consumables, window player)
@@ -32,6 +33,8 @@ src/
     domFx.ts               spell effects drawn with DOM + CSS (projectiles, bursts, novas, floating text)
     types.ts               FxRenderer: the calls any effects renderer must provide
   core/
+    talents.ts             retail talent strings: decode, hero-tree pick, level trim, `TalentSet.has(name)` (no imports, no network)
+    talentBuild.ts         the saved build per spec (localStorage `talents.<spec>`) and what a spec module gets from it
     gameIcons.ts           real spell icons drawn over the SVG ones
     util.ts                $, store, random helpers
     storage.ts             localStorage that never throws
@@ -40,6 +43,7 @@ src/
     stackTables.ts         phone layout for tables
   styles/                  base, practice HUD, tabs, Forever themes, Retail HUD
 scripts/
+  talents/build.mjs        writes each retail spec's talents.json (the class's full node list) from SimulationCraft's trait data
   fetch-icons.ts           looks up spell icons via Blizzard's Game Data API (see Game icons)
 src/assets/icons/          the icon images the build inlines
 tests/
@@ -177,3 +181,27 @@ unpack it when the spec is picked.
   (`Fight`, `FightState`, `Mob`, `Spell`, `SpecModule`, ...) and are open on
   purpose. To tighten a file: give its functions real parameter types, narrow the
   open shapes it uses, then move it out of the ported list in `tsconfig.json`.
+
+## Talents
+
+A talent string lists every node of the class's whole tree in node-id order (all specs, not
+just yours), so each retail spec folder carries `talents.json`: the full node list, with names
+only for the spec's own nodes. `scripts/talents/build.mjs` writes it from SimulationCraft's
+`trait_data.inc` (dev-time only). SimC lacks a few nodes Blizzard's tree has; `MISSING` in that
+script lists the placeholders (found by decoding a real string against Talent Anvil). Each spec
+also has `builds.json`, a snapshot of popular builds taken from Talent Anvil.
+
+`tests/talents.test.ts` decodes the popular builds and compares them with Talent Anvil's own
+decode; run it after every rebuild of the data (a new patch can move nodes).
+
+A spec module calls `loadTalents(...)` (core/talentBuild.ts) and gets a `TalentSet`. With no saved
+build, `has()` is true for everything and the page behaves exactly as before. With a build, the
+spec gates its spells in a `GATES` table (spell key -> talents needed): the action bar drops
+spells the build lacks, cooldowns of missing spells never come back, random practice states and
+the tutor skip them, and the priority list falls back (Earth Shock for Elemental Blast, Consume
+when Void Ray is missing, and so on). Hero-tree procs are gated by talent name (Arcane Soul needs
+Memory of Al'ar, Voidfall needs Voidfall); a hero tree the spec doesn't model gets a warning.
+
+Level: `pointsAt(level)` is an approximation of Blizzard's schedule (class and spec points every
+other level from 10, hero points one a level from 71, ten extra points over 81 to 90). A level
+build keeps the imported build's bought nodes in row order until each tree's points run out.
