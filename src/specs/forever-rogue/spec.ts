@@ -154,7 +154,7 @@ function view(f){const x=f.x,T=x.mobs[0];
 const SC_B=.27,SC_D=1.1,SC_W=2.2;
 const DMG=['HEM','SHK','GAR','AMB','GS','RUP','DM','EVI','KICK'];
 function simStep(f,a,rule){
- const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[],fo=f.focus;
+ const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[],fo=f.focus;
  const T=x.mobs[0];
  let dt={PRE:0,TEA:0,KICK:0,MOVE:2}[a]??1;
  if(a==='POOL'){const need=rule==='poolDM'?80:COST[(rule||'').slice(5)]||40;dt=Math.min(3,Math.max(1,Math.ceil((need-x.e)/10)))}

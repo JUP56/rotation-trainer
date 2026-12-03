@@ -24,6 +24,7 @@ src/
     tabs-forever.ts        Forever reference tabs (spellbook, talent build, stat calculator, consumables, window player)
     types.ts               shared shapes: Fight, FightState, Mob, Spell, SpecModule
     template.ts            fills a shared page template's <!--@name--> slots with one spec's content.html
+    simMode.ts             Practice (training dummy, default) vs Combat sim: the saved choice, per-mode storage prefix, `quiet()` for zeroing event rates
     gcdTimer.ts            the practice timer settings (off, 1 s game speed, 2 s, 4 s), saved in localStorage
     tutor.ts               tutor mode's panel: groups routine checks, draws steps and the answer
   input/
@@ -109,6 +110,15 @@ or a player avatar replaces `render/domFx.ts` without touching specs.
 (a new practice state is on screen) and `answer` (what was pressed versus what
 the rotation wanted). New features such as a combat log, sounds or avatar
 animations listen to it instead of being wired into the engine.
+
+**Practice and Combat sim.** `engine/simMode.ts` holds the saved mode (`simMode` in localStorage, shared by
+every spec). The gear next to the Drill/Tutor toggle switches it and reloads the page, so each mode starts
+clean. In Practice the engine hands specs zeroed event rates through `E.ev(rates)`: retail's `coreStep` and
+every Forever fight model read their rates through it, so nothing moves, hits or casts, and the state the
+page shows is forced to have those flags off. A new spec must pass its event rates through `E.ev` to
+get the training dummy. Practice keeps its session, best streak and saved fight under `<ns>p.sess`, `<ns>p.life`
+and `<ns>p.fight`; Combat sim keeps the original keys, so history from before the switch lives there.
+`tests/modes.mjs` checks both modes on every spec.
 
 ## Where planned features go
 

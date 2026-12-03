@@ -144,7 +144,7 @@ function view(f){const x=f.x,T=x.mobs[0];
 const SC_B=.27,SC_D=1.1,SC_W=2.2;
 const DMG=['JUD','HS','CON','HOW','EXO'];
 function simStep(f,a,rule){
- const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[],fo=f.focus;
+ const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[],fo=f.focus;
  const T=x.mobs[0];
  const dt={MP:0,JUD:0,MOVE:2,AA:2}[a]??1;
  // Unsealed Wrath: the swing after a Righteousness swap spends the stacks and the Seal (model assumption)

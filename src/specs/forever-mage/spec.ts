@@ -149,7 +149,7 @@ function view(f){const x=f.x;return{stacks:x.stacks,win:x.stacks?Math.max(.1,Mat
  cdT:Object.fromEntries(Object.entries(x.cd as Record<string, number>).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const DMG=['AB','AW','FB','PY','POM','SC','AE','FS','AM','FBR'];
 function simStep(f,a){
- const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[];
+ const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[];
  const ap=x.apT>0?1.3:1,mbFree=a==='AM'&&x.mbT>0;
  let dt={AB:1.5,AW:3,FB:1.5,PY:6*(1-.25*x.hu),POM:1.5,SC:1.5,AE:1.5,FS:3,AM:mbFree?2.5:5,FBR:1.5,EV:8,GEM:0,AP:0,DEF:3,MOVE:2}[a]??1.5;
  let cost={AB:3*(1+x.stacks),AW:8,FB:5,PY:7,POM:7,SC:2,AE:6,FS:9,AM:mbFree?0:6,FBR:.5,DEF:3}[a]||0;

@@ -149,7 +149,7 @@ const CDKEY={POW:'POW',MP:'MP',DEF:'DEF'};
 // Model numbers (mine): crit chance and Omen of Clarity's proc chance. Blood Frenzy gives a second combo point on a builder's crit.
 const CRIT=.3,OMEN_P=.1;
 function simStep(f,a,rule){
- const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[],fo=f.focus;
+ const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[],fo=f.focus;
  const T=x.mobs[0];
  // a GCD is 1 s; pooling is a 2 s energy tick; potions are off the global cooldown
  const dt={MP:0,DEF:0,MOVE:2,AA:2}[a]??1;

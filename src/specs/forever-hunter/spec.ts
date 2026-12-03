@@ -186,7 +186,7 @@ const SC_B=.27,SC_D=1.1,SC_W=2.2;
 const DMG=['SS','HAWK','AIM','ARC','MUL','VOL'];
 const CDKEY={AIM:'AM',MUL:'AM',ARC:'SH',HAWK:'SH',IMM:'TR',EXP:'TR',RF:'RF',BW:'BW',DEF:'FD',MP:'MP'};
 function simStep(f,a,rule){
- const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[],fo=f.focus;
+ const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[],fo=f.focus;
  const T=x.mobs[0];
  // Aimed Shot is a 2 s cast, a wait is one Auto Shot (about 2 s); Rapid Fire, Bestial Wrath, the potion and the pet command are off the GCD
  const dt={RF:0,BW:0,MP:0,PET:0,AIM:2,MOVE:2,AA:2}[a]??1;
