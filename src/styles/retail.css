@@ -50,21 +50,21 @@
 
 .tcode{display:flex;gap:8px;align-items:center;margin:8px 0}.tcode code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:11px;padding:6px 8px;border-radius:6px;background:rgba(127,127,127,.15);user-select:all}.tcode button{flex:none}
 /* retail HUD: spells and buffs in one column, utility on the right */
-:root[data-game=retail] .prdgrid{grid-template-columns:minmax(0,1fr) auto;align-items:start}
-:root[data-game=retail] .prd{justify-self:stretch}
-:root[data-game=retail] .buffbar{flex-wrap:wrap;gap:6px 2px;width:100%;min-height:0}
-:root[data-game=retail] .buff{width:62px}
-:root[data-game=retail] .buff .nm{font-size:10px}
-:root[data-game=retail] .actbar.cdmain{grid-template-columns:repeat(var(--n,6),minmax(0,1fr))}
-:root[data-game=retail] .actbar.cdutil{align-self:start}
-:root[data-game=retail] .actbar.cdutil .slot .anm{max-width:84px;text-align:center}
-@media(max-width:600px){:root[data-game=retail] .prdgrid{grid-template-columns:minmax(0,1fr)}:root[data-game=retail] .actbar.cdmain{grid-template-columns:repeat(min(var(--n,6),5),minmax(0,1fr))}:root[data-game=retail] .buff{width:54px}}
+:root .prdgrid{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+:root .prd{justify-self:stretch}
+:root .buffbar{flex-wrap:wrap;gap:6px 2px;width:100%;min-height:0}
+:root .buff{width:62px}
+:root .buff .nm{font-size:10px}
+:root .actbar.cdmain{grid-template-columns:repeat(var(--n,6),minmax(0,1fr))}
+:root .actbar.cdutil{align-self:start}
+:root .actbar.cdutil .slot .anm{max-width:84px;text-align:center}
+@media(max-width:600px){:root .prdgrid{grid-template-columns:minmax(0,1fr)}:root .actbar.cdmain{grid-template-columns:repeat(min(var(--n,6),5),minmax(0,1fr))}:root .buff{width:54px}}
 
 /* spell activation overlays */
 .sao{display:none}
-:root[data-game=retail] .prd{position:relative;padding-top:70px}
-:root[data-game=retail] .buffbar,:root[data-game=retail] .prd .rbar{position:relative;z-index:1}
-:root[data-game=retail] .sao{display:grid;position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,420px);height:156px;grid-template-columns:34px 40px minmax(0,1fr) 40px 34px;gap:0 2px;pointer-events:none;z-index:0}
+:root .prd{position:relative;padding-top:70px}
+:root .buffbar,:root .prd .rbar{position:relative;z-index:1}
+:root .sao{display:grid;position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,420px);height:156px;grid-template-columns:34px 40px minmax(0,1fr) 40px 34px;gap:0 2px;pointer-events:none;z-index:0}
 .sao-s{margin-top:40px;opacity:0;transition:opacity .2s}.sao-lo,.sao-ro{margin-top:30px}
 .sao-s svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #e879f9aa)}
 .sao-r{transform:scaleX(-1)}
@@ -80,12 +80,12 @@
 .sao-r.pop{animation:saoPopR .35s ease-out,saoPulse 1.6s ease-in-out .35s infinite}
 @keyframes saoPopR{0%{opacity:0;transform:scaleX(-1.35) scaleY(1.35)}100%{opacity:1;transform:scaleX(-1)}}
 @media(prefers-reduced-motion:reduce){.sao-s.on,.sao-t.on,.sao-s.pop,.sao-t.pop,.sao-r.pop{animation:none}}
-@media(max-width:600px){:root[data-game=retail] .sao{grid-template-columns:24px 28px minmax(0,1fr) 28px 24px}.sao-t{width:160px;height:42px}}
+@media(max-width:600px){:root .sao{grid-template-columns:24px 28px minmax(0,1fr) 28px 24px}.sao-t{width:160px;height:42px}}
 
 /* retail Arcane Missiles: wave volleys at every target */
 .proj.misv{width:6px;height:18px;margin:-9px 0 0 -3px;border-radius:6px;background:linear-gradient(0deg,transparent,#f0abfc 40%,#fff);box-shadow:0 0 8px 2px #c026d3aa}
 .mvolley{position:absolute;width:120px;height:40px;margin:-20px 0 0 -60px;border-radius:50%;background:radial-gradient(ellipse,#f0abfc88,transparent 70%);animation:mvol 1s ease-out forwards;pointer-events:none}
 @keyframes mvol{0%,85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
 
-:root[data-game=retail] .np{cursor:pointer}:root[data-game=retail] .np.tgt{cursor:default}:root[data-game=retail] .np:not(.tgt):hover .hb{box-shadow:0 0 0 1px #000,0 0 0 2px #fff8}
+:root .np{cursor:pointer}:root .np.tgt{cursor:default}:root .np:not(.tgt):hover .hb{box-shadow:0 0 0 1px #000,0 0 0 2px #fff8}
 

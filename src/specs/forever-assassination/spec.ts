@@ -288,6 +288,7 @@ function spellFx(a){
 }
 function renderRes(s,same){
  $('mpI').style.width=(s.energy/EMAX*100)+'%';$('mpT').textContent=`${s.energy} / ${EMAX}`;$('mpBar').title=`Energy ${s.energy} of ${EMAX}`;
+ E.renderSAO([{at:'top',on:!!s.st,id:'st',c1:'#c7d2fe',c2:'#4338ca',label:'Stealth'},{at:'inner',on:!!s.cbA,id:'cb',c1:'#bfdbfe',c2:'#2563eb',label:'Cold Blood'}]);
  const was=same?E.lastHud.cp:s.cp;
  $('cpRow').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<s.cp?'on':''}${i<s.cp&&i>=was?' gain':''}${i>=s.cp&&i<was?' spent':''}" style="animation-delay:${Math.max(0,i-was)*70}ms"></i>`).join('');
  $('cpRow').title=`${s.cp} combo point${s.cp===1?'':'s'}`;$('cpRow').classList.toggle('full',s.cp===5);
@@ -645,5 +646,7 @@ const glowOf=(k,s)=>((k==='AMB'||k==='GAR')&&s.st&&!s.moving)||(k==='KICK'&&s.ca
 const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 27, capLvl: 5, per: { wdps: ' per 1 DPS', odps: ' per 1 DPS', bwd: ' per point' }, close: 'Pick the one with more Hit if you\'re under 8%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit cap you entered, so hit on these items scores nothing.' };
 const WP={ inst: (k, a, b) => b === a, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b, z) => z ? (SP[k].n + ' (off the GCD)') : k === 'POOL' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle starts again' };
 const SB={ ranks: 'abilities and poisons' };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+// What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
+const CLS={cls:'Rogue',col:'#FFF569'},RESCLS='en',PRESSDMG={MUT:55,SS:40,SHK:20,GAR:45,AMB:90,SND:0,RUP:60,EVI:85,EXP:0,CB:0,TEA:0,POOL:0,DEF:0,MOVE:0},NOPICK=true;
+return { CLS, RESCLS, PRESSDMG, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }

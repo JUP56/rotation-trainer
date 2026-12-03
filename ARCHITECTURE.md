@@ -60,17 +60,19 @@ show), the action bar layout (`BAR1`, `BAR2`), icons, and the tab content
 effects, current state). Forever specs bring their own fight model and HUD
 pieces (`renderRes`, debuff list `DEB`, cooldown keys `CDK`) and set the
 options that differ from retail's defaults, such as `NOGCD`, `GCD_MS`,
-`SPELL` ('ability' or 'spell'), `ERR`/`errOf` and `MAPSTEP`.
+`SPELL` ('ability' or 'spell'), `ERR`/`errOf`, `MAPSTEP` and `RESCLS` (the resource bar's colour class).
 
 **Engine (game loop + UI).** `engine/trainer.ts` (`trainer(V, defineSpec, game)`)
 does everything that used to be copied per spec, for both games: the fight
 simulation loop, the HUD, practice sessions and scoring, tutor mode, hints, the
 spell map and results. It knows no spell names; it only reads what the spec
-returns. `G` (retail) switches on the retail-only parts: the shared fight
-framework (`baseFight`/`coreStep`), proc overlays, combat text, the DPS meter,
-sound and target picking. Where the two games' HUDs still differ (action
-buttons, nameplates, resource bars) the engine has an `R` and an `F` version
-side by side. The reference tabs live in `tabs-retail.ts` and `tabs-forever.ts`.
+returns. Every spec gets the same HUD: unit frames (`CLS`), proc overlays (the
+spec calls `E.renderSAO` from its `renderRes`), game-style tooltips (`SPELLS`,
+or its spellbook rows), combat text and the DPS meter (`PRESSDMG`, damage per
+press in K), sound and click-to-target (`NOPICK` turns that off). The one
+difference is the fight model: retail specs use the engine's fight framework
+(`baseFight`/`coreStep`), Forever specs bring their own `newFight` (`OWN` in the
+engine). The reference tabs live in `tabs-retail.ts` and `tabs-forever.ts`.
 
 **Page markup.** Retail specs share `retail-template.html` and fill it from
 their spec data. Forever specs share `forever-template.html`; the text that

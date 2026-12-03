@@ -277,6 +277,7 @@ function spellFx(a){
 }
 function renderRes(s,same){
  $('mpI').style.width=s.mana+'%';$('mpT').textContent=`${s.mana}%`;$('mpBar').title=`Mana ${s.mana}%`;
+ E.renderSAO([{at:'inner',on:!!s.mb,id:'mb',c1:'#f5b8ff',c2:'#a21caf',label:'Missile Barrage'},{at:'outer',on:s.hu>0,id:'hu',c1:'#fdba74',c2:'#ea580c',label:`Heating Up ${s.hu}/3`},{at:'top',on:!!s.cc,id:'cc',c1:'#ddd6fe',c2:'#6d28d9',label:'Clearcasting'}]);
  $('auras').innerHTML=aura(s.stacks>0,'ab','#b48cff','#3b1d8f','Arcane Blast',s.stacks?`${Math.ceil(s.win)}s`:'',s.stacks)+
   aura(s.hu>0,'hu','#ff8a3d','#8f1b0e','Heating Up','',s.hu)+
   aura(s.cc,'cc','#c9b8ff','#4b2bb5','Clear­casting','')+
@@ -669,5 +670,7 @@ const SB={ ranks: 'spells', note: '<span class="lbl"> · Faded rows are above yo
  after: () => document.querySelectorAll('#sbFac button').forEach(b=>b.setAttribute('aria-pressed',String((b as HTMLElement).dataset.f===FAC))),
  save: () => store.set(NS+'fac',FAC),
  mount: renderSB => $('sbFac').addEventListener('click',e=>{const b=(e.target as HTMLElement).closest('button');if(b){FAC=b.dataset.f;renderSB()}}) };
-return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, TRAV, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+// What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
+const CLS={cls:'Mage',col:'#3FC7EB'},RESCLS='mp',PRESSDMG={AB:60,AM:70,AW:55,FB:35,PY:110,POM:110,AP:0,SC:30,AE:40,FS:80,EV:0,GEM:0,FBR:30,DEF:0,MOVE:0},NOPICK=false;
+return { CLS, RESCLS, PRESSDMG, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, TRAV, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, ST, ORDTXT, RATE, ICOL, exItems, SRC };
 }
