@@ -58,6 +58,7 @@
           <select id="focus" class="sm" aria-label="Fight type"></select>
           <button class="btn sm" id="gcdBtn" aria-pressed="false">GCD timer: off</button>
           <button class="btn sm" id="autoBtn" aria-pressed="true" title="Move on to the next state automatically after you answer">Auto-advance: on</button>
+          <button class="btn sm" id="soundBtn" aria-pressed="false" title="Short synthesised tones for right and wrong answers and procs">Sound: off</button>
           <button class="btn sm" id="glowBtn" aria-pressed="true" title="Like the game, spells glow when a proc makes them the right press">Proc glows: on</button>
         </div>
       </div>
@@ -68,7 +69,7 @@
       <div class="hudtop" id="hudTop"><div class="fct" id="fct" aria-live="polite"></div>
         <div class="fb hintbox callout" id="hintBox" hidden></div>
         <div class="miss-pop" id="missPop" role="alertdialog" aria-modal="false" aria-labelledby="missT" hidden></div>
-        <div class="tgtf" id="tgtF"><div class="ecount" id="tgtL">1 enemy</div><div class="ttdb" id="ttdB"></div><div class="plates" id="pips"></div></div>
+        <div class="tgtf" id="tgtF"><div class="ecount" id="tgtL">1 enemy</div><div class="ttdb" id="ttdB"></div><div class="dps" id="dps" title="Simulated damage per second so far this fight" hidden></div><div class="plates" id="pips"></div></div>
         <div class="prdgrid">
         <div class="prd">
           <div class="sao" id="sao" aria-label="Proc overlays" role="img"></div>

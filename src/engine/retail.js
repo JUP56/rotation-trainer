@@ -2,6 +2,7 @@ import { iconWith, auraWith } from '../core/icons.js';
 import { gameIcon } from '../core/gameIcons';
 import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util.js';
 import { floatText, burst, bolt, nova } from '../render/domFx.js';
+import { sound } from '../render/sound';
 import { mountCallouts } from '../render/callout';
 import { mountTooltips } from '../render/tooltip';
 import { targetFrameHTML } from '../render/unitFrames';
@@ -163,7 +164,7 @@ function paintBars(s){
   b.querySelector('.cdo').style.background=t>0?`conic-gradient(transparent 0 ${(1-t/max)*360}deg,rgba(0,0,0,.68) ${(1-t/max)*360}deg 360deg)`:'';
   b.querySelector('.cdt').textContent=t>0?fmtCd(t):'';
   const why=blockOf(k,s);b.classList.toggle('nores',why==='mana'||why==='ms');b.classList.toggle('nouse',why&&why!=='cd'&&why!=='mana'&&why!=='ms');
-  b.classList.toggle('proc',GLOW&&glowOf(k,s));
+  {const was=b.classList.contains('proc'),now=!!(GLOW&&glowOf(k,s));b.classList.toggle('proc',now);if(now&&!was&&lastHud)bus.emit('proc',{spell:k})}
   b.classList.remove('press','bling','cdready');
   if(!on&&lastHud&&s.fid&&lastHud.fid===s.fid&&onCd(k,lastHud)&&!RM.matches){void b.offsetWidth;b.classList.add('cdready')}});
 }
@@ -177,22 +178,33 @@ function gcdSweep(){
 const INTR=/^(Counterspell|Wind Shear|Disrupt)/;
 /** Floating combat text over the target: a simulated damage number (crits bigger, with "!") or "Interrupted". */
 function combatText(a,ok){
- const np=document.querySelector('.np.tgt .sprw');if(!np||RM.matches)return;
- const box=$('hudTop').getBoundingClientRect(),r=np.getBoundingClientRect(),intr=INTR.test(SP[a].n);
- if(!ok)return;
- const crit=!intr&&Math.random()<.25,el=document.createElement('div');
+ if(!ok)return 0;
+ const intr=INTR.test(SP[a].n),crit=!intr&&Math.random()<.25,amt=intr?0:baseDmg(a)*(.9+Math.random()*.2)*(crit?2:1);
+ if(crit){sound.play('crit');shake()}else if(intr)sound.play('interrupt');
+ const np=document.querySelector('.np.tgt .sprw');if(!np||RM.matches)return amt;
+ const box=$('hudTop').getBoundingClientRect(),r=np.getBoundingClientRect(),el=document.createElement('div');
  el.className='ct '+(intr?'intr':crit?'crit':'dmg');
- el.textContent=intr?'Interrupted':(((CAST[a]||1)+1)*(18+Math.random()*10)*(crit?2:1)).toFixed(1)+'K'+(crit?'!':'');
+ el.textContent=intr?'Interrupted':amt.toFixed(1)+'K'+(crit?'!':'');
  el.style.left=(r.left+r.width/2-box.left+(Math.random()*30-15))+'px';el.style.top=(r.top-box.top)+'px';
  $('fct').appendChild(el);setTimeout(()=>el.remove(),1500);
+ return amt;
 }
+/** A subtle shake of the HUD on a proc or a crit. */
+function shake(){if(RM.matches)return;const h=$('hudTop');h.classList.remove('shake');void h.offsetWidth;h.classList.add('shake');setTimeout(()=>h.classList.remove('shake'),320)}
+/** Simulated damage meter: what the presses did versus what the right presses would have done. */
+let meter={fid:0,got:0,poss:0};
+const baseDmg=k=>INTR.test(SP[k].n)?0:((CAST[k]||1)+1)*22.5;
+function meterAdd(right,got){if(!FIGHT)return;if(meter.fid!==FIGHT.id)meter={fid:FIGHT.id,got:0,poss:0};meter.poss+=baseDmg(right)*1.15;meter.got+=got}
+const fmtK=n=>n>=1000?(n/1000).toFixed(1)+'M':Math.round(n)+'K';
+function paintDps(){const el=$('dps');if(!el)return;const ok=FIGHT&&meter.fid===FIGHT.id&&FIGHT.t>=1&&meter.got>0;el.hidden=!ok;if(ok)el.innerHTML=`DPS <b>${fmtK(meter.got/FIGHT.t)}</b>`}
+function dpsLine(){const L=sess.log;if(!meter.poss||!FIGHT)return'';const lost=Math.round((1-meter.got/meter.poss)*100);return`<p class="lbl dpsline">Simulated damage <b>${fmtK(meter.got)}</b> at <b>${fmtK(meter.got/Math.max(1,FIGHT.t))} DPS</b>${lost>0?` · mistakes cost about <b>${lost}%</b> of the damage the right presses would have done`:' · no damage lost to mistakes'}. A teaching estimate, not real game numbers.</p>`}
 function fxAnswer(a,right,ok){
  const b=a&&document.querySelector(`.slot[data-a="${a}"]`);
  if(b){b.classList.remove('press');void b.offsetWidth;b.classList.add('press')}
  const why=a?blockOf(a,cur):'';
  if(a&&!why&&!NOGCD.includes(a))gcdSweep();
  if(!a)floatText('Too slow','err');else if(why)floatText(ERR[why],'err');else if(ok)floatText(SP[right].n,'ft');else floatText('Not the best choice','err');
- if(a&&!why){spellFx(a);combatText(a,ok)}
+ let got=0;if(a&&!why){spellFx(a);got=combatText(a,ok)}meterAdd(right,got);paintDps();
 }
 const SPRITE='<svg class="spr" viewBox="0 0 60 62" aria-hidden="true"><defs><radialGradient id="enG" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#7a6c8f"/><stop offset=".6" stop-color="#40354f"/><stop offset="1" stop-color="#211a2b"/></radialGradient></defs><ellipse cx="30" cy="58" rx="18" ry="3.6" fill="#000" opacity=".5"/><path d="M15 56c-3-14 1-27 15-29 14 2 18 15 15 29z" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#2c2338" stroke-width="5" stroke-linecap="round"/><path d="M15 38c-6 3-8 9-5 15M45 38c6 3 8 9 5 15" fill="none" stroke="#0b0812" stroke-width="1.2" stroke-linecap="round" opacity=".6"/><circle cx="30" cy="22" r="11" fill="url(#enG)" stroke="#0b0812" stroke-width="1.6"/><path d="M22 15l-5-10 9 7zM38 15l5-10-9 7z" fill="#d9ccb0" stroke="#0b0812" stroke-width="1"/><ellipse cx="25.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><ellipse cx="34.5" cy="22.5" rx="2.6" ry="1.5" fill="#ffd84a"/><path d="M24 29q6 3 12 0" fill="none" stroke="#0b0812" stroke-width="1.4" stroke-linecap="round"/><path d="M20 30c3-2 7-3 10-3" fill="none" stroke="#fff" stroke-width="1.2" opacity=".18" stroke-linecap="round"/></svg>';
 const DY=[0,14,5,18,2,12,7,16];
@@ -213,6 +225,7 @@ const SIT={move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
  hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6 6.5.5-5 4 1.8 6.5L12 15l-5.8 4 1.8-6.5-5-4 6.5-.5z"/></svg>',
  cast:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L17 7"/><path d="M15 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="M19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z"/></svg>'};
 function renderHUD(s){
+ paintDps();
  if(!s.cdT)s.cdT=cdTimes();
  $('hudTop').dataset.fight=FIGHT?FIGHT.focus:'';
  const same=lastHud&&s.fid&&lastHud.fid===s.fid;
@@ -224,6 +237,10 @@ function renderHUD(s){
  lastHud={...s};
 }
 $('glowBtn').textContent='Proc glows: '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',GLOW);
+$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',sound.on);
+$('soundBtn').onclick=()=>{sound.set(!sound.on);$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',sound.on)};
+bus.on('answer',e=>{if(!e.pick)sound.play('bad');else if(!e.correct)sound.play('bad');else if(!INTR.test(SP[e.pick].n))sound.play('ok')});
+bus.on('proc',()=>{sound.play('proc');shake()});
 $('glowBtn').onclick=()=>{GLOW=!GLOW;store.set(NS+'glow',GLOW);$('glowBtn').textContent='Proc glows: '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',GLOW);if(cur)paintBars(cur)};
 let cur=null,answered=false,tShown=0,sess=store.get(NS+'sess',{log:[]}),life=store.get(NS+'life',{best:0,sessions:0,top:0});
 if(!Array.isArray(sess.log)||sess.done)sess={log:[]};
@@ -360,7 +377,7 @@ function showResults(){
  $('results').innerHTML=`<div class="card">
   <div class="res-top"><div class="score">${ok}<small>/${L.length}</small></div>
   <div><div class="verdict">${V[0]} · ${pct}%</div><p>${V[1]}</p><p class="lbl">${FIGHT?`${FTN[FIGHT.focus]} cleared in ${Math.round(FIGHT.t)} s over ${L.length} states · `:''}${hinted?`${hinted} answered with hints · `:''}${slow?`${slow} too slow · `:''}${avg} s average per answer · best streak ever ${life.best}</p></div></div>
-  <div class="res-strip">${strip}</div>
+  ${dpsLine()}<div class="res-strip">${strip}</div>
   <div class="legend"><span><i style="background:var(--ok)"></i>Correct</span><span><i style="background:#d4a106"></i>Correct with hints</span><span><i style="background:var(--bad)"></i>Missed</span></div>
   <div class="row" style="margin-top:14px"><button class="btn pri" id="again">Start a new session</button>${top?`<button class="btn" id="drillWeak" data-f="${top.c.f}">Drill my weakest area (${FOCUSN[top.c.f]})</button>`:''}</div></div>
  <div class="resgrid">

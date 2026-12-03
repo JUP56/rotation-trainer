@@ -8,6 +8,8 @@ export interface TrainerEvents {
   state: { state: Record<string, unknown> };
   /** The player pressed a spell; `right` is the spell the rotation wanted. */
   answer: { pick: string; right: string; rule: string; correct: boolean };
+  /** A spell just lit up as a proc. */
+  proc: { spell: string };
 }
 
 type Handler<T> = (payload: T) => void;
