@@ -151,3 +151,42 @@
   .prdgrid>.unitf{margin:6px auto;justify-self:center!important}
   .prdgrid>.pf{order:2}.prdgrid>.prd{order:1}.prdgrid>.tf{order:3}
 }
+
+/* ---- a backdrop for each fight type (CSS only: torch glow, stone, floor) ---- */
+.hudtop{--bg1:#2b2340;--bg2:#141020;--glow:#ff9a3c;--glowa:.0}
+.hudtop[data-fight=pack],.hudtop[data-fight=big]{--bg1:#2a2438;--bg2:#100c18;--glow:#ff9a3c;--glowa:.22}
+.hudtop[data-fight=big]{--bg1:#3a2230;--glow:#ff6a3c}
+.hudtop[data-fight=mboss]{--bg1:#2c1a22;--bg2:#0e0810;--glow:#c0392b;--glowa:.3}
+.hudtop[data-fight=boss]{--bg1:#1c2444;--bg2:#0a0c1a;--glow:#7fb2ff;--glowa:.26}
+.hudtop[data-fight=cleave]{--bg1:#1c3238;--bg2:#08121a;--glow:#4fd1c5;--glowa:.22}
+.hudtop[data-fight=adds]{--bg1:#33231a;--bg2:#120a08;--glow:#ffb347;--glowa:.28}
+.hudtop{background:
+  radial-gradient(ellipse 22% 38% at 6% 8%,color-mix(in srgb,var(--glow) calc(var(--glowa)*100%),transparent),transparent),
+  radial-gradient(ellipse 22% 38% at 94% 8%,color-mix(in srgb,var(--glow) calc(var(--glowa)*100%),transparent),transparent),
+  linear-gradient(90deg,#0000 0 10%,#ffffff05 10% 10.4%,#0000 10.4% 89.6%,#ffffff05 89.6% 90%,#0000 90%),
+  linear-gradient(180deg,#0000 0 56%,#0006 56% 100%),
+  radial-gradient(ellipse at 50% 30%,var(--bg1) 0%,var(--bg2) 75%)!important}
+
+/* ---- game-styled header, tabs and pickers (retail pages) ---- */
+:root[data-game=retail] header.top{background:linear-gradient(#1d1830,#110d1c);border-bottom:2px solid #8a6a2c;box-shadow:0 2px 0 #000}
+:root[data-game=retail] .top h1{color:#ffd100;text-shadow:0 1px 0 #000}
+:root[data-game=retail] .top .sub{color:#b9b0cf}
+:root[data-game=retail] .top .buildtag,:root[data-game=retail] .top .buildtag b,:root[data-game=retail] .top .buildtag i{color:#e8dcc0}
+:root[data-game=retail] .top .buildtag b{color:#ffd100}
+:root[data-game=retail] .specpick span{color:#c9b98a;font-weight:600}
+:root[data-game=retail] .specpick select{background:linear-gradient(#2a2438,#17121f);color:#f1e7c8;border:1px solid #8a6a2c;box-shadow:0 0 0 1px #000,inset 0 1px 0 #ffffff1a;border-radius:4px}
+:root[data-game=retail] .specpick select:hover{border-color:#e8c35a}
+:root[data-game=retail] nav{background:linear-gradient(#17121f,#0d0a14);border-bottom:1px solid #000;box-shadow:0 1px 0 #8a6a2c}
+:root[data-game=retail] nav a{color:#b9b0cf;font-weight:600;border-radius:3px}
+:root[data-game=retail] nav a:hover{color:#ffe9a8}
+:root[data-game=retail] nav a[aria-current]{background:linear-gradient(#3a2f18,#1d160a);color:#ffd100;box-shadow:inset 0 0 0 1px #8a6a2c,inset 0 -3px 0 #ffd100}
+:root[data-game=retail] .btn{border-radius:4px}
+:root[data-game=retail] .btn.pri{background:linear-gradient(#a8261f,#6d130f);border:1px solid #e8c35a;color:#ffe9a8;font-weight:600;box-shadow:0 0 0 1px #000}
+
+/* ---- touch-friendly action bar on phones: two wrapping rows, 52 px+ targets ---- */
+.actbar .slot{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:600px){
+  .actbar.cdmain,.actbar.cdutil{flex-wrap:wrap!important;gap:8px 6px!important}
+  .actbar .slot,.actbar.cdutil .slot{flex:0 0 58px}
+  .prdgrid .slot .anm{font-size:10px}
+}
