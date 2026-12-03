@@ -130,8 +130,7 @@ const VARS={
 };
 const BOOL={cc:'Clearcasting',mb:'Missile Barrage',fb:'Fire Blast ready',aw:'Arcane Wrath ready',pom:'PoM ready',ap:'Arcane Power ready',evo:'Evocation ready',gem:'Mana Gem ready',moving:'Moving',hit:'Taking damage',fs:'Flamestrike ticking'};
 /* ---------- state ---------- */
-const DEF_ST={stacks:3,win:9,mana:70,hp:90,targets:1,hu:1,cc:false,mb:false,fb:false,aw:true,pom:false,ap:false,evo:true,gem:false,moving:false,hit:false,fs:false}; let ax=store.get(NS+'ax',{x:'stacks',y:'mana'});
-/* ---------- combat simulator: each state follows from the last ---------- */
+const DEF_ST={stacks:3,win:9,mana:70,hp:90,targets:1,hu:1,cc:false,mb:false,fb:false,aw:true,pom:false,ap:false,evo:true,gem:false,moving:false,hit:false,fs:false}; /* ---------- combat simulator: each state follows from the last ---------- */
 const CDMAX={FB:6,AW:6,POM:180,AP:180,EV:480,GEM:120};
 const EV_RATE={raid:{mv:.08,hit:.09},dungeon:{mv:.05,hit:.13},world:{mv:.05,hit:.16}};
 function newFight(focus){
@@ -509,17 +508,6 @@ const OPT=[
 ];
 const TRAV={A:[[20,'Teleport: Stormwind'],[20,'Teleport: Ironforge'],[30,'Teleport: Darnassus'],[40,'Portal: Stormwind'],[40,'Portal: Ironforge'],[50,'Portal: Darnassus']],
  H:[[20,'Teleport: Orgrimmar'],[20,'Teleport: Undercity'],[30,'Teleport: Thunder Bluff'],[40,'Portal: Orgrimmar'],[40,'Portal: Undercity'],[50,'Portal: Thunder Bluff']]};
-let SBL=Math.min(60,Math.max(1,+store.get(NS+'sbl',60)||60)),FAC=store.get(NS+'fac','A')==='H'?'H':'A';
-function renderSB(){
- const trav=TRAV[FAC].map(([l,n])=>[l,n,'trav',n.startsWith('Portal')?'Opens a portal for your group. Requires a reagent; a good gold maker.':'Instant trip to a capital. Saves your Hearthstone for questing.']).concat([[50,'Teleport: Dalaran','trav','New in Forever. One source lists it for Alliance races only, so check your trainer.']]);
- const nR=sbList(REQ,'sbReq'),nO=sbList(OPT.concat(trav),'sbOpt');
- $('sbLv').value=SBL;$('sbLvT').textContent=`Level ${SBL}`;
- document.querySelectorAll('#sbFac button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===FAC));
- const now=REQ.filter(x=>x[0]===SBL).map(x=>x[1]);
- const nxt=nR?REQ.filter(x=>x[0]===nR).map(x=>x[1]):[];
- $('sbNext').innerHTML=(now.length?`<b>New at ${SBL}:</b> ${now.join(', ')}. `:'')+(nR?`<b>Next required at ${nR}:</b> ${nxt.join(', ')}.`:'<b>You have every required spell.</b>')+(SBL%2===0||now.length?' Don\'t forget new ranks of the spells you already use.':'')+`<span class="lbl"> · Faded rows are above your level.</span>`;
- store.set(NS+'sbl',SBL);store.set(NS+'fac',FAC);
-}
 /* ---------- stats ---------- */
 const ST=[
  {k:'hit',n:'Hit',u:'%',c:'#dc2626',w:{raid:13,lvl:8},what:'Chance for your spells to land. Raid bosses dodge about 16–17% of spells before any hit; Forever removed the guaranteed 1% miss, so you can reach 100%.',why:'A miss does zero damage and gives no procs (no Missile Barrage, no Heating Up). Top priority until you reach the cap. Precision already gives 6%. Past the cap it\'s worth nothing.'},
@@ -538,35 +526,6 @@ const ORDTXT=[['hit','Hit to cap'],['sp','Spell Power'],['int','Intellect'],['cr
 const RATE={hit:10,crit:14,haste:10};
 const ICOL=['#7c4dff','#ea580c','#0d9488','#2563eb'];
 const exItems=()=>[{n:'Robe A (Intellect + Spirit)',s:{int:12,spi:10}},{n:'Robe B (Spirit + Spell Power)',s:{spi:10,sp:14}}];
-function contrib(it,used){ // returns [{k,v}] spell power equivalents
- const hitRoom=Math.max(0,E.CMP.cap-E.CMP.hit);
- return ST.map(x=>{let a=+it.s[x.k]||0;if(!a)return{k:x.k,v:0,a:0};
-  if(x.u&&E.CMP.unit==='rat'&&E.CMP.rate[x.k])a=a/E.CMP.rate[x.k];
-  let eff=a;if(x.k==='hit')eff=Math.min(a,hitRoom);
-  return{k:x.k,v:eff*(+E.CMP.w[x.k]||0),a,eff}});
-}
-function renderCmp(full){
- if(full){$('cmpItems').innerHTML=E.CMP.items.map(itemHTML).join('');
-  $('wGrid').innerHTML=ST.map(x=>`<label>${x.n}${x.u?' (per 1%)':''}<input type="number" step="any" data-w="${x.k}" value="${E.CMP.w[x.k]}"></label>`).join('')+Object.keys(RATE).map(k=>`<label>${E.SC[k].n} rating per 1%<input type="number" step="any" data-r="${k}" value="${E.CMP.rate[k]}"></label>`).join('');
-  $('cmpHit').value=E.CMP.hit;$('cmpCap').value=E.CMP.cap;$('cmpUnit').value=E.CMP.unit;
-  document.querySelectorAll('#cmpPreset button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===E.CMP.preset));}
- const R=E.CMP.items.map((it,i)=>{const c=contrib(it);return{i,n:it.n||`Item ${i+1}`,c,t:c.reduce((a,x)=>a+x.v,0)}});
- const max=Math.max(1,...R.map(r=>r.t)),best=[...R].sort((a,b)=>b.t-a.t);
- $('cmpBars').innerHTML=R.map(r=>`<div class="cbar${r===best[0]&&best[0].t>0?' win':''}"><span>${r.n}</span><span class="trk">${r.c.filter(x=>x.v>0).map(x=>`<i style="width:${x.v/max*100}%;background:${E.SC[x.k].c}" title="${E.SC[x.k].n}: ${x.v.toFixed(1)}"></i>`).join('')}</span><span class="n">${r.t.toFixed(1)}</span></div>`).join('')+
-  `<div class="legend">${ST.filter(x=>R.some(r=>r.c.find(c=>c.k===x.k).v>0)).map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')}</div>`;
- const[a,b]=best;
- if(!a||a.t===0){$('cmpVerdict').textContent='Enter some stats to compare';$('cmpWhy').innerHTML='';}
- else if(b&&Math.abs(a.t-b.t)<0.05*Math.max(a.t,b.t)){$('cmpVerdict').textContent=`Too close to call: ${a.n} and ${b.n}`;$('cmpWhy').innerHTML=`<p>They're within 5% of each other (${a.t.toFixed(1)} vs ${b.t.toFixed(1)} spell power equivalent). Pick the one with more Hit if you're under the cap, more Intellect for long fights, or more Stamina if you're dying.</p>`;}
- else{const diff=b?a.t-b.t:a.t;
-  const edges=ST.map(x=>{const da=a.c.find(c=>c.k===x.k).v,db=b?b.c.find(c=>c.k===x.k).v:0;return{x,d:da-db}}).filter(e=>Math.abs(e.d)>=0.05).sort((p,q)=>q.d-p.d);
-  const pro=edges.filter(e=>e.d>0).slice(0,3),con=edges.filter(e=>e.d<0).slice(-3).reverse();
-  const capped=E.CMP.items.some(it=>(+it.s.hit||0)>0)&&E.CMP.hit>=E.CMP.cap;
-  $('cmpVerdict').textContent=`${a.n} wins${b?` by ${diff.toFixed(1)} (${b.t>0?Math.round(diff/b.t*100)+'% more':'much more'} value)`:''}`;
-  $('cmpWhy').innerHTML=(pro.length?`<p><b>Where it pulls ahead:</b> ${pro.map(e=>`${e.x.n} (+${e.d.toFixed(1)})`).join(', ')}.</p>`:'')+(con.length&&b?`<p><b>What ${b.n} does better:</b> ${con.map(e=>`${e.x.n} (+${(-e.d).toFixed(1)})`).join(', ')}.</p>`:'')+
-   (capped?'<p class="lbl">You\'re already at the hit you need, so hit on these items counts for nothing.</p>':'')+
-   `<p class="lbl">Numbers are spell power equivalents using the ${E.CMP.preset==='raid'?'raid boss':'leveling'} weights. Shared stats cancel out, so only the differences decide.</p>`;}
- store.set(NS+'cmp',E.CMP);
-}
 /* ---------- consumables ---------- */
 const TIER={core:['Every raid','#0f7a4a'],prog:['Hard bosses','#7c4dff'],sit:['Situational','#64748b'],lvl:['Leveling','#0891b2']};
 const CONS=[
@@ -609,11 +568,6 @@ const CONS=[
   ['Camp: Fish Bowl (Fishing)','8% increased stats.','sit','The strongest camp buff on Wowhead\'s list for a mage.',null],
   ['Camp: Faction Banner (Tailoring) and Enchanted Lute (Enchanting)','Spirit; armor, all stats and resistances.','sit','Smaller extras if someone in your group has the profession.',null]]]
 ];
-function renderCons(){
- $('cnList').innerHTML=CONS.map(([cat,items])=>{const it=items.filter(x=>E.CNT==='all'||x[2]===E.CNT);if(!it.length)return'';
-  return`<div class="cncat"><h3>${cat}</h3><div class="cngrid">${it.map(([n,e,t,why,sp])=>`<div class="cn" style="--tc:${TIER[t][1]}"><h4>${n}<span class="ptag" style="--pc:${TIER[t][1]}">${TIER[t][0]}</span></h4><p class="eff">${e}</p><p class="nt">${why}</p>${sp?`<p class="nt"><span class="sp">≈ ${sp} SP equivalent</span></p>`:''}</div>`).join('')}</div></div>`}).join('');
- document.querySelectorAll('#cnTier button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===E.CNT));
-}
 /* ---------- sources ---------- */
 const SRC=[
  ['Talent trees and builds',[
@@ -664,50 +618,14 @@ const SRC=[
 
 
 
-// runs after shared step 75
-HOOKS[75] = () => {
-$('winPlay').onclick=()=>{if(E.wRaf){stopPlay();return}
- const L=WIN[E.wsel],blocks=[...$('tl').children],rows=[...$('wtab').rows],ph=document.createElement('div');ph.className='playhead';$('tl').appendChild(ph);
- $('winPlay').textContent='■ Stop';const st=performance.now(),SPD=RM.matches?6:1;
- const f=n=>{const t=Math.min(18,(n-st)/1000*SPD);ph.style.left=(t/18*100)+'%';
-  let idx=L.findIndex(([,a,b])=>t>=a&&t<b);
-  const inst=L.findIndex(([,a,b])=>a===b&&t>=a&&t<a+.6);if(inst>=0)idx=inst;
-  blocks.forEach((b,i)=>b.classList.toggle('now',i===idx));rows.forEach((r,i)=>r.classList.toggle('now',i===idx));
-  if(idx>=0){const[k,a,b]=L[idx],z=b===a||k==='FB'||k==='POM';$('castbar').classList.toggle('inst',z);$('cbI').style.width=(z?100:(t-a)/(b-a)*100)+'%';$('cbT').textContent=SP[k].n+(z?' (instant)':` ${Math.max(0,b-t).toFixed(1)}`)}
-  else{$('cbI').style.width='0';$('cbT').textContent=t>=18?'Window over: start the next one':'—'}
-  if(t<18)E.wRaf=requestAnimationFrame(f);else{E.wRaf=0;$('winPlay').textContent='▶ Play again';setTimeout(()=>{ph.remove();blocks.forEach(b=>b.classList.remove('now'))},1200)}};
- E.wRaf=requestAnimationFrame(f)};
-};
 
-// runs after shared step 76
-HOOKS[76] = () => {
-// sanity: order matches build ranks
-{const want={};TREES.forEach(T=>T.t.flat().forEach(x=>{if(x[1])want[x[0]]=x[1]}));const got={};ORDER.forEach(n=>got[n]=(got[n]||0)+1);
- if(ORDER.length!==51||Object.keys(want).some(k=>want[k]!==got[k]))console.warn('Leveling order mismatch',want,got)}
-};
 
-// runs after shared step 100
-HOOKS[100] = () => {
-$('sbFac').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FAC=b.dataset.f;renderSB()}});
-};
 
-// runs after shared step 103
-HOOKS[103] = () => {
-$('statCards').innerHTML=ST.map(x=>`<div class="stc" style="--sc:${x.c}"><h3>${x.n}<small>≈ ${x.w.raid}${x.u?' per 1'+x.u:''} SP</small></h3><p>${x.what}</p><p class="why">${x.why}</p></div>`).join('');
-};
 
-// runs after shared step 104
-HOOKS[104] = () => {
-if(!E.CMP||!Array.isArray(E.CMP.items))E.CMP={preset:'raid',hit:6,cap:17,unit:'pct',w:Object.fromEntries(ST.map(x=>[x.k,x.w.raid])),rate:{...RATE},items:exItems()};
-};
 
-// runs after shared step 113
-HOOKS[113] = () => {
-$('cmpPreset').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E.CMP.preset=b.dataset.p;E.CMP.w=Object.fromEntries(ST.map(x=>[x.k,x.w[E.CMP.preset]]));E.CMP.cap=E.CMP.preset==='raid'?17:3;renderCmp(1)});
-};
 
 // runs after shared step 115
-HOOKS[115] = () => {
+function drawTheory(){
 {const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?30:72,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
  const x=t=>m.l+t/18*iw,y=n=>m.t+ih-n/4*ih;
  const path=T=>{let d=`M${x(0)},${y(0)}`;for(let n=1;n<=4;n++){d+=`H${x(n*T)}V${y(n)}`}return d+`H${x(18)}`};
@@ -720,22 +638,20 @@ HOOKS[115] = () => {
  `<text x="${x(6)+6}" y="${y(4)+16}" font-size="12" font-weight="700" fill="#7c4dff">${W<520?'12 s at full stacks':'Spend phase: up to 12 s at full stacks'}</text><text x="${x(0)+6}" y="${y(4)+16}" font-size="12" font-weight="700" fill="currentColor" opacity=".75">${W<520?'Build':'Build: 0–6 s'}</text>`+
  '';
  s.style.color=getComputedStyle(document.body).color};new ResizeObserver(draw).observe(s);draw();}
-};
+}
 
 // runs after shared step 116
-HOOKS[116] = () => {
-$('cnSum').innerHTML=`<h3>The every-raid stack adds up to</h3><div><b>249</b>spell damage (flask, elixir, food, oil)</div><div><b>+25</b>Intellect (Owl)</div><div><b>+3%</b>crit (Owl, oil)</div><div><b>+47</b>more for 30 s (Spellblasting Potion)</div>`;
-};
+const CNSUM=`<h3>The every-raid stack adds up to</h3><div><b>249</b>spell damage (flask, elixir, food, oil)</div><div><b>+25</b>Intellect (Owl)</div><div><b>+3%</b>crit (Owl, oil)</div><div><b>+47</b>more for 30 s (Spellblasting Potion)</div>`;
 
 // runs after shared step 119
-HOOKS[119] = () => {
+function fillRotation(){
 /* ---------- rotation tab ---------- */
 {const L=(id,rows)=>$(id).innerHTML=rows.map(([k,t,n])=>`<li>${k.split(' ').map(tag).join(' ')}<b>${t}</b>${n?`<small>${n}</small>`:''}</li>`).join('');
  L('rotPre',[['DEF','Survive','Under 35% health and being hit: Frost Nova, Blink, Mana Shield, Healthstone.'],['AE FB MOVE','Moving','Arcane Explosion in a pack, Fire Blast on one target, otherwise just move.'],['EV','Evocation','Nearly empty (under 12%) with no window running.'],['GEM','Mana Gem','Under 40% mana. Off the GCD.']]);
  L('rotAoe',[['AE','Clearcasting','Spend it on Arcane Explosion.'],['FS','Flamestrike','5+ enemies, none burning, at least 40% mana.'],['AE','Arcane Explosion','Spam it.']]);
  L('rotOpen',[['AB','Arcane Blast','At least 30% mana, or Clearcasting: opens the window.'],['AM','Arcane Missiles','Under 30% mana, Missile Barrage up.'],['PY','Pyroblast','Under 30% mana, 3 Heating Up.'],['FB','Fire Blast','Under 30% mana, off cooldown.'],['FBR','Frostbolt (rank 1)','Under 30% mana, nothing else up: fish for Missile Barrage.']]);
  L('rotWin',[['AP','Arcane Power','4 stacks, 6+ s left, at least 45% mana. Off the GCD.'],['AM PY','Out of mana for more Blasts','Under 30% mana and no Clearcasting: fire free Barrage Missiles, or Pyroblast at 3 Heating Up, right away.'],['AM','Arcane Missiles','Missile Barrage up and 2+ stacks.'],['PY','Pyroblast','3 Heating Up and 3+ stacks (1.5 s cast).'],['POM','Presence of Mind → Pyroblast','4 stacks.'],['FB','Fire Blast','Off cooldown and Heating Up under 3.'],['AW','Arcane Wrath','Clearcasting at 4 stacks.'],['AB','Arcane Blast','Under 4 stacks, 1.5 s+ left, at least 30% mana or Clearcasting.'],['AW','Arcane Wrath','3+ stacks, 3+ s left.'],['AB','Arcane Blast','Clearcasting at 4 stacks (free).'],['SC','Scorch','2 Heating Up: fish for the 3rd.'],['SC FBR','Filler','Scorch; rank 1 Frostbolt if mana is under 20%.']]);}
-};
+}
 
 const ICONS = iconData.icons;
 // The GCD sweep also runs over Mage's off-GCD buttons (SWEEP_SKIP empty).
@@ -744,5 +660,15 @@ const MOVEBLOCK=['AB','AW','SC','FS','EV','FBR','AM'];
 function blockOf(k,s){if(CDK[k]&&!s[CDK[k]])return'cd';if(s.moving&&(MOVEBLOCK.includes(k)||k==='PY'&&s.hu<3))return'move';return''}
 const ERR={cd:'That spell is not ready yet',move:'You can\'t do that while moving'};
 const glowOf=(k,s)=>(k==='AM'&&s.mb)||(k==='PY'&&s.hu===3&&!s.moving);
-return { NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, HOOKS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, WIN, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, TRAV, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
+const CMPX={ unit: 'spell power', short: 'SP', hit: 6, cap: 17, capLvl: 3, close: 'Pick the one with more Hit if you\'re under the cap, more Intellect for long fights, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need, so hit on these items counts for nothing.' };
+const WP={ inst: (k, a, b) => b === a || k === 'FB' || k === 'POM', bar: (t, a, b) => (t - a) / (b - a), text: (k, t, a, b, z) => SP[k].n + (z ? ' (instant)' : ` ${Math.max(0, b - t).toFixed(1)}`), end: 'Window over: start the next one' };
+const WL=18;
+let FAC=store.get(NS+'fac','A')==='H'?'H':'A';
+// The optional list adds the faction's teleports and portals, with an Alliance/Horde switch.
+const SB={ ranks: 'spells', note: '<span class="lbl"> · Faded rows are above your level.</span>',
+ opt: () => OPT.concat(TRAV[FAC].map(([l,n])=>[l,n,'trav',n.startsWith('Portal')?'Opens a portal for your group. Requires a reagent; a good gold maker.':'Instant trip to a capital. Saves your Hearthstone for questing.']).concat([[50,'Teleport: Dalaran','trav','New in Forever. One source lists it for Alliance races only, so check your trainer.']])),
+ after: () => document.querySelectorAll('#sbFac button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===FAC)),
+ save: () => store.set(NS+'fac',FAC),
+ mount: renderSB => $('sbFac').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FAC=b.dataset.f;renderSB()}}) };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, HOOKS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, WIN, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, TRAV, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
 }

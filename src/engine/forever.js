@@ -21,12 +21,13 @@ const talAt=b=>{const[ti,ri,i]=b.dataset.t.split('-').map(Number);return[TREES[t
 
 const E = { tick, tutorShow, tutSteps, spIcon, aura, mapHTML, fightProg, renderStats, syncNext, tutorPick, startAuto, stopPlay, sbList, itemHTML, icon, get FIGHT() { return FIGHT; }, set FIGHT(v) { FIGHT = v; }, get cur() { return cur; }, set cur(v) { cur = v; }, get MODE() { return MODE; }, get FTN() { return FTN; }, get fmtCd() { return fmtCd; }, get GLOW() { return GLOW; }, set GLOW(v) { GLOW = v; }, get lastHud() { return lastHud; }, set lastHud(v) { lastHud = v; }, get gcdRaf() { return gcdRaf; }, set gcdRaf(v) { gcdRaf = v; }, get DY() { return DY; }, get SPRITE() { return SPRITE; }, get sess() { return sess; }, get histN() { return histN; }, set histN(v) { histN = v; }, get TI() { return TI; }, set TI(v) { TI = v; }, get TS() { return TS; }, set TS(v) { TS = v; }, get answered() { return answered; }, set answered(v) { answered = v; }, get autoT() { return autoT; }, set autoT(v) { autoT = v; }, get missOpen() { return missOpen; }, set missOpen(v) { missOpen = v; }, get progCache() { return progCache; }, set progCache(v) { progCache = v; }, get tShown() { return tShown; }, set tShown(v) { tShown = v; }, get hintMode() { return hintMode; }, set hintMode(v) { hintMode = v; }, get hintN() { return hintN; }, set hintN(v) { hintN = v; }, get hintUsed() { return hintUsed; }, set hintUsed(v) { hintUsed = v; }, get lastRes() { return lastRes; }, set lastRes(v) { lastRes = v; }, get tRaf() { return tRaf; }, get gcdOn() { return gcdOn; }, get tStart() { return tStart; }, set tStart(v) { tStart = v; }, get autoPaused() { return autoPaused; }, set autoPaused(v) { autoPaused = v; }, get life() { return life; }, get sStreak() { return sStreak; }, get AUTO() { return AUTO; }, get mapSt() { return mapSt; }, set mapSt(v) { mapSt = v; }, get FOCUSN() { return FOCUSN; }, get wsel() { return wsel; }, get wRaf() { return wRaf; }, set wRaf(v) { wRaf = v; }, get CMP() { return CMP; }, set CMP(v) { CMP = v; }, get SC() { return SC; }, get CNT() { return CNT; } };
 const S = defineSpec(V, E);
-const { ICONS, HOOKS, tag, tlv, VARS, BOOL, decide, simStep, newFight, view, renderRes, hudExtra, spellFx, cdTimes, CDK, CDMAX, DEB, blockOf, glowOf, CAT, catOf, descState, genState, MX, MY, SP, NS, DEF_ST, AGL, BAR1, BAR2, GLY, hintsFor, renderWin, ORDER, TREES, LWHY, EFF, whyOf, LAD, PUR, renderSB, ST, ORDTXT, ICOL, RATE, renderCmp, exItems, renderCons, SRC } = S;
+const { ICONS, HOOKS, tag, tlv, VARS, BOOL, decide, simStep, newFight, view, renderRes, hudExtra, spellFx, cdTimes, CDK, CDMAX, DEB, blockOf, glowOf, CAT, catOf, descState, genState, MX, MY, SP, NS, DEF_ST, AGL, BAR1, BAR2, GLY, hintsFor, renderWin, ORDER, TREES, LWHY, EFF, LAD, PUR, ST, ORDTXT, ICOL, RATE, exItems, CONS, TIER, WIN, REQ, OPT, SRC } = S;
+const whyOf=S.whyOf||(x=>x[3]||'Not part of this build.');
 const NOGCD=S.NOGCD||[],ERR=S.ERR||{},errOf=S.errOf||(why=>ERR[why]),OKTXT=S.OKTXT||{},COST=S.BARCOST||{},costTip=S.costTip||(k=>COST[k]?' · '+COST[k]+' energy':'');
 const NORES=S.NORES||[],NOUSE=S.NOUSE||[],SWEEP_BLOCKED=S.SWEEP_BLOCKED||[],GCD_MS=S.GCD_MS||1000,SWEEP_SKIP=S.SWEEP_SKIP||NOGCD;
 const onCd=S.onCd||((k,s)=>!!CDK[k]&&!s[CDK[k]]);
 // Words that differ by spec: "spell" for casters, "ability" otherwise.
-const SPELL=S.SPELL||'ability',ANSPELL=(/^[aeiou]/.test(SPELL)?'an ':'a ')+SPELL;
+const SPELL=S.SPELL||'ability',SPELLS=SPELL==='ability'?'abilities':SPELL+'s',ANSPELL=(/^[aeiou]/.test(SPELL)?'an ':'a ')+SPELL;
 const RESTXT=S.RESTXT||{sharp:'switch fight type',harder:'another fight type with the GCD timer on'};
 const ruleTx=S.ruleTx||(r=>S.RULE[r]);
 // Spell map slider steps (1 unless a spec says otherwise).
@@ -121,16 +122,16 @@ function showResults(){
  {const sc=$('results').querySelector('.score');if(sc&&!RM.matches){const tgt=ok,st=performance.now(),D=900,sm=sc.querySelector('small').outerHTML;const f=n=>{const p=Math.min(1,(n-st)/D),v=Math.round(tgt*(1-(1-p)**3));sc.innerHTML=v+sm;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}}cancelAnimationFrame(tRaf);scrollTo({top:0});
 }
 function renderMap(){
- if(S.ax.x===S.ax.y)S.ax.y=S.ax.x===MY?MX:MY;
- $('xv').value=S.ax.x;$('yv').value=S.ax.y;
+ if(ax.x===ax.y)ax.y=ax.x===MY?MX:MY;
+ $('xv').value=ax.x;$('yv').value=ax.y;
  if(hintMode)mapSt={...cur};
- $('bigmap').innerHTML=mapHTML(mapSt,S.ax.x,S.ax.y,false,hintMode);
- $('sliders').innerHTML=Object.entries(VARS).filter(([k])=>k!==S.ax.x&&k!==S.ax.y).map(([k,v])=>{const lo=Math.min(...v.v),hi=Math.max(...v.v),stp=MAPSTEP[k]||1;
+ $('bigmap').innerHTML=mapHTML(mapSt,ax.x,ax.y,false,hintMode);
+ $('sliders').innerHTML=Object.entries(VARS).filter(([k])=>k!==ax.x&&k!==ax.y).map(([k,v])=>{const lo=Math.min(...v.v),hi=Math.max(...v.v),stp=MAPSTEP[k]||1;
   return`<label>${v.l}: <b id="v-${k}" style="color:var(--ink)">${mapSt[k]}</b><input type="range" id="r-${k}" min="${lo}" max="${hi}" step="${stp}" value="${mapSt[k]}"${hintMode?' disabled':''}></label>`}).join('');
  $('toggles').innerHTML=Object.entries(BOOL).map(([k,l])=>`<button data-b="${k}" aria-pressed="${!!mapSt[k]}"${hintMode?' disabled':''}>${l}</button>`).join('');
  $('randMap').disabled=hintMode;$('lockNote').hidden=!hintMode;
  if(hintMode)renderHints();else{$('cellPeek').hidden=true;if($('why').querySelector('.hintflag')){$('why').className='fb';$('why').innerHTML='<h3>Tap a cell</h3><p class="lbl">The rule that decides it shows here.</p>'}}
- store.set(NS+'map',mapSt);store.set(NS+'ax',S.ax);
+ store.set(NS+'map',mapSt);store.set(NS+'ax',ax);
 }
 function renderHints(){
  const H=hintsFor(cur);
@@ -157,7 +158,8 @@ const KB = createKeybinds(NS, Object.fromEntries(Object.entries(SP).map(([k, s])
 const syncKeys = () => { for (const k in SP) SP[k].k = keyShort(KB.keyOf(k)); };
 syncKeys();
 let mapSt=store.get(NS+'map',{...DEF_ST});
-HOOKS[5]?.();
+let ax=store.get(NS+'ax',{x:MX,y:MY});
+if(!VARS[ax.x]||!VARS[ax.y])ax={x:MX,y:MY};
 const FTN={raid:'Raid boss',dungeon:'Dungeon',world:'Open world'};
 let FIGHT=null;
 function fightProg(f){if(!f)return'';const x=f.x;
@@ -339,25 +341,40 @@ $('why').addEventListener('click',e=>{
  if(e.target.id==='moreHint'){hintN++;hintUsed=Math.max(hintUsed,hintN);renderHints();return}
  if(e.target.id==='backNext'){nextState();location.hash='practice';return}
  const b=e.target.closest('.hintbar .act');if(b&&hintMode)answer(b.dataset.a)});
-$('xv').onchange=e=>{S.ax.x=e.target.value;renderMap()};$('yv').onchange=e=>{S.ax.y=e.target.value;renderMap()};
-$('sliders').addEventListener('input',e=>{if(hintMode)return;const k=e.target.id.slice(2);mapSt[k]=+e.target.value;$('v-'+k).textContent=mapSt[k];$('bigmap').innerHTML=mapHTML(mapSt,S.ax.x,S.ax.y,false);store.set(NS+'map',mapSt)});
+$('xv').onchange=e=>{ax.x=e.target.value;renderMap()};$('yv').onchange=e=>{ax.y=e.target.value;renderMap()};
+$('sliders').addEventListener('input',e=>{if(hintMode)return;const k=e.target.id.slice(2);mapSt[k]=+e.target.value;$('v-'+k).textContent=mapSt[k];$('bigmap').innerHTML=mapHTML(mapSt,ax.x,ax.y,false);store.set(NS+'map',mapSt)});
 $('toggles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||hintMode)return;mapSt[b.dataset.b]=!mapSt[b.dataset.b];renderMap()});
 $('bigmap').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;
  if(hintMode){if(c.dataset.me){c.animate?.([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],250);return}
-  const s={...mapSt,[S.ax.x]:+c.dataset.x,[S.ax.y]:+c.dataset.y};const[a,r]=decide(s);$('cellPeek').innerHTML=`<b>${VARS[S.ax.x].l} ${c.dataset.x}, ${VARS[S.ax.y].l} ${c.dataset.y}:</b> ${SP[a].n}. ${ruleTx(r)}`;$('cellPeek').hidden=false;return}
- const s={...mapSt,[S.ax.x]:+c.dataset.x,[S.ax.y]:+c.dataset.y};const[a,r]=decide(s);
- $('why').className='fb';$('why').innerHTML=`<h3><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${SP[a].c}"></span> ${SP[a].n}</h3><p class="lbl">${VARS[S.ax.x].l}: ${c.dataset.x} · ${VARS[S.ax.y].l}: ${c.dataset.y}</p><p>${ruleTx(r)}</p>`;});
+  const s={...mapSt,[ax.x]:+c.dataset.x,[ax.y]:+c.dataset.y};const[a,r]=decide(s);$('cellPeek').innerHTML=`<b>${VARS[ax.x].l} ${c.dataset.x}, ${VARS[ax.y].l} ${c.dataset.y}:</b> ${SP[a].n}. ${ruleTx(r)}`;$('cellPeek').hidden=false;return}
+ const s={...mapSt,[ax.x]:+c.dataset.x,[ax.y]:+c.dataset.y};const[a,r]=decide(s);
+ $('why').className='fb';$('why').innerHTML=`<h3><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${SP[a].c}"></span> ${SP[a].n}</h3><p class="lbl">${VARS[ax.x].l}: ${c.dataset.x} · ${VARS[ax.y].l}: ${c.dataset.y}</p><p>${ruleTx(r)}</p>`;});
 $('randMap').onclick=()=>{mapSt=genState();renderMap()};
-let wsel='std';
+let wsel=S.WSEL||'std';
 let wRaf=0;
 function stopPlay(){cancelAnimationFrame(wRaf);wRaf=0;$('winPlay').textContent='▶ Play window';document.querySelectorAll('#tl .playhead').forEach(e=>e.remove());document.querySelectorAll('#tl .now,#wtab .now').forEach(e=>e.classList.remove('now'));$('cbI').style.width='0';$('castbar').classList.remove('inst');$('cbT').textContent='Press Play to watch the window'}
-HOOKS[75]?.();
+// The window tab's player. WP (from the spec) says which rows are instant, how full the cast bar is and what it reads.
+const WP=S.WP,WL=S.WL;
+$('winPlay').onclick=()=>{if(wRaf){stopPlay();return}
+ const L=WIN[wsel],blocks=[...$('tl').children],rows=[...$('wtab').rows],ph=document.createElement('div');ph.className='playhead';$('tl').appendChild(ph);
+ $('winPlay').textContent='■ Stop';const st=performance.now(),SPD=RM.matches?6:1;
+ const f=n=>{const t=Math.min(WL,(n-st)/1000*SPD);ph.style.left=(t/WL*100)+'%';
+  let idx=L.findIndex(([,a,b])=>t>=a&&t<b);
+  if(WP.marks!==false){const inst=L.findIndex(([,a,b])=>a===b&&t>=a&&t<a+.6);if(inst>=0)idx=inst;}
+  blocks.forEach((b,i)=>b.classList.toggle('now',i===idx));rows.forEach((r,i)=>r.classList.toggle('now',i===idx));
+  if(idx>=0){const[k,a,b]=L[idx],z=WP.inst(k,a,b);$('castbar').classList.toggle('inst',z);$('cbI').style.width=(z?100:WP.bar(t,a,b)*100)+'%';
+   $('cbT').textContent=WP.text(k,t,a,b,z)}
+  else{$('cbI').style.width='0';$('cbT').textContent=t>=WL?WP.end:'—'}
+  if(t<WL)wRaf=requestAnimationFrame(f);else{wRaf=0;$('winPlay').textContent='▶ Play again';setTimeout(()=>{ph.remove();blocks.forEach(b=>b.classList.remove('now'))},1200)}};
+ wRaf=requestAnimationFrame(f)};
 $('winPick').addEventListener('click',e=>{stopPlay();const b=e.target.closest('button');if(!b)return;wsel=b.dataset.w;document.querySelectorAll('#winPick button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderWin()});
-HOOKS[76]?.();
 let LV=Math.min(60,Math.max(10,+store.get(NS+'lvl',60)||60));
 function ptsAt(lv){const c={};ORDER.slice(0,lv-9).forEach(n=>c[n]=(c[n]||0)+1);return c}
 // A spec with no leveling order (no source gives the ranks) lists its talents without ranks or a level slider.
 const LEVELING=ORDER.length>0;
+// sanity: the leveling order spends exactly the build's ranks
+if(LEVELING){const want={};TREES.forEach(T=>T.t.flat().forEach(x=>{if(x[1])want[x[0]]=x[1]}));const got={};ORDER.forEach(n=>got[n]=(got[n]||0)+1);
+ if(ORDER.length!==51||Object.keys(want).some(k=>want[k]!==got[k]))console.warn('Leveling order mismatch',want,got)}
 function renderPlainTrees(){
  $('trees').innerHTML=TREES.map((T,ti)=>`<div class="card tree" style="--c:${T.c}"><h3 style="color:${T.c}">${T.n}<span>${T.t.flat().filter(x=>x[1]).length} talents in the build</span></h3>`+T.t.map((row,ri)=>`<div class="lbl" style="margin-top:6px">${(T.labels&&T.labels[ri])||'Tier '+(ri+1)}</div><div class="tier">`+row.map((x,i)=>`<button class="tal${x[1]?' on full':''}" data-t="${ti}-${ri}-${i}">${x[0]}</button>`).join('')+'</div>').join('')+'</div>').join('');
 }
@@ -394,19 +411,64 @@ $('ladder').innerHTML=LAD.map(([c,q,a])=>`<div class="rung" style="--rc:${c}"><b
 drawKeys();
 function sbList(list,el){
  const g={};list.forEach(x=>(g[x[0]]=g[x[0]]||[]).push(x));
- const nextL=Object.keys(g).map(Number).filter(l=>l>S.SBL).sort((a,b)=>a-b)[0];
- $(el).innerHTML='<div class="sbflow">'+[...list].sort((a,b)=>a[0]-b[0]).map(([l,n,pu,why,tal])=>`<div class="sp${l>S.SBL?' future':''}${l===S.SBL?' now':''}" style="--pc:${PUR[pu][1]}"><h4><span class="lvb" title="Level ${l}">${l}</span>${n}<span class="ptag">${PUR[pu][0]}</span>${tal?'<span class="ttag">Talent</span>':''}</h4><p>${why}</p></div>`).join('')+'</div>';
+ const nextL=Object.keys(g).map(Number).filter(l=>l>SBL).sort((a,b)=>a-b)[0];
+ $(el).innerHTML='<div class="sbflow">'+[...list].sort((a,b)=>a[0]-b[0]).map(([l,n,pu,why,tal])=>`<div class="sp${l>SBL?' future':''}${l===SBL?' now':''}" style="--pc:${PUR[pu][1]}"><h4><span class="lvb" title="Level ${l}">${l}</span>${n}<span class="ptag">${PUR[pu][0]}</span>${tal?'<span class="ttag">Talent</span>':''}</h4><p>${why}</p></div>`).join('')+'</div>';
  return nextL;
 }
 $('sbLegend').innerHTML=Object.values(PUR).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')+'<span><i style="background:#e0a800"></i>Talent (from your talent point)</span>';
-$('sbLv').addEventListener('input',e=>{S.SBL=+e.target.value;renderSB()});
-HOOKS[100]?.();
+// SB (from the spec) can add rows to the optional list (opt), a note, and its own controls (mount, after, save).
+const SB=S.SB||{};
+let SBL=Math.min(60,Math.max(1,+store.get(NS+'sbl',60)||60));
+function renderSB(){
+ const nR=sbList(REQ,'sbReq');sbList(SB.opt?SB.opt():OPT,'sbOpt');
+ $('sbLv').value=SBL;$('sbLvT').textContent=`Level ${SBL}`;
+ SB.after?.();
+ const now=REQ.filter(x=>x[0]===SBL).map(x=>x[1]);
+ const nxt=nR?REQ.filter(x=>x[0]===nR).map(x=>x[1]):[];
+ $('sbNext').innerHTML=(now.length?`<b>New at ${SBL}:</b> ${now.join(', ')}. `:'')+(nR?`<b>Next required at ${nR}:</b> ${nxt.join(', ')}.`:`<b>You have every required ${SPELL}.</b>`)+(SBL%2===0||now.length?` Don't forget new ranks of the ${SB.ranks||SPELLS} you already use.`:'')+(SB.note||'');
+ store.set(NS+'sbl',SBL);SB.save?.();
+}
+$('sbLv').addEventListener('input',e=>{SBL=+e.target.value;renderSB()});
+SB.mount?.(renderSB);
 renderSB();
 const SC=Object.fromEntries(ST.map(x=>[x.k,x]));
 $('statOrder').innerHTML=ORDTXT.map(([k,n],i)=>`<span class="o" style="--sc:${SC[k].c}">${n}</span>`).join('<i>›</i>');
-HOOKS[103]?.();
+// CMPX (from the spec): the stat calculator's unit, defaults and wording.
+const CMPX=S.CMPX,PER=CMPX.per||{};
+$('statCards').innerHTML=ST.map(x=>`<div class="stc" style="--sc:${x.c}"><h3>${x.n}<small>≈ ${x.w.raid}${x.u?' per 1'+x.u:PER[x.k]||''} ${CMPX.short}</small></h3><p>${x.what}</p><p class="why">${x.why}</p></div>`).join('');
 let CMP=store.get(NS+'cmp',null);
-HOOKS[104]?.();
+if(!CMP||!Array.isArray(CMP.items))CMP={preset:'raid',hit:CMPX.hit,cap:CMPX.cap,unit:'pct',w:Object.fromEntries(ST.map(x=>[x.k,x.w.raid])),rate:{...RATE},items:exItems()};
+/** Each stat on an item in the calculator's unit; hit past the cap counts 1/overDiv (or nothing). */
+function contrib(it){
+ const hitRoom=Math.max(0,CMP.cap-CMP.hit);
+ return ST.map(x=>{let a=+it.s[x.k]||0;if(!a)return{k:x.k,v:0,a:0};
+  if(x.u&&CMP.unit==='rat'&&CMP.rate[x.k])a=a/CMP.rate[x.k];
+  const w=+CMP.w[x.k]||0;
+  if(x.k==='hit'){const eff=Math.min(a,hitRoom);return{k:x.k,v:CMPX.overDiv?eff*w+(a-eff)*w/CMPX.overDiv:eff*w,a,eff}}
+  return{k:x.k,v:a*w,a,eff:a}});
+}
+function renderCmp(full){
+ if(full){$('cmpItems').innerHTML=CMP.items.map(itemHTML).join('');
+  $('wGrid').innerHTML=ST.map(x=>`<label>${x.n}${x.u?' (per 1%)':''}<input type="number" step="any" data-w="${x.k}" value="${CMP.w[x.k]}"></label>`).join('')+Object.keys(RATE).map(k=>`<label>${SC[k].n} rating per 1%<input type="number" step="any" data-r="${k}" value="${CMP.rate[k]}"></label>`).join('');
+  $('cmpHit').value=CMP.hit;$('cmpCap').value=CMP.cap;$('cmpUnit').value=CMP.unit;
+  document.querySelectorAll('#cmpPreset button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===CMP.preset));}
+ const R=CMP.items.map((it,i)=>{const c=contrib(it);return{i,n:it.n||`Item ${i+1}`,c,t:c.reduce((a,x)=>a+x.v,0)}});
+ const max=Math.max(1,...R.map(r=>r.t)),best=[...R].sort((a,b)=>b.t-a.t);
+ $('cmpBars').innerHTML=R.map(r=>`<div class="cbar${r===best[0]&&best[0].t>0?' win':''}"><span>${r.n}</span><span class="trk">${r.c.filter(x=>x.v>0).map(x=>`<i style="width:${x.v/max*100}%;background:${SC[x.k].c}" title="${SC[x.k].n}: ${x.v.toFixed(1)}"></i>`).join('')}</span><span class="n">${r.t.toFixed(1)}</span></div>`).join('')+
+  `<div class="legend">${ST.filter(x=>R.some(r=>r.c.find(c=>c.k===x.k).v>0)).map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')}</div>`;
+ const[a,b]=best;
+ if(!a||a.t===0){$('cmpVerdict').textContent='Enter some stats to compare';$('cmpWhy').innerHTML='';}
+ else if(b&&Math.abs(a.t-b.t)<0.05*Math.max(a.t,b.t)){$('cmpVerdict').textContent=`Too close to call: ${a.n} and ${b.n}`;$('cmpWhy').innerHTML=`<p>They're within 5% of each other (${a.t.toFixed(1)} vs ${b.t.toFixed(1)} ${CMPX.unit} equivalent). ${CMPX.close}</p>`;}
+ else{const diff=b?a.t-b.t:a.t;
+  const edges=ST.map(x=>{const da=a.c.find(c=>c.k===x.k).v,db=b?b.c.find(c=>c.k===x.k).v:0;return{x,d:da-db}}).filter(e=>Math.abs(e.d)>=0.05).sort((p,q)=>q.d-p.d);
+  const pro=edges.filter(e=>e.d>0).slice(0,3),con=edges.filter(e=>e.d<0).slice(-3).reverse();
+  const capped=CMP.items.some(it=>(+it.s.hit||0)>0)&&CMP.hit>=CMP.cap;
+  $('cmpVerdict').textContent=`${a.n} wins${b?` by ${diff.toFixed(1)} (${b.t>0?Math.round(diff/b.t*100)+'% more':'much more'} value)`:''}`;
+  $('cmpWhy').innerHTML=(pro.length?`<p><b>Where it pulls ahead:</b> ${pro.map(e=>`${e.x.n} (+${e.d.toFixed(1)})`).join(', ')}.</p>`:'')+(con.length&&b?`<p><b>What ${b.n} does better:</b> ${con.map(e=>`${e.x.n} (+${(-e.d).toFixed(1)})`).join(', ')}.</p>`:'')+
+   (capped?`<p class="lbl">${CMPX.capped}</p>`:'')+
+   `<p class="lbl">Numbers are ${CMPX.unit} equivalents using the ${CMP.preset==='raid'?'raid boss':'leveling'} weights. Shared stats cancel out, so only the differences decide.</p>`;}
+ store.set(NS+'cmp',CMP);
+}
 function itemHTML(it,i){return`<div class="itm" style="--ic:${ICOL[i%4]}" data-i="${i}"><div class="ih"><label style="flex:1">Item ${i+1}<input data-f="n" value="${(it.n||'').replace(/"/g,'&quot;')}" placeholder="Name"></label>${CMP.items.length>2?`<button class="x" data-rm="${i}" aria-label="Remove item ${i+1}">✕</button>`:''}</div>
  <div class="ig">${ST.map(x=>`<label>${x.n}${x.u?(CMP.unit==='rat'&&RATE[x.k]?' rating':' %'):''}<input type="number" inputmode="decimal" min="0" step="any" data-f="${x.k}" value="${it.s[x.k]??''}" placeholder="0"></label>`).join('')}</div></div>`}
 $('cmpItems').addEventListener('input',e=>{const t=e.target,c=t.closest('.itm');if(!c)return;const it=CMP.items[+c.dataset.i];
@@ -418,17 +480,22 @@ $('wGrid').addEventListener('input',e=>{const t=e.target;if(t.dataset.w)CMP.w[t.
 $('cmpHit').addEventListener('input',e=>{CMP.hit=+e.target.value||0;renderCmp()});
 $('cmpCap').addEventListener('input',e=>{CMP.cap=+e.target.value||0;renderCmp()});
 $('cmpUnit').addEventListener('change',e=>{CMP.unit=e.target.value;renderCmp(1)});
-HOOKS[113]?.();
+$('cmpPreset').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CMP.preset=b.dataset.p;CMP.w=Object.fromEntries(ST.map(x=>[x.k,x.w[CMP.preset]]));CMP.cap=CMP.preset==='raid'?CMPX.cap:CMPX.capLvl;renderCmp(1)});
 renderCmp(1);
 /* ---------- theory figure ---------- */
 $('thNav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-HOOKS[115]?.();
+S.drawTheory?.();
 let CNT='all';
-HOOKS[116]?.();
+$('cnSum').innerHTML=S.CNSUM;
+function renderCons(){
+ $('cnList').innerHTML=CONS.map(([cat,items])=>{const it=items.filter(x=>CNT==='all'||x[2]===CNT);if(!it.length)return'';
+  return`<div class="cncat"><h3>${cat}</h3><div class="cngrid">${it.map(([n,e,t,why,eq])=>`<div class="cn" style="--tc:${TIER[t][1]}"><h4>${n}<span class="ptag" style="--pc:${TIER[t][1]}">${TIER[t][0]}</span></h4><p class="eff">${e}</p><p class="nt">${why}</p>${eq?`<p class="nt"><span class="sp">≈ ${eq} ${CMPX.short} equivalent</span></p>`:''}</div>`).join('')}</div></div>`}).join('');
+ document.querySelectorAll('#cnTier button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===CNT));
+}
 $('cnTier').addEventListener('click',e=>{const b=e.target.closest('button');if(b){CNT=b.dataset.t;renderCons()}});
 renderCons();
 $('srcList').innerHTML=SRC.map(([g,l])=>`<div class="card"><h3>${g}</h3><ul>${l.map(([n,u,w])=>`<li><a href="${u}" target="_blank" rel="noopener">${n}</a><span>${w}</span></li>`).join('')}</ul></div>`).join('');
-HOOKS[119]?.();
+S.fillRotation?.();
 /* ---------- routing ---------- */
 document.querySelectorAll('section[data-view]').forEach(s=>s.id=s.dataset.view+'-v');
 function route(){const v=['tutorial','rotation','practice','map','window','build','spells','stats','theory','consumables','sources'].includes(location.hash.slice(1))?location.hash.slice(1):'practice';

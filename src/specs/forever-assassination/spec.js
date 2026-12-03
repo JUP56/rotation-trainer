@@ -108,8 +108,7 @@ const BOOL={cb:'Cold Blood ready',cbA:'Cold Blood active',shk:'Shank ready',tea:
 /* ---------- map ---------- */
 const MX='cp',MY='energy',MAPN='ability map';
 /* ---------- state ---------- */
-const DEF_ST={cp:3,energy:60,snd:12,rup:10,gar:0,ea:20,venom:0,ttd:90,hp:90,targets:1,st:false,cb:true,cbA:false,shk:false,tea:true,kick:true,arm:false,moving:false,hit:false,cast:false}; let ax=store.get(NS+'ax',{x:MX,y:MY});
-/* ---------- combat simulator: each state follows from the last ---------- */
+const DEF_ST={cp:3,energy:60,snd:12,rup:10,gar:0,ea:20,venom:0,ttd:90,hp:90,targets:1,st:false,cb:true,cbA:false,shk:false,tea:true,kick:true,arm:false,moving:false,hit:false,cast:false}; /* ---------- combat simulator: each state follows from the last ---------- */
 const CDMAX={SHK:10,CB:180,TEA:300,KICK:10};
 const EV_RATE={raid:{mv:.04,hit:.06,cast:.03},dungeon:{mv:.05,hit:.1,cast:.1},world:{mv:.06,hit:.09,cast:.09}};
 function newFight(focus){
@@ -490,7 +489,6 @@ const LWHY={
  'Aggression':'+15% Sinister Strike and Eviscerate damage.',
  'Opportunity':'The last point: +4% Mutilate, Ambush and Garrote damage.'
 };
-const whyOf=x=>x[3]||'Not part of this build.';
 const LAD=[
  ['#94a3b8','Health under 35% and taking damage?',`${tag('DEF')} survive first`],
  ['#2563eb','Out of melee range?',`${tag('MOVE')} get back to the target`],
@@ -543,15 +541,6 @@ const OPT=[
  [34,'Blind','util','Takes one mob out of a fight. Needs Blinding Powder.'],
  [40,'Safe Fall','util','Less falling damage.']
 ];
-let SBL=Math.min(60,Math.max(1,+store.get(NS+'sbl',60)||60));
-function renderSB(){
- const nR=sbList(REQ,'sbReq');sbList(OPT,'sbOpt');
- $('sbLv').value=SBL;$('sbLvT').textContent=`Level ${SBL}`;
- const now=REQ.filter(x=>x[0]===SBL).map(x=>x[1]);
- const nxt=nR?REQ.filter(x=>x[0]===nR).map(x=>x[1]):[];
- $('sbNext').innerHTML=(now.length?`<b>New at ${SBL}:</b> ${now.join(', ')}. `:'')+(nR?`<b>Next required at ${nR}:</b> ${nxt.join(', ')}.`:'<b>You have every required ability.</b>')+(SBL%2===0||now.length?' Don\'t forget new ranks of the abilities and poisons you already use.':'');
- store.set(NS+'sbl',SBL);
-}
 /* ---------- stats ---------- */
 // Raid weights are WoWSims Forever's for its "Asn Muti" 31/19/1 simulation (thott.bot, 2 December 2026), per rating point
 // scaled to the per-1% units this page uses (hit and expertise 10 rating per 1%, crit 14, haste 10). Leveling weights are my own estimate.
@@ -572,36 +561,6 @@ const ORDTXT=[['bwd','Flat weapon damage'],['wdps','Main-hand dagger'],['odps','
 const RATE={hit:10,crit:14,haste:10,exp:10};
 const ICOL=['#e11d48','#ca8a04','#0d9488','#7c3aed'];
 const exItems=()=>[{n:'Ring A (Agility + Hit)',s:{agi:12,hit:1}},{n:'Ring B (Attack Power + Crit)',s:{ap:30,crit:1}}];
-function contrib(it){ // attack power equivalents; hit past the cap counts for nothing
- const hitRoom=Math.max(0,E.CMP.cap-E.CMP.hit);
- return ST.map(x=>{let a=+it.s[x.k]||0;if(!a)return{k:x.k,v:0,a:0};
-  if(x.u&&E.CMP.unit==='rat'&&E.CMP.rate[x.k])a=a/E.CMP.rate[x.k];
-  const w=+E.CMP.w[x.k]||0;
-  if(x.k==='hit'){const eff=Math.min(a,hitRoom);return{k:x.k,v:eff*w,a,eff}}
-  return{k:x.k,v:a*w,a,eff:a}});
-}
-function renderCmp(full){
- if(full){$('cmpItems').innerHTML=E.CMP.items.map(itemHTML).join('');
-  $('wGrid').innerHTML=ST.map(x=>`<label>${x.n}${x.u?' (per 1%)':''}<input type="number" step="any" data-w="${x.k}" value="${E.CMP.w[x.k]}"></label>`).join('')+Object.keys(RATE).map(k=>`<label>${E.SC[k].n} rating per 1%<input type="number" step="any" data-r="${k}" value="${E.CMP.rate[k]}"></label>`).join('');
-  $('cmpHit').value=E.CMP.hit;$('cmpCap').value=E.CMP.cap;$('cmpUnit').value=E.CMP.unit;
-  document.querySelectorAll('#cmpPreset button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===E.CMP.preset));}
- const R=E.CMP.items.map((it,i)=>{const c=contrib(it);return{i,n:it.n||`Item ${i+1}`,c,t:c.reduce((a,x)=>a+x.v,0)}});
- const max=Math.max(1,...R.map(r=>r.t)),best=[...R].sort((a,b)=>b.t-a.t);
- $('cmpBars').innerHTML=R.map(r=>`<div class="cbar${r===best[0]&&best[0].t>0?' win':''}"><span>${r.n}</span><span class="trk">${r.c.filter(x=>x.v>0).map(x=>`<i style="width:${x.v/max*100}%;background:${E.SC[x.k].c}" title="${E.SC[x.k].n}: ${x.v.toFixed(1)}"></i>`).join('')}</span><span class="n">${r.t.toFixed(1)}</span></div>`).join('')+
-  `<div class="legend">${ST.filter(x=>R.some(r=>r.c.find(c=>c.k===x.k).v>0)).map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')}</div>`;
- const[a,b]=best;
- if(!a||a.t===0){$('cmpVerdict').textContent='Enter some stats to compare';$('cmpWhy').innerHTML='';}
- else if(b&&Math.abs(a.t-b.t)<0.05*Math.max(a.t,b.t)){$('cmpVerdict').textContent=`Too close to call: ${a.n} and ${b.n}`;$('cmpWhy').innerHTML=`<p>They're within 5% of each other (${a.t.toFixed(1)} vs ${b.t.toFixed(1)} attack power equivalent). Pick the one with more Hit if you're under 8%, more Expertise next, or more Stamina if you're dying.</p>`;}
- else{const diff=b?a.t-b.t:a.t;
-  const edges=ST.map(x=>{const da=a.c.find(c=>c.k===x.k).v,db=b?b.c.find(c=>c.k===x.k).v:0;return{x,d:da-db}}).filter(e=>Math.abs(e.d)>=0.05).sort((p,q)=>q.d-p.d);
-  const pro=edges.filter(e=>e.d>0).slice(0,3),con=edges.filter(e=>e.d<0).slice(-3).reverse();
-  const capped=E.CMP.items.some(it=>(+it.s.hit||0)>0)&&E.CMP.hit>=E.CMP.cap;
-  $('cmpVerdict').textContent=`${a.n} wins${b?` by ${diff.toFixed(1)} (${b.t>0?Math.round(diff/b.t*100)+'% more':'much more'} value)`:''}`;
-  $('cmpWhy').innerHTML=(pro.length?`<p><b>Where it pulls ahead:</b> ${pro.map(e=>`${e.x.n} (+${e.d.toFixed(1)})`).join(', ')}.</p>`:'')+(con.length&&b?`<p><b>What ${b.n} does better:</b> ${con.map(e=>`${e.x.n} (+${(-e.d).toFixed(1)})`).join(', ')}.</p>`:'')+
-   (capped?'<p class="lbl">You\'re already at the hit cap you entered, so hit on these items scores nothing.</p>':'')+
-   `<p class="lbl">Numbers are attack power equivalents using the ${E.CMP.preset==='raid'?'raid boss':'leveling'} weights. Shared stats cancel out, so only the differences decide.</p>`;}
- store.set(NS+'cmp',E.CMP);
-}
 /* ---------- consumables ---------- */
 const TIER={core:['Every raid','#0f7a4a'],prog:['Hard bosses','#7c3aed'],sit:['Situational','#64748b'],lvl:['Leveling','#0891b2']};
 const CONS=[
@@ -627,11 +586,6 @@ const CONS=[
   ['Caustic Smog Potion','wowtbc.gg\'s alternative potion.','sit','Effect not checked.',null],
   ['Major Healing Potion','Restores health.','sit','With Evasion and Feint when things go wrong.',null]]]
 ];
-function renderCons(){
- $('cnList').innerHTML=CONS.map(([cat,items])=>{const it=items.filter(x=>E.CNT==='all'||x[2]===E.CNT);if(!it.length)return'';
-  return`<div class="cncat"><h3>${cat}</h3><div class="cngrid">${it.map(([n,e,t,why,ap])=>`<div class="cn" style="--tc:${TIER[t][1]}"><h4>${n}<span class="ptag" style="--pc:${TIER[t][1]}">${TIER[t][0]}</span></h4><p class="eff">${e}</p><p class="nt">${why}</p>${ap?`<p class="nt"><span class="sp">≈ ${ap} AP equivalent</span></p>`:''}</div>`).join('')}</div></div>`}).join('');
- document.querySelectorAll('#cnTier button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===E.CNT));
-}
 /* ---------- sources ---------- */
 const SRC=[
  ['Rotation and playstyle',[
@@ -653,46 +607,15 @@ const SRC=[
   ['Warcraft Tavern: Rogue and Warlock deep dive','https://www.warcrafttavern.com/forever/news/poison-pets-rogue-warlock-deep-dive-for-wow-forever/','Beta talents such as Venom as a finisher that were changed before launch']]]
 ];
 
-// runs after shared step 5
-HOOKS[5] = () => {
-if(!VARS[ax.x]||!VARS[ax.y])ax={x:MX,y:MY};
-};
 
 
 
-// runs after shared step 75
-HOOKS[75] = () => {
-$('winPlay').onclick=()=>{if(E.wRaf){stopPlay();return}
- const L=WIN[E.wsel],blocks=[...$('tl').children],rows=[...$('wtab').rows],ph=document.createElement('div');ph.className='playhead';$('tl').appendChild(ph);
- $('winPlay').textContent='■ Stop';const st=performance.now(),SPD=RM.matches?6:1;
- const f=n=>{const t=Math.min(WL,(n-st)/1000*SPD);ph.style.left=(t/WL*100)+'%';
-  let idx=L.findIndex(([,a,b])=>t>=a&&t<b);
-  const inst=L.findIndex(([,a,b])=>a===b&&t>=a&&t<a+.6);if(inst>=0)idx=inst;
-  blocks.forEach((b,i)=>b.classList.toggle('now',i===idx));rows.forEach((r,i)=>r.classList.toggle('now',i===idx));
-  if(idx>=0){const[k,a,b]=L[idx],z=b===a;$('castbar').classList.toggle('inst',z);$('cbI').style.width=(z?100:Math.min(1,(t-a)/Math.min(1,b-a))*100)+'%';
-   $('cbT').textContent=z?(SP[k].n+' (off the GCD)'):k==='POOL'?`Pooling energy… ${Math.max(0,b-t).toFixed(1)}`:`${SP[k].n} · global cooldown`}
-  else{$('cbI').style.width='0';$('cbT').textContent=t>=WL?'The cycle starts again':'—'}
-  if(t<WL)E.wRaf=requestAnimationFrame(f);else{E.wRaf=0;$('winPlay').textContent='▶ Play again';setTimeout(()=>{ph.remove();blocks.forEach(b=>b.classList.remove('now'))},1200)}};
- E.wRaf=requestAnimationFrame(f)};
-};
 
-// runs after shared step 103
-HOOKS[103] = () => {
-$('statCards').innerHTML=ST.map(x=>`<div class="stc" style="--sc:${x.c}"><h3>${x.n}<small>≈ ${x.w.raid}${x.u?' per 1'+x.u:x.k==='wdps'||x.k==='odps'?' per 1 DPS':x.k==='bwd'?' per point':''} AP</small></h3><p>${x.what}</p><p class="why">${x.why}</p></div>`).join('');
-};
 
-// runs after shared step 104
-HOOKS[104] = () => {
-if(!E.CMP||!Array.isArray(E.CMP.items))E.CMP={preset:'raid',hit:3,cap:27,unit:'pct',w:Object.fromEntries(ST.map(x=>[x.k,x.w.raid])),rate:{...RATE},items:exItems()};
-};
 
-// runs after shared step 113
-HOOKS[113] = () => {
-$('cmpPreset').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E.CMP.preset=b.dataset.p;E.CMP.w=Object.fromEntries(ST.map(x=>[x.k,x.w[E.CMP.preset]]));E.CMP.cap=E.CMP.preset==='raid'?27:5;renderCmp(1)});
-};
 
 // runs after shared step 115
-HOOKS[115] = () => {
+function drawTheory(){
 {const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
  const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/EMAX*ih;
  const line=(P,c,w,dash)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
@@ -705,25 +628,26 @@ HOOKS[115] = () => {
  `<text x="${x(6)+6}" y="${m.t+16}" font-size="12" font-weight="700" fill="#2563eb">${W<520?'Cold Blood':'Cold Blood + Eviscerate'}</text>`+
  `<g font-size="12" font-weight="700"><text x="${W-m.r}" y="${m.t-8}" text-anchor="end" fill="#15803d">— Standard</text><text x="${W-m.r-(W<520?72:84)}" y="${m.t-8}" text-anchor="end" fill="#65a30d">- - With Thistle Tea</text></g>`;
  s.style.color=getComputedStyle(document.body).color};new ResizeObserver(draw).observe(s);draw();}
-};
+}
 
 // runs after shared step 116
-HOOKS[116] = () => {
-$('cnSum').innerHTML=`<h3>The every-raid stack adds up to</h3><div><b>≈168</b>attack power equivalent from two Dense Sharpening Stones (+8 weapon damage each, at WoWSims' weight)</div><div><b>≈108</b>Elixir of the Mongoose (25 Agility and 2% crit)</div><div><b>+40</b>attack power from Juju Might (or +35 from Firewater)</div><div><b>+100</b>energy every 5 min (Thistle Tea)</div>`;
-};
+const CNSUM=`<h3>The every-raid stack adds up to</h3><div><b>≈168</b>attack power equivalent from two Dense Sharpening Stones (+8 weapon damage each, at WoWSims' weight)</div><div><b>≈108</b>Elixir of the Mongoose (25 Agility and 2% crit)</div><div><b>+40</b>attack power from Juju Might (or +35 from Firewater)</div><div><b>+100</b>energy every 5 min (Thistle Tea)</div>`;
 
 // runs after shared step 119
-HOOKS[119] = () => {
+function fillRotation(){
 /* ---------- rotation tab ---------- */
 {const L=(id,rows)=>$(id).innerHTML=rows.map(([k,t,n])=>`<li>${k.split(' ').map(tag).join(' ')}<b>${t}</b>${n?`<small>${n}</small>`:''}</li>`).join('');
  L('rotPre',[['DEF','Survive','Under 35% health and being hit: Evasion, Feint, Healthstone.'],['MOVE','Out of range','Get back to the target; energy keeps coming while you run.'],['KICK','Kick','The enemy is casting and Kick is ready. Off the GCD.']]);
  L('rotAoe',[['GAR','Garrote','In Stealth, target will live 9 s or more. From behind.'],['AMB','Ambush','Target dies sooner than that. Needs a dagger.']]);
  L('rotOpen',[['EXP','Expose Armor','Nobody else has lowered the armor, it\'s missing, and the target lives 15 s+.'],['SND','Slice and Dice','Under 5 s: refresh at full length.'],['RUP','Rupture','Missing or under 4 s, and the target lives 12 s+.'],['CB','Cold Blood','Ready: press it first (off the GCD).'],['EVI','Eviscerate','Everything else is healthy, or the target is about to die.']]);
  L('rotWin',[['TEA','Thistle Tea','Under 30 energy and Tea ready. Off the GCD.'],['SND','Slice and Dice','Down (or under 2 s) and you have at least 1 point.'],['SHK','Shank','Ready and under 70 energy: 5 energy for 25, and Venom.'],['SS','Sinister Strike','At 4 points, so no point is wasted.'],['MUT','Mutilate','Your builder: 2 points, more on a crit.'],['POOL','Pool energy','When the right press costs more than you have, wait. Don\'t fill with something weaker.']]);}
-};
+}
 
 const ICONS = iconData.icons;
 const NOGCD=['TEA','CB','KICK','POOL','MOVE'],NORES=['energy'],NOUSE=['range','stealth','cp'],OKTXT={POOL:'Pooling energy…'};
 const glowOf=(k,s)=>((k==='AMB'||k==='GAR')&&s.st&&!s.moving)||(k==='KICK'&&s.cast&&s.kick)||(k==='EVI'&&s.cbA);
-return { NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, HOOKS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, whyOf, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, renderSB, ST, ORDTXT, RATE, ICOL, exItems, contrib, renderCmp, TIER, CONS, renderCons, SRC };
+const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 27, capLvl: 5, per: { wdps: ' per 1 DPS', odps: ' per 1 DPS', bwd: ' per point' }, close: 'Pick the one with more Hit if you\'re under 8%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit cap you entered, so hit on these items scores nothing.' };
+const WP={ inst: (k, a, b) => b === a, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b, z) => z ? (SP[k].n + ' (off the GCD)') : k === 'POOL' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle starts again' };
+const SB={ ranks: 'abilities and poisons' };
+return { CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, HOOKS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, get ax() { return ax; }, set ax(v) { ax = v; }, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, SIT, tutorSteps, MAPN, WL, WIN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, get SBL() { return SBL; }, set SBL(v) { SBL = v; }, ST, ORDTXT, RATE, ICOL, exItems, TIER, CONS, SRC };
 }
