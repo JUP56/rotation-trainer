@@ -49,6 +49,17 @@ What holds players back from top play, starting with retail Mythic+.
 - Consumables with real effects
 - Min-max theory
 
+## Release plan (draft, to be refined)
+
+We refine this before acting on it.
+
+- **Friend testing:** anytime, through the shared live link or the single-file build.
+- **Wider availability:** after the Learn page and the friend test round, through the public artifact link or GitHub Pages.
+- **Before going public:**
+  - Follow Blizzard's fan content policy: non-commercial, with the required disclaimer.
+  - Confirm the page contains no keys or private data.
+  - Make any data collection opt-in and clearly explained.
+
 ## Ground rules
 
 - A lightweight, portable page: one built HTML file, no game engine, few small dependencies.
