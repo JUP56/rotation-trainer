@@ -101,7 +101,7 @@
   #drill>div:last-child>.card{margin:0!important}
 }
 .prdgrid{grid-template-columns:minmax(0,1fr)!important;row-gap:8px}
-.prdgrid>div:first-child{display:none}
+
 .prd{width:min(100%,980px)!important;margin:0 auto}
 .actbar.cdmain,.actbar.cdutil{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;justify-content:center;gap:5px!important;width:100%;margin:6px auto 0;padding:0;border:0;justify-self:center;align-self:auto}
 .actbar.cdutil{margin-top:0;padding-top:8px;border-top:1px solid #ffffff26}
@@ -140,3 +140,14 @@
 .resrow{margin:2px 0}
 .frames{margin-top:8px}
 .ecount{padding:3px 8px;font-size:12px}
+
+/* ---- player and target frames flank the top spell row ---- */
+@media(min-width:901px){:root[data-game=retail] .prdgrid{grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr)!important;column-gap:12px;align-items:end}}
+.prdgrid>.unitf{position:static;width:min(100%,248px);max-width:248px;margin:0 0 66px;align-self:end}
+.prdgrid>.pf{justify-self:end}.prdgrid>.tf{justify-self:start}
+.prd{width:min(100%,640px)!important}
+@media(max-width:900px){
+  :root[data-game=retail] .prdgrid{grid-template-columns:minmax(0,1fr)!important}
+  .prdgrid>.unitf{margin:6px auto;justify-self:center!important}
+  .prdgrid>.pf{order:2}.prdgrid>.prd{order:1}.prdgrid>.tf{order:3}
+}
