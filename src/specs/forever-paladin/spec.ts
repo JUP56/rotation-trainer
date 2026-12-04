@@ -144,7 +144,7 @@ function view(f){const x=f.x,T=x.mobs[0];
 const SC_B=.27,SC_D=1.1,SC_W=2.2;
 const DMG=['JUD','HS','CON','HOW','EXO'];
 function simStep(f,a,rule){
- const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[],fo=f.focus;
+ const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[],fo=f.focus;
  const T=x.mobs[0];
  const dt={MP:0,JUD:0,MOVE:2,AA:2}[a]??1;
  // Unsealed Wrath: the swing after a Righteousness swap spends the stacks and the Seal (model assumption)
@@ -291,7 +291,7 @@ function renderRes(s,same){
   aura(s.sor,'sor','#fde047','#854d0e','Seal of Righteousness','')+
   aura(s.sotc,'sotc','#67e8f9','#155e75','Seal of the Crusader','')+
   aura(s.uw>0,'uw','#fde68a','#92400e','Unsealed Wrath','',s.uw);
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','OUT OF RANGE','In melee range')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.cast,'cast','#7c3aed','ENEMY CASTING','No cast to stop');
 }
 function tutorSteps(o){

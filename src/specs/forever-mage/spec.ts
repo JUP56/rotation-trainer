@@ -149,7 +149,7 @@ function view(f){const x=f.x;return{stacks:x.stacks,win:x.stacks?Math.max(.1,Mat
  cdT:Object.fromEntries(Object.entries(x.cd as Record<string, number>).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const DMG=['AB','AW','FB','PY','POM','SC','AE','FS','AM','FBR'];
 function simStep(f,a){
- const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[];
+ const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[];
  const ap=x.apT>0?1.3:1,mbFree=a==='AM'&&x.mbT>0;
  let dt={AB:1.5,AW:3,FB:1.5,PY:6*(1-.25*x.hu),POM:1.5,SC:1.5,AE:1.5,FS:3,AM:mbFree?2.5:5,FBR:1.5,EV:8,GEM:0,AP:0,DEF:3,MOVE:2}[a]??1.5;
  let cost={AB:3*(1+x.stacks),AW:8,FB:5,PY:7,POM:7,SC:2,AE:6,FS:9,AM:mbFree?0:6,FBR:.5,DEF:3}[a]||0;
@@ -288,7 +288,7 @@ function renderRes(s,same){
   hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6 6.5.5-5 4 1.8 6.5L12 15l-5.8 4 1.8-6.5-5-4 6.5-.5z"/></svg>',
   fs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z"/></svg>'};
  const aoe=s.targets>=3;
- const sit=(on,ic,c,yes,no,na?)=>`<div class="sit${on?' on':''}${na?' na':''}" style="--sc:${c}">${IC[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no,na?)=>`<div class="sit${on?' on':''}${na?' na':''}" data-ic="${ic}" style="--sc:${c}">${IC[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','MOVING','Standing still')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+
   sit(aoe&&s.fs,'fs','#c2410c','FLAMESTRIKE TICKING',aoe?'No Flamestrike down':'Flamestrike n/a (1–2 enemies)',!aoe);
 }

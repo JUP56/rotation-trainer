@@ -27,14 +27,14 @@ for (const spec of SPECS) {
   await page.clock.install({ time: new Date('2026-12-01T12:00:00Z') });
   // Pause the fake clock so real time spent in the test can't leak into timings shown on the page.
   await page.clock.pauseAt(new Date('2026-12-01T12:00:01Z'));
-  await page.addInitScript(([spec]) => {
+  await page.addInitScript(([spec, simMode]) => {
     let s = 12345; Math.random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
-    if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('spec', spec); sessionStorage.setItem('init','1'); }
-  }, [spec]);
+    if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('spec', spec); if (simMode) localStorage.setItem('simMode', simMode); sessionStorage.setItem('init','1'); }
+  }, [spec, process.env.SIMMODE || '']);
   await page.goto('file://' + path.resolve(file));
   await page.clock.runFor(500);
   const snap = async () => page.evaluate(() => {
-    const b = document.body.cloneNode(true); b.querySelectorAll('template,script,.gtip,#fct > *,.fxb,.nova,.mvolley,.proj,.playhead').forEach(e => e.remove()); b.querySelectorAll('#thSvg').forEach(e=>{e.innerHTML='';e.removeAttribute('viewBox')}); b.querySelectorAll('svg[style],.gsp,.callout').forEach(e=>e.removeAttribute('style')); b.querySelectorAll('[class]').forEach(e=>{for(const c of ['shake','hit','bling','press','pop','fresh','chg','cdready','justready','gain','spent','enter','new','now']) e.classList.remove(c)});
+    const b = document.body.cloneNode(true); b.querySelectorAll('template,script,#gearWrap,.gtip,#fct > *,.fxb,.nova,.mvolley,.proj,.playhead').forEach(e => e.remove()); b.querySelectorAll('#thSvg').forEach(e=>{e.innerHTML='';e.removeAttribute('viewBox')}); b.querySelectorAll('svg[style],.gsp,.callout').forEach(e=>e.removeAttribute('style')); b.querySelectorAll('[class]').forEach(e=>{for(const c of ['shake','hit','bling','press','pop','fresh','chg','cdready','justready','gain','spent','enter','new','now']) e.classList.remove(c)});
     return b.innerHTML.replace(/\s+/g,' ').replace(/>\s+</g,'><').trim();
   });
   const R = res[spec] = {};

@@ -186,7 +186,7 @@ const SC_B=.27,SC_D=1.1,SC_W=2.2;
 const DMG=['SS','HAWK','AIM','ARC','MUL','VOL'];
 const CDKEY={AIM:'AM',MUL:'AM',ARC:'SH',HAWK:'SH',IMM:'TR',EXP:'TR',RF:'RF',BW:'BW',DEF:'FD',MP:'MP'};
 function simStep(f,a,rule){
- const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[],fo=f.focus;
+ const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[],fo=f.focus;
  const T=x.mobs[0];
  // Aimed Shot is a 2 s cast, a wait is one Auto Shot (about 2 s); Rapid Fire, Bestial Wrath, the potion and the pet command are off the GCD
  const dt={RF:0,BW:0,MP:0,PET:0,AIM:2,MOVE:2,AA:2}[a]??1;
@@ -348,7 +348,7 @@ function renderRes(s,same){
  $('auras').innerHTML=aura(true,'asp','#fbbf24','#78350f','Aspect of the Hawk','')+
   aura(s.rfT>0,'rf','#fde047','#854d0e','Rapid Fire',s.rfT||'')+
   aura(s.bwT>0,'bw','#fda4af','#881337','Bestial Wrath',s.bwT||'');
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${SIT_X[ic]||E.SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${SIT_X[ic]||E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','HAVE TO MOVE','Standing still')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.pethp<50,'pet','#16a34a','PET HURT','Pet healthy');
 }
 function tutorSteps(o){
