@@ -23,6 +23,7 @@ src/
     learnPage.ts           the Learn page: Start here, Spells, Procs and buffs, Rotation, Why it works and Keys panels, hover/tap pop-outs, glossary words, lines greyed for talents the imported build lacks
     talentPanel.ts         the Build tab's "Your talents" card: paste a string or pick a popular build, set a level, preview, apply (saves and reloads)
     trainer.ts             the one engine every spec runs on: fight sim, HUD, practice, tutor, hints, map, results
+    reviewPanel.ts         the Review pop-out: My runs (run review), Friends (leaderboard, artifact database via `claude.use('db')`, null anywhere else), Example opener. Wraps what the template already puts in #window-v
     tabs-retail.ts         retail reference tabs left beside Learn (header, Review window, talent build, sources)
     tabs-forever.ts        Forever reference tabs left beside Learn (Review window, talent build, spells by level, sources)
     types.ts               shared shapes: Fight, FightState, Mob, Spell, SpecModule
@@ -44,6 +45,7 @@ src/
     util.ts                $, store, random helpers
     storage.ts             localStorage that never throws
     history.ts             saved progress: one record per session (summary, per-category scores, folded mistakes, cast timeline vs the rotation's pick), per spec and mode, capped; summarize() for trends and top mistakes; JSON export/import. Local only
+    leaderboard.ts         friends leaderboard, pure part: the shared totals (`statOf`), ranking, the opt-in flag. Runs in plain node; tests/leaderboard.test.ts
     events.ts              typed event bus (state shown, answer given)
     icons.ts               buff/aura icon builders
     stackTables.ts         phone layout for tables
