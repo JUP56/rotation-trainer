@@ -86,14 +86,7 @@ const NUDGE={
  build:'Nothing special applies. Build combo points.'
 };
 const nudge=r=>r.startsWith('pool:')?`The right ability costs ${COST[r.slice(5)]} energy. Look at your energy bar.`:NUDGE[r];
-function hintsFor(s){
- const[,rule]=decide(s);const danger=s.hp<35&&s.hit;const H=[];
- H.push(danger?'Start with the Situation row and your health bar. Is it safe to keep attacking at all?':s.moving?'Look at the Situation row. Are you in melee range?':s.cast?'Look at the Situation row: the enemy is casting.':'You\'re not in danger, in range, and nothing needs interrupting: this is a normal rotation decision.');
- if(!danger&&!s.moving)H.push(s.st?'You\'re still in Stealth (check the buff bar), so this is an opener decision.':`Combo points: ${s.cp} of 5. At 5, look at finishers; at 4, mind which builder wastes nothing.`);
- if(!danger&&!s.moving&&!s.st)H.push(`Energy is ${s.energy}. Every ability shows its cost: an ability that's dimmed blue on the bar can't be afforded yet.`);
- if(!danger&&!s.moving&&!s.st)H.push(`Target debuffs: Rupture ${s.rup?s.rup+' s':'missing'}, Expose Armor ${s.arm?'from someone else':s.ea?s.ea+' s':'missing'}. Slice and Dice ${s.snd?s.snd+' s':'down'}. Target lives about ${s.ttd} s.`);
- H.push(nudge(rule));return H;
-}
+
 const VARS={
  cp:{l:'Combo points',v:[0,1,2,3,4,5]},
  energy:{l:'Energy',v:[105,100,90,80,70,60,50,40,30,20,10,0]},
@@ -486,16 +479,7 @@ const LWHY={
  'Aggression':'+15% Sinister Strike and Eviscerate damage.',
  'Opportunity':'The last point: +4% Mutilate, Ambush and Garrote damage.'
 };
-const LAD=[
- ['#94a3b8','Health under 35% and taking damage?',`${tag('DEF')} survive first`],
- ['#2563eb','Out of melee range?',`${tag('MOVE')} get back to the target`],
- ['#0284c7','Enemy casting and Kick ready?',`${tag('KICK')} interrupt (off the GCD)`],
- ['#4338ca','Still in Stealth?',`${tag('GAR')} (target lives 9 s+) or ${tag('AMB')}`],
- ['#65a30d','Energy and upkeep',`${tag('TEA')} under 30 energy · ${tag('SND')} if down · ${tag('SHK')} under 70 energy`],
- ['#0e7490','5 combo points: pick a finisher',`${tag('EXP')} if nobody has lowered the armor · ${tag('SND')} if under 5 s · ${tag('RUP')} if under 4 s · ${tag('CB')} then ${tag('EVI')}`],
- ['#ca8a04','4 combo points',`${tag('SS')} so no point is wasted`],
- ['#15803d','Otherwise build',`${tag('MUT')} · ${tag('POOL')} when you can't afford the right press`]
-];
+
 /* ---------- spellbook ---------- */
 const PUR={rot:['Rotation','#e11d48'],open:['Stealth & openers','#4338ca'],surv:['Survival','#dc2626'],util:['Utility','#64748b'],pois:['Poisons','#16a34a']};
 const REQ=[
@@ -541,48 +525,9 @@ const OPT=[
 /* ---------- stats ---------- */
 // Raid weights are WoWSims Forever's for its "Asn Muti" 31/19/1 simulation (thott.bot, 2 December 2026), per rating point
 // scaled to the per-1% units this page uses (hit and expertise 10 rating per 1%, crit 14, haste 10). Leveling weights are my own estimate.
-const ST=[
- {k:'wdps',n:'Main-hand dagger DPS',u:'',c:'#7c2d12',w:{raid:8.44,lvl:12},what:'The damage per second printed on your main-hand dagger.',why:'Mutilate, Ambush, Sinister Strike and your white hits all scale with it. WoWSims weighs one point of main-hand DPS at about 8.4 attack power.'},
- {k:'odps',n:'Off-hand dagger DPS',u:'',c:'#9a3412',w:{raid:4.16,lvl:6},what:'The damage per second printed on your off-hand dagger.',why:'Mutilate hits with both daggers and Shank strikes with the off hand, but WoWSims puts it at about half the main hand: 4.2 attack power per point.'},
- {k:'bwd',n:'Flat weapon damage',u:'',c:'#b45309',w:{raid:10.55,lvl:10},what:'Bonus damage added to every weapon hit, for example from a Dense Sharpening Stone (+8).',why:'WoWSims weighs bonus weapon damage at about 10.5 attack power a point, the highest of any stat. If that is what a stone adds (my reading), +8 is worth about 84 attack power, which fits wowtbc.gg listing Dense Sharpening Stones first.'},
- {k:'hit',n:'Hit',u:'%',c:'#dc2626',w:{raid:28,lvl:10},what:'Chance for your attacks to land. New caps in Forever: abilities need 8% against a raid boss, and WoWSims keeps counting hit up to 27%, for white hits and poisons.',why:'WoWSims puts hit at about 2.8 attack power a rating point, 28 per 1%, and its cap data (from its Combat build) says 8% for abilities, then still valuable to 27%. Precision gives 3%.'},
- {k:'exp',n:'Expertise',u:'%',c:'#ea580c',w:{raid:27.7,lvl:8},what:'New in Forever: lowers the chance your attacks are dodged or parried. Shown on gear as a flat %.',why:'About 2.8 attack power a rating point (27.7 per 1%) up to a cap of 6.5%, and nothing past it (WoWSims).'},
- {k:'agi',n:'Agility',u:'',c:'#16a34a',w:{raid:2.06,lvl:1.8},what:'1 attack power per point, 1% crit per 29 Agility, and dodge (Warcraft Tavern).',why:'Attack power plus crit in one stat. WoWSims puts it at 2.06, the best of the primary stats.'},
- {k:'crit',n:'Crit',u:'%',c:'#e0a800',w:{raid:28.3,lvl:18},what:'Chance for double damage. Poisons can crit in Forever, and Seal Fate turns a Mutilate crit into an extra combo point.',why:'About 2 attack power a rating point, 28 per 1% at 14 rating per 1%.'},
- {k:'haste',n:'Haste',u:'%',c:'#0891b2',w:{raid:19.3,lvl:6},what:'Faster white hits. It doesn\'t speed up energy regeneration or the global cooldown.',why:'WoWSims weighs it at 1.9 a rating point, a little under crit and Agility; a point of Slice and Dice haste stacks with it.'},
- {k:'str',n:'Strength',u:'',c:'#64748b',w:{raid:1.1,lvl:1},what:'1 attack power per point for a rogue.',why:'WoWSims weighs it at 1.1: a touch above attack power.'},
- {k:'ap',n:'Attack Power',u:'',c:'#0d9488',w:{raid:1,lvl:1},what:'Adds damage to every hit, poison and bleed.',why:'The yardstick everything here is measured against.'},
- {k:'sta',n:'Stamina',u:'',c:'#475569',w:{raid:.01,lvl:.35},what:'10 health per point.',why:'WoWSims gives it almost nothing (0.01). Only as much as you need to survive raid damage.'}
-];
-const ORDTXT=[['bwd','Flat weapon damage'],['wdps','Main-hand dagger'],['odps','Off-hand dagger'],['hit','Hit'],['exp','Expertise'],['agi','Agility'],['crit','Crit'],['haste','Haste'],['str','Strength'],['ap','Attack Power'],['sta','Stamina']];
-const RATE={hit:10,crit:14,haste:10,exp:10};
-const ICOL=['#e11d48','#ca8a04','#0d9488','#7c3aed'];
-const exItems=()=>[{n:'Ring A (Agility + Hit)',s:{agi:12,hit:1}},{n:'Ring B (Attack Power + Crit)',s:{ap:30,crit:1}}];
+
 /* ---------- consumables ---------- */
-const TIER={core:['Every raid','#0f7a4a'],prog:['Hard bosses','#7c3aed'],sit:['Situational','#64748b'],lvl:['Leveling','#0891b2']};
-const CONS=[
- ['Poisons and weapon',[
-  ['Instant Poison VI (main hand)','Chance on hit to deal Nature damage. Level 60 rank.','core','Icy Veins, Method and wowtbc.gg all put Instant Poison on the main hand.',null],
-  ['Deadly Poison (off hand)','Stacking Nature damage over time. Icy Veins wants 5 stacks on the target.','core','The off-hand pick in all three guides. wowtbc.gg lists rank V; the Rogue ranks here are at 30, 38, 46 and 54, so check which you can buy.',null],
-  ['Dense Sharpening Stone (both hands)','+8 weapon damage.','core','wowtbc.gg\'s pick for both hands. Poisons stack with stones in Forever, and WoWSims weighs flat weapon damage above every other stat (about 84 attack power at +8, on my reading of that stat).',84],
-  ['Elemental Sharpening Stone','+2% crit.','sit','wowtbc.gg\'s alternative. About 57 attack power at the sim\'s crit weight, so the Dense Stone comes out ahead.',57],
-  ['Crippling Poison','Slows the target.','sit','Kiting adds or chasing runners. No damage.',null]]],
- ['Elixirs and buffs',[
-  ['Elixir of the Mongoose','+25 Agility and +2% crit.','core','wowtbc.gg\'s best elixir.',108],
-  ['Juju Power or Elixir of Greater Strength','Strength.','core','wowtbc.gg\'s other pick. Strength is 1.1 attack power a point in the sim, so it is worth less than Agility.',null],
-  ['Juju Might or Winterfall Firewater','+40 or +35 attack power.','core','They don\'t stack with each other: use one. Listed by wowtbc.gg.',40],
-  ['Ground Scorpok Assay','+25 Agility.','core','Listed by wowtbc.gg. Check in game that it stacks with Mongoose before relying on both.',52],
-  ['Flask of Natural Aggression','Named by wowtbc.gg as the best flask.','prog','I did not check what this flask does in the game files. Its alternative there is Flask of Natural Precision.',null],
-  ['Elixir of Ferocity','Named by wowtbc.gg as the alternative elixir.','sit','Effect not checked.',null]]],
- ['Food',[
-  ['Flank au Poivre or Swiftstrike Steak','wowtbc.gg\'s best food.','core','Effects not checked against the game files.',null],
-  ['Poached Sunscale Salmon or Mightfish Steak','wowtbc.gg\'s alternatives.','sit','Effects not checked.',null]]],
- ['Potions and on-use',[
-  ['Thistle Tea','Restores 100 energy. 5 min cooldown (Mobalytics).','core','Drink it when you are under 30 energy: this spec spends energy faster than it regenerates.',null],
-  ['Major Frenzy Potion','+80 attack power for 30 s.','prog','wowtbc.gg\'s best potion. Pair it with Cold Blood and Eviscerate.',80],
-  ['Caustic Smog Potion','wowtbc.gg\'s alternative potion.','sit','Effect not checked.',null],
-  ['Major Healing Potion','Restores health.','sit','With Evasion and Feint when things go wrong.',null]]]
-];
+
 /* ---------- sources ---------- */
 const SRC=[
  ['Rotation and playstyle',[
@@ -604,51 +549,21 @@ const SRC=[
   ['Warcraft Tavern: Rogue and Warlock deep dive','https://www.warcrafttavern.com/forever/news/poison-pets-rogue-warlock-deep-dive-for-wow-forever/','Beta talents such as Venom as a finisher that were changed before launch']]]
 ];
 
-
-
-
-
-
-
-
 // runs after shared step 115
-function drawTheory(){
-{const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
- const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/EMAX*ih;
- const line=(P,c,w,dash?)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
- const P1=energyPath(WIN.std,WSTART.std),P2=energyPath(WIN.burst,WSTART.burst);
- s.innerHTML=`<rect x="${x(6)}" y="${m.t}" width="${x(7)-x(6)}" height="${ih}" fill="#2563eb" opacity=".12"/>`+
- [0,25,50,75,100].map(n=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(n)}" y2="${y(n)}" stroke="currentColor" opacity=".12"/><text x="${m.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${n}</text>`).join('')+
- [0,2,4,6,8,10,12].map(t=>`<text x="${x(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${t}s</text>`).join('')+
- line(P2,'#65a30d',2.5,'6 4')+line(P1,'#15803d',3)+
- `<text x="0" y="14" font-size="13" font-weight="700" fill="currentColor">${W<520?'Energy through one cycle':'Energy through one 12 s cycle (from the Cycle tab)'}</text>`+
- `<text x="${x(6)+6}" y="${m.t+16}" font-size="12" font-weight="700" fill="#2563eb">${W<520?'Cold Blood':'Cold Blood + Eviscerate'}</text>`+
- `<g font-size="12" font-weight="700"><text x="${W-m.r}" y="${m.t-8}" text-anchor="end" fill="#15803d">— Standard</text><text x="${W-m.r-(W<520?72:84)}" y="${m.t-8}" text-anchor="end" fill="#65a30d">- - With Thistle Tea</text></g>`;
- s.style.color=getComputedStyle(document.body).color};new ResizeObserver(draw).observe(s);draw();}
-}
 
 // runs after shared step 116
-const CNSUM=`<h3>The every-raid stack adds up to</h3><div><b>≈168</b>attack power equivalent from two Dense Sharpening Stones (+8 weapon damage each, at WoWSims' weight)</div><div><b>≈108</b>Elixir of the Mongoose (25 Agility and 2% crit)</div><div><b>+40</b>attack power from Juju Might (or +35 from Firewater)</div><div><b>+100</b>energy every 5 min (Thistle Tea)</div>`;
 
 // runs after shared step 119
-function fillRotation(){
-/* ---------- rotation tab ---------- */
-{const L=(id,rows)=>$(id).innerHTML=rows.map(([k,t,n])=>`<li>${k.split(' ').map(tag).join(' ')}<b>${t}</b>${n?`<small>${n}</small>`:''}</li>`).join('');
- L('rotPre',[['DEF','Survive','Under 35% health and being hit: Evasion, Feint, Healthstone.'],['MOVE','Out of range','Get back to the target; energy keeps coming while you run.'],['KICK','Kick','The enemy is casting and Kick is ready. Off the GCD.']]);
- L('rotAoe',[['GAR','Garrote','In Stealth, target will live 9 s or more. From behind.'],['AMB','Ambush','Target dies sooner than that. Needs a dagger.']]);
- L('rotOpen',[['EXP','Expose Armor','Nobody else has lowered the armor, it\'s missing, and the target lives 15 s+.'],['SND','Slice and Dice','Under 5 s: refresh at full length.'],['RUP','Rupture','Missing or under 4 s, and the target lives 12 s+.'],['CB','Cold Blood','Ready: press it first (off the GCD).'],['EVI','Eviscerate','Everything else is healthy, or the target is about to die.']]);
- L('rotWin',[['TEA','Thistle Tea','Under 30 energy and Tea ready. Off the GCD.'],['SND','Slice and Dice','Down (or under 2 s) and you have at least 1 point.'],['SHK','Shank','Ready and under 70 energy: 5 energy for 25, and Venom.'],['SS','Sinister Strike','At 4 points, so no point is wasted.'],['MUT','Mutilate','Your builder: 2 points, more on a crit.'],['POOL','Pool energy','When the right press costs more than you have, wait. Don\'t fill with something weaker.']]);}
-}
 
 const ICONS = iconData.icons;
 const NOGCD=['TEA','CB','KICK','POOL','MOVE'],NORES=['energy'],NOUSE=['range','stealth','cp'],OKTXT={POOL:'Pooling energy…'};
 const glowOf=(k,s)=>((k==='AMB'||k==='GAR')&&s.st&&!s.moving)||(k==='KICK'&&s.cast&&s.kick)||(k==='EVI'&&s.cbA);
-const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 27, capLvl: 5, per: { wdps: ' per 1 DPS', odps: ' per 1 DPS', bwd: ' per point' }, close: 'Pick the one with more Hit if you\'re under 8%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit cap you entered, so hit on these items scores nothing.' };
+
 const WP={ inst: (k, a, b) => b === a, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b, z) => z ? (SP[k].n + ' (off the GCD)') : k === 'POOL' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle starts again' };
 const SB={ ranks: 'abilities and poisons' };
 // What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
 const CLS={cls:'Rogue',col:'#FFF569'},RESCLS='en',PRESSDMG={MUT:0.7,SS:0.4,SHK:0.1,GAR:1.9,AMB:1.9,SND:0,RUP:1.8,EVI:1.7,EXP:0,CB:0,TEA:0,POOL:0,DEF:0,MOVE:0},DMGSRC='Damage per press is from WoWSims Forever level 60 sims, in thousands. A few spells the sims never cast are scaled estimates.',NOPICK=true;
 /* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
 const CAST={MUT:0,SS:0,SHK:0,GAR:0,AMB:0,SND:0,RUP:0,EVI:0,EXP:0,CB:0,TEA:0,KICK:0};
-return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
 }

@@ -97,14 +97,7 @@ const NUDGE={
  aa:'Nothing is ready and nothing is worth the mana. What does the sword do on its own?'
 };
 const nudge=r=>r.startsWith('low:')?`The right ability costs mana (about ${COST[r.slice(4)]}% in this model) and you have less than that. Look at your mana bar.`:NUDGE[r];
-function hintsFor(s){
- const[,rule]=decide(s);const danger=s.hp<35&&s.hit;const H=[];
- H.push(danger?'Start with the Situation row and your health bar. Is it safe to keep attacking at all?':s.moving?'Look at the Situation row. Are you in melee range?':s.cast?'Look at the Situation row: the enemy is casting.':'You\'re not in danger, in range, and nothing needs stopping: this is a normal rotation decision.');
- if(!danger&&!s.moving)H.push(s.st?'The pull hasn\'t started (check the buff bar), so this is an opener decision.':`Your Seal: ${s.soc?'Command':s.sor?'Righteousness':s.sotc?'the Crusader':'none'}. Unsealed Wrath stacks: ${s.uw} of 3.`);
- if(!danger&&!s.moving&&!s.st)H.push(`Mana is ${s.mana}%. A button you can't afford is dimmed blue on the bar.`);
- if(!danger&&!s.moving&&!s.st)H.push(`Consecration ${s.con?s.con+' s left':'is not burning'}. ${s.targets} ${s.targets===1?'enemy':'enemies'}, target lives about ${s.ttd} s.`);
- H.push(nudge(rule));return H;
-}
+
 const VARS={
  uw:{l:'Unsealed Wrath stacks',v:[0,1,2,3]},
  mana:{l:'Mana %',v:[100,90,80,70,60,50,40,30,20,10,0]},
@@ -397,17 +390,7 @@ const TREES=[
 ];
 const ORDER=[];
 const LWHY={};
-const LAD=[
- ['#94a3b8','Health under 35% and taking damage?',`${tag('DEF')} survive first`],
- ['#fde68a','Health under half and not being hit?',`${tag('HL')} Holy Light`],
- ['#2563eb','Out of melee range?',`${tag('MOVE')} get back to the target`],
- ['#0284c7','Enemy casting and Hammer of Justice ready?',`${tag('HOJ')} stun it`],
- ['#b45309','Before the pull?',`${tag('SOTC')} then ${tag('JUD')} on a target living 40 s+ · otherwise ${tag('SOC')} then ${tag('JUD')}`],
- ['#ca8a04','No Seal up, or 3 Unsealed Wrath stacks?',`${tag('SOC')} if no Seal · ${tag('SOR')} at 3 stacks`],
- ['#f59e0b','Judgement ready?',`${tag('JUD')} on cooldown`],
- ['#65a30d','Two or more enemies and no Consecration?',`${tag('CON')} first`],
- ['#dc2626','Everything else, in order',`${tag('HOW')} under 20% health · ${tag('HS')} · ${tag('CON')} · ${tag('EXO')} on Undead and Demons · ${tag('AA')} when nothing is ready or affordable`]
-];
+
 /* ---------- spellbook ---------- */
 const PUR={rot:['Rotation','#dc2626'],seal:['Seals','#ca8a04'],surv:['Survival','#475569'],util:['Utility','#0284c7'],buff:['Blessings and auras','#16a34a']};
 // Levels marked (CL) are the Classic levels, which Forever may change. Holy Strike (6), Seal of Fury (10) and
@@ -439,31 +422,9 @@ const OPT=[
  [30,'Divine Intervention','surv','Bubbles another player for 3 minutes and kills you; wipe protection only (Warcraft Tavern). (CL)']
 ];
 /* ---------- stats (my own rough weights: no source gives a Forever Paladin stat priority yet) ---------- */
-const ST=[
- {k:'hit',n:'Hit (to 8%)',u:'%',c:'#dc2626',w:{raid:20,lvl:10},what:'Chance for your attacks to land. Icy Veins puts the melee hit cap at 8%.',why:'A missed Holy Strike or swing is a whole GCD lost. Precision (Protection) can supply some of it. Past the cap it\'s still worth something, about a third as much.'},
- {k:'str',n:'Strength',u:'',c:'#7c2d12',w:{raid:2,lvl:2},what:'2 attack power per point (Warcraft Tavern, Mobalytics).',why:'The main primary stat for white hits and Seal damage.'},
- {k:'int',n:'Intellect',u:'',c:'#2563eb',w:{raid:.4,lvl:.5},what:'More mana, and with Champion of the Light up to 30% of it becomes Spell Power (Blizzard).',why:'Worth less than Strength per point, but it also lifts your mana pool and Spell Power for Seal of Command and your Holy spells.'},
- {k:'crit',n:'Crit',u:'%',c:'#e0a800',w:{raid:14,lvl:12},what:'Chance for double damage. Warcraft Tavern says crit synergizes with burst.',why:'Every swing and Holy hit gains. The exact weight waits for level 60 data.'},
- {k:'ap',n:'Attack Power',u:'',c:'#0d9488',w:{raid:1,lvl:1},what:'Adds damage to your swings, Holy Strike and Seals that use weapon damage.',why:'The yardstick everything here is measured against.'},
- {k:'agi',n:'Agility',u:'',c:'#16a34a',w:{raid:.7,lvl:.8},what:'Some crit and dodge; no attack power for a Paladin.',why:'A small bonus: Warcraft Tavern notes Agility gives some crit.'},
- {k:'sta',n:'Stamina',u:'',c:'#475569',w:{raid:.05,lvl:.35},what:'10 health per point.',why:'Only as much as you need to survive.'}
-];
-const ORDTXT=[['hit','Hit to 8%'],['str','Strength'],['crit','Crit'],['int','Intellect'],['ap','Attack Power'],['agi','Agility'],['sta','Stamina']];
-const RATE={hit:10,crit:14};
-const ICOL=['#dc2626','#ca8a04','#0d9488','#7c3aed'];
-const exItems=()=>[{n:'Ring A (Strength + Hit)',s:{str:12,hit:1}},{n:'Ring B (Attack Power + Crit)',s:{ap:30,crit:1}}];
+
 /* ---------- consumables (only what the sources mention) ---------- */
-const TIER={core:['Every raid','#0f7a4a'],prog:['Hard bosses','#7c3aed'],sit:['Situational','#64748b'],lvl:['Leveling','#0891b2']};
-const CONS=[
- ['Mana',[
-  ['Major Mana Potion','Restores mana; the trainer drinks it under 20%.','core','On the MythicSim cooldown list (Kami Labs). Mana is the real limit on long Retribution fights (Warcraft Tavern).',null],
-  ['Demonic Rune','Restores mana at a health cost.','sit','On the MythicSim cooldown list (Kami Labs); shares a cooldown with other runes in Classic.',null],
-  ['Lesser Mana Potion','A cheap mana potion for leveling.','lvl','Icy Veins suggests Herbalism and Alchemy so you can make your own.',null]]],
- ['Food and damage',[
-  ['Well Fed food','A stat buff from Cooking.','core','Warcraft Tavern recommends Cooking for the buff. Pick the Strength option when you have one.',null],
-  ['Goblin Sapper Charge','Burst damage to nearby enemies.','sit','On the MythicSim cooldown list (Kami Labs). Check it\'s allowed where you use it.',null],
-  ['Minor Healing Potion','Heals you while leveling.','lvl','Icy Veins: a leveling safety net.',null]]]
-];
+
 /* ---------- sources ---------- */
 const SRC=[
  ['Blizzard and talent changes',[
@@ -478,50 +439,21 @@ const SRC=[
   ['Kami Labs: Retribution Paladin build','https://kami-labs.fr/en/wow-forever/build-paladin-vindicte-wow-forever/','MythicSim "Basic Ret" priority with Seal of Righteousness and Seal of Fury, damage breakdown']]]
 ];
 
-
-
-
-
-
-
-
 // runs after shared step 115
-function drawTheory(){
-{const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
- const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/100*ih;
- const line=(P,c,w,dash?)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
- const P1=manaPath(WIN.std,70),P2=manaPath(WIN.aoe,70);
- s.innerHTML=[0,25,50,75,100].map(n=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(n)}" y2="${y(n)}" stroke="currentColor" opacity=".12"/><text x="${m.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${n}</text>`).join('')+
- [0,2,4,6,8,10,12].map(t=>`<text x="${x(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${t}s</text>`).join('')+
- line(P2,'#65a30d',2.5,'6 4')+line(P1,'#b45309',3)+
- `<text x="0" y="14" font-size="13" font-weight="700" fill="currentColor">${W<520?'Mana through one cycle':'Mana through one seal cycle (model numbers, from the Seal Loop tab)'}</text>`+
- `<g font-size="12" font-weight="700"><text x="${W-m.r}" y="${m.t-8}" text-anchor="end" fill="#b45309">— One target</text><text x="${W-m.r-(W<520?72:84)}" y="${m.t-8}" text-anchor="end" fill="#65a30d">- - 3+ enemies</text></g>`;
- s.style.color=getComputedStyle(document.body).color};new ResizeObserver(draw).observe(s);draw();}
-}
 
 // runs after shared step 116
-const CNSUM=`<h3>What the sources agree on</h3><div><b>Mana</b>is the limit: a Mana Potion on cooldown, Benediction, Sanctified Judgement and Holy Conduit</div><div><b>Cooking</b>for a Well Fed buff</div><div><b>Blacksmithing and Engineering</b>as professions (Warcraft Tavern)</div>`;
 
 // runs after shared step 119
-function fillRotation(){
-/* ---------- rotation tab ---------- */
-{const L=(id,rows)=>$(id).innerHTML=rows.map(([k,t,n])=>`<li>${k.split(' ').map(tag).join(' ')}<b>${t}</b>${n?`<small>${n}</small>`:''}</li>`).join('');
- L('rotPre',[['DEF','Survive','Under 35% health and being hit: Divine Shield, then a Healthstone.'],['HL','Heal','Under half health and not being hit.'],['MOVE','Out of range','Get back to the target.'],['HOJ','Hammer of Justice','The enemy is casting and it\'s ready.'],['MP','Mana Potion','Under 20% mana and it\'s ready. Off the GCD.']]);
- L('rotAoe',[['SOTC','Seal of the Crusader','Target lives 40 s or more.'],['JUD','Judgement','Opens the fight with either Seal.'],['SOC','Seal of Command','Shorter fights: skip the Crusader.']]);
- L('rotOpen',[['SOC','Seal of Command','No Seal is up.'],['SOR','Seal of Righteousness','3 Unsealed Wrath stacks: swap for one swing.'],['JUD','Judgement','Ready. It doesn\'t consume the Seal.']]);
- L('rotWin',[['CON','Consecration','Two or more enemies and none burning.'],['HOW','Hammer of Wrath','Target under 20% health.'],['HS','Holy Strike','Ready.'],['CON','Consecration','Fallen off, target lives 10 s+, mana 40%+.'],['EXO','Exorcism','Undead or Demon target.'],['AA','Auto-attack','Nothing ready, or you can\'t afford it.']]);
-}
-}
 
 const ICONS = iconData.icons;
 const NOGCD=['MP','JUD','AA','MOVE'],NORES=['mana'],NOUSE=['range','cond'],OKTXT={AA:'Swinging…'};
 const onCd=(k,s)=>!!CDK[k]&&!s[CDK[k]]&&(FLAGCD.includes(k)||s.cdT[k]>0.05);
 const glowOf=(k,s)=>(k==='SOR'&&s.soc&&s.uw>=3)||(k==='HOJ'&&s.cast&&s.hoj)||(k==='HOW'&&s.how)||(k==='EXO'&&s.exo);
-const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 8, capLvl: 5, overDiv: 3, close: 'Pick the one with more Hit if you\'re under 8%, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items only counts a third (white hits).' };
+
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Swinging… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle repeats' };
 // What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
 const CLS={cls:'Paladin',col:'#F58CBA'},RESCLS='en',PRESSDMG={SOC:0,SOR:0,SOTC:0,JUD:1.0,HS:1.0,CON:0.8,HOW:1.3,EXO:1.3,HOJ:0,HL:0,MP:0,AA:0.7,DEF:0,MOVE:0},DMGSRC='Damage per press is from WoWSims Forever level 60 sims, in thousands. A few spells the sims never cast are scaled estimates.',NOPICK=true;
 /* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
 const CAST={SOC:0,SOR:0,SOTC:0,JUD:0,HS:0,CON:0,HOW:1,EXO:0,HOJ:0};
-return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
 }

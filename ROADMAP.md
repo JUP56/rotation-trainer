@@ -27,8 +27,8 @@ Patch-day fixes for rotation-breaking changes jump the queue at any point.
 2. **Forever fact-checks and patch watch.** (Second pass done: every spell the first pass left open now matches the files except a few seals and the mana/energy bars, see `docs/audit-2026-12-03.md`. First pass done, see `docs/audit-2026-12-03.md`: SimC spell audit script, Elemental AoE matched to SimC, Forever spell data checked against thott.bot, weekly SimC and monthly Forever watch scheduled.) Still to do: the Forever specs' remaining spells, per-spell damage from WoWSims' measured shares, and SimC proc and aura audits.
 3. **Talent import and level filtering.** (First pass done: strings decode in the page against embedded tree data, spells follow the build, level trims the build by an approximate point schedule. Still to do: rotation rules that change with talents beyond spell availability, Forever's hybrid trees, a visual tree, and more specs as they are added.)
 4. **Training dummy and Combat sim.** (Done: a mode switch in the settings gear next to Drill/Tutor, remembered between visits. Practice is the default training dummy: no interrupts, movement or damage taken. Combat sim keeps the fight with all of them. Each mode has its own session history and best streak. Practice also hides the movement, damage and cast situations and skips those tutor checks. Still to do: fold the other toggles into the gear in phase 5.)
-5. **Learn page and tab cleanup.** (The text is written: structured per-spec Learn content for every spec, see `docs/learn-content.md`. Still to do: the page that renders it, merging Tutorial, Rotation and Spellbook, and the tab cleanup.) A test round with friends follows.
-6. **Saved progress, leaderboard, run review.**
+5. **Learn page and tab cleanup.** (Done: one Learn page per spec merges Tutorial, Rotation and Spellbook; the Stats, Consumables and Min-Max Theory tabs are gone; Sources is a footer link; the spell map and example window are "Hint" and "Review" pop-outs on Practice; the GCD timer, auto-advance and proc glows moved into the settings gear (glows always on); history and the mini map are folded. Practice keeps Tutor mode and drops "Give me a hint", because Tutor already walks the same checks.) A test round with friends follows.
+6. **Saved progress, leaderboard, run review.** (Storage layer done: every finished or restarted session is saved on this device per spec and mode, with scores by category, repeated mistakes and the cast timeline. Still to do: the run review screen, the friends leaderboard with opt-in sharing, and an export/import button.)
 7. **Spell animations and stylized 2D enemies.** Enemy art is done (original SVGs per enemy type, cast glow); spell animations remain.
 8. **Avatar and movement, then UI customization.**
 
@@ -60,9 +60,11 @@ What holds players back from top play, starting with retail Mythic+.
 
 ## Idea bank
 
-- Gear and stat comparison
-- Consumables with real effects
-- Min-max theory
+- Gear and stat comparison (the Stats tab's item calculator and stat cards, removed in phase 5)
+- Consumables with real effects (the Consumables tab, removed in phase 5)
+- Min-max theory and resource charts (the Min-Max Theory tab, removed in phase 5; its useful "why" lines live on the Learn page's "Why it works")
+- Spells-by-level on the Learn page for Forever as a real level slider inside Learn, not a pop-out
+- Progressive hints (1 to 4, general to specific) inside Tutor mode, if friends miss them
 
 ## Release plan (draft, to be refined)
 

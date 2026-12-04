@@ -8,7 +8,7 @@ src/
     registry.ts            the list of specs (id, game, title, template, mount)
     retail-template.html   page markup shared by every retail spec
     forever-template.html  page markup shared by every Forever spec, with <!--@name--> slots for the per-spec text
-    <spec>/learn.ts        per-spec Learn page text (plain data, not imported by the page yet; checked by tests/learn.test.ts)
+    <spec>/learn.ts        per-spec Learn page text (plain data; the registry passes it to the trainer, `engine/learnPage.ts` draws it; checked by tests/learn.test.ts)
     retail-arcane/spec.ts     Arcane Mage: spells, priority rules, combat model, tab content
     retail-elemental/spec.ts  Elemental Shaman: same shape
     retail-devourer/spec.ts   Devourer Demon Hunter (Annihilator): same shape
@@ -20,10 +20,11 @@ src/
     forever-assassination/ WoW Forever Assassination Rogue 31/19/1 (content.html + spec.ts), built on the Rogue spec: Mutilate, Shank, Cold Blood and Expose Armor, with a leveling order
   engine/
     learnTypes.ts, learnGlossary.ts  shape of the Learn page text and the shared glossary (see docs/learn-content.md)
+    learnPage.ts           the Learn page: Start here, Spells, Procs and buffs, Rotation, Why it works and Keys panels, hover/tap pop-outs, glossary words, lines greyed for talents the imported build lacks
     talentPanel.ts         the Build tab's "Your talents" card: paste a string or pick a popular build, set a level, preview, apply (saves and reloads)
     trainer.ts             the one engine every spec runs on: fight sim, HUD, practice, tutor, hints, map, results
-    tabs-retail.ts         retail reference tabs (tutorial, rotation, talents, spells, stats, theory, sources)
-    tabs-forever.ts        Forever reference tabs (spellbook, talent build, stat calculator, consumables, window player)
+    tabs-retail.ts         retail reference tabs left beside Learn (header, Review window, talent build, sources)
+    tabs-forever.ts        Forever reference tabs left beside Learn (Review window, talent build, spells by level, sources)
     types.ts               shared shapes: Fight, FightState, Mob, Spell, SpecModule
     template.ts            fills a shared page template's <!--@name--> slots with one spec's content.html
     simMode.ts             Practice (training dummy, default) vs Combat sim: the saved choice, per-mode storage prefix, `quiet()` for zeroing event rates
@@ -42,6 +43,7 @@ src/
     gameIcons.ts           real spell icons drawn over the SVG ones
     util.ts                $, store, random helpers
     storage.ts             localStorage that never throws
+    history.ts             saved progress: one record per session (summary, per-category scores, folded mistakes, cast timeline vs the rotation's pick), per spec and mode, capped; summarize() for trends and top mistakes; JSON export/import. Local only
     events.ts              typed event bus (state shown, answer given)
     icons.ts               buff/aura icon builders
     stackTables.ts         phone layout for tables
@@ -63,7 +65,7 @@ tests/
 name, default key, colours), `RULE`/`decide` (the priority list), `simStep`
 (what a cast does in the fight sim), `VARS`/`BOOL` (state the map and tutor can
 show), the action bar layout (`BAR1`, `BAR2`), icons, and the tab content
-(tutorial, rotation, talents, stats, sources). `V` is the variant (`'m'` M+,
+(Learn text lives in `learn.ts`; the tab content is the window, talents and sources). `V` is the variant (`'m'` M+,
 `'r'` raid; Forever specs get `''`). `E` is the engine API (fight helpers,
 effects, current state). Forever specs bring their own fight model and HUD
 pieces (`renderRes`, debuff list `DEB`, cooldown keys `CDK`) and set the
@@ -84,7 +86,7 @@ engine). The reference tabs live in `tabs-retail.ts` and `tabs-forever.ts`.
 
 **Page markup.** Retail specs share `retail-template.html` and fill it from
 their spec data. Forever specs share `forever-template.html`; the text that
-differs per spec (titles, tutorial and theory prose, labels) sits in
+differs per spec (titles, labels, the window and talent text) sits in
 `forever-<spec>/content.html` under the same `<!--@name-->` markers.
 
 **Input.** `input/keybinds.ts` starts from each spell's default key and
@@ -114,6 +116,13 @@ or a player avatar replaces `render/domFx.ts` without touching specs.
 the rotation wanted). New features such as a combat log, sounds or avatar
 animations listen to it instead of being wired into the engine.
 
+**Pages and pop-outs.** There are three tabs: Learn, Practice and Talent build. The spell map ("Hint" button), the example
+opener window ("Review"), Sources (footer link) and, for Forever, spells by level (a link on Learn's Spells panel) are
+`section.popout` blocks that open over the page you were on: `route()` in `trainer.ts` keeps the base tab and adds the pop-out
+(hash `#map`, `#window`, `#sources`, `#spells`); Escape, the × or the backdrop closes it. Opening Hint before answering counts
+as a hint in the score. Practice has no "Give me a hint" button or H key: Tutor mode is the one guided path (see ROADMAP).
+The settings gear holds the Practice / Combat sim switch, the GCD timer and auto-advance; proc glows are always on.
+
 **Practice and Combat sim.** `engine/simMode.ts` holds the saved mode (`simMode` in localStorage, shared by
 every spec). The gear next to the Drill/Tutor toggle switches it and reloads the page, so each mode starts
 clean. In Practice the engine hands specs zeroed event rates through `E.ev(rates)`: retail's `coreStep` and
@@ -122,6 +131,15 @@ page shows is forced to have those flags off. A new spec must pass its event rat
 get the training dummy. Practice keeps its session, best streak and saved fight under `<ns>p.sess`, `<ns>p.life`
 and `<ns>p.fight`; Combat sim keeps the original keys, so history from before the switch lives there.
 `tests/modes.mjs` checks both modes on every spec.
+
+**Saved progress.** `core/history.ts` keeps one record per session under `hist.v1.<spec>.<mode>` (Practice and
+Combat sim apart). The engine writes it when a session finishes (`showResults`) or is restarted after at least
+five answers (`saveRun` in `trainer.ts`). At most 200 records are kept and only the newest 20 keep their
+timeline, so storage stays small; full storage drops timelines first. Records hold no free text and no player
+identity, so the run review (timeline, top mistakes) and an opt-in leaderboard can read them later;
+`summarize()` gives the accuracy trend and most repeated mistakes, `exportRecords`/`importRecords` move them
+between devices. Nothing is sent anywhere. `tests/history.test.ts` covers it; the replay test ignores `hist.*`
+keys because the reference page never wrote them.
 
 ## Where planned features go
 

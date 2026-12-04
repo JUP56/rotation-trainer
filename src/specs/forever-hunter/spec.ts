@@ -134,14 +134,7 @@ const NUDGE={
  aa:'Nothing is ready and nothing is worth the mana. What keeps firing on its own?'
 };
 const nudge=r=>r.startsWith('low:')?`The right ability costs mana (about ${COST[r.slice(4)]}% in this model) and you have less than that. Look at your mana bar.`:NUDGE[r];
-function hintsFor(s){
- const[,rule]=decide(s);const danger=s.hp<35&&s.hit;const H=[];
- H.push(danger?'Start with the Situation row and your health bar. Is it safe to keep shooting at all?':s.moving?'Look at the Situation row. You have to move: which of your buttons work while moving?':'You\'re not in danger and standing still: this is a normal rotation decision.');
- if(!danger&&!s.moving)H.push(s.st?'The pull hasn\'t started (check the target\'s debuffs and your pet), so this is an opener decision.':`Hawks: ${s.hawks} of 2${s.hawks?`, the shortest has ${s.hawkT} s left`:''}. Serpent Sting: ${s.ss?s.ss+' s left':'off'}. Hunter's Mark is ${s.hm?'on':'off'}.`);
- if(!danger&&!s.moving&&!s.st)H.push(`Mana is ${s.mana}%. A button you can't afford is dimmed blue on the bar. Your pet is at ${s.pethp}% health.`);
- if(!danger&&!s.moving&&!s.st)H.push(`${s.targets} ${s.targets===1?'enemy':'enemies'}, target lives about ${s.ttd} s. Aimed Shot and Multi-Shot share one cooldown; Summon Hawk and Arcane Shot share another.`);
- H.push(nudge(rule));return H;
-}
+
 const VARS={
  ss:{l:'Serpent Sting (s left)',v:[0,3,6,9,12,15]},
  hawks:{l:'Hawks active',v:[0,1,2]},
@@ -533,17 +526,7 @@ const LWHY={
  'Trueshot Aura':'Level 56: needs 15 points in Marksmanship.',
  'Mortal Shots':'Levels 57 to 60: ranged crit damage, to 4 of 5.'
 };
-const LAD=[
- ['#94a3b8','Health under 35% and being hit, Feign Death ready?',`${tag('DEF')} Feign Death`],
- ['#475569','Have to move?',`${tag('MUL')} on a pack · ${tag('SS')} if the sting is off · ${tag('HAWK')} or ${tag('ARC')} · otherwise ${tag('MOVE')}`],
- ['#16a34a','Pet under half health?',`${tag('MEND')} Mend Pet`],
- ['#2563eb','Mana under 20%?',`${tag('MP')} potion`],
- ['#b91c1c','Before the pull?',`${tag('HM')} · ${tag('PET')} · trap (${tag('EXP')} on a pack) · ${tag('AIM')}`],
- ['#be123c','Pet on the target and a cooldown ready?',`${tag('BW')} · ${tag('RF')}`],
- ['#4d7c0f','Mark or pet missing, or Serpent Sting off?',`${tag('HM')} · ${tag('PET')} · ${tag('SS')}`],
- ['#b45309','Hawks?',`${tag('HAWK')} below 2 hawks or under 6 s · ${tag('ARC')} when both have 6 s or more`],
- ['#0e7490','Everything else, in order',`one target: ${tag('AIM')} · ${tag('IMM')} · ${tag('AA')} — a pack: ${tag('MUL')} · ${tag('EXP')} · ${tag('VOL')}`]
-];
+
 /* ---------- spellbook ---------- */
 const PUR={rot:['Rotation','#b45309'],pet:['Pet','#16a34a'],surv:['Survival','#475569'],util:['Utility','#0284c7'],aspect:['Aspects and tracking','#4d7c0f']};
 // Levels are from the game files (progression:hunter); the first rank of Summon Hawk comes from its talent.
@@ -583,35 +566,9 @@ const OPT=[
  [60,'Tranquilizing Shot','util','Dispels an enrage.']
 ];
 /* ---------- stats (rough weights: Agility 2 Ranged AP and Careful Aim are sourced, the rest are my own) ---------- */
-const ST=[
- {k:'hit',n:'Hit (to 6–9%)',u:'%',c:'#dc2626',w:{raid:22,lvl:10},what:'Chance for your shots to land. Warcraft Tavern (provisional, until level 60 testing): 9% against a level 63 boss at 300 weapon skill, 6% at 305.',why:'A missed Aimed Shot or Arcane Shot is a lost cooldown. Icy Veins ranks Hit above Agility for level 20 gear.'},
- {k:'agi',n:'Agility',u:'',c:'#16a34a',w:{raid:2,lvl:2},what:'2 Ranged Attack Power per point, and about 53 Agility per 1% crit at level 60 (Warcraft Tavern; provisional).',why:'The main stat: Warcraft Tavern values it above attack power point for point.'},
- {k:'int',n:'Intellect',u:'',c:'#2563eb',w:{raid:1,lvl:.6},what:'With Careful Aim 5/5, 1 Attack Power per point (the talent), plus a bigger mana bar.',why:'Worth about as much as attack power in this build, and it pays for your shots.'},
- {k:'crit',n:'Crit',u:'%',c:'#e0a800',w:{raid:14,lvl:12},what:'Chance for double damage; Mortal Shots adds 30% to the bonus on ranged crits.',why:'Every Auto Shot, Aimed Shot and Arcane Shot gains; Frenzy and Deadly Aspects feed on crits and Auto Shots too.'},
- {k:'ap',n:'Attack Power',u:'',c:'#0d9488',w:{raid:1,lvl:1},what:'Adds damage to every shot (Serpent Sting has a 5% per tick coefficient, Summon Hawk 5%).',why:'The yardstick everything here is measured against.'},
- {k:'spi',n:'Spirit',u:'',c:'#7c3aed',w:{raid:.3,lvl:.3},what:'Mana regeneration; Bestial Discipline keeps half of it running while you cast.',why:'A little helps when mana is the limit; Icy Veins ranks it below Crit.'},
- {k:'sta',n:'Stamina',u:'',c:'#475569',w:{raid:.05,lvl:.35},what:'10 health per point.',why:'Only as much as you need to survive; your pet is the tank.'}
-];
-const ORDTXT=[['agi','Agility'],['hit','Hit to 6–9%'],['int','Intellect'],['crit','Crit'],['ap','Attack Power'],['spi','Spirit'],['sta','Stamina']];
-const RATE={hit:10,crit:14};
-const ICOL=['#b45309','#16a34a','#1d4ed8','#7c3aed'];
-const exItems=()=>[{n:'Ring A (Agility + Hit)',s:{agi:14,hit:1}},{n:'Ring B (Attack Power + Crit)',s:{ap:30,crit:1}}];
+
 /* ---------- consumables (only what the sources mention) ---------- */
-const TIER={core:['Every raid','#0f7a4a'],prog:['Hard bosses','#7c3aed'],sit:['Situational','#64748b'],lvl:['Leveling','#0891b2']};
-const CONS=[
- ['Mana',[
-  ['Dark Rune / Demonic Rune','Restores mana at a health cost.','core','Last on wowtbc.gg\'s list for Beast Mastery. The trainer\'s potion rule (under 20% mana) stands in for it; check the tooltip, Forever may have changed it.',null],
-  ['Lesser Mana Oil','A weapon oil that adds mana regeneration.','sit','On wowtbc.gg\'s list for Beast Mastery. Check the tooltip in game.',null]]],
- ['Stats and damage',[
-  ['Flask of Natural Aggression','A flask.','prog','First on wowtbc.gg\'s list for Beast Mastery. I could not confirm what it does in Forever: read the tooltip.',null],
-  ['Elixir of the Mongoose','An Agility elixir in Classic.','core','On wowtbc.gg\'s list. Agility is your main stat (Warcraft Tavern).',null],
-  ['Greater Mageblood Elixir','A mana regeneration elixir in Classic.','sit','On wowtbc.gg\'s list; helps a mana-limited fight.',null],
-  ['Juju Power / Elixir of Greater Strength','Strength.','sit','On wowtbc.gg\'s list for Beast Mastery, but Strength is a melee stat: check what it does for you before buying.',null],
-  ['Flank au Poivre / Swiftstrike Steak','Well Fed food.','core','On wowtbc.gg\'s list; Cooking gives the buff.',null],
-  ['Major Frenzy Potion','A damage potion.','prog','On wowtbc.gg\'s list. I could not confirm what it does in Forever: read the tooltip.',null],
-  ['Juju Might / Winterfall Firewater','Attack power.','sit','On wowtbc.gg\'s list for Beast Mastery.',null],
-  ['Ground Scorpok Assay','Agility.','sit','On wowtbc.gg\'s list for Beast Mastery.',null]]]
-];
+
 /* ---------- sources ---------- */
 const SRC=[
  ['Blizzard and the game files',[
@@ -626,47 +583,20 @@ const SRC=[
   ['wowtbc.gg: Beast Mastery Hunter PvE guide','https://wowtbc.gg/warcraftforever/class-guides/beast-mastery-hunter/','A third priority list (cooldowns together, then Serpent Sting, hawks, Aimed Shot) and the consumables list. Its talent grid has no names, so it isn\'t used for the build']]]
 ];
 
-
-
-
-
-
 // runs after shared step 115
-function drawTheory(){
-{const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
- const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/100*ih;
- const line=(P,c,w,dash?)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
- const P1=manaPath(WIN.std,70),P2=manaPath(WIN.aoe,70);
- s.innerHTML=[0,25,50,75,100].map(n=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(n)}" y2="${y(n)}" stroke="currentColor" opacity=".12"/><text x="${m.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${n}</text>`).join('')+
- [0,3,6,9,12,15,18].map(t=>`<text x="${x(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${t}s</text>`).join('')+
- line(P2,'#6d28d9',2.5,'6 4')+line(P1,'#b45309',3)+
- `<text x="0" y="14" font-size="13" font-weight="700" fill="currentColor">${W<520?'Mana through one cycle':'Mana through one hawk cycle (model numbers, from the Hawk Cycle tab)'}</text>`+
- `<g font-size="12" font-weight="700"><text x="${W-m.r}" y="${m.t-8}" text-anchor="end" fill="#b45309">— One target</text><text x="${W-m.r-(W<520?72:84)}" y="${m.t-8}" text-anchor="end" fill="#6d28d9">- - 3+ enemies</text></g>`;
- s.style.color=getComputedStyle(document.body).color};new ResizeObserver(draw).observe(s);draw();}
-}
 
 // runs after shared step 116
-const CNSUM=`<h3>What the sources agree on</h3><div><b>Mana</b>is a limit: a Dark or Demonic Rune on wowtbc.gg's list, Bestial Discipline and Efficiency in the talents</div><div><b>Agility</b>and ranged damage are the priorities for gear (Warcraft Tavern, Icy Veins)</div><div><b>Cooldowns together:</b> Rapid Fire, Bestial Wrath and on-use items (wowtbc.gg)</div>`;
 
 // runs after shared step 119
-function fillRotation(){
-/* ---------- rotation tab ---------- */
-{const L=(id,rows)=>$(id).innerHTML=rows.map(([k,t,n])=>`<li>${k.split(' ').map(tag).join(' ')}<b>${t}</b>${n?`<small>${n}</small>`:''}</li>`).join('');
- L('rotPre',[['DEF','Survive','Under 35% health and being hit, Feign Death ready: your pet keeps fighting.'],['MUL SS HAWK ARC','Have to move','Only instants: Multi-Shot on a pack, Serpent Sting, then Summon Hawk or Arcane Shot. Otherwise just move.'],['MEND','Mend Pet','Pet under half health and you can stand still.'],['MP','Mana Potion','Under 20% mana and it\'s ready. Off the GCD.']]);
- L('rotAoe',[['HM','Hunter\'s Mark','Before anything else.'],['PET','Send the pet','Its abilities on auto-cast.'],['IMM EXP','Pre-place a trap','Explosive under a pack, Immolation on one target that lives 10 s+.'],['AIM','Pre-cast Aimed Shot','It lands as the pull starts.']]);
- L('rotOpen',[['HM PET','Mark and pet','If either is missing and the fight has a while to go.'],['BW','Bestial Wrath','Ready, pet attacking, target lives 10 s+. Off the GCD.'],['RF','Rapid Fire','Ready, target lives 15 s+. Off the GCD.'],['SS','Serpent Sting','Whenever it has run out.']]);
- L('rotWin',[['HAWK','Summon Hawk','Fewer than 2 hawks, or the older one has under 6 s.'],['AIM','Aimed Shot','Ready (2 s cast; Auto Shot keeps firing).'],['ARC','Arcane Shot','Ready and both hawks have 6 s or more.'],['MUL EXP VOL','A pack','Multi-Shot instead of Aimed Shot, then Explosive Trap, then Volley with three or more enemies.'],['IMM','Immolation Trap','Nothing else is ready.'],['AA','Auto Shot','Stand still and let it work.']]);
-}
-}
 
 const ICONS = iconData.icons;
 const NOGCD=['MP','AA','MOVE','PET','RF','BW','DEF'],NORES=['mana'],NOUSE=['range'],OKTXT={AA:'Firing…'};
 const glowOf=(k,s)=>(k==='BW'&&s.bw&&s.pet)||(k==='RF'&&s.rf);
-const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 8, capLvl: 5, overDiv: 3, close: 'Pick the one with more Hit if you\'re under 8%, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items only counts a third (white hits).' };
+
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Swinging… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle repeats' };
 // What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
 const CLS={cls:'Hunter',col:'#ABD473'},RESCLS='en',PRESSDMG={HM:0,PET:0.6,SS:2.0,HAWK:0,AIM:1.3,ARC:1.0,MUL:0.9,IMM:0.9,EXP:1.0,VOL:2.0,RF:0,BW:0,MEND:0,MP:0,AA:0.8,DEF:0,MOVE:0},DMGSRC='Damage per press is from WoWSims Forever level 60 sims, in thousands. A few spells the sims never cast are scaled estimates.',NOPICK=true;
 /* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
 const CAST={HM:0,SS:0,HAWK:0,AIM:2,ARC:0,MUL:0,IMM:0,EXP:0,VOL:0,RF:0,BW:0};
-return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
 }

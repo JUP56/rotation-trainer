@@ -104,14 +104,7 @@ const NUDGE={
  build:'Nothing special applies. Build combo points.'
 };
 const nudge=r=>r.startsWith('pool:')?`The right ability costs ${COST[r.slice(5)]} energy. Look at your energy bar.`:NUDGE[r];
-function hintsFor(s){
- const[,rule]=decide(s);const danger=s.hp<35&&s.hit;const H=[];
- H.push(danger?'Start with the Situation row and your health bar. Is it safe to keep attacking at all?':s.moving?'Look at the Situation row. Are you in melee range?':s.cast?'Look at the Situation row: the enemy is casting.':'You\'re not in danger, in range, and nothing needs interrupting: this is a normal rotation decision.');
- if(!danger&&!s.moving)H.push(s.st?'You\'re still in Stealth (check the buff bar), so this is an opener decision.':`Combo points: ${s.cp} of 5. At 5, look at finishers; at 3 or fewer, look at the cheap point generators on cooldown.`);
- if(!danger&&!s.moving&&!s.st)H.push(`Energy is ${s.energy}. Every ability shows its cost: an ability that's dimmed blue on the bar can't be afforded yet.`);
- if(!danger&&!s.moving&&!s.st)H.push(`Target debuffs: Rupture ${s.rup?s.rup+' s':'missing'}, Garrote ${s.gar?s.gar+' s':'missing'}, Hemorrhage ${s.hemo?s.hemo+' s':'missing'}. Slice and Dice ${s.snd?s.snd+' s':'down'}. Target lives about ${s.ttd} s.`);
- H.push(nudge(rule));return H;
-}
+
 const VARS={
  cp:{l:'Combo points',v:[0,1,2,3,4,5]},
  energy:{l:'Energy',v:[100,90,80,70,60,50,40,30,20,10,0]},
@@ -501,16 +494,7 @@ const LWHY={
  'Efficient Strikes':'Cheaper Hemorrhage.',
  'Precision':'+3% hit for raids. Leveling mobs barely dodge or miss, so it waits until last.'
 };
-const LAD=[
- ['#94a3b8','Health under 35% and taking damage?',`${tag('DEF')} survive first`],
- ['#2563eb','Out of melee range?',`${tag('MOVE')} get back to the target`],
- ['#0284c7','Enemy casting and Kick ready?',`${tag('KICK')} interrupt (off the GCD)`],
- ['#4338ca','Still in Stealth?',`${tag('PRE')} first, then ${tag('GAR')} (target lives 9 s+) or ${tag('AMB')}`],
- ['#ca8a04','Upkeep and free points',`${tag('TEA')} inside Death Mark when low · ${tag('SND')} if down · ${tag('SHK')} / ${tag('PRE')} at 3 points or fewer`],
- ['#86198f','5 combo points: pick a finisher',`${tag('RUP')} if under 4 s · ${tag('SND')} if under 5 s · ${tag('DM')} with bleeds up and 80+ energy · else ${tag('EVI')}`],
- ['#7c3aed','Ghostly window open?',`${tag('GAR')} if Garrote is under 6 s, else ${tag('AMB')}`],
- ['#e11d48','Otherwise build',`${tag('GS')} when Garrote is low or the Mark is storing · ${tag('HEM')} · ${tag('POOL')} when you can't afford the right press`]
-];
+
 /* ---------- spellbook ---------- */
 const PUR={rot:['Rotation','#e11d48'],open:['Stealth & openers','#4338ca'],surv:['Survival','#dc2626'],util:['Utility','#64748b'],pois:['Poisons','#16a34a']};
 const REQ=[
@@ -557,50 +541,9 @@ const OPT=[
  [40,'Safe Fall','util','Less falling damage.']
 ];
 /* ---------- stats ---------- */
-const ST=[
- {k:'wdps',n:'Main-hand dagger DPS',u:'',c:'#7c2d12',w:{raid:12,lvl:12},what:'The damage per second printed on your main-hand dagger.',why:'Hemorrhage (145%), Ghostly Strike (180%) and Ambush all scale off your main-hand weapon, on top of your white hits. ConquestCapped ranks it first. Per point of DPS.'},
- {k:'hit',n:'Hit (to 8%)',u:'%',c:'#dc2626',w:{raid:22,lvl:10},what:'Chance for your attacks to land. Raid bosses need 8% for your abilities, 17% for poisons and about 27% for dual-wield white hits (ConquestCapped).',why:'A missed Hemorrhage or finisher is a whole GCD and its energy lost. Precision gives 3%, so gear needs 5%. Past 8% it\'s still worth something (poisons, white hits), about a third as much.'},
- {k:'exp',n:'Expertise',u:'%',c:'#ea580c',w:{raid:18,lvl:8},what:'New in Forever: lowers the chance your attacks are dodged or parried. Shown on gear as a flat %.',why:'Bosses dodge from behind too. ConquestCapped puts it right after Hit, until about 6.5%.'},
- {k:'agi',n:'Agility',u:'',c:'#16a34a',w:{raid:1.7,lvl:1.8},what:'1 attack power per point, 1% crit per 29 Agility, and dodge (Warcraft Tavern).',why:'Attack power plus crit in one stat: the best primary stat on leather.'},
- {k:'crit',n:'Crit',u:'%',c:'#e0a800',w:{raid:20,lvl:18},what:'Chance for double damage. Poisons can crit in Forever.',why:'Every ability and white hit gains, and Ambush already has +45% crit from Improved Ambush.'},
- {k:'ap',n:'Attack Power',u:'',c:'#0d9488',w:{raid:1,lvl:1},what:'Adds damage to every hit, poison and bleed.',why:'The yardstick everything here is measured against. Death Mark\'s cap also scales with it.'},
- {k:'str',n:'Strength',u:'',c:'#64748b',w:{raid:1,lvl:1},what:'1 attack power per point for a rogue.',why:'Same as attack power, nothing more.'},
- {k:'haste',n:'Haste',u:'%',c:'#0891b2',w:{raid:7,lvl:6},what:'Faster white hits. Doesn\'t speed up energy regen or the global cooldown.',why:'Rare on gear and weak for this spec: only white hits and poison procs gain.'},
- {k:'sta',n:'Stamina',u:'',c:'#475569',w:{raid:.05,lvl:.35},what:'10 health per point.',why:'Only as much as you need to survive raid damage.'}
-];
-const ORDTXT=[['wdps','Main-hand dagger'],['hit','Hit to 8%'],['exp','Expertise'],['agi','Agility'],['crit','Crit'],['ap','Attack Power'],['str','Strength'],['haste','Haste'],['sta','Stamina']];
-const RATE={hit:10,crit:14,haste:10,exp:10};
-const ICOL=['#e11d48','#ca8a04','#0d9488','#7c3aed'];
-const exItems=()=>[{n:'Ring A (Agility + Hit)',s:{agi:12,hit:1}},{n:'Ring B (Attack Power + Crit)',s:{ap:30,crit:1}}];
+
 /* ---------- consumables ---------- */
-const TIER={core:['Every raid','#0f7a4a'],prog:['Hard bosses','#7c3aed'],sit:['Situational','#64748b'],lvl:['Leveling','#0891b2']};
-const CONS=[
- ['Poisons and weapon',[
-  ['Instant Poison VI (main hand)','Chance on hit to deal Nature damage. Level 60 rank.','core','ConquestCapped\'s main-hand pick. In Forever poisons can crit, scale with attack power and stack with a sharpening stone.',null],
-  ['Deadly Poison (off hand)','Stacking Nature damage over time. Highest rank you have (IV at 54; ConquestCapped lists V).','core','The off-hand pick: the off hand hits more often relative to its damage, so a stacking poison suits it.',null],
-  ['Elemental Sharpening Stone','+2% crit for 30 min.','core','Stacks with your poison in Forever, so there\'s no trade-off any more.',40],
-  ['Dense Sharpening Stone','+8 weapon damage.','lvl','Cheaper; fine while leveling and in dungeons.',null],
-  ['Crippling Poison','Slows the target.','sit','Kiting adds or chasing runners. No damage.',null]]],
- ['Flask and elixirs',[
-  ['Elixir of the Mongoose','+25 Agility and +2% crit.','core','The best damage elixir for a rogue (ConquestCapped, RankedBoost).',83],
-  ['Ground Scorpok Assay','+25 Agility.','core','Listed by ConquestCapped. Check in game that it stacks with Mongoose before relying on both.',43],
-  ['R.O.I.D.S.','+25 Strength.','prog','25 attack power for a rogue. Worth it on progression.',25],
-  ['Juju Might or Winterfall Firewater','+40 or +35 attack power.','core','They don\'t stack with each other: use one.',40],
-  ['Flask of Natural Accuracy','+30 Stamina and +2% hit. Only in Hyjal Summit and the Barrow Deeps.','sit','There, it lets you drop a hit piece (ConquestCapped).',44],
-  ['Flask of the Titans','More maximum health.','sit','Survival, not damage. On RankedBoost\'s raid list for when you keep dying.',null]]],
- ['Food',[
-  ['Grilled Squid (Agility food)','Agility well fed buff.','core','ConquestCapped\'s food pick.',null],
-  ['Smoked Desert Dumplings','Strength well fed buff.','sit','The alternative if you can\'t get squid.',null]]],
- ['Potions and on-use',[
-  ['Thistle Tea','Restores 100 energy. 5 min cooldown.','core','Use it inside Death Mark when you\'re low: 100 energy of stored damage.',null],
-  ['Major Frenzy Potion','+80 attack power for 30 s.','prog','Pop it just before Death Mark so the whole Mark and the next one are covered.',80],
-  ['Free Action Potion','Immune to stuns and roots for a short time.','sit','For bosses that root or stun melee.',null],
-  ['Major Healing Potion','Restores health.','sit','With Evasion and Feint when things go wrong.',null]]],
- ['Enchants',[
-  ['Crusader (main hand)','Chance on hit for +Strength and a heal.','core','ConquestCapped\'s main-hand enchant.',null],
-  ['Agility (off hand, gloves, boots, cloak)','+Agility on each.','core','Agility is attack power and crit in one stat.',null],
-  ['Arcanum of Rapidity (head)','Haste.','sit','ConquestCapped lists it for the head; haste is weak for Subtlety, so take an Agility or hit option if one exists.',null]]]
-];
+
 /* ---------- sources ---------- */
 const SRC=[
  ['Talent builds and rotation',[
@@ -629,51 +572,21 @@ const SRC=[
   ['Warcraft Tavern: Rogue and Warlock deep dive','https://www.warcrafttavern.com/forever/news/poison-pets-rogue-warlock-deep-dive-for-wow-forever/','Beta talents such as Quietus that were removed at launch']]]
 ];
 
-
-
-
-
-
-
-
 // runs after shared step 115
-function drawTheory(){
-{const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
- const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/100*ih;
- const line=(P,c,w,dash?)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
- const P1=energyPath(WIN.std,70),P2=energyPath(WIN.burst,70);
- s.innerHTML=`<rect x="${x(2)}" y="${m.t}" width="${x(8)-x(2)}" height="${ih}" fill="#a21caf" opacity=".10"/>`+
- [0,25,50,75,100].map(n=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(n)}" y2="${y(n)}" stroke="currentColor" opacity=".12"/><text x="${m.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${n}</text>`).join('')+
- [0,2,4,6,8,10,12].map(t=>`<text x="${x(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${t}s</text>`).join('')+
- line(P2,'#65a30d',2.5,'6 4')+line(P1,'#e11d48',3)+
- `<text x="0" y="14" font-size="13" font-weight="700" fill="currentColor">${W<520?'Energy through one Death Mark':'Energy through one Death Mark window (from the Death Mark Window tab)'}</text>`+
- `<text x="${x(2)+6}" y="${m.t+16}" font-size="12" font-weight="700" fill="#a21caf">${W<520?'Mark storing':'Death Mark storing (6 s)'}</text>`+
- `<g font-size="12" font-weight="700"><text x="${W-m.r}" y="${m.t-8}" text-anchor="end" fill="#e11d48">— Standard</text><text x="${W-m.r-(W<520?72:84)}" y="${m.t-8}" text-anchor="end" fill="#65a30d">- - With Thistle Tea</text></g>`;
- s.style.color=getComputedStyle(document.body).color};new ResizeObserver(draw).observe(s);draw();}
-}
 
 // runs after shared step 116
-const CNSUM=`<h3>The every-raid stack adds up to</h3><div><b>≈206</b>attack power equivalent (Mongoose, Scorpok, Juju Might, stone)</div><div><b>+4%</b>crit (Mongoose, stone)</div><div><b>+80</b>attack power for 30 s (Frenzy Potion)</div><div><b>+100</b>energy every 5 min (Thistle Tea)</div>`;
 
 // runs after shared step 119
-function fillRotation(){
-/* ---------- rotation tab ---------- */
-{const L=(id,rows)=>$(id).innerHTML=rows.map(([k,t,n])=>`<li>${k.split(' ').map(tag).join(' ')}<b>${t}</b>${n?`<small>${n}</small>`:''}</li>`).join('');
- L('rotPre',[['DEF','Survive','Under 35% health and being hit: Evasion, Feint, Healthstone.'],['MOVE','Out of range','Get back to the target; energy keeps coming while you run.'],['KICK','Kick','The enemy is casting and Kick is ready. Off the GCD.']]);
- L('rotAoe',[['PRE','Premeditation','In Stealth, at 3 points or fewer. Doesn\'t break Stealth.'],['GAR','Garrote','Target will live 9 s or more.'],['AMB','Ambush','Target dies sooner than that.']]);
- L('rotOpen',[['RUP','Rupture','Missing or under 4 s, and the target lives 12 s+.'],['SND','Slice and Dice','Under 5 s: refresh at full length.'],['DM','Death Mark','Rupture, Garrote and Hemorrhage up, target lives 6 s+, 80+ energy or Thistle Tea ready.'],['EVI','Eviscerate','Everything else is healthy, or the target is about to die.']]);
- L('rotWin',[['TEA','Thistle Tea','Death Mark storing and you\'re under 40 energy. Off the GCD.'],['SND','Slice and Dice','Down (or under 2 s) and you have at least 1 point.'],['SHK','Shank','Ready and at 3 points or fewer: 2 points, +20 energy net.'],['PRE','Premeditation','Ready and at 3 points or fewer.'],['GAR','Garrote (Ghostly window)','Window open and Garrote under 6 s.'],['AMB','Ambush (Ghostly window)','Window open and Garrote healthy. Pool for the 60 energy if needed.'],['GS','Ghostly Strike','Garrote under 6 s, or Death Mark storing.'],['HEM','Hemorrhage','Your builder. Keeps the +15% bleed debuff up.'],['POOL','Pool energy','When the right press costs more than you have, wait. Don\'t fill with something weaker.']]);}
-}
 
 const ICONS = iconData.icons;
 const NOGCD=['TEA','PRE','KICK','POOL','MOVE'],NORES=['energy'],NOUSE=['range','stealth','cp'],OKTXT={POOL:'Pooling energy…'};
 const glowOf=(k,s)=>((k==='AMB'||k==='GAR')&&(s.st||s.gw>0)&&!s.moving)||(k==='KICK'&&s.cast&&s.kick);
-const CMPX={ unit: 'attack power', short: 'AP', hit: 3, cap: 8, capLvl: 5, overDiv: 3, per: { wdps: ' per 1 DPS' }, close: 'Pick the one with more Hit if you\'re under 8%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items only counts a third (poisons and white hits).' };
+
 const WP={ inst: (k, a, b) => b === a, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b, z) => z ? (k === 'DM' ? 'Death Mark detonates!' : SP[k].n + ' (off the GCD)') : k === 'POOL' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'Death Mark is ready again: next window' };
 const SB={ ranks: 'abilities and poisons' };
 // What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
 const CLS={cls:'Rogue',col:'#FFF569'},RESCLS='en',PRESSDMG={HEM:0.3,SHK:0.1,GAR:1.9,AMB:1.9,GS:0.4,PRE:0,SND:0,RUP:1.8,DM:2.4,EVI:1.8,TEA:0,POOL:0,DEF:0,MOVE:0},DMGSRC='Damage per press is from WoWSims Forever level 60 sims, in thousands. A few spells the sims never cast are scaled estimates.',NOPICK=true;
 /* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
 const CAST={HEM:0,SHK:0,GAR:0,AMB:0,GS:0,PRE:0,SND:0,RUP:0,DM:0,EVI:0,TEA:0,KICK:0};
-return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, hudExtra, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, hudExtra, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
 }
