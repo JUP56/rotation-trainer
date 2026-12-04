@@ -10,6 +10,8 @@
 //   "PoM → Pyroblast": { "spell": "Presence of Mind" }   look up by spell name
 //   "Arcane Blast": {}                                    same name as shown
 //   "Kick": { "id": 1766 }                                pin an exact spell id
+//   "Spell Lock": { "id": 19647, "alt": [119910] }        ids to try, in order, when the first has no icon
+//                                                         (hidden passives and pet spells often have none)
 // (Blizzard's spell search misses many spells, so pin ids where it fails.)
 // The script writes back the spell id, the icon's file id and its public
 // render.worldofwarcraft.com URL, and downloads the 56 px image, saved as WebP at
@@ -30,7 +32,7 @@ const ASSETS = path.join(ROOT, 'src/assets/icons');
 const API = 'https://us.api.blizzard.com';
 const refresh = process.argv.includes('--refresh');
 
-interface Entry { spell?: string; id?: number; namespace?: string; file?: number; url?: string }
+interface Entry { spell?: string; id?: number; alt?: number[]; namespace?: string; file?: number; url?: string }
 /** `fallback`: namespaces to try when `namespace` lacks the spell. The Forever
  *  (and Classic) game data only lists talents, so baseline spells such as Kick
  *  come from the retail namespace, which uses the same icon art. */
@@ -119,7 +121,7 @@ for (const dir of fs.readdirSync(SPECS)) {
     if (!TOKEN) TOKEN = await token();
     let hit: { id: number; file: number; url: string } | null = null, used = '';
     for (const ns of [data.namespace, ...(data.fallback ?? [])]) {
-      if (e.id) { const ic = await iconOf(e.id, ns); hit = ic && { id: e.id, ...ic }; }
+      if (e.id) for (const id of [e.id, ...(e.alt ?? [])]) { const ic = await iconOf(id, ns); if (ic) { hit = { id, ...ic }; break; } }
       else hit = await lookup(e.spell ?? shown, ns);
       if (hit) { used = ns; break; }
     }

@@ -7,7 +7,11 @@
    "url": "https://render.worldofwarcraft.com/us/icons/56/136197.jpg"
   },
   "Infernal Bolt": {
-   "id": 434506
+   "id": 428518,
+   "alt": [
+    434506,
+    433891
+   ]
   },
   "Demonbolt": {
    "id": 264178,
@@ -20,7 +24,11 @@
    "url": "https://render.worldofwarcraft.com/us/icons/56/535592.jpg"
   },
   "Ruination": {
-   "id": 434635
+   "id": 428522,
+   "alt": [
+    434635,
+    433885
+   ]
   },
   "Call Dreadstalkers": {
    "id": 104316,
@@ -53,7 +61,11 @@
    "url": "https://render.worldofwarcraft.com/us/icons/56/615103.jpg"
   },
   "Spell Lock": {
-   "id": 19647
+   "id": 19647,
+   "alt": [
+    119910,
+    132409
+   ]
   },
   "Survive: Unending Resolve": {
    "id": 104773,
@@ -61,7 +73,10 @@
    "url": "https://render.worldofwarcraft.com/us/icons/56/136150.jpg"
   },
   "Demonic Core": {
-   "id": 267102
+   "id": 264173,
+   "alt": [
+    267102
+   ]
   },
   "Demonic Tyrant": {
    "id": 265187,

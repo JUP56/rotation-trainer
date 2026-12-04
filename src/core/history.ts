@@ -150,6 +150,18 @@ export function recordRun(rec: RunRecord): boolean {
   return false;
 }
 
+/** Every saved session for every spec and mode on this device, oldest first (for a full backup). */
+export function loadAllHistory(): RunRecord[] {
+  const out: RunRecord[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const m = localStorage.key(i)?.match(/^hist\.v1\.(.+)\.(practice|combat)$/);
+      if (m) out.push(...loadHistory(m[1], m[2]));
+    }
+  } catch { /* storage blocked */ }
+  return out.sort((a, b) => a.t - b.t);
+}
+
 export function clearHistory(spec: string, mode: string): void { lsSet(key(spec, mode), '[]'); }
 
 export interface Summary {

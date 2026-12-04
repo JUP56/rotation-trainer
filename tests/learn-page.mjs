@@ -90,10 +90,15 @@ for (const spec of SPECS) {
   ok((await page.$$eval('#lp-spells .lrow.off', e => e.length)) === 0, 'default build: no line is greyed');
   const code = JSON.parse(fs.readFileSync('src/specs/retail-arcane/builds.json', 'utf8')).builds.at(-1).code;
   await page.goto('file://' + file + '#build');
-  await page.fill('#tbCode', code);
-  await page.evaluate(() => { const l = document.getElementById('tbLvl'); l.value = '30'; l.dispatchEvent(new Event('input', { bubbles: true })); });
-  await page.click('#tbApply');
-  await page.waitForFunction(() => document.getElementById('tbStatus')?.textContent.includes('level 30'), null, { timeout: 40000 });
+  // Applying right after the hash change can land before the build panel is wired up (the click does
+  // nothing, the status never changes), so fill and apply again if the status has not moved.
+  for (let tries = 0; ; tries++) {
+    await page.fill('#tbCode', code);
+    await page.evaluate(() => { const l = document.getElementById('tbLvl'); l.value = '30'; l.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.click('#tbApply');
+    try { await page.waitForFunction(() => document.getElementById('tbStatus')?.textContent.includes('level 30'), null, { timeout: tries < 3 ? 8000 : 40000 }); break; }
+    catch (e) { if (tries >= 3) throw e; }
+  }
   await page.evaluate(() => (location.hash = 'learn'));
   await settle(page);
   await page.click('#lt-spells');
