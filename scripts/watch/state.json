@@ -10,7 +10,9 @@
       "ActionPriorityLists/default/demonhunter_devourer.simc",
       "profiles/MID2/MID2_Shaman_Elemental.simc",
       "profiles/MID2/MID2_Mage_Arcane_Sunfury.simc",
-      "profiles/MID1/MID1_Demon_Hunter_Devourer.simc"
+      "profiles/MID1/MID1_Demon_Hunter_Devourer.simc",
+      "ActionPriorityLists/default/warlock_demonology.simc",
+      "profiles/MID2/MID2_Warlock_Demonology.simc"
     ]
   },
   "forever": {

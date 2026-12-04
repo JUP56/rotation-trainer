@@ -15,7 +15,8 @@ const ok = (c, m) => { if (!c) { fails++; console.error('FAIL', m); } };
 const CASES = [
   ['arM', 'arcane', 30, ['TOUCH', 'PB']],
   ['elM', 'elemental', 45, ['ASC', 'AS', 'SWG']],
-  ['dvM', 'devourer', 90, []]
+  ['dvM', 'devourer', 90, []],
+  ['dmM', 'demonology', 90, []]
 ];
 for (const [spec, key, level, banned] of CASES) {
   const out = JSON.parse(execFileSync('node', ['scripts/simc/measure.mjs', file, spec, '2'], { env: { ...process.env, TALENT_BUILD: JSON.stringify({ key, code: build(key), level }) }, maxBuffer: 1 << 28 }).toString());

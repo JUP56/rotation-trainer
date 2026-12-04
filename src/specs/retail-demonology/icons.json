@@ -1,0 +1,59 @@
+{
+ "namespace": "static-us",
+ "icons": {
+  "Shadow Bolt": {
+   "id": 686
+  },
+  "Infernal Bolt": {
+   "id": 434506
+  },
+  "Demonbolt": {
+   "id": 264178
+  },
+  "Hand of Gul'dan": {
+   "id": 105174
+  },
+  "Ruination": {
+   "id": 434635
+  },
+  "Call Dreadstalkers": {
+   "id": 104316
+  },
+  "Implosion": {
+   "id": 196277
+  },
+  "Summon Demonic Tyrant": {
+   "id": 265187
+  },
+  "Grimoire: Imp Lord": {
+   "id": 1276452
+  },
+  "Power Siphon": {
+   "id": 264130
+  },
+  "Summon Doomguard": {
+   "id": 1276672
+  },
+  "Spell Lock": {
+   "id": 19647
+  },
+  "Survive: Unending Resolve": {
+   "id": 104773
+  },
+  "Demonic Core": {
+   "id": 267102
+  },
+  "Demonic Tyrant": {
+   "id": 265187
+  },
+  "Dreadstalkers": {
+   "id": 104316
+  },
+  "Dominion of Argus": {
+   "id": 1276163
+  },
+  "Doom": {
+   "id": 460551
+  }
+ }
+}

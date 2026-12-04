@@ -7,7 +7,7 @@ This is the plan in plain language. It changes as we learn; the order below is t
 
 - One shared engine for every spec, retail and Forever, with real spell icons embedded at build time (the page loads nothing from game sites)
 - Custom keybinds, Quick Keybind Mode, and a tutor mode that walks through each decision
-- Retail specs: Arcane Mage (Sunfury), Elemental Shaman (Farseer), Devourer Demon Hunter (Annihilator)
+- Retail specs: Arcane Mage (Sunfury), Elemental Shaman (Farseer), Devourer Demon Hunter (Annihilator), Demonology Warlock (Diabolist; added for a friend tester who mains it. Rotation from SimC's Diabolist list, cast shares checked with `npm run simc`; Soul Harvester and spell icons are still to do, see below)
 - WoW Forever specs: Arcane/Fire Mage, Subtlety Rogue, Retribution Paladin, Beast Mastery Hunter, Feral Druid, Assassination Rogue
 - Visual overhaul, stages 1 to 4
 - Talent import (retail): paste a talent string or pick a popular build on the Build tab, set a level, and practice only the spells that build has (Arcane, Elemental, Devourer). The original build stays the default
@@ -39,6 +39,7 @@ Work runs in waves of parallel threads, one branch each, each testable on its ow
 - **Wave A (running):** phase 4 Practice and Combat sim modes; phase 7 part 1 enemy art; phase 5 part 1 Learn page writing; phase 2 leftovers (Forever spell checks, done).
 - **Wave B (after phase 4 merges):** phase 5 part 2 Learn page build and tab cleanup, using the finished writing; phase 6 part 1 saved progress and accuracy history, storage layer only; Forever DPS meter numbers from WoWSims' measured damage shares (done, see `docs/forever-damage.md`).
 - **Wave C:** phase 6 part 2 friends leaderboard and run review (replaces the Window tab); phase 7 part 2 spell animations (Opus).
+- **Then:** add retail Demonology Warlock (one thread; Jeff's change 2026-12-04, so a friend tester has a familiar spec; done in this PR, with the Soul Harvester hero tree and the Blizzard-API icons as follow-ups), before the friend test round.
 - **Then:** friend test round of the Learn page (needs friends); phase 8 part 1 player avatar with movement, built on Combat sim, as one thread; phase 8 part 2 UI customization, as one thread.
 - **Later, in parallel:** more classes and specs (one thread per spec, on-demand spec data first); Forever talent import for the hybrid trees; research tracks, starting with B.
 

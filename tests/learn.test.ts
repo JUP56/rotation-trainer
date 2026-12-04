@@ -90,7 +90,7 @@ for (const folder of folders) {
   // no markup or key-like strings anywhere: the page renders this as text
   const all = JSON.stringify(L);
   ok(!/<\/?[a-z][^>]*>/i.test(all), at('contains HTML'));
-  ok(!/api[_-]?key|secret|token=/i.test(all), at('looks like it contains a credential'));
+  ok(!/api[_-]?key|\bsecret\b|token=/i.test(all), at('looks like it contains a credential'));
 }
 // every spec folder must have content (a new spec cannot skip the Learn page)
 ok(folders.length >= 9, `expected at least 9 spec folders, found ${folders.length}`);

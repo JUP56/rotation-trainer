@@ -17,6 +17,25 @@
     { "spec": "arR", "label": "Touch of the Magi recharge", "id": 321507, "field": "charge_cd", "expect": 45 },
     { "spec": "arR", "label": "Arcane Surge cooldown", "id": 365350, "field": "cooldown", "expect": 90 },
     { "spec": "arR", "label": "Arcane Surge cast", "id": 365350, "field": "cast", "expect": 2.5 },
-    { "spec": "arR", "label": "Counterspell cooldown", "id": 2139, "field": "cooldown", "expect": 25 }
+    { "spec": "arR", "label": "Counterspell cooldown", "id": 2139, "field": "cooldown", "expect": 25 },
+    { "spec": "dmR", "label": "Demonic Tyrant cooldown", "id": 265187, "field": "cooldown", "expect": 60},
+    { "spec": "dmR", "label": "Demonic Tyrant cast (2.0; Master Summoner -0.5)", "id": 265187, "field": "cast", "expect": 1.5, "simc": 2, "note": "The trainer uses the effective 1.5 s: Master Summoner takes 0.5 s off. SimC's base data says 2.0." },
+    { "spec": "dmR", "label": "Demonic Tyrant duration (15; Reign of Tyranny +5)", "id": 265187, "field": "duration", "expect": 20, "simc": 15, "note": "The trainer uses 20 s because Reign of Tyranny (in the default build) adds 5 s." },
+    { "spec": "dmR", "label": "Call Dreadstalkers cooldown", "id": 104316, "field": "cooldown", "expect": 20},
+    { "spec": "dmR", "label": "Call Dreadstalkers cast (2.0; Demonic Calling)", "id": 104316, "field": "cast", "expect": 0, "simc": 2, "note": "Demonic Calling (2 ranks in the default build) makes it instant and free; the base data says 2.0 s." },
+    { "spec": "dmR", "label": "Dreadstalkers duration", "id": 193332, "field": "duration", "expect": 12},
+    { "spec": "dmR", "label": "Implosion cooldown", "id": 196277, "field": "cooldown", "expect": 15},
+    { "spec": "dmR", "label": "Power Siphon cooldown", "id": 264130, "field": "cooldown", "expect": 30},
+    { "spec": "dmR", "label": "Grimoire: Imp Lord cooldown", "id": 1276452, "field": "cooldown", "expect": 120},
+    { "spec": "dmR", "label": "Grimoire: Imp Lord duration", "id": 1276452, "field": "duration", "expect": 20},
+    { "spec": "dmR", "label": "Summon Doomguard cooldown", "id": 1276672, "field": "cooldown", "expect": 120},
+    { "spec": "dmR", "label": "Hand of Gul'dan cast", "id": 105174, "field": "cast", "expect": 1.5},
+    { "spec": "dmR", "label": "Shadow Bolt cast (2.0; Rune of Shadows x2)", "id": 686, "field": "cast", "expect": 1.6, "simc": 2, "note": "Rune of Shadows (2 ranks) takes 20% off; the trainer uses the effective 1.6 s." },
+    { "spec": "dmR", "label": "Ruination cast", "id": 434635, "field": "cast", "expect": 0.75, "simc": 1.5, "note": "Half of 1.5 s: SimC's log shows Ruination casting at about half time (Demonic Art halves casts)." },
+    { "spec": "dmR", "label": "Infernal Bolt cast (2.0; Demonic Art)", "id": 434506, "field": "cast", "expect": 1.2, "simc": 2, "note": "The trainer uses 1.2 s, about what SimC's log shows with Rune of Shadows and haste." },
+    { "spec": "dmR", "label": "Diabolic Ritual duration", "id": 431944, "field": "duration", "expect": 20},
+    { "spec": "dmR", "label": "Ruination buff duration", "id": 433885, "field": "duration", "expect": 20},
+    { "spec": "dmR", "label": "Infernal Bolt buff duration", "id": 433891, "field": "duration", "expect": 20},
+    { "spec": "dmR", "label": "Dominion of Argus window", "id": 1276166, "field": "duration", "expect": 15}
   ]
 }

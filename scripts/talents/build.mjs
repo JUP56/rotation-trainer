@@ -18,12 +18,13 @@ const URL = 'https://raw.githubusercontent.com/simulationcraft/simc/midnight/eng
 const SPECS = {
   'retail-arcane': [8, 62],
   'retail-elemental': [7, 262],
-  'retail-devourer': [12, 1480]
+  'retail-devourer': [12, 1480],
+  'retail-demonology': [9, 266]
 };
 // Nodes Blizzard's tree has that SimC's data lacks, as placeholder node ids (found by decoding a
 // real string against Talent Anvil's decoder; tests/talents.test.ts guards each spec).
 const MISSING = { 'retail-devourer': [90913] };
-const HEROES = { 39: 'Sunfury', 40: 'Spellslinger', 41: 'Frostfire', 55: 'Stormbringer', 56: 'Farseer', 54: 'Totemic', 124: 'Annihilator', 126: 'Void-Scarred', 34: 'Fel-Scarred', 35: 'Aldrachi Reaver' };
+const HEROES = { 39: 'Sunfury', 40: 'Spellslinger', 41: 'Frostfire', 55: 'Stormbringer', 56: 'Farseer', 54: 'Totemic', 124: 'Annihilator', 126: 'Void-Scarred', 34: 'Fel-Scarred', 35: 'Aldrachi Reaver', 57: 'Soul Harvester', 59: 'Diabolist' };
 
 async function load() {
   const i = process.argv.indexOf('--file');
