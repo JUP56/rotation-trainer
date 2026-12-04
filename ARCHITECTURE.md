@@ -5,7 +5,7 @@ index.html                 page shell (fonts + one script tag)
 src/
   main.ts                  boot: game/spec pickers, mounts the chosen trainer
   specs/
-    registry.ts            the list of specs (id, game, title, template, mount)
+    registry.ts            the list of specs (id, game, title, pack folder, mount); each spec folder ships as a compressed pack (see Page size)
     retail-template.html   page markup shared by every retail spec
     forever-template.html  page markup shared by every Forever spec, with <!--@name--> slots for the per-spec text
     <spec>/learn.ts        per-spec Learn page text (plain data; the registry passes it to the trainer, `engine/learnPage.ts` draws it; checked by tests/learn.test.ts)
@@ -45,6 +45,7 @@ src/
     talents.ts             retail talent strings: decode, hero-tree pick, level trim, `TalentSet.has(name)` (no imports, no network)
     talentBuild.ts         the saved build per spec (localStorage `talents.<spec>`) and what a spec module gets from it
     gameIcons.ts           real spell icons drawn over the SVG ones
+    specPack.ts            unpacks the picked spec's compressed pack (see Page size)
     util.ts                $, store, random helpers
     storage.ts             localStorage that never throws
     history.ts             saved progress: one record per session (summary, per-category scores, folded mistakes, cast timeline vs the rotation's pick), per spec and mode, capped; summarize() for trends and top mistakes; JSON export/import. Local only
@@ -207,8 +208,21 @@ keeps the page small:
 - **Forever page markup** is shared (`forever-template.html`), with only the
   text per spec.
 
-Next, when more specs arrive: store each spec's data compressed in the page and
-unpack it when the spec is picked.
+- **Spec packs.** Each `src/specs/<folder>` with a `spec.ts` (its spec.ts,
+  learn.ts, content.html and the JSON they import) is built on its own as a
+  CommonJS module, deflated and stored in the page as base64 (`specPacks` in
+  `vite.config.ts`). `core/specPack.ts` unpacks only the spec that is picked,
+  synchronously (fflate's `inflateSync`, then `new Function`), so the page
+  starts exactly as before. Anything a spec imports from outside its folder
+  (`core/util`, `core/gameIcons`, `core/talentBuild`, `render/domFx`) is left
+  out of the pack and handed over from the page's own copy, so there is one
+  instance of each. A new spec needs only its folder and its line in
+  `registry.ts`. The dev server skips packing. `tests/size.mjs` also checks
+  each pack against `PACK_BUDGET` (sizes in `dist/spec-packs.json`).
+  Icons and fonts stay in the stylesheet: they are already compressed, and
+  base64 of compressed base64 saves nothing.
+
+If the page ever outgrows this, the reserve plan is one page per game version.
 
 ## Still to do
 
