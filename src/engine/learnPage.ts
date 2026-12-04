@@ -154,8 +154,16 @@ export function mountLearn(L: LearnContent, ctx: LearnCtx) {
     anchor = el; pop.innerHTML = html; pop.hidden = false;
     const r = el.getBoundingClientRect(), w = Math.min(340, innerWidth - 24);
     pop.style.width = w + 'px';
-    pop.style.left = Math.min(Math.max(12, r.left + 16), innerWidth - w - 12) + 'px';
     const h = pop.offsetHeight;
+    /* rows: open in the empty space to the right (never over the rows below); narrow screens fall back to below/above */
+    const side = el.classList.contains('lrow') || el.classList.contains('lcard');
+    const edge = side ? (el.closest('.llist,.lcards') ?? el).getBoundingClientRect().right : 0;
+    if (side && edge + 12 + w + 12 <= innerWidth) {
+      pop.style.left = edge + 12 + 'px';
+      pop.style.top = Math.min(Math.max(8, r.top), innerHeight - h - 8) + 'px';
+      return;
+    }
+    pop.style.left = Math.min(Math.max(12, r.left + 16), innerWidth - w - 12) + 'px';
     pop.style.top = (r.bottom + 6 + h < innerHeight - 8 || r.top - h - 6 < 8 ? r.bottom + 6 : r.top - h - 6) + 'px';
   }
   const bodyOf = (el: HTMLElement) => el.dataset.tip ? tips.get(el.dataset.tip) : el.dataset.g ? `<b>${esc(gl.list[+el.dataset.g].term)}</b><p>${esc(gl.list[+el.dataset.g].meaning)}</p>` : undefined;
