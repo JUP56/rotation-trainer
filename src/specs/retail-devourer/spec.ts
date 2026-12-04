@@ -273,7 +273,7 @@ function renderRes(s,same){
  sv.classList.toggle('cap',s.vm?s.souls>=35:s.souls>=VMS);sv.title=s.vm?`${s.souls} souls stored (Collapsing Star at ${CSS}, cap ${SCAP})`:`${s.souls} of ${VMS} souls for Void Metamorphosis`;
  renderSAO([{at:'inner',on:!!s.sb,id:'sb',c1:'#f5d0fe',c2:'#a21caf',label:'Soulburst',n:0},{at:'top',on:!!s.erad,id:'er',c1:'#ede9fe',c2:'#7e22ce',label:'Eradicate'}]);
  $('auras').innerHTML=aura(s.vm,'vm','#e9d5ff','#3b0764','Void Metamorphosis','')+aura(s.erad,'erad','#ede9fe','#6b21a8','Moment of Craving','')+aura(s.vf>0,'vf','#ddd6fe','#4c1d95','Voidfall','',s.vf)+aura(s.vm&&s.emp>0,'emp','#c7d2fe','#312e81','Emptiness',s.emp?s.emp+'%':'')+aura(s.immA>0,'imm','#99f6e4','#115e59','Soul Immolation',s.immA?s.immA+'s':'');
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','MUST MOVE','Standing still')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.cast,'cast','#7c3aed','ENEMY CASTING','No cast to interrupt');
 }
 function tutorSteps(o){

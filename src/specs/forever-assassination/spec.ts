@@ -133,7 +133,7 @@ function view(f){const x=f.x,T=x.mobs[0];
 const SC_B=.27,SC_D=1.1,SC_W=2.2;
 const DMG=['MUT','SS','SHK','GAR','AMB','RUP','EVI','EXP','KICK'];
 function simStep(f,a,rule){
- const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[],fo=f.focus;
+ const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[],fo=f.focus;
  const T=x.mobs[0];
  let dt={CB:0,TEA:0,KICK:0,MOVE:2}[a]??1;
  if(a==='POOL'){const need=COST[(rule||'').slice(5)]||40;dt=Math.min(3,Math.max(1,Math.ceil((need-x.e)/10)))}
@@ -296,7 +296,7 @@ function renderRes(s,same){
   aura(s.st,'st','#a5b4fc','#1e1b4b','Stealth','')+
   aura(s.venom>0,'venom','#86efac','#14532d','Venom',s.venom?`${s.venom}s`:'')+
   aura(s.cbA,'cb','#93c5fd','#1e3a8a','Cold Blood','');
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','OUT OF RANGE','In melee range')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.cast,'cast','#7c3aed','ENEMY CASTING','No cast to interrupt');
 }
 function tutorSteps(o){
