@@ -50,5 +50,7 @@ const out = H.exportRecords([mk(7, 50), mk(8, 60)], false);
 assert.ok(!out.includes('"timeline":['));
 assert.equal(H.importRecords(out), 2); assert.equal(H.importRecords(out), 0);
 assert.equal(H.loadHistory('s', 'combat').length, 2);
+mem.set('hist.v1.n.practice', '[]');
+assert.equal(H.importRecords(JSON.stringify({ kind: 'rotation-trainer-history', records: [{ ...mk(1, 9), cats: null }] })), 0);
 assert.equal(H.importRecords('nope'), 0); assert.equal(H.importRecords('{"kind":"other","records":[]}'), 0);
 console.log('history tests passed');

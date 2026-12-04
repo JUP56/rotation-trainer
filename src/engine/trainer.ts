@@ -403,13 +403,13 @@ $('next').onclick=()=>{if(missOpen){closeMiss();return}nextState()};
 $('focus').addEventListener('change',()=>{store.set(NS+'fo',$<HTMLInputElement>('focus').value);FIGHT=null;if(MODE==='practice')newSession();else nextState()});
 $('reset').onclick=()=>{const b=$('reset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Click again to confirm';setTimeout(()=>{b.dataset.c='';b.textContent='Restart session'},3000);return}
  b.dataset.c='';b.textContent='Restart session';newSession();$('resetMsg').textContent='New session started.';setTimeout(()=>$('resetMsg').textContent='',2500)};
-function saveRun(finished){if(sess.log.length>=(finished?1:5)&&!sess.rec){sess.rec=1;recordRun(buildRecord({spec:NS.replace(/\.$/,''),mode:SIMM,focus:$<HTMLInputElement>('focus').value,finished,log:sess.log,catOf}))}}
+function saveRun(finished){if(sess.log.length>=(finished?1:5)&&!sess.rec&&!sess.done){sess.rec=1;recordRun(buildRecord({spec:NS.replace(/\.$/,''),mode:SIMM,focus:$<HTMLInputElement>('focus').value,finished,log:sess.log,catOf}))}}
 function newSession(focus?){saveRun(false);sess={log:[]};FIGHT=null;lastRes=null;clearTimeout(autoT);store.set(NS+PK+'sess',sess);store.set(NS+PK+'fight',null);if(focus){$<HTMLInputElement>('focus').value=focus;store.set(NS+'fo',focus)}$('results').hidden=true;$('drill').hidden=false;answered=true;nextState();scrollTo({top:0})}
 function showResults(){
  clearTimeout(autoT);autoT=0;
  const L=sess.log,ok=L.filter(x=>x.ok).length,pct=Math.round(ok/L.length*100),hinted=L.filter(x=>x.hints).length,slow=L.filter(x=>!x.pick).length;
  const avg=(L.reduce((a,x)=>a+x.ms,0)/L.length/1000).toFixed(1);
- if(!sess.done){sess.done=1;saveRun(true);life.sessions++;life.top=Math.max(life.top,ok);store.set(NS+PK+'life',life);store.set(NS+PK+'sess',sess)}
+ if(!sess.done){saveRun(true);sess.done=1;life.sessions++;life.top=Math.max(life.top,ok);store.set(NS+PK+'life',life);store.set(NS+PK+'sess',sess)}
  const V=pct>=90?['Raid ready','You read almost every state correctly. Turn on the GCD timer or '+RESTXT.sharp+' to keep it sharp.']:pct>=75?['Solid','The core loop is there. Clean up the categories below and you\'re raid ready.']:pct>=50?['Getting there','You know the basics. The categories in red are costing you the most; drill them next.']:['Keep drilling','Use hints freely next session, and read the tips below before you start.'];
  const C=Object.entries(CAT).map(([k,c])=>{const xs=L.filter(x=>catOf(x.rule)===k);return{k,c,n:xs.length,ok:xs.filter(x=>x.ok&&!x.hints).length,h:xs.filter(x=>x.ok&&x.hints).length,miss:xs.filter(x=>!x.ok)}}).filter(x=>x.n);
  const good=C.filter(x=>!x.miss.length);const bad=C.filter(x=>x.miss.length).sort((a,b)=>b.miss.length/b.n-a.miss.length/a.n||b.miss.length-a.miss.length);

@@ -114,7 +114,8 @@ const isRecord = (r: unknown): r is RunRecord =>
   !!r && typeof r === 'object' && (r as RunRecord).v === HISTORY_VERSION &&
   typeof (r as RunRecord).id === 'string' && typeof (r as RunRecord).t === 'number' &&
   typeof (r as RunRecord).spec === 'string' && typeof (r as RunRecord).n === 'number' &&
-  typeof (r as RunRecord).cats === 'object' && Array.isArray((r as RunRecord).mistakes);
+  !!(r as RunRecord).cats && typeof (r as RunRecord).cats === 'object' &&
+  Array.isArray((r as RunRecord).mistakes) && (r as RunRecord).mistakes.every(m => !!m && typeof m.rule === 'string' && typeof m.count === 'number');
 
 /** Newest-last list for one spec and mode. Bad or foreign-version data is dropped, never thrown on. */
 export function loadHistory(spec: string, mode: string): RunRecord[] {
@@ -140,7 +141,7 @@ export function trim(list: RunRecord[]): RunRecord[] {
 export function recordRun(rec: RunRecord): boolean {
   if (!rec.n) return false;
   let list = trim([...loadHistory(rec.spec, rec.mode).filter(r => r.id !== rec.id), rec]);
-  for (let step = 0; step < 4; step++) {
+  for (let step = 0; step <= 4; step++) {
     if (lsSet(key(rec.spec, rec.mode), JSON.stringify(list))) return true;
     list = step === 0
       ? list.map((r, i) => (i === list.length - 1 ? r : { ...r, timeline: undefined }))
