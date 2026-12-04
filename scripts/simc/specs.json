@@ -289,5 +289,111 @@
         "style": "HecticAddCleave"
       }
     }
+  },
+  "dmR": {
+    "name": "Demonology Warlock (Diabolist), raid",
+    "profile": "profiles/MID2/MID2_Warlock_Demonology.simc",
+    "scenarios": {
+      "boss": {
+        "targets": 1,
+        "style": "Patchwerk"
+      },
+      "adds": {
+        "targets": 3,
+        "style": "HecticAddCleave"
+      }
+    },
+    "groups": {
+      "Shadow Bolt / Infernal Bolt": {
+        "simc": [
+          "shadow_bolt",
+          "infernal_bolt"
+        ],
+        "trainer": [
+          "SB",
+          "IB"
+        ]
+      },
+      "Demonbolt": {
+        "simc": [
+          "demonbolt"
+        ],
+        "trainer": [
+          "DB"
+        ]
+      },
+      "Hand of Gul'dan / Ruination": {
+        "simc": [
+          "hand_of_guldan",
+          "ruination"
+        ],
+        "trainer": [
+          "HOG",
+          "RUIN"
+        ]
+      },
+      "Call Dreadstalkers": {
+        "simc": [
+          "call_dreadstalkers"
+        ],
+        "trainer": [
+          "DS"
+        ]
+      },
+      "Implosion": {
+        "simc": [
+          "implosion"
+        ],
+        "trainer": [
+          "IMPL"
+        ]
+      },
+      "Summon Demonic Tyrant": {
+        "simc": [
+          "summon_demonic_tyrant"
+        ],
+        "trainer": [
+          "TYR"
+        ]
+      },
+      "Grimoire: Imp Lord": {
+        "simc": [
+          "grimoire_imp_lord"
+        ],
+        "trainer": [
+          "GRIM"
+        ]
+      }
+    },
+    "notModelled": [
+      "twilight_barrage",
+      "voidstalker_sting",
+      "isolated_implosion",
+      "rune_of_unleashed_fire",
+      "the_kings_unyielding_wind",
+      "summon_felguard",
+      "felguard"
+    ],
+    "note": "Trinket and item procs the profile carries are left out. SimC's profile takes Summon Felguard and Mark of Shatug; the trainer's default build is the popular Mythic+ one (no Felguard)."
+  },
+  "dmM": {
+    "extends": "dmR",
+    "name": "Demonology Warlock (Diabolist), Mythic+",
+    "scenarios": {
+      "mboss": {
+        "targets": 1,
+        "style": "Patchwerk"
+      },
+      "pack": {
+        "targets": 5,
+        "style": "HecticAddCleave"
+      },
+      "big": {
+        "targets": 5,
+        "style": "HecticAddCleave",
+        "tol": 12,
+        "note": "Fights of 6 to 8 enemies start from few Cores each pack, so Shadow Bolt reads about 10 points high at the start of a pull; the steady state matches (checked over 300 s)."
+      }
+    }
   }
 }

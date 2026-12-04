@@ -1,0 +1,15 @@
+{
+ "source": "Talent Anvil (Warcraft Logs and Mythic+ leaderboard aggregates), snapshot 2026-12-04",
+ "builds": [
+  {
+   "label": "Popular: Mythic+, all dungeons (Diabolist)",
+   "code": "CoQAMrNP5kak+EBqLfUa3dMm+yMegZGNbmZ2mZGzyAAAAAAAAGzYYBGYb0CNsYMzYZ2mZmxMAwMjZmxMDwYGzYDAAMmZmxwwyMGwA",
+   "note": "Most common choice at every node in 1,000 Mythic+ runs."
+  },
+  {
+   "label": "SimulationCraft's Demonology profile (Diabolist)",
+   "code": "CoQAAAAAAAAAAAAAAAAAAAAAAYmxMzoZjZ2mZGzyAAAAAAAAGzYYBGYb0CNsYMGLzyMzMmBAmZMzMzMDgZGzAAAYMzMjhhlZMgB",
+   "note": "The build the rotation was checked against (MID2 profile)."
+  }
+ ]
+}
