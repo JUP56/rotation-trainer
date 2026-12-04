@@ -2,58 +2,86 @@
  "namespace": "static-us",
  "icons": {
   "Shadow Bolt": {
-   "id": 686
+   "id": 686,
+   "file": 136197,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136197.jpg"
   },
   "Infernal Bolt": {
    "id": 434506
   },
   "Demonbolt": {
-   "id": 264178
+   "id": 264178,
+   "file": 2032588,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/2032588.jpg"
   },
   "Hand of Gul'dan": {
-   "id": 105174
+   "id": 105174,
+   "file": 535592,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/535592.jpg"
   },
   "Ruination": {
    "id": 434635
   },
   "Call Dreadstalkers": {
-   "id": 104316
+   "id": 104316,
+   "file": 1378282,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/1378282.jpg"
   },
   "Implosion": {
-   "id": 196277
+   "id": 196277,
+   "file": 2065588,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/2065588.jpg"
   },
   "Summon Demonic Tyrant": {
-   "id": 265187
+   "id": 265187,
+   "file": 2065628,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/2065628.jpg"
   },
   "Grimoire: Imp Lord": {
-   "id": 1276452
+   "id": 1276452,
+   "file": 5178162,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/5178162.jpg"
   },
   "Power Siphon": {
-   "id": 264130
+   "id": 264130,
+   "file": 236290,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/236290.jpg"
   },
   "Summon Doomguard": {
-   "id": 1276672
+   "id": 1276672,
+   "file": 615103,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/615103.jpg"
   },
   "Spell Lock": {
    "id": 19647
   },
   "Survive: Unending Resolve": {
-   "id": 104773
+   "id": 104773,
+   "file": 136150,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136150.jpg"
   },
   "Demonic Core": {
    "id": 267102
   },
   "Demonic Tyrant": {
-   "id": 265187
+   "id": 265187,
+   "file": 2065628,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/2065628.jpg"
   },
   "Dreadstalkers": {
-   "id": 104316
+   "id": 104316,
+   "file": 1378282,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/1378282.jpg"
   },
   "Dominion of Argus": {
-   "id": 1276163
+   "id": 1276163,
+   "file": 7636567,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/7636567.jpg"
   },
   "Doom": {
-   "id": 460551
+   "id": 460551,
+   "file": 136122,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136122.jpg"
   }
  }
 }
