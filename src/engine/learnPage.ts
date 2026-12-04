@@ -152,13 +152,16 @@ export function mountLearn(L: LearnContent, ctx: LearnCtx) {
   function hide() { pop.hidden = true; anchor = null; }
   function place(el: HTMLElement, html: string) {
     anchor = el; pop.innerHTML = html; pop.hidden = false;
-    const r = el.getBoundingClientRect(), w = Math.min(340, innerWidth - 24);
-    pop.style.width = w + 'px';
-    const h = pop.offsetHeight;
-    /* rows: open in the empty space to the right (never over the rows below); narrow screens fall back to below/above */
+    const r = el.getBoundingClientRect();
+    /* rows: open in the empty space to the right (never over the rows below), narrowing the pop-out to fit if it has at least 240px; otherwise below/above */
     const side = el.classList.contains('lrow') || el.classList.contains('lcard');
     const edge = side ? (el.closest('.llist,.lcards') ?? el).getBoundingClientRect().right : 0;
-    if (side && edge + 12 + w + 12 <= innerWidth) {
+    const room = innerWidth - edge - 24;
+    const beside = side && room >= 240;
+    const w = beside ? Math.min(340, room) : Math.min(340, innerWidth - 24);
+    pop.style.width = w + 'px';
+    const h = pop.offsetHeight;
+    if (beside) {
       pop.style.left = edge + 12 + 'px';
       pop.style.top = Math.min(Math.max(8, r.top), innerHeight - h - 8) + 'px';
       return;
