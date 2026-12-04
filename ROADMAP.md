@@ -24,13 +24,25 @@ This is the plan in plain language. It changes as we learn; the order below is t
 Patch-day fixes for rotation-breaking changes jump the queue at any point.
 
 1. **Engine cleanup.** Merge the Forever templates onto the retail engine, add CI tests, move code to TypeScript. New classes and specs wait until this is done. Also page size: a size-budget check in `npm test`, subsetting the embedded fonts, and WebP icons at displayed size. After this, per-spec data is stored compressed and unpacked when a spec is picked; splitting into one page per game version is held in reserve.
-2. **Forever fact-checks and patch watch.** (First pass done, see `docs/audit-2026-12-03.md`: SimC spell audit script, Elemental AoE matched to SimC, Forever spell data checked against thott.bot, weekly SimC and monthly Forever watch scheduled.) Still to do: the Forever specs' remaining spells, per-spell damage from WoWSims' measured shares, and SimC proc and aura audits.
+2. **Forever fact-checks and patch watch.** (Second pass done: every spell the first pass left open now matches the files except a few seals and the mana/energy bars, see `docs/audit-2026-12-03.md`. First pass done, see `docs/audit-2026-12-03.md`: SimC spell audit script, Elemental AoE matched to SimC, Forever spell data checked against thott.bot, weekly SimC and monthly Forever watch scheduled.) Still to do: the Forever specs' remaining spells, per-spell damage from WoWSims' measured shares, and SimC proc and aura audits.
 3. **Talent import and level filtering.** (First pass done: strings decode in the page against embedded tree data, spells follow the build, level trims the build by an approximate point schedule. Still to do: rotation rules that change with talents beyond spell availability, Forever's hybrid trees, a visual tree, and more specs as they are added.)
 4. **Training dummy and Combat sim.** (Done: a mode switch in the settings gear next to Drill/Tutor, remembered between visits. Practice is the default training dummy: no interrupts, movement or damage taken. Combat sim keeps the fight with all of them. Each mode has its own session history and best streak. Practice also hides the movement, damage and cast situations and skips those tutor checks. Still to do: fold the other toggles into the gear in phase 5.)
 5. **Learn page and tab cleanup.** (The text is written: structured per-spec Learn content for every spec, see `docs/learn-content.md`. Still to do: the page that renders it, merging Tutorial, Rotation and Spellbook, and the tab cleanup.) A test round with friends follows.
 6. **Saved progress, leaderboard, run review.**
 7. **Spell animations and stylized 2D enemies.** Enemy art is done (original SVGs per enemy type, cast glow); spell animations remain.
 8. **Avatar and movement, then UI customization.**
+
+## Execution plan (approved by Jeff, 2026-12-03)
+
+Work runs in waves of parallel threads, one branch each, each testable on its own.
+
+- **Wave A (running):** phase 4 Practice and Combat sim modes; phase 7 part 1 enemy art; phase 5 part 1 Learn page writing; phase 2 leftovers (Forever spell checks, done).
+- **Wave B (after phase 4 merges):** phase 5 part 2 Learn page build and tab cleanup, using the finished writing; phase 6 part 1 saved progress and accuracy history, storage layer only; Forever DPS meter numbers from WoWSims' measured damage shares.
+- **Wave C:** phase 6 part 2 friends leaderboard and run review (replaces the Window tab); phase 7 part 2 spell animations (Opus).
+- **Then:** friend test round of the Learn page (needs friends); phase 8 part 1 player avatar with movement, built on Combat sim, as one thread; phase 8 part 2 UI customization, as one thread.
+- **Later, in parallel:** more classes and specs (one thread per spec, on-demand spec data first); Forever talent import for the hybrid trees; research tracks, starting with B.
+
+**Merge rule:** one branch at a time. Foundational and riskiest branch first. Every later branch merges the updated main in, reruns `npm test` (updating `tests/reference.html` only for a deliberate change to what the page shows), and merges only once it passes. Within a wave, a data-only branch can go in any order.
 
 ## Long term
 
