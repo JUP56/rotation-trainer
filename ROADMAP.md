@@ -28,7 +28,7 @@ Patch-day fixes for rotation-breaking changes jump the queue at any point.
 3. **Talent import and level filtering.** (First pass done: strings decode in the page against embedded tree data, spells follow the build, level trims the build by an approximate point schedule. Still to do: rotation rules that change with talents beyond spell availability, Forever's hybrid trees, a visual tree, and more specs as they are added.)
 4. **Training dummy and Combat sim.** (Done: a mode switch in the settings gear next to Drill/Tutor, remembered between visits. Practice is the default training dummy: no interrupts, movement or damage taken. Combat sim keeps the fight with all of them. Each mode has its own session history and best streak. Practice also hides the movement, damage and cast situations and skips those tutor checks. Still to do: fold the other toggles into the gear in phase 5.)
 5. **Learn page and tab cleanup.** (The text is written: structured per-spec Learn content for every spec, see `docs/learn-content.md`. Still to do: the page that renders it, merging Tutorial, Rotation and Spellbook, and the tab cleanup.) A test round with friends follows.
-6. **Saved progress, leaderboard, run review.**
+6. **Saved progress, leaderboard, run review.** (Storage layer done: every finished or restarted session is saved on this device per spec and mode, with scores by category, repeated mistakes and the cast timeline. Still to do: the run review screen, the friends leaderboard with opt-in sharing, and an export/import button.)
 7. **Spell animations and stylized 2D enemies.** Enemy art is done (original SVGs per enemy type, cast glow); spell animations remain.
 8. **Avatar and movement, then UI customization.**
 

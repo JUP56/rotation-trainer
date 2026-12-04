@@ -87,7 +87,8 @@ for (const spec of SPECS) {
     await page.keyboard.press('Enter'); await page.clock.runFor(800);
     await page.keyboard.press('Shift+1'); await page.clock.runFor(1600); R.kb7 = await snap();
   }
-  R.ls = (await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])))).replace(/\\"ms\\":\d+/g,'ms');
+  // Saved run history (`hist.*`) is new storage the reference page never wrote; tests/history.test.ts covers it.
+  R.ls = (await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => !k.startsWith('hist.')).sort().map(k => [k, localStorage.getItem(k)])))).replace(/\\"ms\\":\d+/g,'ms');
   await ctx.close();
 }
 await browser.close();
