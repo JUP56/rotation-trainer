@@ -34,8 +34,8 @@ function glossary(extra: { term: string; meaning: string }[] | undefined) {
   const list = [...GLOSSARY, ...(extra ?? [])];
   const pats: { re: string; i: number }[] = [];
   list.forEach(({ term }, i) => {
-    const forms = term.replace(/\(([^)]*)\)/g, ' $1 ').split(/ and | \/ /).map(x => x.trim()).filter(Boolean);
-    const all = term.includes('(') ? [term.replace(/\s*\(.*\)/, '').trim(), ...forms] : forms;
+    const inner = /\(([^)]*)\)/.exec(term)?.[1];
+    const all = (inner ? [term.replace(/\s*\(.*\)/, ''), inner] : [term]).flatMap(t => t.split(/ and | \/ /)).map(x => x.trim()).filter(Boolean);
     for (const f of all) pats.push({ re: f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), i });
   });
   pats.sort((a, b) => b.re.length - a.re.length);
