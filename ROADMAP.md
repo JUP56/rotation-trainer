@@ -37,7 +37,7 @@ Patch-day fixes for rotation-breaking changes jump the queue at any point.
 Work runs in waves of parallel threads, one branch each, each testable on its own.
 
 - **Wave A (running):** phase 4 Practice and Combat sim modes; phase 7 part 1 enemy art; phase 5 part 1 Learn page writing; phase 2 leftovers (Forever spell checks, done).
-- **Wave B (after phase 4 merges):** phase 5 part 2 Learn page build and tab cleanup, using the finished writing; phase 6 part 1 saved progress and accuracy history, storage layer only; Forever DPS meter numbers from WoWSims' measured damage shares.
+- **Wave B (after phase 4 merges):** phase 5 part 2 Learn page build and tab cleanup, using the finished writing; phase 6 part 1 saved progress and accuracy history, storage layer only; Forever DPS meter numbers from WoWSims' measured damage shares (done, see `docs/forever-damage.md`).
 - **Wave C:** phase 6 part 2 friends leaderboard and run review (replaces the Window tab); phase 7 part 2 spell animations (Opus).
 - **Then:** friend test round of the Learn page (needs friends); phase 8 part 1 player avatar with movement, built on Combat sim, as one thread; phase 8 part 2 UI customization, as one thread.
 - **Later, in parallel:** more classes and specs (one thread per spec, on-demand spec data first); Forever talent import for the hybrid trees; research tracks, starting with B.

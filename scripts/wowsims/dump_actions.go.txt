@@ -1,0 +1,80 @@
+package core
+
+import (
+	"fmt"
+	"sort"
+	"testing"
+
+	"github.com/wowsims/forever/sim/core/proto"
+)
+
+func DumpActions(t *testing.T, label string, config CharacterSuiteConfig) {
+	_, raid := config.defaultPlayerAndRaid()
+	rsr := &proto.RaidSimRequest{
+		Raid:       raid,
+		Encounter:  Ternary(config.Encounter.Encounter != nil, config.Encounter.Encounter, MakeSingleTargetEncounter(0)),
+		SimOptions: &proto.SimOptions{Iterations: 2000, RandomSeed: 101},
+	}
+	var res *proto.RaidSimResult
+	for attempt := 0; attempt < 40; attempt++ {
+		res = post(t, rsr)
+		if res.Error == nil {
+			break
+		}
+		var id int32
+		if _, err := fmt.Sscanf(res.Error.Message, "No item with id: %d", &id); err != nil {
+			t.Fatal(res.Error.Message[:min(len(res.Error.Message), 300)])
+		}
+		for _, it := range rsr.Raid.Parties[0].Players[0].Equipment.Items {
+			if it.Id == id {
+				it.Id = 0
+				it.Enchant = 0
+			}
+		}
+		fmt.Println("dropped unknown item", id)
+	}
+	if res.Error != nil {
+		t.Fatal(res.Error.Message[:300])
+	}
+	report(label, res, rsr)
+}
+
+func post(t *testing.T, rsr *proto.RaidSimRequest) *proto.RaidSimResult {
+	return RunRaidSim(rsr)
+}
+
+func report(label string, res *proto.RaidSimResult, rsr *proto.RaidSimRequest) {
+	pm := res.RaidMetrics.Parties[0].Players[0]
+	type row struct {
+		id    string
+		dmg   float64
+		casts int32
+		hits  int32
+	}
+	var rows []row
+	var total float64
+	for _, a := range pm.Actions {
+		var r row
+		r.id = fmt.Sprintf("%v", a.Id.String())
+		for _, tg := range a.Targets {
+			r.dmg += tg.Damage
+			r.casts += tg.Casts
+			r.hits += tg.Hits
+		}
+		total += r.dmg
+		rows = append(rows, r)
+	}
+	sort.Slice(rows, func(i, j int) bool { return rows[i].dmg > rows[j].dmg })
+	fmt.Printf("=== %s dps=%.1f total=%.0f dur=%.0f\n", label, res.RaidMetrics.Dps.Avg, total, rsr.Encounter.Duration)
+	for _, r := range rows {
+		if r.dmg > 0 || r.casts > 0 {
+			fmt.Printf("%-60s share=%5.1f%% dmg/cast=%8.1f casts/iter=%.1f hits=%d\n", r.id, 100*r.dmg/total, r.dmg/float64(max32(r.casts, 1)), float64(r.casts)/2000, r.hits)
+		}
+	}
+}
+func max32(a, b int32) int32 {
+	if a > b {
+		return a
+	}
+	return b
+}

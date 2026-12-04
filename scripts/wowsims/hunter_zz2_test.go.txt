@@ -1,0 +1,25 @@
+package hunter
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/proto"
+)
+
+func TestZZ2(t *testing.T) {
+	for _, id := range []int{20904, 14317, 14295, 14305, 14287} {
+		apl := core.RotationCombo{Label: "x", Rotation: core.APLRotationFromJsonString(fmt.Sprintf(`{"type":"TypeAPL","priorityList":[{"action":{"castSpell":{"spellId":{"spellId":%d}}}}]}`, id))}
+		cfg := core.CharacterSuiteConfig{
+			Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc,
+			GearSet: core.GetGearSet("../../ui/specs/hunter/dps/gear_sets", "prebis_weave"),
+			Talents: DefaultMMTalents, Consumables: DefaultConsumables,
+			SpecOptions:      core.SpecOptionsCombo{Label: "Default", SpecOptions: DefaultOptions},
+			StartingDistance: 12, ReactionTimeMs: 250,
+			Profession1: proto.Profession_Engineering, Profession2: proto.Profession_Blacksmithing,
+			Rotation: apl,
+		}
+		core.DumpActions(t, fmt.Sprintf("hunter-spam-%d", id), cfg)
+	}
+}

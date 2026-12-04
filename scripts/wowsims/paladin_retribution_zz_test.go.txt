@@ -1,0 +1,12 @@
+package retribution
+
+import (
+	"testing"
+
+	"github.com/wowsims/forever/sim/core"
+)
+
+func TestZZ(t *testing.T) {
+	core.DumpActions(t, "ret", retributionSuite())
+	core.DumpActions(t, "shock", shockadinSuite())
+}

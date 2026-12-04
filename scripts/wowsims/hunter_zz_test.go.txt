@@ -1,0 +1,23 @@
+package hunter
+
+import (
+	"testing"
+
+	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/proto"
+)
+
+func TestZZ(t *testing.T) {
+	for _, tc := range []struct{ n, talents string }{{"mm", DefaultMMTalents}, {"sv", DefaultSVTalents}} {
+		cfg := core.CharacterSuiteConfig{
+			Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc,
+			GearSet: core.GetGearSet("../../ui/specs/hunter/dps/gear_sets", "prebis_weave"),
+			Talents: tc.talents, Consumables: DefaultConsumables,
+			SpecOptions:      core.SpecOptionsCombo{Label: "Default", SpecOptions: DefaultOptions},
+			StartingDistance: 12, ReactionTimeMs: 250,
+			Profession1: proto.Profession_Engineering, Profession2: proto.Profession_Blacksmithing,
+			Rotation: core.GetAplRotation("../../ui/specs/hunter/dps/apls", "default"),
+		}
+		core.DumpActions(t, "hunter-"+tc.n, cfg)
+	}
+}

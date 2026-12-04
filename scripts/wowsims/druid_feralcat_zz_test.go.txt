@@ -1,0 +1,21 @@
+package feralcat
+
+import (
+	"testing"
+
+	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/proto"
+)
+
+func TestZZ(t *testing.T) {
+	for _, tc := range []struct{ n, talents string }{{"cat", DefaultTalents}, {"hybrid", HybridTalents}} {
+		cfg := core.CharacterSuiteConfig{
+			Class: proto.Class_ClassDruid, Race: proto.Race_RaceNightElf,
+			GearSet: core.GetGearSet("../../../ui/specs/druid/feralcat/gear_sets", "cat"),
+			Talents: tc.talents, Consumables: DefaultConsumables,
+			SpecOptions: core.SpecOptionsCombo{Label: "Standard", SpecOptions: DefaultSpecOptions},
+			Rotation:    core.GetAplRotation("../../../ui/specs/druid/feralcat/apls", "adaptive"),
+		}
+		core.DumpActions(t, "feral-"+tc.n, cfg)
+	}
+}

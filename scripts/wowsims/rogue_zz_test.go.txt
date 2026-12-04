@@ -1,0 +1,23 @@
+package rogue
+
+import (
+	"testing"
+
+	"github.com/wowsims/forever/sim/common"
+	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/proto"
+)
+
+func TestZZ(t *testing.T) {
+	_ = common.RegisterAllEffects
+	for _, tc := range []struct{ n, talents string }{{"default", DefaultTalents}, {"combat", "00530320201-3200132202012321551"}, {"mutilate", "00530311231251031-32030302020103-001"}} {
+		cfg := core.CharacterSuiteConfig{
+			Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman,
+			GearSet: core.GetGearSet("../../ui/specs/rogue/dps/gear_sets", "muti"),
+			Talents: tc.talents, Consumables: DefaultConsumables,
+			SpecOptions: core.SpecOptionsCombo{Label: "Rogue", SpecOptions: DefaultOptions},
+			Rotation:    core.GetAplRotation("../../ui/specs/rogue/dps/apls", "default"),
+		}
+		core.DumpActions(t, "rogue-"+tc.n, cfg)
+	}
+}

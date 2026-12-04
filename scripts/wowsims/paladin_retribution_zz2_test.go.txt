@@ -1,0 +1,16 @@
+package retribution
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/wowsims/forever/sim/core"
+)
+
+func TestZZ2(t *testing.T) {
+	for _, id := range []int{10314, 20924, 24239} {
+		cfg := retributionSuite()
+		cfg.Rotation = core.RotationCombo{Label: "x", Rotation: core.APLRotationFromJsonString(fmt.Sprintf(`{"type":"TypeAPL","priorityList":[{"action":{"castSpell":{"spellId":{"spellId":%d}}}}]}`, id))}
+		core.DumpActions(t, fmt.Sprintf("pal-spam-%d", id), cfg)
+	}
+}
