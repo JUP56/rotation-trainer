@@ -13,7 +13,7 @@ import type { FightState, SpecModule } from '../../engine/types';
  * are checked against top Warcraft Logs Annihilator runs (Season 2 raid and Mythic+). E is the engine API.
  */
 export function defineDevourer(V: string, E: any): SpecModule {
-const { baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura } = E;
+const { baseFight, ttdOf, coreStep, bolt, burst, nova, beam, drop, patch, pull, power, renderSAO, aura } = E;
 const NS='dv'+V+'.';
 /* Talents: the spells and procs the imported build has (everything, until a build is imported). */
 const GATES: Record<string,string[]>={VR:['Void Ray'],CS:['Collapsing Star'],VM:['Void Metamorphosis'],IMM:['Soul Immolation'],ERAD:['Eradicate']};
@@ -247,12 +247,14 @@ const NOGCD=['IMM','DIS','DEF'];
 function spellFx(a){
  if(RM.matches)return;const all=[...document.querySelectorAll('#pips .np:not(.dying)')],tg=all.find(e=>e.classList.contains('tgt'))||all[0],plates=tg?[tg,...all.filter(e=>e!==tg)]:[];if(!plates.length)return;
  const t=plates[0],o=plates.slice(1,5);
- ({CON:()=>bolt('arc',t,380,0,()=>burst(t,'b-shadow')),DEV:()=>bolt('arc',t,300,0,()=>burst(t,'b-shadow')),
-   REAP:()=>bolt('orb',t,420,0,()=>burst(t,'b-arc')),CULL:()=>bolt('orb',t,380,0,()=>burst(t,'b-arc')),
-   ERAD:()=>[t,...o].forEach((p,i)=>burst(p,'b-quake',i*60)),
-   VR:()=>[0,200,400,600].forEach(d=>bolt('prism',t,260,d,()=>burst(t,'b-arc sm',0,d===600))),
-   CS:()=>{bolt('orb',t,700,0,()=>{nova();plates.forEach((p,i)=>burst(p,'b-shadow',i*50))})},
-   VM:()=>nova(),IMM:()=>nova('nova spirit'),DIS:()=>burst(t,'b-kick')}[a]||(()=>{}))();
+ // Reap and Cull pull the souls in; at 3 Voidfall stacks they also call down the meteors.
+ const reap=(c)=>{pull([t,...o].slice(0,4));bolt(c,t,380,0,()=>burst(t,'b-arc'));if(E.cur&&E.cur.vf>=3)[t,...o].slice(0,3).forEach((p,i)=>drop('void big',p,480,'void',260+i*150,()=>burst(p,'b-hit',0,i===0)))};
+ ({CON:()=>bolt('void',t,380,0,()=>burst(t,'b-shadow')),DEV:()=>bolt('void big',t,300,0,()=>burst(t,'b-shadow')),
+   REAP:()=>reap('void'),CULL:()=>reap('void big'),
+   ERAD:()=>[t,...o].forEach((p,i)=>{patch(p,900,'void',i*60);burst(p,'b-void',i*60)}),
+   VR:()=>{beam(t,900);[150,450,750].forEach(d=>burst(t,'b-hit',d,d===750))},
+   CS:()=>drop('void big',t,700,'boom',0,()=>{nova('nova voidnova');plates.forEach((p,i)=>burst(p,'b-shadow',i*50))}),
+   VM:()=>power('void',true),IMM:()=>{power('spirit');nova('nova spirit')},DIS:()=>burst(t,'b-kick'),DEF:()=>power('void')}[a]||(()=>{}))();
 }
 /** Consume turns into Devour in demon form; Reap into Cull, and into Eradicate after a full Void Ray. */
 function formOf(k,s){if(!s)return k;if(k==='CON'||k==='DEV')return s.vm?'DEV':'CON';if(REAPS.includes(k))return s.erad?'ERAD':s.vm?'CULL':'REAP';return k}

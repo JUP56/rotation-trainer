@@ -1,6 +1,6 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
-import { floatText, burst, bolt } from '../../render/domFx';
+import { floatText, burst, bolt, drop, patch, power } from '../../render/domFx';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
 import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
 /**
@@ -319,16 +319,17 @@ const errOf=(why,a)=>ERR[why];
 function spellFx(a){
  if(RM.matches)return;const plates=[...document.querySelectorAll('#pips .np:not(.dying)')];if(!plates.length)return;
  const t=plates[0];
- ({AIM:()=>bolt('mark',t,380,0,()=>burst(t,'b-boom',0)),
-   ARC:()=>bolt('mark',t,300,0,()=>burst(t,'b-mark',0,false)),
-   SS:()=>bolt('mark',t,320,0,()=>burst(t,'b-shadow',0,false)),
+ ({AIM:()=>bolt('aimed',t,300,0,()=>burst(t,'b-pierce big')),
+   ARC:()=>bolt('arcarrow',t,260,0,()=>burst(t,'b-arc sm')),
+   SS:()=>bolt('serpent',t,300,0,()=>burst(t,'b-poison',0,false)),
    HAWK:()=>{burst(t,'b-slash b-ev1');burst(t,'b-slash b-ev2',110)},
-   MUL:()=>plates.slice(0,3).forEach((p,i)=>bolt('mark',p,300,i*70,()=>burst(p,'b-mark',0))),
-   EXP:()=>plates.forEach(p=>burst(p,'b-boom',0,false)),
-   IMM:()=>burst(t,'b-boom',0,false),
-   VOL:()=>plates.forEach((p,i)=>burst(p,'b-mark',i*90,false)),
-   PET:()=>burst(t,'b-kick'),
-   BW:()=>burst(t,'b-kick')}[a]||(()=>{}))();
+   MUL:()=>plates.slice(0,3).forEach((p,i)=>bolt('arrow',p,280,i*40,()=>burst(p,'b-pierce'))),
+   EXP:()=>{patch(t,1300,'fire');plates.forEach(p=>burst(p,'b-fire',0,false))},
+   IMM:()=>{patch(t,1800,'fire');burst(t,'b-flame',0,false)},
+   VOL:()=>plates.forEach((p,i)=>[0,70,140,210,280,350].forEach(d=>drop('arrow',p,320,'pierce',i*90+d,()=>burst(p,'b-hit',0,false)))),
+   RF:()=>[0,130,260,390].forEach(d=>bolt('arrow',t,220,d,()=>burst(t,'b-pierce',0,d===390))),
+   PET:()=>{burst(t,'b-slash b-ev1');burst(t,'b-slash b-ev2',110)},
+   BW:()=>power('blood',true)}[a]||(()=>{}))();
 }
 // Situation icon this spec adds to the engine's set.
 const SIT_X={pet:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4"/><ellipse cx="5.5" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="6.5" rx="2" ry="2.7"/><ellipse cx="14.5" cy="6.5" rx="2" ry="2.7"/><ellipse cx="18.5" cy="11" rx="2" ry="2.6"/></svg>'};

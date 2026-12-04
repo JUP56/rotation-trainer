@@ -1,6 +1,6 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
-import { floatText, burst, bolt } from '../../render/domFx';
+import { floatText, burst, bolt, power } from '../../render/domFx';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
 import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
 /**
@@ -269,7 +269,7 @@ const ERR={cd:'Ability is not ready yet',range:'Out of range',behind:'You must b
 function spellFx(a){
  if(RM.matches)return;const plates=[...document.querySelectorAll('#pips .np:not(.dying)')];if(!plates.length)return;
  const t=plates[0];
- ({FF:()=>burst(t,'b-mark',0,false),
+ ({FF:()=>bolt('mark',t,300,0,()=>burst(t,'b-mark',0,false)),POW:()=>power('nature'),
    RAKE:()=>{burst(t,'b-slash b-rup');burst(t,'b-blood',160,false)},
    RIP:()=>{burst(t,'b-slash b-rup');burst(t,'b-slash b-ev2',110);burst(t,'b-blood',200,false);burst(t,'b-blood b2',380,false)},
    CLAW:()=>{burst(t,'b-slash b-amb1');burst(t,'b-slash b-amb2',90)},

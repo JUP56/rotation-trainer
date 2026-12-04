@@ -1,7 +1,7 @@
 import { iconWith, auraWith } from '../core/icons';
 import { gameIcon } from '../core/gameIcons';
 import { $, store, rnd, ch, pick, R, rr, sec, RM } from '../core/util';
-import { floatText, burst, bolt, nova } from '../render/domFx';
+import { floatText, burst, bolt, nova, zap, beam, drop, patch, pull, power } from '../render/domFx';
 import { sound } from '../render/sound';
 import { mountCallouts } from '../render/callout';
 import { mountTooltips } from '../render/tooltip';
@@ -37,10 +37,12 @@ const legendHTML=()=>Object.entries(SP).map(([k,s])=>`<span><i style="background
 const sStreak=()=>{let n=0;for(let i=sess.log.length-1;i>=0&&sess.log[i].ok;i--)n++;return n};
 const shade=(h,p)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=p<0?0:255,t=Math.abs(p);r=Math.round(r+(f-r)*t);g=Math.round(g+(f-g)*t);b=Math.round(b+(f-b)*t);return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)};
 // The engine API a spec's set-up may use (getters for state that changes or is declared later).
-const E = { ev: (r) => (DUMMY ? quiet(r) : r), baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura, get slot() { return slot; }, get SIT() { return SIT; }, get cur() { return cur; }, get lastHud() { return lastHud; }, get nudge() { return nudge; }, get wsel() { return T?.wsel; } };
+const E = { ev: (r) => (DUMMY ? quiet(r) : r), baseFight, ttdOf, coreStep, bolt, burst, nova, zap, beam, drop, patch, pull, power, renderSAO, aura, get slot() { return slot; }, get SIT() { return SIT; }, get cur() { return cur; }, get lastHud() { return lastHud; }, get nudge() { return nudge; }, get wsel() { return T?.wsel; } };
 let T = null; // the reference tabs, mounted once the page is set up
 const S = defineSpec(V, E);
 const { ICONS, CAST, RULE, NUDGE, VARS, decide, SP, NS, DEF_ST, MX, MY, onTargetDeath, onNewPack, simStep, newFight, view, CAT, AGL, GLY, BAR1, BAR2, DEB, morph, CDMAX, CDK, chargeOf, blockOf, glowOf, spellFx, cdTimes, renderRes, hudExtra, tutorSteps, mapAct, descState, BOOL, genState, CLS, BAR_COLS } = S;
+// Dev-only hook for checking spell effects frame by frame (`vite build --mode fxdebug`); dropped from the real build.
+if (import.meta.env.MODE === 'fxdebug') (window as any).__fx = { spellFx, SP, get cur() { return cur; } };
 
 // Spell keys: the spec's defaults plus any the player has rebound (input/keybinds.ts).
 // The bars show the game's short form ("s1" for Shift+1); lists and labels use keyLabel.
