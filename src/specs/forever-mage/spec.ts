@@ -1,5 +1,5 @@
 import iconData from './icons.json';
-import { floatText, burst, bolt } from '../../render/domFx';
+import { floatText, burst, bolt, nova, patch, power } from '../../render/domFx';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
 import type { Fight, FightState, SpecModule } from '../../engine/types';
 
@@ -264,9 +264,9 @@ function spellFx(a){
    POM:()=>bolt('fireball',t,440,0,()=>burst(t,'b-pyro')),
    SC:()=>burst(t,'b-scorch'),
    FBR:()=>bolt('frost',t,300,0,()=>burst(t,'b-frost')),
-   AE:()=>plates.forEach((np,i)=>burst(np,'b-ae',i*30)),
-   FS:()=>plates.forEach((np,i)=>burst(np,'b-fs',i*50)),
-   DEF:()=>plates.forEach(np=>burst(np,'b-nova',0,false))}[a]||(()=>{}))();
+   AE:()=>{nova();plates.forEach((np,i)=>burst(np,'b-ae',i*30))},
+   FS:()=>plates.forEach((np,i)=>{burst(np,'b-fs',i*50);patch(np,1600,'fire',i*50)}),
+   DEF:()=>{nova('nova frostnova');plates.forEach(np=>burst(np,'b-nova',0,false))},AP:()=>power('arcane',true),EV:()=>power('arcane')}[a]||(()=>{}))();
 }
 function renderRes(s,same){
  $('mpI').style.width=s.mana+'%';$('mpT').textContent=`${s.mana}%`;$('mpBar').title=`Mana ${s.mana}%`;

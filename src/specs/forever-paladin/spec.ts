@@ -1,6 +1,6 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
-import { floatText, burst, bolt } from '../../render/domFx';
+import { floatText, burst, bolt, drop, patch, power } from '../../render/domFx';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
 import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
 
@@ -267,12 +267,13 @@ const errOf=(why,a)=>why==='cond'?(a==='HOW'?'Target must be under 20% health':'
 function spellFx(a){
  if(RM.matches)return;const plates=[...document.querySelectorAll('#pips .np:not(.dying)')];if(!plates.length)return;
  const t=plates[0];
- ({JUD:()=>bolt('mark',t,320,0,()=>burst(t,'b-mark',0,false)),
-   HS:()=>{burst(t,'b-slash b-ev1');burst(t,'b-slash b-ev2',110)},
-   HOW:()=>bolt('mark',t,380,0,()=>burst(t,'b-boom',0)),
-   EXO:()=>{burst(t,'b-shadow',0,false);burst(t,'b-mark',120,false)},
-   HOJ:()=>burst(t,'b-kick'),
-   CON:()=>plates.forEach(p=>burst(p,'b-boom',0,false))}[a]||(()=>{}))();
+ ({JUD:()=>drop('hammer',t,300,'holy',0,()=>burst(t,'b-hit')),
+   HS:()=>{burst(t,'b-slash b-ev1');burst(t,'b-slash b-ev2',110);burst(t,'b-holy sm',110,false)},
+   HOW:()=>bolt('hammer',t,380,0,()=>burst(t,'b-holy')),
+   EXO:()=>{burst(t,'b-holy',0,false);burst(t,'b-holy big',140)},
+   HOJ:()=>bolt('hammer',t,300,0,()=>burst(t,'b-kick')),
+   CON:()=>plates.forEach((p,i)=>{patch(p,1600,'holy',i*40);burst(p,'b-holy sm',i*40,false)}),
+   SOC:()=>power('holy'),SOR:()=>power('holy'),SOTC:()=>power('holy'),HL:()=>power('holy'),DEF:()=>power('holy',true)}[a]||(()=>{}))();
 }
 function renderRes(s,same){
  $('mpI').style.width=s.mana+'%';$('mpT').textContent=`${s.mana}%`;$('mpBar').title=`Mana ${s.mana}%`;

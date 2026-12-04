@@ -36,7 +36,9 @@ src/
     keybindMode.ts         Quick Keybind Mode (hover a button, press a key) and mouse-button/wheel casting
   render/
     enemyArt.ts            original stylized SVG enemy art per type (dummy, boss, caster add, pack mob, council); `enemyArt(mob)` picks one
-    domFx.ts               spell effects drawn with DOM + CSS (projectiles, bursts, novas, floating text)
+    domFx.ts               the spell-effect calls specs use (bolt, burst, nova, zap, beam, drop, patch, pull, power, floatText); DOM + CSS shapes, and the fallback when there's no canvas
+    particles.ts           small canvas particle layer over the HUD (#fct): glow sprites, sparks, smoke, rings, lightning; runs only while something is on screen, with its own random numbers
+    spells.ts              what each effect looks like on that canvas: projectile styles by bolt() class, impact presets by burst() class, lightning, beams, meteors, ground effects, souls, cooldown bursts
     types.ts               FxRenderer: the calls any effects renderer must provide
   core/
     talents.ts             retail talent strings: decode, hero-tree pick, level trim, `TalentSet.has(name)` (no imports, no network)
@@ -108,10 +110,17 @@ pointer is on the practice screen. The engine uses it for every spec.
 own line) and draws the panel: a guess prompt, one check per Enter, then the
 answer with its button and key.
 
-**Render.** Spell effects go through four calls (`bolt`, `burst`, `nova`,
-`floatText`, described by `FxRenderer` in `render/types.ts`). Today they're
-DOM elements with CSS animations. A canvas renderer for richer spell animations
-or a player avatar replaces `render/domFx.ts` without touching specs.
+**Render.** Spell effects go through the calls in `render/domFx.ts` (described by `FxRenderer`
+in `render/types.ts`): `bolt` (projectile), `burst` (impact on a nameplate), `nova` (ring from the
+player), `zap` (lightning, chains), `beam` (held beam), `drop` (meteor or hammer from above), `patch`
+(lingering ground effect), `pull` (souls drawn to the player), `power` (cooldown burst around the
+player) and `floatText`. A spec's `spellFx(action)` picks them per spell. Projectiles and particles are
+drawn on one canvas (`render/particles.ts`) with looks in `render/spells.ts`, keyed by the class names
+specs pass (`'fireball'`, `'b-holy sm'`): a new spell usually only needs a new entry there. Shaped
+impacts (rogue slashes, runes) stay CSS. With reduced motion nothing plays; without a canvas the old
+DOM projectiles are used. The canvas uses its own random numbers, because the replay test seeds
+`Math.random` and effects must not change the fight. `vite build --mode fxdebug` adds a
+`window.__fx.spellFx(action)` hook for checking effects frame by frame; the real build drops it.
 
 **Events.** `core/events.ts` is a small typed bus. The engine emits `state`
 (a new practice state is on screen) and `answer` (what was pressed versus what
@@ -148,7 +157,7 @@ keys because the reference page never wrote them.
 | Goal | Where |
 |---|---|
 | Keybind customization | Done: Quick Keybind Mode in `input/keybindMode.ts`. |
-| Better spell animations, player avatar | A canvas implementation of `FxRenderer`, listening to `bus` events. |
+| Better spell animations, player avatar | Spell animations: done (`render/particles.ts`, `render/spells.ts`). An avatar can draw on the same canvas and listen to `bus` events. |
 | More combat-like sim | `engine/trainer.ts` loop (`simNext`/`coreStep`) plus each spec's `simStep`. |
 | Retail and Forever for everyone | Each spec has a `game` in `specs/registry.ts`; both games run on `engine/trainer.ts`. |
 | Talent string import, level / known talents | The specs' `TAL` and spell data are where a parsed build or level filter plugs in. `decide` and the action bar should read "known spells" from one place rather than assuming the full build. |

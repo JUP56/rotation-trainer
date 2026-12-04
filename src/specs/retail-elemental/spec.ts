@@ -11,7 +11,7 @@ import type { FightState, SpecModule } from '../../engine/types';
  * E is the engine API (see src/engine/trainer.js).
  */
 export function defineElemental(V: string, E: any): SpecModule {
-const { baseFight, ttdOf, coreStep, burst, bolt, nova, renderSAO, aura } = E;
+const { baseFight, ttdOf, coreStep, burst, bolt, nova, zap, patch, power, renderSAO, aura } = E;
 const NS='re'+V+'.';
 /* Talents: the spells the imported build has (everything, until a build is imported). */
 const GATES: Record<string,string[]>={SK:['Stormkeeper'],AS:['Ancestral Swiftness'],ASC:['Ascendance'],SWG:['Spiritwalker\'s Grace'],EQ:['Earthquake'],CL:['Chain Lightning'],EB:['Elemental Blast'],ES:['Earth Shock'],WS:['Wind Shear'],DEF:['Astral Shift'],FS:V==='m'?['Voltaic Blaze']:[]};
@@ -233,15 +233,15 @@ const NOGCD=['AS','SWG','WS','DEF'];
 function spellFx(a){
  if(RM.matches)return;const all=[...document.querySelectorAll('#pips .np:not(.dying)')],tg=all.find(e=>e.classList.contains('tgt'))||all[0],plates=tg?[tg,...all.filter(e=>e!==tg)]:[];if(!plates.length)return;
  const t=plates[0],o=plates.slice(1,5);
- ({LB:()=>burst(t,'b-zap'),
-   CL:()=>{burst(t,'b-zap');o.forEach((p,i)=>burst(p,'b-zap',110*(i+1)))},
+ ({LB:()=>{zap(t);burst(t,'b-hit')},
+   CL:()=>{zap(t);burst(t,'b-hit');o.forEach((p,i)=>{zap(p,110*(i+1),i?o[i-1]:t);burst(p,'b-hit',110*(i+1),false)})},
    LVB:()=>bolt('lava',t,420,0,()=>burst(t,'b-lava')),
    EB:()=>bolt('eblast',t,450,0,()=>burst(t,'b-eblast')),
    ES:()=>bolt('rock',t,380,0,()=>burst(t,'b-rock')),
    FS:()=>{burst(t,'b-flame');if(V==='m')o.forEach((p,i)=>burst(p,'b-flame',90*(i+1),false))},
-   EQ:()=>plates.forEach((p,i)=>burst(p,'b-quake',i*50)),
-   ASC:()=>{nova('nova lavanova');plates.forEach((p,i)=>burst(p,'b-lava',150+i*60))},
-   SK:()=>nova('nova storm'),AS:()=>nova('nova spirit'),
+   EQ:()=>{patch(t,1500,'rock');plates.forEach((p,i)=>burst(p,'b-quake',i*50))},
+   ASC:()=>{power('fire',true);nova('nova lavanova');plates.forEach((p,i)=>burst(p,'b-lava',150+i*60))},
+   SK:()=>{power('storm');nova('nova storm')},AS:()=>{power('spirit');nova('nova spirit')},SWG:()=>power('spirit'),DEF:()=>power('frost'),
    WS:()=>burst(t,'b-kick')}[a]||(()=>{}))();
 }
 function renderRes(s,same){

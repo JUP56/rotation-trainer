@@ -11,7 +11,7 @@ import type { FightState, SpecModule } from '../../engine/types';
  * E is the engine API (see src/engine/trainer.js).
  */
 export function defineArcane(V: string, E: any): SpecModule {
-const { baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura } = E;
+const { baseFight, ttdOf, coreStep, bolt, burst, nova, power, renderSAO, aura } = E;
 const NS='ra'+V+'.';
 /* Talents: the spells and procs the imported build has (everything, until a build is imported). */
 const GATES: Record<string,string[]>={AM:['Arcane Missiles'],ORB:['Arcane Orb'],TOUCH:['Touch of the Magi'],SURGE:['Arcane Surge'],PB:['Prismatic Bolt']};
@@ -215,10 +215,10 @@ function spellFx(a){
    BAR:()=>[t,...o].forEach((p,i)=>[0,90,180].forEach(d=>bolt('bar',p,300,d+i*60,()=>d===180&&burst(p,'b-arc',0,i===0)))),
    ORB:()=>{bolt('orb',t,700,0,()=>{[t,...plates.slice(1)].forEach((p,i)=>burst(p,'b-arc',i*60,false))})},
    PB:()=>bolt('prism',t,380,0,()=>{burst(t,'b-prism');o.forEach((p,i)=>burst(p,'b-prism sm',80+i*60,false))}),
-   TOUCH:()=>burst(t,'b-mark',0,false),
-   SURGE:()=>{nova();[t,...o].forEach((p,i)=>burst(p,'b-arc',120+i*70))},
+   TOUCH:()=>[0,90,180].forEach(d=>bolt('bar',t,300,d,()=>{if(d===180){burst(t,'b-arc sm');burst(t,'b-mark',60,false)}})),
+   SURGE:()=>{power('arcane',true);nova();[t,...o].forEach((p,i)=>burst(p,'b-arc',120+i*70))},
    AE:()=>{nova();plates.forEach((p,i)=>burst(p,'b-arc sm',60+i*40,false))},
-   CS:()=>burst(t,'b-kick')}[a]||(()=>{}))();
+   CS:()=>burst(t,'b-kick'),TW:()=>power('fire',true),DEF:()=>power('orb')}[a]||(()=>{}))();
 }
 function morph(s){const k=s.pb?'PB':'AB',b=$('slot-AB')||$('slot-PB');if(!b||b.dataset.a===k)return;const t=document.createElement('div');t.innerHTML=E.slot([k,SP[k]]);b.replaceWith(t.firstElementChild)}
 function mapAct(a,s){return a==='AB'&&s&&s.pb?'PB':a}
