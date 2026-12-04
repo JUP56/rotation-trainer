@@ -28,3 +28,18 @@ user: scopes: ["profile"]
 ```
 
 Per the artifact docs: declare, then publish the build that uses them. Until then the Friends tab just says the board is unavailable.
+
+## Feedback posts (added with the Feedback button)
+The "Post to Jeff" route writes `feedback/<account id>` on the published page. It needs one more database rule, declared with
+the others at release (it replaces the whole declaration, so keep the board rules):
+
+```
+db: rules: [
+  { path: "board", read: "view", write: "owner" }, { path: "board/{self}", write: "interact" },
+  { path: "feedback", read: "admin", write: "admin" }, { path: "feedback/{self}", write: "interact" }
+]
+```
+
+Friends can write only their own document and cannot read anyone's; Jeff (an editor) reads them all. Each document holds
+the newest ten notes as `RT1:` codes. Until the rule is declared the post may be refused, and the page tells the player to
+copy the code instead.

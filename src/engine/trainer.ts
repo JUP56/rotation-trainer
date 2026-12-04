@@ -14,6 +14,7 @@ import { compactSteps, markFocus, tutorHTML } from './tutor';
 import { loadGcd, nextGcd, gcdLabel } from './gcdTimer';
 import { recordRun, buildRecord } from '../core/history';
 import { mountReview } from './reviewPanel';
+import { mountFeedback } from './feedbackPanel';
 import { loadSimMode, saveSimMode, modeKeyPrefix, quiet, SIM_MODES } from './simMode';
 import type { Fight, DefineSpec, DebOpts, Session } from './types';
 import { mountRetailTabs } from './tabs-retail';
@@ -490,8 +491,13 @@ LP.sources($('srcList'));
 /* routing */
 document.querySelectorAll('section[data-view]').forEach(s=>s.id=(s as HTMLElement).dataset.view+'-v');
 /* Pop-outs (Hint = spell map, Review = opener window, Sources) open over the page you were on. */
-const POPS=['map','window','sources','spells'].filter(v=>document.getElementById(v+'-v')),TABS=['learn','practice','build'];
+const POPS=['map','window','sources','spells'].filter(v=>document.getElementById(v+'-v')).concat('feedback'),TABS=['learn','practice','build'];
 let base='practice',popped='';
+/* Feedback pop-out: built here so every spec's page gets it; opened from the footer link and the settings gear */
+{const sec=document.createElement('section');sec.dataset.view='feedback';sec.id='feedback-v';sec.className='band popout';sec.setAttribute('role','dialog');sec.setAttribute('aria-modal','true');sec.setAttribute('aria-label','Send feedback');
+ (document.querySelector('main')||document.body).appendChild(sec);mountFeedback(sec,()=>({spec:NS.replace(/\.$/,''),mode:SIMM,tab:base}));
+ const foot=document.querySelector('.pgfoot');if(foot){foot.append(' · ');const a=document.createElement('a');a.href='#feedback';a.textContent='Feedback';foot.append(a)}
+ const gi=document.createElement('button');gi.className='gopt';gi.setAttribute('role','menuitem');gi.textContent='Send feedback\u2026';gi.onclick=()=>{$('gearBtn').click();location.hash='feedback'};$('gearPop').appendChild(gi)}
 const popBack=document.createElement('div');popBack.className='popback';popBack.hidden=true;document.body.appendChild(popBack);
 const closePop=()=>{location.hash=base};
 popBack.onclick=closePop;
@@ -502,7 +508,7 @@ function route(){const h=location.hash.slice(1);
  document.querySelectorAll('section[data-view]').forEach(sec=>{const v=(sec as HTMLElement).dataset.view;sec.classList.toggle('on',v===base||v===popped)});
  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+base));
  popBack.hidden=!popped;document.body.classList.toggle('popopen',!!popped);
- if(popped==='map')renderMap();}
+ if(popped==='map')renderMap();if(popped==='feedback')document.getElementById('feedback-v')!.dispatchEvent(new Event('feedback:open'))}
 addEventListener('hashchange',route);
 RV=mountReview({spec:NS.replace(/\.$/,''),mode:SIMM,SP,CAT,ruleTx});renderStats();setMode(MODE);T.renderWin();$('popMap').onclick=()=>{if(cur)mapSt={...cur};if(cur&&!answered&&MODE==='practice'){hintUsed=1;cancelAnimationFrame(tRaf);$('timerW').hidden=true}location.hash='map';if(location.hash==='#map')renderMap()};
 $('popWin').onclick=()=>{location.hash='window'};

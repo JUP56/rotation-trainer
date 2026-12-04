@@ -95,3 +95,14 @@ details.fold[open]>summary{margin-bottom:8px}
 /* rows and cards that have a pop-out carry a small "i" so it is clear which ones do */
 .lrow[data-tip] .ln b::after,.lcard[data-tip]>b::after{content:'i';display:inline-grid;place-items:center;width:14px;height:14px;margin-left:6px;border:1px solid var(--mut);border-radius:50%;color:var(--mut);font:italic 700 10px/1 Georgia,serif;vertical-align:1px;opacity:.7}
 .lrow[data-tip]:hover .ln b::after,.lcard[data-tip]:hover>b::after,.lrow[data-tip]:focus-visible .ln b::after{border-color:var(--arc);color:var(--arc);opacity:1}
+/* Feedback pop-out */
+.fbform{display:grid;gap:10px;margin-bottom:12px}.fbcats{margin:0}
+.fbnote,.fbcode{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical}
+.fbnote:focus,.fbcode:focus,.fbrow input:focus{outline:2px solid var(--arc);outline-offset:1px}
+.fbcount{text-align:right;margin-top:-6px}
+.fbrow{display:grid;gap:4px;font-size:14px}.fbrow input{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;max-width:260px}
+.fbchk{display:flex;gap:8px;align-items:flex-start;font-size:14px}.fbchk input{margin-top:3px}
+.fbprev{margin-bottom:12px}.fbprev h3{margin-top:0}
+.fbdl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0 0 8px;font-size:14px}.fbdl dt{color:var(--mut)}.fbdl dd{margin:0;overflow-wrap:anywhere}
+.fbpre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;max-height:30vh;overflow:auto}
+.fbacts .btn:disabled{opacity:.5;cursor:not-allowed}.fbstatus{min-height:1.4em}

@@ -30,8 +30,8 @@ const cellColor = (x: { ok: boolean; hints: number }) => (x.ok ? (x.hints ? '#d4
 /* ---------- the artifact database (only present on the published page; null anywhere else) ---------- */
 interface Db { doc(p: string): { get(): Promise<{ exists: boolean; data(): unknown }>; set(d: object): Promise<void>; delete(): Promise<void> }; collection(p: string): { onSnapshot(next: (s: { docs: Array<{ id: string; data(): unknown }> }) => void, err?: (e: { code?: string }) => void): () => void } }
 interface UserApi { id(): Promise<string | null>; profiles?(ids: string[]): Promise<Record<string, { name?: string }>> }
-const withTimeout = <T,>(p: Promise<T>, ms = 10000): Promise<T | null> => Promise.race([p, new Promise<null>(r => setTimeout(() => r(null), ms))]);
-async function useCap<T>(name: string): Promise<T | null> {
+export const withTimeout = <T,>(p: Promise<T>, ms = 10000): Promise<T | null> => Promise.race([p, new Promise<null>(r => setTimeout(() => r(null), ms))]);
+export async function useCap<T>(name: string): Promise<T | null> {
   const c = (window as unknown as { claude?: { use?: (n: string) => Promise<unknown> } }).claude;
   if (!c?.use) return null;
   try { return ((await withTimeout(c.use(name))) as T | null) ?? null; } catch { return null; }
