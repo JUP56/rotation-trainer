@@ -188,7 +188,7 @@
 .actbar .slot{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-width:600px){
   .actbar.cdmain,.actbar.cdutil{flex-wrap:wrap!important;gap:8px 6px!important}
-  .actbar .slot,.actbar.cdutil .slot{flex:0 0 58px}
+  .actbar .slot,.actbar.cdutil .slot{flex:0 0 35px}
   .prdgrid .slot .anm{font-size:10px}
 }
 
