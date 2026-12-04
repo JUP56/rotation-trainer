@@ -5,29 +5,9 @@ import subsetFont from 'subset-font';
 import { build as viteBuild, type Rollup } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
+import { compress } from 'lzma1';
 
 const ICONS = path.resolve(import.meta.dirname, 'src/assets/icons');
-
-/** `virtual:game-icons.css`: one `.gi-<file id>` rule per image in
- *  src/assets/icons, with the image inlined as a data URI. Built into the
- *  page's stylesheet so nothing has to be added to the page at runtime.
- *  `virtual:game-icons`: the list of icon file ids that have a rule. */
-function gameIcons(): Plugin {
-  const files = (): string[] => fs.existsSync(ICONS) ? fs.readdirSync(ICONS).filter((f: string) => /^[1-9]\d*\.webp$/.test(f)).sort() : [];
-  return {
-    name: 'game-icons',
-    resolveId(id) { return id === 'virtual:game-icons' || id === 'virtual:game-icons.css' ? '\0' + id : null; },
-    load(id) {
-      if (id === '\0virtual:game-icons') return `import 'virtual:game-icons.css';\nexport const ICON_FILES = new Set(${JSON.stringify(files().map((f: string) => +f.slice(0, -5)))});`;
-      if (id === '\0virtual:game-icons.css') {
-        for (const f of files() as string[]) this.addWatchFile(path.join(ICONS, f));
-        return files().map((f: string) => `.gi-${f.slice(0, -5)}{background-image:url("data:image/webp;base64,${fs.readFileSync(path.join(ICONS, f)).toString('base64')}")}`).join('\n');
-      }
-      return null;
-    },
-  };
-}
 
 /** Every character the page can show: printable ASCII plus anything written in
  *  src (page text, spec data, styles). Text the page builds at runtime is made
@@ -83,20 +63,50 @@ function packEntry(folder: string): string {
   return lines.join('\n');
 }
 
-/** Compressed size of each pack, written to dist/spec-packs.json for tests/size.mjs. */
-export interface PackSize { code: number; packed: number }
+/** Size of each pack (own code only) and of each class group as stored in the page, written to dist/spec-packs.json for tests/size.mjs. */
+export interface PackSize { code: number; icons: number; group: string }
+export interface GroupSize { packed: number; packs: string[] }
 
-/** `virtual:spec-packs`: each spec's code and data (spec.ts, learn.ts, content.html
- *  and the JSON they import) as a separate pack, so the page carries it compressed
- *  and unpacks only the spec that is picked (core/specPack.ts). In a build, each pack
- *  is built on its own as CommonJS, deflated and stored as base64; anything it imports
- *  from outside its folder (engine, core, render) is left out and handed over at run
- *  time from the page's own copy (`SHARED`), so both use the same module instances.
- *  The dev server skips packing and imports the packs as ordinary modules. */
+/** Which class group each spec folder belongs to (src/specs/groups.json). Specs of one class compress together. */
+function groupOf(folders: string[]): Record<string, string> {
+  const map = JSON.parse(fs.readFileSync(path.join(SPECS, 'groups.json'), 'utf8')) as Record<string, string>;
+  const missing = folders.filter(f => !map[f]);
+  if (missing.length) throw new Error(`src/specs/groups.json has no class group for: ${missing.join(', ')}`);
+  return map;
+}
+
+/** Icon file ids a spec uses: every `file` in its icons.json that has an image in src/assets/icons. */
+function iconIds(folder: string): number[] {
+  const f = path.join(SPECS, folder, 'icons.json');
+  if (!fs.existsSync(f)) return [];
+  const ids = new Set<number>();
+  const walk = (v: unknown) => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === 'object') {
+      const file = (v as { file?: unknown }).file;
+      if (typeof file === 'number' && fs.existsSync(path.join(ICONS, file + '.webp'))) ids.add(file);
+      Object.values(v).forEach(walk);
+    }
+  };
+  walk(JSON.parse(fs.readFileSync(f, 'utf8')));
+  return [...ids].sort((a, b) => a - b);
+}
+
+/** `virtual:spec-packs`: the specs' code, data and icons, stored one compressed
+ *  blob per class group (src/specs/groups.json) and unpacked only for the spec
+ *  that is picked (core/specPack.ts). Specs of one class share most of their code
+ *  and text, so compressing them together (solid LZMA) beats compressing each alone.
+ *  In a build, each spec folder (spec.ts, learn.ts, content.html and the JSON they
+ *  import) is built on its own as CommonJS; anything it imports from outside its
+ *  folder (engine, core, render) is left out and handed over at run time from the
+ *  page's own copy (`SHARED`), so both use the same module instances. A group blob
+ *  is a header (where each pack's code and each icon image sit) followed by the
+ *  bytes; an icon used by several specs of a group is stored once. The dev server
+ *  skips packing: it imports the packs as ordinary modules and the icons as URLs. */
 function specPacks(): Plugin {
   const ENTRY = '\0spec-entry:';
   let serve = false;
-  const sizes: Record<string, PackSize> = {};
+  const sizes: { packs: Record<string, PackSize>; groups: Record<string, GroupSize> } = { packs: {}, groups: {} };
   return {
     name: 'spec-packs',
     configResolved(c) { serve = c.command === 'serve'; },
@@ -109,11 +119,17 @@ function specPacks(): Plugin {
       if (id.startsWith(ENTRY)) return packEntry(id.slice(ENTRY.length));
       if (id !== '\0virtual:spec-packs') return null;
       const folders = packFolders();
+      const group = groupOf(folders);
       if (serve) {
+        const all = [...new Set(folders.flatMap(iconIds))];
         return folders.map((f, i) => `import * as p${i} from ${JSON.stringify(ENTRY + f)};`).join('\n')
-          + `\nexport const SHARED = {};\nexport const PACKS = {${folders.map((f, i) => `${JSON.stringify(f)}: p${i}`).join(', ')}};`;
+          + all.map(n => `\nimport u${n} from ${JSON.stringify(path.join(ICONS, n + '.webp') + '?url')};`).join('')
+          + `\nexport const SHARED = {};\nexport const GROUPS = {};\nexport const GROUP_OF = {};`
+          + `\nexport const ICON_URLS = {${all.map(n => `${n}: u${n}`).join(', ')}};`
+          + `\nexport const PACKS = {${folders.map((f, i) => `${JSON.stringify(f)}: p${i}`).join(', ')}};`
+          + `\nexport const PACK_ICONS = ${JSON.stringify(Object.fromEntries(folders.map(f => [f, iconIds(f)])))};`;
       }
-      const shared = new Set<string>(), packs: Record<string, string> = {};
+      const shared = new Set<string>(), codes: Record<string, string> = {};
       for (const f of folders) {
         const dir = path.join(SPECS, f) + path.sep;
         const out = await viteBuild({
@@ -140,17 +156,37 @@ function specPacks(): Plugin {
         }) as Rollup.RollupOutput[] | Rollup.RollupOutput;
         const chunks = (Array.isArray(out) ? out : [out]).flatMap(o => o.output).filter((o): o is Rollup.OutputChunk => o.type === 'chunk');
         if (chunks.length !== 1) throw new Error(`spec pack ${f}: expected one chunk, got ${chunks.length}`);
-        const code = chunks[0].code;
-        const packed = zlib.deflateRawSync(Buffer.from(code), { level: 9 }).toString('base64');
-        packs[f] = packed;
-        sizes[f] = { code: Buffer.byteLength(code), packed: packed.length };
+        codes[f] = chunks[0].code;
+      }
+      // One blob per class group: [header length u32 LE][header JSON][pack code and icon bytes...], LZMA-compressed.
+      const groups: Record<string, string> = {};
+      for (const g of [...new Set(Object.values(group))].sort()) {
+        const members = folders.filter(f => group[f] === g);
+        const parts: Buffer[] = [];
+        let at = 0;
+        const put = (b: Buffer): [number, number] => { parts.push(b); const r: [number, number] = [at, b.length]; at += b.length; return r; };
+        const header: { p: Record<string, [number, number, number[]]>; i: Record<number, [number, number]> } = { p: {}, i: {} };
+        for (const f of members) {
+          const ids = iconIds(f);
+          header.p[f] = [...put(Buffer.from(codes[f])), ids] as [number, number, number[]];
+          for (const n of ids) if (!header.i[n]) header.i[n] = put(fs.readFileSync(path.join(ICONS, n + '.webp')));
+          sizes.packs[f] = { code: Buffer.byteLength(codes[f]), icons: ids.length, group: g };
+        }
+        const head = Buffer.from(JSON.stringify(header)), len = Buffer.alloc(4);
+        len.writeUInt32LE(head.length);
+        const raw = Buffer.concat([len, head, ...parts]);
+        const packed = Buffer.from(compress(raw, { level: 9, dictSize: Math.max(1 << 12, 2 ** Math.ceil(Math.log2(raw.length))) })).toString('base64');
+        groups[g] = packed;
+        sizes.groups[g] = { packed: packed.length, packs: members };
       }
       const keys = [...shared].sort();
       const missing = keys.filter(k => !fs.existsSync(path.join(SRC, k + '.ts')));
       if (missing.length) throw new Error(`spec packs import shared modules that aren't .ts files: ${missing.join(', ')}`);
       return keys.map((k, i) => `import * as s${i} from ${JSON.stringify(path.join(SRC, k + '.ts'))};`).join('\n')
         + `\nexport const SHARED = {${keys.map((k, i) => `${JSON.stringify('rt:' + k)}: s${i}`).join(', ')}};`
-        + `\nexport const PACKS = ${JSON.stringify(packs)};`;
+        + `\nexport const GROUPS = ${JSON.stringify(groups)};`
+        + `\nexport const GROUP_OF = ${JSON.stringify(group)};`
+        + `\nexport const PACKS = {};\nexport const ICON_URLS = {};\nexport const PACK_ICONS = {};`;
     },
     writeBundle(opts) {
       if (opts.dir) fs.writeFileSync(path.join(opts.dir, 'spec-packs.json'), JSON.stringify(sizes, null, 1) + '\n');
@@ -162,6 +198,6 @@ function specPacks(): Plugin {
 // published to the trainer's artifact link.
 export default defineConfig({
   base: './',
-  plugins: [subsetFonts(), gameIcons(), specPacks(), viteSingleFile()],
+  plugins: [subsetFonts(), specPacks(), viteSingleFile()],
   build: { target: 'es2022', assetsInlineLimit: 100_000_000 },
 });

@@ -1,0 +1,12 @@
+{
+  "forever-mage": "forever-mage",
+  "forever-rogue": "forever-rogue",
+  "forever-assassination": "forever-rogue",
+  "forever-paladin": "forever-paladin",
+  "forever-hunter": "forever-hunter",
+  "forever-druid": "forever-druid",
+  "retail-arcane": "retail-mage",
+  "retail-elemental": "retail-shaman",
+  "retail-devourer": "retail-demonhunter",
+  "retail-demonology": "retail-warlock"
+}

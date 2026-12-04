@@ -1,30 +1,53 @@
-/* Per-spec code and data, unpacked on demand. The build (`specPacks` in
-   vite.config.ts) stores each src/specs/<folder> (spec.ts, learn.ts,
-   content.html and its JSON) as a deflated CommonJS module, so the page carries
-   every spec compressed and runs only the one that is picked. A pack's imports
-   from the engine, core and render come from the page's own modules (`SHARED`),
-   so both share one copy of things like the talent store and the icon list.
+/* Per-spec code, data and icons, unpacked on demand. The build (`specPacks` in
+   vite.config.ts) builds each src/specs/<folder> (spec.ts, learn.ts,
+   content.html and its JSON) as a CommonJS module and stores the modules of one
+   class, together with the icon images they use, as a single LZMA-compressed
+   blob (src/specs/groups.json says which specs share one). Picking a spec
+   unpacks its class's blob and runs only that spec. A pack's imports from the
+   engine, core and render come from the page's own modules (`SHARED`), so both
+   share one copy of things like the talent store and the icon list.
    Unpacking is synchronous, so a spec starts exactly as it did when it was part
    of the main bundle. */
-import { inflateSync } from 'fflate';
-import { PACKS, SHARED } from 'virtual:spec-packs';
+import { decompress } from 'lzma1';
+import { registerIcons } from './gameIcons';
+import { PACKS, SHARED, GROUPS, GROUP_OF, ICON_URLS, PACK_ICONS } from 'virtual:spec-packs';
 
 /** What a pack exports: its spec.ts exports (`defineX`), `learn`, and `content` for Forever. */
 export type SpecPack = Record<string, any>;
 
+/** A class group once unpacked: the bytes, and where each pack's code and each icon sit in them. */
+interface Group { bytes: Uint8Array; head: { p: Record<string, [number, number, number[]]>; i: Record<number, [number, number]> }; at: number }
+
+const groups = new Map<string, Group>();
 const loaded = new Map<string, SpecPack>();
+
+/** Unpacks a class group (base64, LZMA) once; its specs share the result. */
+function openGroup(name: string): Group {
+  let g = groups.get(name);
+  if (g) return g;
+  const bin = atob(GROUPS[name]), packed = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) packed[i] = bin.charCodeAt(i);
+  const bytes = decompress(packed);
+  const n = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true);
+  g = { bytes, head: JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + n))), at: 4 + n };
+  groups.set(name, g);
+  return g;
+}
 
 export function loadPack(folder: string): SpecPack {
   const done = loaded.get(folder);
   if (done) return done;
-  const packed = PACKS[folder];
-  if (packed === undefined) throw new Error(`No spec pack "${folder}"`);
   let mod: SpecPack;
-  if (typeof packed !== 'string') mod = packed as SpecPack; // dev server: already a module
-  else {
-    const bin = atob(packed), bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const code = new TextDecoder().decode(inflateSync(bytes));
+  if (!(folder in GROUP_OF)) { // dev server: ordinary modules and image URLs
+    const p = (PACKS as Record<string, SpecPack>)[folder];
+    if (p === undefined) throw new Error(`No spec pack "${folder}"`);
+    registerIcons(Object.fromEntries((PACK_ICONS[folder] ?? []).map(id => [id, ICON_URLS[id]])));
+    mod = p;
+  } else {
+    const g = openGroup(GROUP_OF[folder]), [off, len, icons] = g.head.p[folder];
+    // Icons first: a spec may ask for them as soon as its code runs.
+    registerIcons(Object.fromEntries(icons.map(id => { const [o, l] = g.head.i[id]; return [id, g.bytes.subarray(g.at + o, g.at + o + l)]; })));
+    const code = new TextDecoder().decode(g.bytes.subarray(g.at + off, g.at + off + len));
     const module = { exports: {} as SpecPack };
     const require = (id: string): object => {
       const m = SHARED[id];
