@@ -52,6 +52,8 @@ async function open(withDb, history) {
   if (withDb) await page.addInitScript(FAKE);
   await page.goto(URL_);
   await page.waitForSelector('#popWin');
+  // the spec's code unpacks on demand; clicking before the Review pop-out is mounted opens nothing
+  await page.waitForSelector('#window-v .rvtabs', { state: 'attached', timeout: 30000 });
   return { page, ctx, errs };
 }
 
@@ -59,6 +61,7 @@ async function open(withDb, history) {
 {
   const { page, ctx, errs } = await open(false, null);
   await page.click('#popWin');
+  await page.waitForSelector('#window-v #tl', { state: 'visible', timeout: 10000 }).catch(() => {});
   ok(await vis(page, '#window-v .rvtabs'), 'review has its tab bar');
   ok(await vis(page, '#window-v #tl'), 'with no history the example opener shows first');
   await page.click('.rvtabs [data-rv=runs]');

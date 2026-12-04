@@ -1,7 +1,7 @@
 // Saved-progress storage: record building, caps, trend summary, export/import. Run by `npm test`.
 import assert from 'node:assert/strict';
 const mem = new Map<string, string>();
-(globalThis as any).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) };
+(globalThis as any).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k), key: (i: number) => [...mem.keys()][i] ?? null, get length() { return mem.size; } };
 // src modules import each other without extensions (the bundler resolves them); teach node the same.
 const { register } = await import('node:module');
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s, c, n) { try { return await n(s, c); } catch (e) { if (s.startsWith('.')) return n(s + '.ts', c); throw e; } }`));
@@ -53,4 +53,7 @@ assert.equal(H.loadHistory('s', 'combat').length, 2);
 mem.set('hist.v1.n.practice', '[]');
 assert.equal(H.importRecords(JSON.stringify({ kind: 'rotation-trainer-history', records: [{ ...mk(1, 9), cats: null }] })), 0);
 assert.equal(H.importRecords('nope'), 0); assert.equal(H.importRecords('{"kind":"other","records":[]}'), 0);
+// full backup collects every spec and mode
+assert.ok(H.loadAllHistory().length >= 2);
+assert.deepEqual(H.loadAllHistory().map(r => r.t), [...H.loadAllHistory().map(r => r.t)].sort((a, b) => a - b));
 console.log('history tests passed');

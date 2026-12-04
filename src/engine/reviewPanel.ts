@@ -1,5 +1,5 @@
 import { $ } from '../core/util';
-import { loadHistory, summarize, exportRecords, importRecords, clearHistory, type RunRecord, type Mistake } from '../core/history';
+import { loadHistory, summarize, exportRecords, importRecords, loadAllHistory, clearHistory, type RunRecord, type Mistake } from '../core/history';
 import { statOf, statKey, withStat, rank, optedIn, setOptIn, MIN_ANSWERS, RECENT_SESSIONS, type Stat, type BoardEntry } from '../core/leaderboard';
 import { SIM_MODES, type SimMode } from './simMode';
 
@@ -126,12 +126,12 @@ export function mountReview(ctx: ReviewCtx): { onRun(): void } {
   }
 
   /* export / import / clear */
-  const tools = () => `<div class="rvtools"><button type="button" class="btn sm" id="rvExp">Export history</button><button type="button" class="btn sm" id="rvImpB">Import history</button><input type="file" id="rvImp" accept="application/json,.json" hidden><button type="button" class="btn sm" id="rvClr">${clearArmed ? 'Really clear? Click again' : 'Clear this history'}</button><span class="lbl" id="rvNote" role="status">${esc(note)}</span></div>`;
+  const tools = () => `<div class="rvtools"><button type="button" class="btn sm" id="rvExp" title="Saves every session, for every spec and mode, to one file">Back up progress</button><button type="button" class="btn sm" id="rvImpB" title="Adds the sessions from a backup file. Sessions you already have are not duplicated">Restore from backup</button><input type="file" id="rvImp" accept="application/json,.json" hidden><button type="button" class="btn sm" id="rvClr">${clearArmed ? 'Really clear? Click again' : 'Clear this history'}</button><span class="lbl" id="rvNote" role="status">${esc(note)}</span></div>`;
   function wireTools() {
     const say = (t: string) => { note = t; const n = $('rvNote'); if (n) n.textContent = t; };
     $('rvExp').onclick = async () => {
-      const all = history(); if (!all.length) { say('Nothing to export yet.'); return; }
-      const filename = `rotation-trainer-${spec}-${mode}.json`, data = exportRecords(all);
+      const all = loadAllHistory(); if (!all.length) { say('Nothing to back up yet.'); return; }
+      const filename = `rotation-trainer-backup-${new Date().toISOString().slice(0, 10)}.json`, data = exportRecords(all);
       // the published page may only save files through its viewer; a plain link works everywhere else
       const dl = await useCap<{ save(o: { filename: string; data: string }): Promise<unknown> }>('downloads');
       try {
@@ -141,13 +141,13 @@ export function mountReview(ctx: ReviewCtx): { onRun(): void } {
           a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
           a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         }
-        say(`Saved ${all.length} sessions to a file.`);
+        say(`Saved ${all.length} session${all.length > 1 ? 's' : ''} to a file.`);
       } catch { say('The file was not saved.'); }
     };
     $('rvImpB').onclick = () => $('rvImp').click();
     $<HTMLInputElement>('rvImp').onchange = async e => {
       const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
-      const n = importRecords(await f.text()); note = n ? `Added ${n} session${n > 1 ? 's' : ''}.` : 'No new sessions in that file.'; renderRuns();
+      const n = importRecords(await f.text()); note = n ? `Restored ${n} session${n > 1 ? 's' : ''}.` : 'No new sessions in that file (or it is not a backup).'; renderRuns();
     };
     $('rvClr').onclick = () => {
       if (!clearArmed) { clearArmed = true; $('rvClr').textContent = 'Really clear? Click again'; setTimeout(() => { if (clearArmed) { clearArmed = false; const b = document.getElementById('rvClr'); if (b) b.textContent = 'Clear this history'; } }, 4000); return; }
