@@ -236,7 +236,7 @@ function renderRes(s,same){
  $('salvo').innerHTML=`<span class="lbl2">Salvo</span><span class="sv"><i style="width:${s.salvo/25*100}%"></i><em style="left:48%"></em></span><b>${s.salvo}</b>`;$('salvo').classList.toggle('cap',s.salvo>=25);$('salvo').title=`Arcane Salvo ${s.salvo} of 25 (mark at 12)`;
  renderSAO([{at:'inner',on:s.cc>0,id:'cc',c1:'#fbcfe8',c2:'#c026d3',label:'Clearcasting',n:s.cc},{at:'outer',on:s.soul>0,id:'soul',c1:'#fdf4ff',c2:'#e879f9',label:`Arcane Soul ${s.soul}s`},{at:'top',on:s.op,id:'op',c1:'#f5d0fe',c2:'#a21caf',label:'Overpowered Missiles'}]);
  $('auras').innerHTML=aura(s.pb,'pb','#fbcfe8','#9d174d','Prismatic Bolt','')+aura(s.surge>0,'surge','#f5d0fe','#86198f','Arcane Surge',s.surge?s.surge+'s':'')+aura(s.salvo>0,'salvo','#bfdbfe','#1e40af','Arcane Salvo',s.salvo+'/25',s.salvo)+aura(s.cpw>0,'cpw','#bae6fd','#075985','Cumulative Power','',s.cpw);
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','MUST MOVE','Standing still')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.cast,'cast','#7c3aed','ENEMY CASTING','No cast to interrupt');
 }
 function tutorSteps(o){

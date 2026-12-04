@@ -253,7 +253,7 @@ function renderRes(s,same){
  $('mpBar').classList.toggle('capnear',s.ms>=MSC-15);
  renderSAO([{at:'inner',on:!!s.surge,id:'ls',c1:'#fed7aa',c2:'#ea580c',label:'Lava Surge',n:0},{at:'top',on:!!s.free,id:'fr',c1:'#fef9c3',c2:'#ca8a04',label:'Free spender (4pc)'}]);
  $('auras').innerHTML=aura(s.mote,'mote','#ddd6fe','#4c1d95','Master of the Elements','')+aura(s.sk>0,'sk','#c7d2fe','#3730a3','Stormkeeper','',s.sk)+aura(s.anc>0,'anc','#99f6e4','#115e59','Ancestors',s.anc?s.anc+'s':'')+aura(s.asc>0,'asc','#fde68a','#b45309','Ascendance',s.asc?s.asc+'s':'');
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','MUST MOVE','Standing still')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.cast,'cast','#7c3aed','ENEMY CASTING','No cast to interrupt');
 }
 function tutorSteps(o){

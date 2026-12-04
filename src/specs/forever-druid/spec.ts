@@ -149,7 +149,7 @@ const CDKEY={POW:'POW',MP:'MP',DEF:'DEF'};
 // Model numbers (mine): crit chance and Omen of Clarity's proc chance. Blood Frenzy gives a second combo point on a builder's crit.
 const CRIT=.3,OMEN_P=.1;
 function simStep(f,a,rule){
- const x=f.x,ev=EV_RATE[f.focus]||EV_RATE.raid,notes=[],fo=f.focus;
+ const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[],fo=f.focus;
  const T=x.mobs[0];
  // a GCD is 1 s; pooling is a 2 s energy tick; potions are off the global cooldown
  const dt={MP:0,DEF:0,MOVE:2,AA:2}[a]??1;
@@ -294,7 +294,7 @@ function renderRes(s,same){
  $('cpRow').title=`${s.cp} combo point${s.cp===1?'':'s'}`;$('cpRow').classList.toggle('full',s.cp===5);
  $('auras').innerHTML=aura(true,'cat','#fdba74','#7c2d12','Cat Form','')+
   aura(s.oc,'oc','#fde68a','#92400e','Omen of Clarity (free cast)','');
- const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" style="--sc:${c}">${SIT_X[ic]||E.SIT[ic]}<span>${on?yes:no}</span></div>`;
+ const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${SIT_X[ic]||E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','OUT OF RANGE','In melee range')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(!s.behind,'behind','#7c3aed','IN FRONT OF TARGET','Behind the target');
 }
 function tutorSteps(o){
