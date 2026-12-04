@@ -17,6 +17,8 @@ import { loadSimMode, saveSimMode, modeKeyPrefix, quiet, SIM_MODES } from './sim
 import type { Fight, DefineSpec, DebOpts, Session } from './types';
 import { mountRetailTabs } from './tabs-retail';
 import { mountForeverTabs } from './tabs-forever';
+import { mountLearn } from './learnPage';
+import type { LearnContent } from './learnTypes';
 
 /**
  * The practice engine every trainer runs on, retail and WoW Forever alike: fight
@@ -26,7 +28,7 @@ import { mountForeverTabs } from './tabs-forever';
  * framework (baseFight/coreStep), Forever specs bring their own. The reference tabs live in
  * tabs-retail.ts and tabs-forever.ts.
  */
-export function trainer(V: string, defineSpec: DefineSpec, game: 'forever' | 'retail') {
+export function trainer(V: string, defineSpec: DefineSpec, game: 'forever' | 'retail', learn: LearnContent) {
 /** The Forever specs keep their own fight models (fight types, progress text); everything the player sees is shared. */
 const OWN = game === 'forever';
 const SIMM = loadSimMode(), DUMMY = SIMM === 'practice', PK = modeKeyPrefix(SIMM);
@@ -38,7 +40,7 @@ const shade=(h,p)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&2
 const E = { ev: (r) => (DUMMY ? quiet(r) : r), baseFight, ttdOf, coreStep, bolt, burst, nova, renderSAO, aura, get slot() { return slot; }, get SIT() { return SIT; }, get cur() { return cur; }, get lastHud() { return lastHud; }, get nudge() { return nudge; }, get wsel() { return T?.wsel; } };
 let T = null; // the reference tabs, mounted once the page is set up
 const S = defineSpec(V, E);
-const { ICONS, CAST, RULE, NUDGE, VARS, decide, SP, NS, DEF_ST, MX, MY, onTargetDeath, onNewPack, simStep, newFight, view, CAT, AGL, GLY, BAR1, BAR2, DEB, morph, CDMAX, CDK, chargeOf, blockOf, glowOf, spellFx, cdTimes, renderRes, hudExtra, tutorSteps, mapAct, descState, hintsFor, BOOL, genState, CLS, BAR_COLS } = S;
+const { ICONS, CAST, RULE, NUDGE, VARS, decide, SP, NS, DEF_ST, MX, MY, onTargetDeath, onNewPack, simStep, newFight, view, CAT, AGL, GLY, BAR1, BAR2, DEB, morph, CDMAX, CDK, chargeOf, blockOf, glowOf, spellFx, cdTimes, renderRes, hudExtra, tutorSteps, mapAct, descState, BOOL, genState, CLS, BAR_COLS } = S;
 
 // Spell keys: the spec's defaults plus any the player has rebound (input/keybinds.ts).
 // The bars show the game's short form ("s1" for Shift+1); lists and labels use keyLabel.
@@ -62,7 +64,6 @@ const SPELLS:any[][]=S.SPELLS||[...(S.REQ||[]),...(S.OPT||[])].map(([,n,,why])=>
 const PICK=!S.NOPICK;
 // The class resource bar's colour class, and any extra bars (Druid mana) the spec's page adds.
 if(S.RESCLS)$('mpBar').classList.add(...S.RESCLS.split(' '));
-const GLOWTXT=S.GLOWTXT||(OWN?'Ability glows':'Proc glows');
 /* ---------- map ---------- */
 function mapHTML(st,xv,yv,small,mask?){
  const X=VARS[xv],Y=VARS[yv]; const cols=X.v.length;
@@ -190,7 +191,7 @@ $('plN').textContent=CLS.cls;$('plI').textContent=CLS.cls[0];$('plF').style.setP
 const tipOf=el=>{const k=el.dataset.a,s=SP[k];if(!s)return null;const w=SPELLS.find(([n])=>n.includes(s.n)||s.n.includes(n));return{name:s.n,key:s.k,cost:costTip(k).replace(/^ · /,'')||undefined,cast:CAST?.[k],cd:CDMAX[k],desc:w&&w[2]}};
 mountTooltips(document.body,'.slot',tipOf);
 drawBars();if(BAR_COLS)$('actbar').style.setProperty('--n',BAR_COLS);
-let GLOW=store.get(NS+'glow',true)!==false,gcdRaf=0,lastHud=null;
+const GLOW=true;let gcdRaf=0,lastHud=null;
 const fmtCd=t=>t>=60?Math.ceil(t/60)+'m':String(Math.ceil(t));
 /** The target's debuffs. A DEB entry is [glyph, colour, colour, name, state key, options]; options can say
  *  how to read the value (v), that the value is not a timer (noT), what to say when it's missing (off),
@@ -277,17 +278,15 @@ function renderHUD(s){
  cancelAnimationFrame(gcdRaf);paintBars(s);
  lastHud={...s};
 }
-$('glowBtn').textContent=GLOWTXT+': '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',String(GLOW));
 {$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',String(sound.on));
 $('soundBtn').onclick=()=>{sound.set(!sound.on);$('soundBtn').textContent='Sound: '+(sound.on?'on':'off');$('soundBtn').setAttribute('aria-pressed',String(sound.on))};
 bus.on('answer',e=>{if(!e.pick)sound.play('bad');else if(!e.correct)sound.play('bad');else if(!INTR.test(SP[e.pick].n))sound.play('ok')});
 bus.on('proc',()=>{sound.play('proc');shake()});}
-$('glowBtn').onclick=()=>{GLOW=!GLOW;quietProcs=true;store.set(NS+'glow',GLOW);$('glowBtn').textContent=GLOWTXT+': '+(GLOW?'on':'off');$('glowBtn').setAttribute('aria-pressed',String(GLOW));if(cur)paintBars(cur);quietProcs=false};
 let cur=null,answered=false,tShown=0,sess=store.get(NS+PK+'sess',{log:[]} as Session),life=store.get(NS+PK+'life',{best:0,sessions:0,top:0});
 if(!Array.isArray(sess.log)||sess.done)sess={log:[]};
 {const ff=$('focus');const sv=store.get(NS+'fo',FDEF);if(FTN[sv])(ff as HTMLInputElement).value=sv}
 if(sess.log.length){FIGHT=store.get(NS+PK+'fight',null);if(!FIGHT||FIGHT.over||!FIGHT.x){sess={log:[]};FIGHT=null}else{FIGHT.adv=1;$<HTMLInputElement>('focus').value=FIGHT.focus}}
-let gcdMs=loadGcd(),gcdOn=gcdMs>0,tStart=0,tRaf=0,hintMode=false,hintN=0,hintUsed=0;
+let gcdMs=loadGcd(),gcdOn=gcdMs>0,tStart=0,tRaf=0,hintUsed=0;
 let histN=0,progCache='';
 function renderHistory(){
  const L=sess.log,el=$('hist');if(!el)return;
@@ -327,11 +326,11 @@ function tutorPick(a){
 }
 $('tutBody').addEventListener('click',e=>{if(MODE!=='tutor')return;const id=(e.target as HTMLElement).closest('button')?.id;
  if(id==='tStep'){TI++;tutorShow()}else if(id==='tAll')tutorShow(true);else if(id==='tNext')nextState();else if(id==='tDet'){TDETAIL=!TDETAIL;store.set('tutDetail',TDETAIL);TS=tutSteps();TI=TS.length;tutorShow()}else if(id==='tMap'){mapSt={...cur};location.hash='map';if(location.hash==='#map')renderMap()}});
-function placeTut(){const hud=$('hudTop'),p=$('tutCard');mountCallouts(hud,[p,$('hintBox')]);if(p.parentElement!==hud)hud.appendChild(p);p.classList.add('callout')}
+function placeTut(){const hud=$('hudTop'),p=$('tutCard');mountCallouts(hud,[p]);if(p.parentElement!==hud)hud.appendChild(p);p.classList.add('callout')}
 
 function setMode(m){MODE=m;store.set(NS+'mode',m);document.querySelectorAll('#modeTg button').forEach(b=>b.setAttribute('aria-pressed',String((b as HTMLElement).dataset.m===m)));
- const t=m==='tutor';clearTimeout(autoT);missOpen=false;$('missPop').hidden=true;lastRes=null;$('autoWrap').innerHTML='';$('autoBtn').hidden=t;$('drill').classList.toggle('tutoring',t);placeTut();$('tutCard').hidden=!t;$('sessCard').hidden=t;$('histCard').hidden=t;$('miniTitle').textContent='Where this state sits';$('fb').hidden=true;$('miniCard').hidden=t;$('prog').hidden=t;$('pracBtns').hidden=true;$('toMap').hidden=t;$('gcdBtn').hidden=t;
- if(t){$('hintBox').hidden=true;cancelAnimationFrame(tRaf);$('timerW').hidden=true}
+ const t=m==='tutor';clearTimeout(autoT);missOpen=false;$('missPop').hidden=true;lastRes=null;$('autoWrap').innerHTML='';$('autoBtn').hidden=t;$('drill').classList.toggle('tutoring',t);placeTut();$('tutCard').hidden=!t;$('sessCard').hidden=t;$('histCard').hidden=t;$('miniTitle').textContent='Where this state sits';$('fb').hidden=true;$('miniCard').hidden=t;$('prog').hidden=t;$('pracBtns').hidden=true;$('popMap').hidden=t;$('gcdBtn').hidden=t;
+ if(t){cancelAnimationFrame(tRaf);$('timerW').hidden=true}
  if(t)FIGHT=null;else{FIGHT=sess.log.length?store.get(NS+PK+'fight',null):null;if(FIGHT)FIGHT.adv=1}
  answered=true;nextState();}
 $('modeTg').addEventListener('click',e=>{const b=(e.target as HTMLElement).closest('button');if(b&&b.dataset.m!==MODE)setMode(b.dataset.m)});
@@ -366,12 +365,12 @@ function nextState(){
  if(sess.log.length&&FIGHT&&FIGHT.over){showResults();return}
  if(sess.log.length===0&&!(FIGHT&&FIGHT.adv))FIGHT=null;cur=simNext();
  if(FIGHT.over&&sess.log.length){showResults();return}
- progCache=fightProg(FIGHT);answered=false;tShown=performance.now();hintMode=false;hintN=0;hintUsed=0;renderHUD(cur);bus.emit('state',{state:cur});
+ progCache=fightProg(FIGHT);answered=false;tShown=performance.now();hintUsed=0;renderHUD(cur);bus.emit('state',{state:cur});
  document.querySelectorAll('.act').forEach(b=>b.classList.remove('good','bad'));
  clearTimeout(autoT);$('autoWrap').innerHTML='';missOpen=false;$('missPop').hidden=true;
  if(lastRes){const r=lastRes;$('fb').className='fb prev '+(r.ok?'ok':'no');$('fb').innerHTML=`<p class="lbl" style="margin:0 0 2px">Last state</p><h3>${r.ok?'<span class="ok">Correct.</span>':`<span class="no">${r.a?'Not quite.':'Too slow.'}</span>`} ${SP[r.right].n}${!r.ok&&r.a?` <span class="lbl" style="font:400 14px 'IBM Plex Sans'">(you picked ${SP[r.a].n})</span>`:''}</h3><p>${ruleTx(r.rule)}</p>`}
- else{$('fb').className='fb';$('fb').innerHTML='<h3>Read the state, then pick '+ANSPELL+'</h3><p class="lbl">Click a button or press its key. Stuck? Press H or Give me a hint. With auto-advance on, the next state loads by itself after you answer.</p>'}
- if(sess.log.length)showMini(sess.log.length-1);else{$('mini').hidden=true;$('miniCap').hidden=false;$('miniTitle').textContent='Where this state sits'}$('hintBox').hidden=true;$('toMap').textContent='Give me a hint';$<HTMLInputElement>('toMap').disabled=false;
+ else{$('fb').className='fb';$('fb').innerHTML='<h3>Read the state, then pick '+ANSPELL+'</h3><p class="lbl">Click a button or press its key. Stuck? Switch to Tutor, or open Hint. With auto-advance on, the next state loads by itself after you answer.</p>'}
+ if(sess.log.length)showMini(sess.log.length-1);else{$('mini').hidden=true;$('miniCap').hidden=false;$('miniTitle').textContent='Where this state sits'}
  cancelAnimationFrame(tRaf);if(gcdOn){tStart=performance.now();$('timerW').hidden=false;tick()}else $('timerW').hidden=true;
  $('next').textContent='Next state';autoPaused=false;renderStats();syncNext();
 }
@@ -388,14 +387,10 @@ function answer(a){
  lastRes={ok,a,right,rule};
  document.querySelectorAll('.act').forEach(b=>{if((b as HTMLElement).dataset.a===right)b.classList.add('good');else if((b as HTMLElement).dataset.a===a)b.classList.add('bad')});
  $('fb').className='fb '+(ok?'ok':'no');
- $('fb').innerHTML=`<h3>${ok?'<span class="ok">Correct.</span>':`<span class="no">${a?'Not quite.':'Too slow.'}</span>`} ${SP[right].n}</h3><p>${ruleTx(rule)}</p>${!ok&&a?`<p class="lbl">You picked ${SP[a].n}.</p>`:''}${hintUsed?`<p class="lbl">Answered with ${hintUsed} hint${hintUsed>1?'s':''}.</p>`:''}`;
+ $('fb').innerHTML=`<h3>${ok?'<span class="ok">Correct.</span>':`<span class="no">${a?'Not quite.':'Too slow.'}</span>`} ${SP[right].n}</h3><p>${ruleTx(rule)}</p>${!ok&&a?`<p class="lbl">You picked ${SP[a].n}.</p>`:''}${hintUsed?'<p class="lbl">Answered with a hint.</p>':''}`;
  showMini(sess.log.length-1);
- $('toMap').textContent='Open this state on the '+SPELL+' map';$<HTMLInputElement>('toMap').disabled=false;
  if(ok){if(AUTO)startAuto(1000)}else showMiss(a,right,rule);
  syncNext();
- if(hintMode){hintMode=false;mapSt={...cur};renderMap();
-  $('why').className='fb '+(ok?'ok':'no');
-  $('why').innerHTML=`<h3>${ok?'<span class="ok">Correct.</span>':`<span class="no">${a?'Not quite.':'Too slow.'}</span>`} ${SP[right].n}</h3><p>${ruleTx(rule)}</p>${!ok&&a?`<p class="lbl">You picked ${SP[a].n}.</p>`:''}<p class="lbl">Your state is now revealed and outlined on the map.</p><div class="row"><button class="btn pri" id="backNext">Back to practice: next state</button></div>`;}
 }
 $('actbar').addEventListener('click',e=>{if(missOpen)return;const b=(e.target as HTMLElement).closest('.act');if(b)answer((b as HTMLElement).dataset.a)});
 $('actbar2').addEventListener('click',e=>{if(missOpen)return;const b=(e.target as HTMLElement).closest('.act');if(b)answer((b as HTMLElement).dataset.a)});
@@ -437,41 +432,30 @@ const syncGcd=()=>{$('gcdBtn').textContent=gcdLabel(gcdMs);$('gcdBtn').setAttrib
 /* mode switch (settings gear): saved, then the page reloads so each mode starts from its own session and fight */
 {const gb=$('gearBtn'),gp=$('gearPop');
  gb.querySelector('span').textContent=SIM_MODES[SIMM].name;
- gp.innerHTML=(Object.keys(SIM_MODES) as Array<keyof typeof SIM_MODES>).map(k=>`<button class="gopt" data-sim="${k}" role="menuitemradio" aria-checked="${k===SIMM}"><b>${SIM_MODES[k].name}</b><small>${SIM_MODES[k].blurb}</small></button>`).join('')+'<p class="lbl gnote">Each mode keeps its own score and history.</p>';
+ $('gearModes').innerHTML=(Object.keys(SIM_MODES) as Array<keyof typeof SIM_MODES>).map(k=>`<button class="gopt" data-sim="${k}" role="menuitemradio" aria-checked="${k===SIMM}"><b>${SIM_MODES[k].name}</b><small>${SIM_MODES[k].blurb}</small></button>`).join('')+'<p class="lbl gnote">Each mode keeps its own score and history.</p>';
  const shut=()=>{gp.hidden=true;gb.setAttribute('aria-expanded','false')};
  gb.onclick=e=>{e.stopPropagation();gp.hidden=!gp.hidden;gb.setAttribute('aria-expanded',String(!gp.hidden))};
- gp.addEventListener('click',e=>{const o=(e.target as HTMLElement).closest('.gopt') as HTMLElement;if(!o)return;const m=o.dataset.sim as 'practice'|'combat';if(m===SIMM){shut();return}if(saveSimMode(m)){document.body.classList.add('swapping');setTimeout(()=>location.reload(),120)}else shut()});
+ gp.addEventListener('click',e=>{const o=(e.target as HTMLElement).closest('.gopt[data-sim]') as HTMLElement;if(!o)return;const m=o.dataset.sim as 'practice'|'combat';if(m===SIMM){shut();return}if(saveSimMode(m)){document.body.classList.add('swapping');setTimeout(()=>location.reload(),120)}else shut()});
  document.addEventListener('click',e=>{if(!gp.hidden&&!(e.target as HTMLElement).closest('#gearWrap'))shut()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gp.hidden){shut();gb.focus()}});
  document.body.classList.add(DUMMY?'sim-dummy':'sim-combat');
  /* Practice: the Situation heading goes too when every situation in the row is one that can't happen */
  if(DUMMY)bus.on('state',()=>{const c=$('chips'),h=c.previousElementSibling as HTMLElement;if(h&&h.classList.contains('cdhead'))h.hidden=!c.querySelector('.sit:not([data-ic=move],[data-ic=hit],[data-ic=cast],[data-ic=behind])')})}
 $('gcdBtn').onclick=()=>{gcdMs=nextGcd(gcdMs);gcdOn=gcdMs>0;syncGcd();nextState()};
-function showHint(){
- if(!cur||answered)return;const H=hintsFor(cur);if(hintN>=H.length)return;
- hintN++;hintUsed=hintN;cancelAnimationFrame(tRaf);$('timerW').hidden=true;
- $('hintBox').hidden=false;
- $('hintBox').innerHTML=`<span class="hintflag">Hint ${hintN} of ${H.length}</span><ol>${H.slice(0,hintN).map(h=>`<li>${h}</li>`).join('')}</ol>${gcdOn?'<p class="lbl">GCD timer paused for this state.</p>':''}`;
- $('toMap').textContent=hintN<H.length?`Another hint (${hintN}/${H.length})`:'No more hints';$<HTMLInputElement>('toMap').disabled=hintN>=H.length;
-}
-$('toMap').onclick=()=>{if(!cur)return;
- if(!answered){showHint();return}
- mapSt={...cur};location.hash='map';if(location.hash==='#map')renderMap()};
 document.addEventListener('keydown',e=>{
- const onP=$('practice-v').classList.contains('on'),onM=hintMode&&$('map-v').classList.contains('on');
- if(!(onP||onM)||(e.target as HTMLElement).closest('select,input'))return;
+ const onP=$('practice-v').classList.contains('on')&&!popped;
+ if(!onP||(e.target as HTMLElement).closest('select,input'))return;
  if(!$('results').hidden)return;
  if(missOpen){if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();closeMiss()}else e.preventDefault();return}
  // A bound combo on a trainer key (Shift+H, Shift+Space) casts rather than hinting or continuing.
  const combo=(e.shiftKey||e.ctrlKey||e.altKey)?KB.actionFor(keyOfEvent(e)):undefined;if(combo&&SP[combo]){e.preventDefault();answer(combo);return}
  if(MODE==='tutor'&&onP&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(TI>=TS.length)nextState();else{TI++;tutorShow()}return}
  if(e.key==='Enter'||e.key===' '){if(answered){e.preventDefault();nextState()}return}
- const k=e.key.toUpperCase();if(k==='H'&&onP&&!answered){e.preventDefault();showHint();return}
- const act=actionForKey(KB,e);if(act&&SP[act]){e.preventDefault();answer(act)}
+  const act=actionForKey(KB,e);if(act&&SP[act]){e.preventDefault();answer(act)}
 });
 /* key bindings: quick keybind mode, plus mouse-button and wheel binds while practising */
-function drawKeys(){$('keys').innerHTML=Object.entries(SP).map(([k,x])=>`<span><kbd>${keyLabel(KB.keyOf(k))}</kbd>${x.n}</span>`).join('')+'<span><kbd>H</kbd>Hint (before answering)</span><span><kbd>Enter</kbd>Continue / OK</span>'}
-const KBM=mountKeybindMode({KB,nameOf:a=>SP[a].n,anchor:$('glowBtn'),panelBefore:$('hudTop'),redraw(){syncKeys();drawBars();if(cur)paintBars(cur);drawKeys()},onOpen(){if(!answered&&gcdOn){cancelAnimationFrame(tRaf);$('timerW').hidden=true}}});
+function drawKeys(){$('keys').innerHTML=Object.entries(SP).map(([k,x])=>`<span><kbd>${keyLabel(KB.keyOf(k))}</kbd>${x.n}</span>`).join('')+'<span><kbd>Enter</kbd>Continue / OK</span>'}
+const KBM=mountKeybindMode({KB,nameOf:a=>SP[a].n,anchor:$('soundBtn'),panelBefore:$('hudTop'),redraw(){syncKeys();drawBars();if(cur)paintBars(cur);drawKeys()},onOpen(){if(!answered&&gcdOn){cancelAnimationFrame(tRaf);$('timerW').hidden=true}}});
 listenPointerBinds(KB,()=>$('practice-v').classList.contains('on')&&$('results').hidden?$('drill'):null,a=>{if(missOpen||!SP[a])return false;answer(a);return true},KBM);
 /* ---------- big map ---------- */
 const opts=Object.entries(VARS).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
@@ -479,33 +463,16 @@ $('xv').innerHTML=opts;$('yv').innerHTML=opts;$('legend').innerHTML=legendHTML()
 function renderMap(){
  if(ax.x===ax.y)ax.y=ax.x===MY?MX:MY;
  $<HTMLInputElement>('xv').value=ax.x;$<HTMLInputElement>('yv').value=ax.y;
- if(hintMode)mapSt={...cur};
- $('bigmap').innerHTML=mapHTML(mapSt,ax.x,ax.y,false,hintMode);
+ $('bigmap').innerHTML=mapHTML(mapSt,ax.x,ax.y,false);
  $('sliders').innerHTML=Object.entries(VARS).filter(([k])=>k!==ax.x&&k!==ax.y).map(([k,v])=>{const lo=Math.min(...v.v),hi=Math.max(...v.v),stp=MAPSTEP[k]||1;
-  return`<label>${v.l}: <b id="v-${k}" style="color:var(--ink)">${mapSt[k]}</b><input type="range" id="r-${k}" min="${lo}" max="${hi}" step="${stp}" value="${mapSt[k]}"${hintMode?' disabled':''}></label>`}).join('');
- $('toggles').innerHTML=Object.entries(BOOL).map(([k,l])=>`<button data-b="${k}" aria-pressed="${!!mapSt[k]}"${hintMode?' disabled':''}>${l}</button>`).join('');
- $<HTMLInputElement>('randMap').disabled=hintMode;$('lockNote').hidden=!hintMode;
- if(hintMode)renderHints();else{$('cellPeek').hidden=true;if($('why').querySelector('.hintflag')){$('why').className='fb';$('why').innerHTML='<h3>Tap a cell</h3><p class="lbl">The rule that decides it shows here.</p>'}}
+  return`<label>${v.l}: <b id="v-${k}" style="color:var(--ink)">${mapSt[k]}</b><input type="range" id="r-${k}" min="${lo}" max="${hi}" step="${stp}" value="${mapSt[k]}"></label>`}).join('');
+ $('toggles').innerHTML=Object.entries(BOOL).map(([k,l])=>`<button data-b="${k}" aria-pressed="${!!mapSt[k]}">${l}</button>`).join('');
  store.set(NS+'map',mapSt);store.set(NS+'ax',ax);
 }
-function renderHints(){
- const H=hintsFor(cur);
- $('why').className='fb';
- $('why').innerHTML=`<span class="hintflag">Hint mode</span><h3>Work out your practice state</h3><p class="lbl">The striped <b>?</b> cell is your state. The cells around it show what you'd cast if just that one condition were different, so compare them. Pick ${ANSPELL} below (or use the same keys) when you're ready.</p>`+
-  (hintN?`<ol class="hints">${H.slice(0,hintN).map(h=>`<li>${h}</li>`).join('')}</ol>`:'')+
-  `<div class="row">${hintN<H.length?`<button class="btn" id="moreHint">${hintN?'Another hint':'Give me a hint'} (${hintN}/${H.length})</button>`:'<span class="lbl">That\'s every hint.</span>'}<a href="#practice" class="lbl">Back to the practice page</a></div>`+
-  `<div class="hintbar">${Object.entries(SP).map(([k,x])=>`<button class="act" data-a="${k}" style="background:${x.c};color:${x.t}"><kbd>${x.k}</kbd><b>${k}</b>${x.n}</button>`).join('')}</div>`;
-}
-$('why').addEventListener('click',e=>{
- if((e.target as HTMLElement).id==='moreHint'){hintN++;hintUsed=Math.max(hintUsed,hintN);renderHints();return}
- if((e.target as HTMLElement).id==='backNext'){nextState();location.hash='practice';return}
- const b=(e.target as HTMLElement).closest('.hintbar .act');if(b&&hintMode)answer((b as HTMLElement).dataset.a)});
 $('xv').onchange=e=>{ax.x=(e.target as HTMLInputElement).value;renderMap()};$('yv').onchange=e=>{ax.y=(e.target as HTMLInputElement).value;renderMap()};
-$('sliders').addEventListener('input',e=>{if(hintMode)return;const k=(e.target as HTMLElement).id.slice(2);mapSt[k]=+(e.target as HTMLInputElement).value;$('v-'+k).textContent=mapSt[k];$('bigmap').innerHTML=mapHTML(mapSt,ax.x,ax.y,false);store.set(NS+'map',mapSt)});
-$('toggles').addEventListener('click',e=>{const b=(e.target as HTMLElement).closest('button');if(!b||hintMode)return;mapSt[b.dataset.b]=!mapSt[b.dataset.b];renderMap()});
+$('sliders').addEventListener('input',e=>{const k=(e.target as HTMLElement).id.slice(2);mapSt[k]=+(e.target as HTMLInputElement).value;$('v-'+k).textContent=mapSt[k];$('bigmap').innerHTML=mapHTML(mapSt,ax.x,ax.y,false);store.set(NS+'map',mapSt)});
+$('toggles').addEventListener('click',e=>{const b=(e.target as HTMLElement).closest('button');if(!b)return;mapSt[b.dataset.b]=!mapSt[b.dataset.b];renderMap()});
 $('bigmap').addEventListener('click',e=>{const c=(e.target as HTMLElement).closest('.cell');if(!c)return;
- if(hintMode){if((c as HTMLElement).dataset.me){c.animate?.([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],250);return}
-  const s={...mapSt,[ax.x]:+(c as HTMLElement).dataset.x,[ax.y]:+(c as HTMLElement).dataset.y};const[a,r]=decide(s);$('cellPeek').innerHTML=`<b>${VARS[ax.x].l} ${(c as HTMLElement).dataset.x}, ${VARS[ax.y].l} ${(c as HTMLElement).dataset.y}:</b> ${SP[a].n}. ${ruleTx(r)}`;$('cellPeek').hidden=false;return}
  const s={...mapSt,[ax.x]:+(c as HTMLElement).dataset.x,[ax.y]:+(c as HTMLElement).dataset.y};const[a,r]=decide(s);
  $('why').className='fb';$('why').innerHTML=`<h3><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${SP[a].c}"></span> ${SP[a].n}</h3><p class="lbl">${VARS[ax.x].l}: ${(c as HTMLElement).dataset.x} · ${VARS[ax.y].l}: ${(c as HTMLElement).dataset.y}</p><p>${ruleTx(r)}</p>`;});
 $('randMap').onclick=()=>{mapSt=genState();renderMap()};
@@ -513,13 +480,27 @@ if(PICK)$('pips').addEventListener('click',e=>{const p=(e.target as HTMLElement)
  if(!pickTarget((p as HTMLElement).dataset.id))return;cur=view(FIGHT);renderHUD(cur);
  if(MODE==='tutor'){TS=tutSteps();TI=0;tutorShow()}});
 /* ---------- reference tabs ---------- */
+const LP=mountLearn(learn,{SP,TALENTS:S.TALENTS,drawKeys});
 T=(OWN?mountForeverTabs:mountRetailTabs)(S,{V,NS,SP,FOC,drawKeys,SPELL,SPELLW});
+LP.sources($('srcList'));
 /* routing */
 document.querySelectorAll('section[data-view]').forEach(s=>s.id=(s as HTMLElement).dataset.view+'-v');
-function route(){const v=['tutorial','rotation','practice','map','window','build','spells','stats','theory','consumables','sources'].includes(location.hash.slice(1))?location.hash.slice(1):'practice';
- document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',(s as HTMLElement).dataset.view===v));
- document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
- if(v==='map')renderMap();}
+/* Pop-outs (Hint = spell map, Review = opener window, Sources) open over the page you were on. */
+const POPS=['map','window','sources','spells'].filter(v=>document.getElementById(v+'-v')),TABS=['learn','practice','build'];
+let base='practice',popped='';
+const popBack=document.createElement('div');popBack.className='popback';popBack.hidden=true;document.body.appendChild(popBack);
+const closePop=()=>{location.hash=base};
+popBack.onclick=closePop;
+document.querySelectorAll('section.popout').forEach(sec=>{const x=document.createElement('button');x.type='button';x.className='popx';x.setAttribute('aria-label','Close');x.textContent='\u00d7';x.onclick=closePop;sec.prepend(x)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popped&&!(e.target as HTMLElement).closest('select,input'))closePop()});
+function route(){const h=location.hash.slice(1);
+ if(TABS.includes(h)){base=h;popped=''}else if(POPS.includes(h))popped=h;else{base='practice';popped=''}
+ document.querySelectorAll('section[data-view]').forEach(sec=>{const v=(sec as HTMLElement).dataset.view;sec.classList.toggle('on',v===base||v===popped)});
+ document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+base));
+ popBack.hidden=!popped;document.body.classList.toggle('popopen',!!popped);
+ if(popped==='map')renderMap();}
 addEventListener('hashchange',route);
-renderStats();setMode(MODE);T.renderWin();route();
+renderStats();setMode(MODE);T.renderWin();$('popMap').onclick=()=>{if(cur)mapSt={...cur};if(cur&&!answered&&MODE==='practice'){hintUsed=1;cancelAnimationFrame(tRaf);$('timerW').hidden=true}location.hash='map';if(location.hash==='#map')renderMap()};
+$('popWin').onclick=()=>{location.hash='window'};
+route();
 }

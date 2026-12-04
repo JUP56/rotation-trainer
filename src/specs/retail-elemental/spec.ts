@@ -112,11 +112,7 @@ const NUDGE={def:'Look at your health and the Situation row first.',ws:'An enemy
  lvb:'No Master of the Elements buff, and you have a Lava Burst charge.',skLb:'Master of the Elements is up and you still have Stormkeeper charges.',ebMote:'Master of the Elements is up. What\'s your biggest single-target spender?',
  cl2:'Two targets and nothing special. What\'s your filler here?',lb:'Nothing special applies. What\'s your filler?',lvbAoe:'Several enemies and a proc made Lava Burst instant.',
  fsAoe:'Three enemies and a DoT that is running low.',lvbAoe3:'Three enemies and a proc made Lava Burst instant.',eqAncR:'Several enemies, Ancestors up and enough Maelstrom.',eq5R:'5+ enemies and enough Maelstrom.',eq:'Several enemies and enough Maelstrom.',eq5:'6+ enemies and enough Maelstrom.',eqAnc:'3–5 enemies, Ancestors up and enough Maelstrom.',ebNoAnc:'3–5 enemies, no Ancestors and enough Maelstrom.',cl:'Several enemies and nothing else applies.'};
-function hintsFor(s){const[,rule]=decide(s);const H=[];
- H.push(s.hp<35&&s.hit?'Start with your health bar and the Situation row.':s.cast?'Look at the Situation row: an enemy is casting.':s.moving?'Look at the Situation row: you have to move.':'You\'re safe and standing still: a normal rotation decision.');
- H.push(`Cooldowns: Stormkeeper ${s.skR?'ready':'not ready'}, Ancestral Swiftness ${s.asR?'ready':'not ready'}, Ascendance ${s.ascR?'ready':'not ready'}.`);
- H.push(`${s.targets} ${s.targets===1?'enemy':'enemies'}: ${s.targets>=3?'use the AoE priority':'use the single-target priority'}. Maelstrom ${s.ms}/${MSC}, Flame Shock ${s.fs?s.fs+' s':'missing'}, Lava Burst charges ${s.lvb}.`);
- H.push(E.nudge(rule));return H}
+
 const VARS={
  ms:{l:'Maelstrom',v:[175,150,125,100,90,75,60,50,40,20,0]},
  targets:{l:'Enemies',v:[1,2,3,4,5,6,8]},
@@ -309,31 +305,7 @@ const CLS={
  tag:`<b>Farseer</b> · ${V==='m'?'Mythic+':'Raid'}`,
  res:'Maelstrom',winTab:'Ascendance Window'
 };
-const TUT={
- read:[
-  ['Health and Maelstrom','Health (green) sits above your Maelstrom bar (purple), which caps at 175 in Mythic+ (125 in raid) with Farseer\'s Primordial Capacity. The two marks on the bar show what you can afford: Earthquake at 60 and Elemental Blast at 90. The bar glows when you\'re within 15 of the cap.'],
-  ['Proc overlays','Like the game\'s spell alerts, procs light up as art around your bars instead of buff icons. Orange arcs on both sides: <b>Lava Surge</b> (your next Lava Burst is instant). A gold dome on top: the 4-piece\'s <b>free spender</b>.'],
-  ['Your buffs','Above your health bar: <b>Master of the Elements</b> (your next non-Fire spell +15%), <b>Stormkeeper</b> with its charges, <b>Ancestors</b> with their timer and <b>Ascendance</b>.'],
-  ['Your target','Each enemy has a nameplate; your target shows <b>Flame Shock</b> with its timer. Lava Burst only always crits on a Flame Shocked target. The count badge says how many enemies there are, which decides single-target or AoE.'],
-  ['Cooldowns and charges','Like the in-game Cooldown Manager: sweeps and countdowns on cooldowns, a gold flash when one comes back, Lava Burst\'s charge count in the corner of its icon, and glows on Lava Burst (Lava Surge), your spenders (free spender) and Lightning spells (Stormkeeper).'],
-  ['Situation','Must move, Taking damage and Enemy casting. When you must move, anything with a cast time fails unless Spiritwalker\'s Grace is up or a proc made it instant.']
- ],
- order:'The trainer\'s answers follow Method\'s Farseer priority lists for the raid and Mythic+ builds, with survival, interrupts and movement checked first.'
-};
-const LAD=[
- ['#94a3b8','Health under 35% and taking damage?',['DEF'],'Astral Shift'],
- ['#0284c7','Enemy casting and Wind Shear ready?',['WS'],'interrupt (off the GCD)'],
- ['#2563eb','Must move?',['SWG','LVB','EQ','FS','MOVE'],'Spiritwalker\'s Grace, then instants'],
- ['#4f46e5','Cooldowns',['SK','AS','ASC'],'Stormkeeper → Ancestral Swiftness → Ascendance, on cooldown'],
- ['#ea580c','Single target (1–2 enemies)',['FS','EB','LVB','EB','LB'],'Flame Shock under 6 s · Blast near the cap · Lava Burst without Master of the Elements · Blast with it · Lightning Bolt (Chain Lightning on 2)'],
- ['#a16207','AoE (3+ enemies)',V==='m'?['FS','LVB','EQ','EB','CL']:['LVB','EQ','CL'],V==='m'?'Voltaic Blaze on cooldown · Lava Surge · Earthquake with Ancestors (always at 5+) · Blast without · Chain Lightning':'Lava Surge · Earthquake · Chain Lightning']
-];
-const ROT={intro:'Keep <b>Flame Shock</b> up so <b>Lava Burst</b> always crits, and alternate Lava Burst with your other spells so <b>Master of the Elements</b> always empowers something. Spend Maelstrom on <b>Elemental Blast</b> (single target) or <b>Earthquake</b> (AoE). Use <b>Stormkeeper</b>, <b>Ancestral Swiftness</b> and <b>Ascendance</b> on cooldown, in that order: Farseer\'s Ancestors are a big part of your damage.',
- lists:[['Always check first',[['DEF','Astral Shift','Under 35% health and taking damage.'],['WS','Wind Shear','An enemy is casting and it\'s ready.'],['SWG','Moving','Spiritwalker\'s Grace, or an instant: Lava Surge, Earthquake (3+), Flame Shock.']]],
-  ['Cooldowns',[['SK','Stormkeeper','On cooldown; hold up to ~10 s for more targets.'],['AS','Ancestral Swiftness','On cooldown, then a spell with a cast time.'],['ASC','Ascendance','After Stormkeeper, with trinket, potion and Bloodlust.']]],
-  ['Single target',[['FS',SP.FS.n,'Under 6 s left.'],['EB','Elemental Blast','Within 15 Maelstrom of the cap.'],['LVB','Lava Burst','Master of the Elements not active.'],...(V==='r'?[['LB','Lightning Bolt','Stormkeeper charge with Master of the Elements.']]:[]),['EB','Elemental Blast','Master of the Elements active.'],['LB','Lightning Bolt','Filler (Chain Lightning on 2 targets).']]],
-  ['AoE (3+ enemies)',V==='m'?[['FS','Voltaic Blaze','On cooldown.'],['LVB','Lava Burst','On Lava Surge.'],['EQ','Earthquake','Ancestors up, or 6+ targets.'],['EB','Elemental Blast','No Ancestors, 3–5 targets.'],['CL','Chain Lightning','Filler.']]:[['LVB','Lava Burst','On Lava Surge.'],['EQ','Earthquake','Whenever you can afford it.'],['CL','Chain Lightning','Filler.']]]],
- note:'Method\'s raid list treats 3 targets like 4+. Its exact lines use Purging Flames for Lava Burst in AoE; the trainer simply casts Lava Burst on Lava Surge procs.'};
+
 const WINS={
  std:{n:'Single-target opener',WL:15,segs:[[0,2,'Pre-pull','#475569'],[2,15,'Ascendance (15 s)','#b45309']],
   L:[['SK',0,1,'Stormkeeper about 3 s before the pull: 2 empowered Lightning spells, and an Ancestor.'],['LVB',1,2,'Lava Burst timed to land on the pull.'],['AS',2,2,'Ancestral Swiftness: an Ancestor spawns now; your next cast is instant.'],['ASC',2,3,'Ascendance with trinket and potion (and Bloodlust).'],
@@ -360,25 +332,7 @@ const TAL={
  top:V==='m'?'<p>From Murlok.io\'s snapshot of the top 50 Elemental Shamans in Season 2 Mythic+ (ratings about 4,220 to 4,410), every one of them plays Farseer.</p><ul><li><b>Taken by all 50:</b> Echo of the Elements, Elemental Reverb, Mystic Knowledge, Stormkeeper, Ascendance, Elemental Blast, Master of the Elements, Storm Frenzy, Ancient Fellowship, Routine Communication, Natural Harmony and Spiritwalker\'s Grace.</li><li><b>Most take:</b> Voltaic Blaze, Purging Flames, Crackling Fury and Flames of the Cauldron (45), Swelling Maelstrom (45; Wowhead\'s builds skip it and Flames of the Cauldron, but every top Warcraft Logs run takes both, so Mythic+ here does too), First Ascendant (43). Earthquake is a choice between the targeted and the location version: 36 pick the one Murlok lists, the rest the other.</li><li><b>Almost none take:</b> Eye of the Storm (0), Lava Flows (0), Lightning Rod (0), Fusion of Elements (5). Wowhead\'s builds skip it too, so the trainer uses Elemental Blast 90 and Earthquake 60.</li><li><b>Gear:</b> 4-piece tier, Jan\'thrazet, the Soul Fang (50), Aqirbane Reliquary (50), trinkets Twisted Horror\'s Tendril (49) and Gebbo\'s Bottomless Bag (32). All 50 are Dwarves.</li></ul>':'',
  link:'https://www.wowhead.com/ru/guide/classes/shaman/elemental/talent-builds-pve-dps'
 };
-const SPELLS=[
- ['Lightning Bolt','rot','Single-target filler and Maelstrom builder.'],['Chain Lightning','rot','AoE filler, and single-target filler on 2 targets.'],['Lava Burst','rot','Always crits on Flame Shocked targets. Three charges with Elemental Reverb. Alternate it with other spells for Master of the Elements.'],
- ['Flame Shock','rot','DoT; refresh under 6 s. Its ticks proc Lava Surge.'],...(V==='m'?[['Voltaic Blaze','rot','Applies Flame Shock; on cooldown on 2+ targets.']]:[]),['Elemental Blast','rot','Single-target spender, 90 Maelstrom.'],['Earthquake','rot','AoE spender, 60 Maelstrom.'],
- ['Stormkeeper','cd','Empowers your next two Lightning spells and calls an Ancestor.'],['Ancestral Swiftness','cd','Spawns an Ancestor and makes your next cast instant.'],['Ascendance','cd','Burst cooldown; use with trinket, potion and Bloodlust.'],
- ['Wind Shear','util','Interrupt, off the GCD.'],['Astral Shift','surv','40% damage reduction.'],['Spiritwalker\'s Grace','util','Cast while moving.'],['Earth Shock','util','Single-target spender you don\'t use when you have Elemental Blast.'],['Bloodlust','cd','Group haste; line it up with Ascendance.'],['Poison Cleansing Totem','util','Wowhead notes poison removal helps Elemental in Mythic+.']
-];
-const ST=[
- {k:'int',n:'Intellect',c:'#7c3aed',w:1,what:'Your main stat.',why:'Main stat.'},
- {k:'mastery',n:'Mastery',c:'#16a34a',w:.7,what:'Elemental Overload chance and damage.',why:'Wowhead: Mastery first, up to 1200 rating, for both hero trees.'},
- {k:'haste',n:'Haste',c:'#0891b2',w:.55,what:'Faster casts, GCD and most rotational cooldowns.',why:'Tied with Crit after the Mastery breakpoint.'},
- {k:'crit',n:'Critical Strike',c:'#e0a800',w:.55,what:'Chance for extra damage.',why:'Tied with Haste.'},
- {k:'vers',n:'Versatility',c:'#64748b',w:.45,what:'Damage and damage reduction.',why:'After Haste and Crit.'}
-];
-const STNOTE='Wowhead\'s order for both Farseer and Stormbringer: Mastery to 1200 rating, then Haste and Crit, then Versatility. Archon\'s high-key data shows the same Mastery-first shape. Above 1200 rating the trainer counts Mastery at about the value of Versatility; the weights are estimates.';
-const BP=1200;
-const CONS=[
- ['Consumables',[['Light\'s Potential','Combat potion','core','Use it with Ascendance (wow.gg pairs them).'],['Flask of the Blood Knights','Flask','core','The caster flask on Wowhead\'s Arcane page; check Wowhead\'s Elemental page for your build.'],['Concentrated Silvermoon Health Potion','Health potion','sit','Emergency healing.'],['Void-Touched Augment Rune','Augment rune','prog','The expansion\'s augment rune.'],['Silvermoon Parade','Feast','core','Max-level main stat food.']]],
- ['Enchants and gems (Wowhead)',[['Berserker\'s Rage or Zan\'alai\'s Precision','Weapon','core','Wowhead\'s two weapon options (names translated from the Korean page).'],['Empowered Area-of-Effect Evasion Rune','Head','core',''],['Amirdrassil\'s Grace','Shoulders','core',''],['Mark of the Worldsoul','Chest','core',''],['Sunfire Silk Spellthread','Legs','core',''],['Lynx\'s Dexterity','Boots','core',''],['Eagle\'s Eye','Rings','core',''],['Flawless Powerful Garnet, Peridot, Lapis; Quick Amethyst','Gems','core','Plus the Thalassian Diamond Wowhead lists.']]]
-];
+
 const SRC=[
  ['Top players',[
   ['Murlok.io: Mythic+ top 50','https://murlok.io/shaman/elemental/m+','Top 50 Elemental Shamans in Season 2 Mythic+: talents, gear, stats']]],
@@ -396,19 +350,10 @@ const SRC=[
   ['Icy Veins: Elemental Shaman builds','https://www.icy-veins.com/wow/elemental-shaman-pve-dps-spec-builds-talents','Farseer on everything in raid, generally ahead in Mythic+'],
   ['Archon: Elemental Shaman Mythic+ builds','https://www.archon.gg/wow/builds/elemental/shaman/mythic-plus/talents/high-keys/the-blinding-vale/this-week','Farseer usage and choice-node picks in high keys']]]
 ];
-const THEORY=[
- ['th-model','The core idea: Lava Burst, then spend',`<p>Elemental is a builder-spender spec. Lightning Bolt, Chain Lightning and Lava Burst build Maelstrom; Elemental Blast and Earthquake spend it. <b>Master of the Elements</b> makes Lava Burst empower your next non-Fire spell by 15%, so you alternate: Lava Burst, then something stronger, never two Lava Bursts in a row (Method). <b>Flame Shock</b> has to be up because Lava Burst only always crits on a Flame Shocked target, and its ticks proc Lava Surge.</p>`],
- ['th-far','Farseer and Ancestors',`<p>Farseer\'s damage comes from Ancestors: Stormkeeper and Ancestral Swiftness each call one, Routine Communication adds random ones and Ancient Fellowship can chain them. They copy your single-target spells as a guaranteed-crit Lava Burst and your AoE spells as a 5-target Chain Lightning. That\'s why every cooldown goes out on cooldown, and why the Mythic+ AoE list picks Earthquake when Ancestors are up and Elemental Blast when they aren\'t.</p>`],
- ['th-cap','Never cap Maelstrom',`<p>With Farseer\'s Primordial Capacity the cap is 175 in Mythic+. Within 15 of it, Elemental Blast comes first so the next builder isn\'t wasted (Method).</p>`],
- ['th-cds','Cooldown order',`<p>Stormkeeper, then Ancestral Swiftness, then Ascendance. Hold Stormkeeper only for damage amps or more targets, and never for more than about 10 s. Ancestral Swiftness\'s cooldown only starts after the instant cast it gives you, so follow it with a spell that has a cast time, not Earth Shock (Method). Ascendance goes with trinket, potion and Bloodlust.</p>`],
- ['th-tier','The tier set',`<p><b>The trainer always assumes you have the full 4-piece bonus (so the 2-piece too).</b> Season 2\'s 2-piece makes Earth Shock, Earthquake and Elemental Blast deal 25% more damage. The 4-piece: when Stormkeeper or Lava Burst fades, your next 2 Lightning Bolts, Chain Lightnings or Lava Bursts deal 25% more damage and your next spender costs no Maelstrom. Method\'s tip: during cooldown windows, alternate builders and spenders even without enough Maelstrom, because the spender is free.</p>`],
- ['th-aoe','AoE',`<p>${V==='m'?'In Mythic+, Voltaic Blaze goes on cooldown on 2+ targets and spreads Flame Shock, which makes Lava Surge proc far more. 3–5 targets: Earthquake with Ancestors up, Elemental Blast without. 6+: always Earthquake.':'In raid, Method treats 3 targets like 4+: Lava Burst on Lava Surge, Earthquake when you can afford it, Chain Lightning otherwise. On 2 targets, Chain Lightning replaces Lightning Bolt.'} Wowhead notes Elemental struggles on 2-target raid bosses this season.</p>`],
- ['th-move','Movement',`<p>Elemental lacks quiet movement (Wowhead). Use Spiritwalker\'s Grace and Nature\'s Swiftness to keep casting, ask an Evoker for Time Spiral, and on the move fall back to instants: a Lava Surge Lava Burst, Earthquake on packs, a Flame Shock refresh.</p>`]
-];
-const CHART={title:'Maelstrom through the single-target opener',max:MSC,ticks:[0,60,90,125,175].filter(v=>v<=MSC),path:L=>{const pre=resPath(L);const P=[];L.forEach(([a,t0,t1],i)=>{P.push([t0,pre[i]]);const nx=i+1<L.length?pre[i+1]:pre[i];P.push([t1,nx])});return P},cap:'Builders push the bar up, Elemental Blast takes 90 off; the 4-piece makes the one after Stormkeeper fades free. Dashed line: 80, what Elemental Blast costs. Shaded: Ascendance.',band:[2,15],line:80};
+
 /** Columns in the main action bar (0 = the stylesheet default). */
 const BAR_COLS=0;
 
 const ICONS = iconData.icons;
-return { ICONS, BAR_COLS, NS, MSC, EBC, EQC, SP, COST, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, ZAP, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, onCd, chargeOf, CASTS, blockOf, glowOf, ERR, NOGCD, spellFx, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART, TALENTS };
+return { ICONS, BAR_COLS, NS, MSC, EBC, EQC, SP, COST, CAST, CDMAX, RULE, decide, NUDGE, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, ZAP, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, onCd, chargeOf, CASTS, blockOf, glowOf, ERR, NOGCD, spellFx, renderRes, tutorSteps, CLS, WINS, resPath, RESN, TAL, SRC, TALENTS };
 }

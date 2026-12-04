@@ -1,0 +1,57 @@
+/* Learn page, pop-out windows, settings gear extras, folded cards, footer */
+.ltabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:6px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.ltabs button{flex:none;font:inherit;font-weight:600;font-size:14.5px;color:var(--mut);background:none;border:1px solid transparent;border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
+.ltabs button:hover{color:var(--ink);background:var(--panel)}
+.ltabs button[aria-selected=true]{color:var(--ink);background:var(--panel);border-color:var(--line);box-shadow:inset 0 -2px 0 var(--arc)}
+.lpanel{max-width:860px}.lpanel[hidden]{display:none}
+.lpanel h3{margin:22px 0 8px;font-size:17px}.lpanel h3 small{display:block;font:400 13px "IBM Plex Sans",sans-serif;color:var(--mut);margin-top:2px}
+.lpitch{font-size:18px;line-height:1.5;margin:8px 0 4px}
+.lbasics{margin:6px 0;padding-left:24px}.lbasics li{margin:6px 0}
+.lhow{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 14px;margin:14px 0 0}.lhow summary{cursor:pointer;font-weight:600;padding:11px 0}.lhow p{margin:0 0 10px;color:var(--mut);font-size:14.5px}
+.lcta{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.lassume{margin-top:22px}
+.llist,.lcards{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lrow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+.lrow[data-tip]{cursor:help}.lrow[data-tip]:hover,.lrow[data-tip]:focus-visible{border-color:var(--arc);outline:none}
+.lrow .tag{flex:none;min-width:34px;text-align:center;font-size:12px;padding:3px 6px}
+.ln{flex:1;min-width:0;display:flex;flex-wrap:wrap;column-gap:8px;align-items:baseline}.ln b{font-size:15px}.ln>span{color:var(--mut);font-size:14px;flex:1 1 240px}
+.lp{flex:none;font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.lpoff{border-style:dashed}
+.lg{font-style:normal;font-size:11px;font-weight:600;color:var(--fire);border:1px solid color-mix(in srgb,var(--fire) 45%,var(--line));border-radius:999px;padding:0 7px;margin-left:6px}
+.off{opacity:.5}
+.lcards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.lcard{display:flex;flex-direction:column;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:help}
+.lcard:hover,.lcard:focus-visible{border-color:var(--arc);outline:none}.lcard b{font-size:15px}.lcard>span:not(.lchips){color:var(--mut);font-size:14px}
+.lchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}.lchips i{font-style:normal;font-size:12px;color:var(--mut);display:inline-flex;gap:4px;align-items:center}.lchips .tag{font-size:10.5px;padding:1px 5px}
+.lsteps{list-style:none;margin:8px 0 0;padding:0;counter-reset:ls;display:grid;gap:8px}
+.lstep{counter-increment:ls;display:grid;grid-template-columns:26px 1fr;column-gap:10px;row-gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.lstep::before{content:counter(ls);grid-row:1/4;align-self:start;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--arc) 18%,transparent);color:var(--arc);font-weight:700;font-size:13px;display:grid;place-items:center}
+.lw{font-size:13.5px;color:var(--mut)}.lw::before{content:"When ";font-weight:600}
+.lpr{display:flex;align-items:center;gap:8px;font-size:15.5px}.lpr .tag{font-size:12px;padding:2px 7px}
+.lwy{font-size:14px;color:var(--mut)}
+.lwhy{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 14px;margin:0 0 8px}.lwhy summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:24px}.lwhy p{margin:0 0 12px;color:var(--mut)}
+abbr.gl{text-decoration:underline dotted color-mix(in srgb,var(--mut) 80%,transparent);text-underline-offset:3px;cursor:help}abbr.gl:focus-visible{outline:2px solid var(--arc);border-radius:3px}
+.lpop{position:fixed;z-index:80;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:14px;line-height:1.45;box-shadow:0 8px 24px rgba(20,10,40,.28);pointer-events:none}
+.lpop[hidden]{display:none}.lpop p{margin:5px 0 0}.lpop .lf{color:var(--mut);font-size:12.5px}
+.lgloss{max-width:min(560px,92vw);max-height:84vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.lgloss::backdrop{background:rgba(10,8,20,.55)}.lgloss h3{margin:0 0 8px}.lgloss dt{font-weight:600;margin-top:10px}.lgloss dd{margin:2px 0 0;color:var(--mut);font-size:14.5px}
+.lgloss form{position:absolute;top:8px;right:10px;margin:0}
+/* pop-out windows (Hint, Review, Sources, Spells by level) */
+section.popout{display:none}
+section.popout.on{position:fixed;z-index:60;inset:4vh 0 auto;margin-inline:auto;width:min(1120px,94vw);max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 60px rgba(10,6,24,.5);padding-top:34px;animation:none}
+.popback{position:fixed;inset:0;z-index:55;background:rgba(10,8,20,.55)}.popback[hidden]{display:none}
+.popx{position:absolute;top:8px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:400 22px/1 system-ui;cursor:pointer;display:grid;place-items:center}
+.popx:hover{border-color:var(--arc)}
+body.popopen{overflow:hidden}
+.popbtns{display:flex;gap:6px;flex:none}
+/* settings gear: practice options */
+.gprefs{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.gtog[aria-pressed=true]{border-color:var(--arc);background:rgba(120,90,200,.08)}
+/* folded cards */
+details.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h3{margin:0}
+details.fold>summary::after{content:"+";font-size:20px;line-height:1;color:var(--mut)}details.fold[open]>summary::after{content:"\2212"}
+details.fold[open]>summary{margin-bottom:8px}
+.pgfoot{padding:18px 0 28px;font-size:13px;color:var(--mut)}.pgfoot a{color:var(--mut)}
+@media(max-width:600px){.gearpop{position:fixed;left:12px;right:12px;bottom:12px;top:auto;width:auto;max-width:none}.ltabs button{padding:7px 12px}section.popout.on{inset:2vh 0 auto;width:96vw;max-height:96vh}}

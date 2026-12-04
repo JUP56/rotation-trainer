@@ -9,8 +9,7 @@ a hover tooltip or a pop-out window without any wording living in the renderer.
 - `tests/learn.test.ts`: runs in `npm test`. Checks lengths, unique names, `interactions` and `key` references, no markup, that
   every source link already appears in the repo, and (retail) that every `needs` talent exists in the spec's `talents.json`.
 
-The files are not imported by the page yet, so the built page and `tests/reference.html` are unchanged. The Learn page
-(ROADMAP phase 5) imports them and renders: `pitch` and `basics` first, then `spells` and `auras` (short line, `more` on hover),
+The registry passes each spec's `learn` to the trainer and `src/engine/learnPage.ts` draws it (ROADMAP phase 5). It renders: `pitch` and `basics` first, then `spells` and `auras` (short line, `more` on hover),
 `interactions`, the `rotation` blocks, and `whys` behind a "Why it works" pop-out.
 
 ## Layers of detail (avoiding overload)
@@ -45,7 +44,8 @@ says which build the text assumes. Forever names are as in game and are not vali
 A new spec folder needs a `learn.ts` (the test fails without it). Keep the order of every `rotation` list in step with the spec's
 `decide()`, and update this text in the same change as a rotation fix.
 
-## Not done here
+## How the page shows it
 
-Two items from the plan belong to later phases: the Learn page itself (tab merge) and the Practice cleanup, and
-the friend test round. This change only provides the text.
+Five panels, one visible at a time: **Start here** (`pitch`, `basics`, `resources`), **Spells** (grouped by role), **Procs and buffs** (`auras`, then `interactions`), **Rotation** (`rotation`) and **Why it works** (`whys`), plus **Keys**. `short` is the row text; `more`, the `where` note, a talent warning and the `basis` note show in a hover or tap pop-out. Glossary words (shared and each spec's `terms`) get the same pop-out on their first use in a panel, and "Words you'll see" lists them all. Retail lines whose `needs` talents are missing from the imported build are greyed and say "not in your build"; `basis: 'assumed'` shows a small "guess" tag. `tests/learn-page.mjs` checks the page for every spec.
+
+Not done here: the friend test round.

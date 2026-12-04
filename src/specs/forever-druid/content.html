@@ -4,132 +4,16 @@
   <p class="sub">WoW Forever · level 60 · the popular 9 / 32 / 10 Shifting Power build, in Cat Form · level 60 raids open December 9, so the sources are beta-era and early</p></div>
 <!--@buildtag-->
   <div class="buildtag"><span class="ta">9</span> Balance · <b>32</b> Feral Combat · <span class="tc">10</span> Restoration</div></div>
-<!--@tabs-->
-  <a href="#tutorial">Tutorial</a><a href="#rotation">Rotation</a><a href="#practice">Practice</a><a href="#map">Ability map</a><a href="#window">Cat Window</a><a href="#build">Talent build</a><a href="#spells">Abilities</a><a href="#stats">Stats</a><a href="#theory">Min-Max Theory</a><a href="#consumables">Consumables</a><a href="#sources">Sources</a>
-<!--@tutIntro-->
-  <div class="disc" role="note"><b>Read this first.</b> Forever's level 60 raids open on December 9, so nobody has tested this rotation on a boss yet. The priority order comes from Icy Veins and Warcraft Tavern, the build is what most level 60 Feral druids run (counted from Blizzard's data), and the numbers the guides do not give (how much energy Shifting Power restores, how big your mana bar is, Omen of Clarity's proc chance, damage) are my own assumptions. The Sources tab lists them.</div>
-  <p>Each round freezes one moment of a fight. You read the screen, press the ability you'd use, and get told why it was right or wrong. Do enough rounds and the decisions turn into reflex.</p>
-<!--@tutHud-->
-    <div class="card"><h4>Health, energy, mana and combo points</h4><p>Health (green) sits above energy (yellow), then mana (blue), centered under your buff bar, and your five combo points sit right under the bars. Energy refills at about 10 per second and caps at 100, so a full bar is energy you're wasting. Mana only matters for Shifting Power and potions. Combo points light up gold; at 5 they glow.</p></div>
-    <div class="card"><h4>Your target and its debuffs</h4><p>Each enemy gets a nameplate across the top, with your target marked by a gold arrow. The target's plate shows your three debuffs with seconds left, like in game: <b>Faerie Fire</b>, <b>Rake</b> and <b>Rip</b>. Faded means it isn't on the target.</p></div>
-    <div class="card"><h4>Your buffs</h4><p>Above your health bar: <b>Cat Form</b> (always on in this trainer) and <b>Omen of Clarity</b>, lit while a free cast is waiting. Your next damaging ability costs no energy.</p></div>
-    <div class="card"><h4>Cooldowns and costs</h4><p>Shown right on the action bar, like in game: an ability on cooldown is darkened with a sweep and a countdown, and one that just came off cooldown flashes gold. Each icon shows its energy cost in the corner. Dimmed blue means you can't afford it yet; dimmed gray means you can't use it right now (out of range, not behind the target, no combo points).</p></div>
-    <div class="card"><h4>Situation</h4><p>Out of range, Taking damage and In front of the target. A lit, coloured box means it's happening right now; a faded dashed box means it isn't. Shred only works from behind: in front of the target, Claw is the builder.</p></div>
-    <div class="card"><h4>Action bar</h4><p>Eight abilities in the main bar, and Mana Potion, Healing Potion and Get back in range in a utility bar to the right (below on a phone). <b>Pool energy (wait)</b> is a real answer: when the right ability costs more than you have, waiting beats pressing something weaker.</p></div>
-<!--@tutPick-->
-    <div class="card"><h4>Pick an ability</h4><p>Click a button or press its key. <b>Right:</b> it plays on the target and, with <b>Auto-advance</b> on, the next state loads about 1 s later. <b>Wrong (or too slow):</b> everything pauses and a tooltip shows what you picked, what to press instead and why. If you press something you can't use yet, you get an in-game style error first.</p></div>
-    <div class="card"><h4>See where it sits</h4><p>After you answer, "Where this state sits" shows a small map of combo points × energy with your state marked. "Open this state on the ability map" loads it into the full Ability map, where you can change any condition and watch the answer move.</p></div>
-    <div class="card"><h4>Stuck? Ask for a hint</h4><p>Before you answer, the button reads <b>Give me a hint</b> (or press <kbd>H</kbd>). Up to five hints, from general to specific, never naming the ability. Hints pause the GCD timer, and the result notes how many you used.</p></div>
-<!--@tutFight-->
-    <div class="card"><h4>Fight type</h4><p>Each session is one continuous fight that lasts until every enemy is dead. You start next to the target before the pull with full energy and mana, then every state follows from the last as if you pressed the correct ability: energy regenerates at 10 per second, cooldowns tick, bleeds run down, Omen of Clarity procs now and then, and the target sometimes moves or you lose your position behind it. <b>Raid boss</b> is one long target with adds, <b>Dungeon packs</b> are short-lived mobs, <b>Open world</b> is one to five enemies.</p></div>
-<!--@tutSessions-->
-    <div class="card"><h4>Sessions</h4><p>A session ends when the fight does. The bar under the title adds a square per state, green, gold (correct with hints) or red, and the line above it shows the fight's progress. After the last enemy dies, <b>See my results</b> shows your score, how you did in each area, what to work on (with a button to drill it) and every miss explained.</p></div>
-<!--@tutStart-->
-  <p>Start on <b>Raid boss</b> in Tutor mode until the rhythm of Shred, Shifting Power and pooling for Ferocious Bite feels natural, then switch to Practice. Move on to <b>Dungeon</b> (short-lived mobs: skip the bleeds and Bite before the target dies) and <b>Open world</b> (potions and survival), then turn the GCD timer on. When a rule keeps showing up in What to work on, open the Ability map and change one condition at a time to see where the answer flips.</p>
 <!--@sbIntro-->
   <h2>Abilities: what to buy at the trainer</h2>
   <p>Every ability this build needs while leveling, in the order you get it, then the optional ones to pick up when it suits you. Druids get new abilities or ranks every even level, and you become a cat at level 20. <b>Buy every new rank of the abilities marked Required</b>; talent abilities such as Predatory Discipline and Shifting Power come from your talent points and show the level you reach them in this build's leveling order.</p>
 <!--@sbExtra-->
 <!--@sbSource-->
   <p class="lbl" style="margin-top:14px">Levels come from the Forever game files (via thott.bot). The game files don't say whether an ability is trained or learned automatically. Your trainer's list is the final word.</p>
-<!--@statsIntro-->
-  <div class="disc" role="note"><b>Disclaimer: estimates, not simulations.</b> Warcraft Tavern gives a stat order and Icy Veins gives none; neither gives numbers, and the Tavern order is a summary I could not read verbatim. The "≈ AP" numbers on each card and the weights in the gear comparison are on-paper estimates I made for this 9/32/10 build. They don't come from a combat simulator or from logs of real fights, and level 60 raids only open on December 9. Use them for quick choices, and trust a simulator once players have one.</div>
-  <p>In Forever, hit and crit are one stat each, Expertise is a new stat that stops dodges and parries, and Haste exists but does little for a cat (it doesn't speed up energy). Level 60 gear is hidden in the game files, so there is no best-in-slot list yet.</p>
-<!--@statsOrder-->
-  <p class="lbl">Warcraft Tavern's order, from its summary: Hit (9% against a raid boss, 4% of it from Nature's Reach), Expertise, Crit, Haste, Agility, Strength, Attack Power. The same summary says a point of Strength is worth twice a point of Agility's attack power, which would put Strength above Agility: the per-point weights here are mine.</p>
-<!--@cmpIntro-->
-  <p>Type in the stats from each item's tooltip. Every stat is converted into <b>attack power equivalents</b> (how much attack power it's worth), then added up. The bars show where each item's value comes from. The weights are estimates: see the disclaimer at the top of this tab.</p>
-<!--@cmpInputs-->
-      <label>Your hit % without either item<input type="number" id="cmpHit" min="0" max="30" step="0.5" value="4"></label>
-      <label>Hit you need %<input type="number" id="cmpCap" min="0" max="30" step="0.5" value="9"></label>
-      <label>Tooltips show hit/crit/haste as<select id="cmpUnit"><option value="pct">Percent (+1% hit)</option><option value="rat">Rating (+10 hit rating)</option></select></label>
-    </div>
-    <details><summary>Edit the stat weights (attack power per point)</summary><div class="wgrid" id="wGrid"></div><p class="lbl">See the disclaimer at the top of this tab. The rating conversions are only used when "Rating" is selected; 10 hit and 14 crit rating per 1% come from RankedBoost's read of the game files (for Rogue), and haste and expertise are guesses. Hit above what you need counts for nothing here.</p></details>
-<!--@cmpButtons-->
-  <div class="row" style="margin-top:10px"><button class="btn" id="cmpAdd">Add another item</button><button class="btn" id="cmpEx">Load the Strength + Hit vs Attack Power + Crit example</button></div>
-<!--@theory-->
-  <div class="disc" role="note"><b>Theorycraft, not tested fact.</b> This is reasoning from the talent and ability text in the game files and the two guides on the Sources tab. Where something depends on an untested mechanic, it's marked <span class="test">Test in game</span>. Treat those as hypotheses until you or your guild confirm them.</div>
-  <div class="scroll thnav" id="thNav"><a href="#th-model">The core idea</a><a href="#th-energy">Energy economics</a><a href="#th-pow">Shifting Power and mana</a><a href="#th-bite">Ferocious Bite</a><a href="#th-omen">Omen of Clarity</a><a href="#th-cp">Combo points</a><a href="#th-juggle">Juggling decisions</a><a href="#th-micro">Micro-optimizations</a><a href="#th-dung">Dungeons</a><a href="#th-open">The opener</a></div>
-
-  <div class="thsec" id="th-model"><h3>The core idea: two bleeds, a bite and an energy loop</h3>
-  <p>A Feral cat's damage comes from your builders (Shred, or Claw from the front), two bleeds (Rake and Rip) that Rend and Tear makes 15% stronger on every melee hit, and Ferocious Bite at 5 points. Energy is the budget for all of it, and Shifting Power is how you stretch it: it turns mana into energy every 8 s. I have no simulator for this, so I can't tell you what share of damage each part is.</p>
-  <p>So every global cooldown answers one question: <b>is everything that ticks still ticking, and if so, how do I get the most out of my energy this second?</b></p>
-  <div class="card" id="thFig"><svg id="thSvg" style="display:block;width:100%;height:300px" role="img" aria-label="Energy over the two example windows on the Cat Window tab"></svg></div>
-  <p class="lbl">Energy through the two example windows on the Cat Window tab. The dashed line at 50 is where Shifting Power is allowed by the guides: a press that starts at or below it never wastes the energy it gives, because there is room for 40 without capping.</p></div>
-
-  <div class="thsec" id="th-energy"><h3>Energy economics</h3>
-  <p>You have 100 energy, regenerating at about 10 per second (a Classic rate I assumed Forever kept). A global cooldown is 1 s, so you earn 10 energy per GCD, and Shred costs 42 with Shredding Attacks, Rake 35 and Claw 40 after Ferocity. Most GCDs are a choice between spending now and waiting.</p>
-  <ul class="tight"><li><b>Pool for the right press, don't fill.</b> If Shred is right and you have 30 energy, a weaker builder now delays the better one. Waiting 1 to 2 s costs nothing because energy keeps coming.</li>
-  <li><b>Don't cap.</b> At 100 energy every second of waiting throws away 10. The trainer's log tells you when it happens.</li>
-  <li><b>Faerie Fire is free.</b> It costs nothing in Cat Form and no longer resets your swing timer. Cast it while you walk back into range.</li></ul></div>
-
-  <div class="thsec" id="th-pow"><h3>Shifting Power and mana</h3>
-  <p>Shifting Power costs 55% of your base mana, is instant, and has an 8 s cooldown (game files). Blizzard said it cannot be used at full energy, and both guides say to use it at about 50 energy or less. The Warcraft Tavern article says it gives 40 energy and a 16 s cooldown, improved to 8 s by a talent that was not in the beta; the game files show the 8 s cooldown on the base spell and do not show the energy, so the trainer uses 40 as an assumption.</p>
-  <ul class="tight"><li><b>Use it at 50 or less.</b> Above that, the 40 energy partly spills over the cap.</li>
-  <li><b>Mana is the limit.</b> Icy Veins warns that you will run out without a plan, and names Dark Runes, Major Mana Potions, a paladin's Seal of Wisdom, Naturalist (and Natural Shapeshifter or Reflection) and Innervate as a last resort.</li>
-  <li><span class="test">Test in game</span> How big your mana bar is, how fast it regenerates, and whether Shifting Power really restores 40.</li></ul></div>
-
-  <div class="thsec" id="th-bite"><h3>Ferocious Bite</h3>
-  <p>Predatory Discipline stops Bite from converting extra energy into damage on its own, but it still deals extra damage for your excess energy. So Icy Veins says to pool for it: 5 points, Rip with 3 s or more left (4 s in its hybrid build), and 70 or more energy (40 or more with an Omen of Clarity proc).</p>
-  <ul class="tight"><li><b>Rip first.</b> A Bite with Rip about to fall off would let it drop while you rebuild. The trainer holds the points instead.</li>
-  <li><b>Warcraft Tavern disagrees.</b> It allows Bite at 4 or 5 points with 70 energy and no Rip condition, and its own summary says Bite is not worth the energy. The trainer follows Icy Veins.</li></ul></div>
-
-  <div class="thsec" id="th-omen"><h3>Omen of Clarity</h3>
-  <p>Omen of Clarity gives a free cast (at most once every 10 s). Faerie Fire can no longer trigger it in Cat Form, and Wrath and no-cost abilities don't consume it. Icy Veins spends it on Shred; the trainer does too, but not at 5 points (my own rule: a free builder at 5 points would waste its point).</p>
-  <ul class="tight"><li><b>Not behind the target?</b> Shred fails, so the free cast goes on Claw.</li>
-  <li><span class="test">Test in game</span> The proc chance. The trainer assumes 10% per melee attack.</li></ul></div>
-
-  <div class="thsec" id="th-cp"><h3>Combo points</h3>
-  <p>Finishers scale with points. Builders give 1 each, and with Blood Frenzy a builder crit gives 2. Rip and Bite both reset you to 0.</p>
-  <ul class="tight"><li><b>Points are locked to the target.</b> If it dies, they vanish, so on a dying mob spend them on Bite rather than building to 5 for a Rip that won't finish.</li>
-  <li><b>Hold at 5 when Rip is about to drop.</b> Another builder would waste its point. This is my own rule.</li></ul></div>
-
-  <div class="thsec" id="th-juggle"><h3>Juggling decisions</h3>
-  <div class="scroll"><table class="stack"><thead><tr><th>You have</th><th>Do this</th><th>Why</th></tr></thead><tbody>
-   <tr><td>5 points, Rip healthy, 56 energy</td><td>Pool for Bite</td><td>70 energy makes Bite hit harder. Two seconds is cheap.</td></tr>
-   <tr><td>5 points, Rip missing, 20 energy</td><td>Pool for Rip</td><td>Rip costs 30, and a weaker press would only delay it.</td></tr>
-   <tr><td>5 points, Rip with 2 s left</td><td>Hold</td><td>It comes back at the next 5 points. A builder would waste its point.</td></tr>
-   <tr><td>40 energy, Shifting Power ready, plenty of mana</td><td>Shifting Power</td><td>You are under 50, so none of it spills.</td></tr>
-   <tr><td>Omen free cast, not behind the target</td><td>Claw</td><td>Shred would fail, and the free cast would be wasted.</td></tr>
-   <tr><td>5 points, target at 8 s to live</td><td>Ferocious Bite</td><td>Rip's 12 s would mostly be wasted, and points die with the target.</td></tr>
-  </tbody></table></div></div>
-
-  <div class="thsec" id="th-micro"><h3>Micro-optimizations</h3>
-  <ul class="tight">
-   <li><b>Don't refresh bleeds early.</b> Warcraft Tavern: store enough energy to reapply as soon as they expire, but don't reapply before they fall off.</li>
-   <li><b>Stay behind the boss.</b> Shred needs it, and bosses can't parry from behind.</li>
-   <li><b>Watch Thorns.</b> Icy Veins says keep it on yourself; Warcraft Tavern says only when soloing. Neither affects the trainer's rotation.</li>
-  </ul></div>
-
-  <div class="thsec" id="th-dung"><h3>Dungeons and trash</h3>
-  <p>There is no cat AoE in Forever. Icy Veins: keep Faerie Fire on as many targets as you can, but only switch after spending your points, because switching drops them. The trainer uses simple "target lives" thresholds: Rake 6 s, Rip 10 s, Faerie Fire 10 s. Warcraft Tavern says to skip debuffs on enemies that die quickly. The thresholds are my own.</p></div>
-
-  <div class="thsec" id="th-open"><h3>The opener</h3>
-  <p>Neither guide gives an opener. The Cat Window tab's first timeline is my own: Faerie Fire, Rake, Shred to 5, with Shifting Power as soon as you drop to 50, then Rip.</p></div>
-<!--@consNote-->
-  <div class="disc" role="note"><b>Check before you buy in bulk.</b> The only consumables the Feral guides name are the mana ones (Icy Veins) and that potions work in Cat Form. The elixir and food entries are the general melee list from the Rogue page (RankedBoost and others), worked out in this page's own cat weights, and they are not tested on a druid. Values in "AP" use this site's estimated weights.</div>
-<!--@consList-->
-   <li><b>Before the pull:</b> Mark of the Wild (and Thorns if you tank threat), elixirs, Juju, food. Elixirs don't last through death, so carry spares.</li>
-   <li><b>Under 25% mana:</b> a Major Mana Potion or Dark Rune. Off the global cooldown.</li>
-   <li><b>When things go wrong:</b> a healing potion, which doesn't cancel Cat Form.</li>
-  </ul>
-  <p class="lbl">Sources: <a href="https://www.icy-veins.com/wow-forever/feral-druid-melee-dps-and-tank-pve-rotation-cooldowns-abilities">Icy Veins: Feral Druid rotation</a> · <a href="https://rankedboost.com/world-of-warcraft/forever/buffs/consumables/">RankedBoost: best consumables</a></p>
 <!--@srcIntro-->
   <p>Everything on this page came from the sources below or from my own theorycrafting on top of them. The Druid guides were published before level 60 raids opened, and the class changed during the beta, so check the date of anything you read elsewhere.</p>
 <!--@srcOwn-->
-  <div class="card" style="margin-top:16px"><h3>My own theorycraft (not from a source)</h3><ul class="tight"><li>The leveling order: the popular builds at levels 20, 30, 40 and 50 fix the first points, and the rest follows the row requirements.</li><li>The decision rules behind Practice, the Ability map and the hints, including the 6 s / 10 s / 10 s "target lives" thresholds, the 25% mana potion threshold, "hold at 5 points" and "no Omen at 5 points".</li><li>The simulator: energy at 10 per second, Shifting Power giving 40 energy for 22% of the mana bar, Omen of Clarity's 10% chance, 30% crit, every damage number and how often the target moves.</li><li>The example windows and the energy chart.</li><li>The stat weights and attack power equivalents on the Stats and Consumables tabs.</li><li>Where the two guides disagree (Shred or Claw for building, Bite conditions, Thorns), I followed Icy Veins' cat-only list and said so on the Min-Max Theory tab.</li></ul></div>
-<!--@rotIntro-->
-  <p>Put <b>Faerie Fire</b> on the target before the pull. Keep <b>Rake</b> and <b>Rip</b> on it. Build points with <b>Shred</b> from behind (or <b>Claw</b> from the front), spend an <b>Omen of Clarity</b> free cast on Shred, and use <b>Shifting Power</b> whenever your energy drops to 50 or less. At 5 points with Rip healthy and 70 energy, <b>Ferocious Bite</b>. When the right press costs more than you have, wait.</p>
-  <p class="lbl">Work down the first list, then press the first line that applies in each list below it, left to right and top to bottom (the numbers follow the trainer's ladder). Everything here is explained in more detail on the other tabs: <a href="#window">Cat Window</a> for worked examples, <a href="#map">Ability map</a> to see how the answer changes, <a href="#theory">Min-Max Theory</a> for the reasoning, and <a href="#practice">Practice</a> to drill it.</p>
-<!--@rotCards-->
-    <div class="card"><h3>Faerie Fire, Bite and Shifting Power</h3><ol class="prio" id="rotAoe"></ol></div>
-    <div class="card"><h3>Free casts and bleeds</h3><ol class="prio" id="rotOpen"></ol></div>
-    <div class="card rotmain"><h3>Otherwise, top to bottom</h3><ol class="prio" id="rotWin"></ol></div>
-  </div>
-  <p class="lbl" style="margin-top:12px">More than one enemy? There's no AoE: keep Faerie Fire on as many targets as you can, but only switch after spending your points, because switching drops them (Icy Veins).</p>
-</section>
-<!--@glowBtn-->
-          <button class="btn sm" id="glowBtn" aria-pressed="true" title="Like the game, your abilities glow while an Omen of Clarity free cast is up">Ability glows: on</button>
+  <div class="card" style="margin-top:16px"><h3>My own theorycraft (not from a source)</h3><ul class="tight"><li>The leveling order: the popular builds at levels 20, 30, 40 and 50 fix the first points, and the rest follows the row requirements.</li><li>The decision rules behind Practice, the Ability map, including the 6 s / 10 s / 10 s "target lives" thresholds, the 25% mana potion threshold, "hold at 5 points" and "no Omen at 5 points".</li><li>The simulator: energy at 10 per second, Shifting Power giving 40 energy for 22% of the mana bar, Omen of Clarity's 10% chance, 30% crit, every damage number and how often the target moves.</li><li>The example windows and the energy chart.</li></ul></div>
 <!--@resBars-->
           <div class="rbar en" id="mpBar"><i id="mpI"></i><span id="mpT"></span></div>
           <div class="rbar en mana" id="manaBar"><i id="manaI"></i><span id="manaT"></span></div>
