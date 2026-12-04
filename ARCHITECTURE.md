@@ -8,6 +8,7 @@ src/
     registry.ts            the list of specs (id, game, title, template, mount)
     retail-template.html   page markup shared by every retail spec
     forever-template.html  page markup shared by every Forever spec, with <!--@name--> slots for the per-spec text
+    <spec>/learn.ts        per-spec Learn page text (plain data, not imported by the page yet; checked by tests/learn.test.ts)
     retail-arcane/spec.ts     Arcane Mage: spells, priority rules, combat model, tab content
     retail-elemental/spec.ts  Elemental Shaman: same shape
     retail-devourer/spec.ts   Devourer Demon Hunter (Annihilator): same shape
@@ -18,6 +19,7 @@ src/
     forever-druid/         WoW Forever Feral Druid (Cat) 9/32/10 (content.html + spec.ts), with a leveling order, a mana bar for Shifting Power and a "behind the target" condition
     forever-assassination/ WoW Forever Assassination Rogue 31/19/1 (content.html + spec.ts), built on the Rogue spec: Mutilate, Shank, Cold Blood and Expose Armor, with a leveling order
   engine/
+    learnTypes.ts, learnGlossary.ts  shape of the Learn page text and the shared glossary (see docs/learn-content.md)
     talentPanel.ts         the Build tab's "Your talents" card: paste a string or pick a popular build, set a level, preview, apply (saves and reloads)
     trainer.ts             the one engine every spec runs on: fight sim, HUD, practice, tutor, hints, map, results
     tabs-retail.ts         retail reference tabs (tutorial, rotation, talents, spells, stats, theory, sources)
