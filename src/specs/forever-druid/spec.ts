@@ -97,14 +97,7 @@ const NUDGE={
  hold:'5 combo points and the 12 s bleed is about to fall off. Should you spend another builder?'
 };
 const nudge=r=>r.startsWith('pool:')?(r==='pool:BITE'?'5 combo points and a healthy bleed. Look at your energy bar: what are you saving it for?':`The right ability costs ${COST[r.slice(5)]} energy. Look at your energy bar.`):NUDGE[r];
-function hintsFor(s){
- const[,rule]=decide(s);const danger=s.hp<35&&s.hit&&s.pot;const H=[];
- H.push(danger?'Start with the Situation row and your health bar. Is it safe to keep attacking at all?':s.moving?'Look at the Situation row. Are you in melee range?':'You\'re not in danger and in range: this is a normal rotation decision.');
- if(!danger&&!s.moving)H.push(`Combo points: ${s.cp} of 5, energy ${s.energy}. At 5 points look at finishers; below that, at builders and bleeds.`);
- if(!danger&&!s.moving)H.push(`Target debuffs: Faerie Fire ${s.ff?s.ff+' s':'missing'}, Rake ${s.rake?s.rake+' s':'missing'}, Rip ${s.rip?s.rip+' s':'missing'}. Target lives about ${s.ttd} s.`);
- if(!danger&&!s.moving)H.push(`${s.oc?'You have a free cast (Omen of Clarity). ':''}${s.behind?'You\'re behind the target. ':'You\'re in front of the target. '}${s.sp?'Shifting Power is ready, and your mana is '+s.mana+'%.':'Shifting Power is on cooldown.'}`);
- H.push(nudge(rule));return H;
-}
+
 const VARS={
  cp:{l:'Combo points',v:[0,1,2,3,4,5]},
  energy:{l:'Energy',v:[100,90,80,70,60,50,40,30,20,10,0]},
@@ -478,18 +471,7 @@ const LWHY={
  'Nature\'s Majesty':'+4% crit, and the step to Nature\'s Reach.',
  'Nature\'s Reach':'+4% hit: the last piece to reach the hit cap.'
 };
-const LAD=[
- ['#94a3b8','Health under 35%, being hit, potion ready?',`${tag('DEF')} drink it (doesn't cancel the form)`],
- ['#2563eb','Out of melee range?',`${tag('FF')} if it is missing, else ${tag('MOVE')}`],
- ['#0369a1','Mana under 25% and a Mana Potion ready?',`${tag('MP')} (off the GCD)`],
- ['#a855f7','Faerie Fire missing and the target lives 10 s+?',`${tag('FF')} (free in Cat Form)`],
- ['#9a3412','5 points, Rip 3 s+ and 70+ energy (40+ with Omen)?',`${tag('BITE')} Ferocious Bite`],
- ['#0891b2','Energy 50 or less and Shifting Power ready?',`${tag('POW')} (needs mana)`],
- ['#ea580c','Omen of Clarity free cast?',`${tag('SHRED')} behind the target, ${tag('CLAW')} in front (not at 5 points)`],
- ['#7f1d1d','5 points?',`${tag('BITE')} if the target dies in under 10 s · ${tag('RIP')} if Rip is missing · else ${tag('AA')} pool for Bite, or hold if Rip is about to fall off`],
- ['#b91c1c','Rake missing and the target lives 6 s+?',`${tag('RAKE')}`],
- ['#d97706','Otherwise build',`${tag('SHRED')} from behind · ${tag('CLAW')} from the front · ${tag('AA')} when you can't afford the right press`]
-];
+
 /* ---------- spellbook ---------- */
 const PUR={rot:['Rotation','#ea580c'],form:['Forms and survival','#16a34a'],util:['Utility','#64748b'],bal:['Mana and ranged','#2563eb']};
 const REQ=[
@@ -541,45 +523,12 @@ const OPT=[
 ];
 /* ---------- stats ---------- */
 // Every weight below is my estimate in attack power points: the sources give an order, not numbers.
-const ST=[
- {k:'hit',n:'Hit (to 9%)',u:'%',c:'#dc2626',w:{raid:22,lvl:8},what:'Chance for your attacks to land. Warcraft Tavern: 9% against a raid boss, and Nature\'s Reach gives 4% of it.',why:'A missed Shred or Rip is a whole GCD and its energy lost. Gear only has to supply 5%. Past 9% it is worth nothing (my assumption).'},
- {k:'exp',n:'Expertise',u:'%',c:'#ea580c',w:{raid:16,lvl:6},what:'New in Forever: lowers the chance your attacks are dodged or parried. Shown on gear as a flat %.',why:'Warcraft Tavern puts it right after Hit. Staying behind the boss avoids parries, not dodges.'},
- {k:'crit',n:'Crit',u:'%',c:'#e0a800',w:{raid:20,lvl:18},what:'Chance for extra damage. Here it also makes extra combo points: Blood Frenzy gives a second point when a builder crits.',why:'Every builder gains, and so do Omen of Clarity procs (they come from your attacks). My weight is higher than a plain damage crit for that reason.'},
- {k:'str',n:'Strength',u:'',c:'#64748b',w:{raid:2.2,lvl:2.2},what:'About 2 attack power per point in Cat Form (Warcraft Tavern: twice Agility\'s attack power), and Heart of the Wild adds 10%.',why:'More attack power per point than Agility, which has no crit effect that matters as much. Treat the order below as the source\'s and the per-point weights as mine.'},
- {k:'agi',n:'Agility',u:'',c:'#16a34a',w:{raid:1.6,lvl:1.6},what:'1 attack power per point, a little crit and dodge.',why:'Good, but each point is worth less attack power than Strength for a cat.'},
- {k:'ap',n:'Attack Power',u:'',c:'#0d9488',w:{raid:1,lvl:1},what:'Adds damage to every hit and bleed.',why:'The yardstick everything here is measured against.'},
- {k:'haste',n:'Haste',u:'%',c:'#0891b2',w:{raid:4,lvl:3},what:'Faster white hits. Does not speed up energy regeneration or the global cooldown.',why:'Warcraft Tavern\'s summary says it may not matter much. Only your white hits gain.'},
- {k:'sta',n:'Stamina',u:'',c:'#475569',w:{raid:.05,lvl:.35},what:'10 health per point.',why:'Only as much as you need to survive raid damage.'}
-];
-const ORDTXT=[['hit','Hit to 9%'],['exp','Expertise'],['crit','Crit'],['haste','Haste'],['agi','Agility'],['str','Strength'],['ap','Attack Power'],['sta','Stamina']];
-const RATE={hit:10,crit:14,haste:10,exp:10};
-const ICOL=['#ea580c','#ca8a04','#0d9488','#7c3aed'];
-const exItems=()=>[{n:'Ring A (Strength + Hit)',s:{str:10,hit:1}},{n:'Ring B (Attack Power + Crit)',s:{ap:30,crit:1}}];
+
 /* ---------- consumables ---------- */
-const TIER={core:['Every raid','#0f7a4a'],prog:['Hard bosses','#7c3aed'],sit:['Situational','#64748b'],lvl:['Leveling','#0891b2']};
+
 // Icy Veins names Dark Runes and Major Mana Potions for Shifting Power's mana. The rest is the same melee list as the Rogue page
 // (RankedBoost's general raid consumables), worked out in attack power with this page's own cat weights.
-const CONS=[
- ['Mana (for Shifting Power)',[
-  ['Major Mana Potion','Restores mana. Off the global cooldown.','core','Icy Veins names it for Shifting Power: without a plan the mana runs out. The trainer asks for one under 25% mana.',null],
-  ['Dark Rune','Restores mana and costs health.','core','The other consumable Icy Veins names. Cheap, and a separate cooldown from the potion.',null],
-  ['Seal of Wisdom (from a paladin)','Mana on the paladin\'s Judgement.','sit','Named by Icy Veins as a group source of mana.',null],
-  ['Innervate','Big mana refill.','sit','Drops your form, so Icy Veins calls it a last resort for Shifting Power.',null]]],
- ['Elixirs and stones',[
-  ['Elixir of the Mongoose','+25 Agility and +2% crit.','core','The best damage elixir for agility users (RankedBoost, ConquestCapped).',73],
-  ['Juju Power','+30 Strength.','core','Strength is worth about 2 attack power per point to a cat, so this is the strongest of the buffs on this list (my estimate).',66],
-  ['R.O.I.D.S.','+25 Strength.','prog','Worth it on progression bosses.',55],
-  ['Ground Scorpok Assay','+25 Agility.','prog','Check in game that it stacks with Mongoose.',40],
-  ['Winterfall Firewater','+35 attack power.','sit','Weaker than Juju Power for a cat; only if you have no Juju.',35],
-  ['Elemental Sharpening Stone','+2% crit for 30 min.','sit','Check in game that druids can use a weapon stone in Cat Form.',40]]],
- ['Food',[
-  ['Smoked Desert Dumplings','Strength well fed buff.','core','The Strength food on the Rogue page. Fits a cat better than agility food.',null],
-  ['Grilled Squid','Agility well fed buff.','sit','The alternative.',null]]],
- ['Potions and emergencies',[
-  ['Major Healing Potion','Restores health.','core','Usable in Cat Form without cancelling it (Blizzard). The trainer asks for one under 35% health while you are being hit.',null],
-  ['Free Action Potion','Immune to stuns and roots for a short time.','sit','For bosses that root or stun melee.',null],
-  ['Nature\'s Grasp','Roots attackers.','sit','Does not drop your form (Icy Veins).',null]]]
-];
+
 /* ---------- sources ---------- */
 const SRC=[
  ['Rotation and talents',[
@@ -594,52 +543,21 @@ const SRC=[
   ['Blizzard hotfix notes, 1, 8 and 16 October and 3 November 2026','https://worldofwarcraft.blizzard.com/en-us/news','Faerie Fire no longer resets your swing timer and cannot trigger Omen of Clarity in Cat Form; Shifting Power cannot be used at full Energy; Predatory Discipline and Shifting Power moved to rows 4 and 7. Quoted on thott.bot']]]
 ];
 
-
-
-
-
-
-
-
 // runs after shared step 115
-function drawTheory(){
-{const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?34:52,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
- const x=t=>m.l+t/WL*iw,y=v=>m.t+ih-v/100*ih;
- const line=(P,c,w,dash?)=>`<path d="${P.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
- const P1=energyPath(WIN.std,WE0.std),P2=energyPath(WIN.burst,WE0.burst);
- s.innerHTML=[0,25,50,75,100].map(n=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(n)}" y2="${y(n)}" stroke="currentColor" opacity="${n===50?.35:.12}"${n===50?' stroke-dasharray="4 4"':''}/><text x="${m.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${n}</text>`).join('')+
- [0,2,4,6,8,10,12,14].map(t=>`<text x="${x(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${t}s</text>`).join('')+
- line(P2,'#0891b2',2.5,'6 4')+line(P1,'#ea580c',3)+
- `<text x="0" y="14" font-size="13" font-weight="700" fill="currentColor">${W<520?'Energy through the two windows':'Energy through the two windows on the Cat Window tab'}</text>`+
- `<text x="${m.l+6}" y="${y(50)-6}" font-size="12" font-weight="700" fill="currentColor" opacity=".7">${W<520?'50: Shifting Power':'50: Shifting Power at or below this'}</text>`+
- `<g font-size="12" font-weight="700"><text x="${W-m.r}" y="${m.t-8}" text-anchor="end" fill="#ea580c">— From the pull</text><text x="${W-m.r-(W<520?84:96)}" y="${m.t-8}" text-anchor="end" fill="#0891b2">- - Mid-fight with Bite</text></g>`;
- s.style.color=getComputedStyle(document.body).color};new ResizeObserver(draw).observe(s);draw();}
-}
 
 // runs after shared step 116
-const CNSUM=`<h3>The every-raid stack adds up to</h3><div><b>≈139</b>attack power equivalent (Mongoose, Juju Power)</div><div><b>+2%</b>crit (Mongoose)</div><div><b>2</b>mana sources Icy Veins names for Shifting Power (Major Mana Potion, Dark Rune)</div>`;
 
 // runs after shared step 119
-function fillRotation(){
-/* ---------- rotation tab ---------- */
-{const L=(id,rows)=>$(id).innerHTML=rows.map(([k,t,n])=>`<li>${k.split(' ').map(tag).join(' ')}<b>${t}</b>${n?`<small>${n}</small>`:''}</li>`).join('');
- L('rotPre',[['DEF','Healing Potion','Under 35% health, being hit, potion ready. It does not cancel your form.'],['FF MOVE','Out of range','Faerie Fire first if it is missing, then get back to the target.'],['MP','Mana Potion','Under 25% mana. Off the GCD.']]);
- L('rotAoe',[['FF','Faerie Fire','Missing and the target lives 10 s or more, or before the pull. Free in Cat Form.'],['BITE','Ferocious Bite','5 points, Rip with 3 s+ left and 70+ energy (40+ with Omen).'],['POW','Shifting Power','Energy 50 or less and you have the mana.']]);
- L('rotOpen',[['SHRED CLAW','Omen of Clarity','A free cast goes on Shred (or Claw from the front), unless you are at 5 points.'],['BITE','Bite on a dying target','5 points and the target lives under 10 s.'],['RIP','Rip','5 points and it is missing, target lives 10 s+.'],['RAKE','Rake','Missing and the target lives 6 s+.']]);
- L('rotWin',[['AA','Pool or hold','At 5 points: pool for Bite if Rip is healthy, hold if Rip is under 3 s.'],['SHRED','Shred','Your builder, from behind the target.'],['CLAW','Claw','When you cannot get behind.'],['AA','Pool energy','When the right press costs more than you have, wait.']]);
-}
-}
-
 
 const ICONS = iconData.icons;
 const NOGCD=['MP','DEF','AA','MOVE'],NORES=['energy','mana'],NOUSE=['range','behind','cp','full'],OKTXT={AA:'Pooling energy…'};
 const glowOf=(k,s)=>s.oc&&OMEN.includes(k)&&!s.moving&&!(k==='SHRED'&&!s.behind);
 const costTip=k=>COST[k]?' · '+COST[k]+' energy':k==='POW'?' · '+MANA.POW+'% of your mana (55% of base)':'';
-const CMPX={ unit: 'attack power', short: 'AP', hit: 4, cap: 9, capLvl: 5, per: { wdps: ' per 1 DPS' }, close: 'Pick the one with more Hit if you\'re under 9%, more Expertise next, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need for abilities, so hit on these items counts for nothing.' };
+
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Pooling energy… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'Rip and Rake are back up: the loop starts again' };
 // What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
 const CLS={cls:'Druid',col:'#FF7D0A'},RESCLS='en',PRESSDMG={FF:15,RAKE:40,RIP:55,CLAW:35,SHRED:55,BITE:80,POW:0,MP:0,DEF:0,AA:0,MOVE:0},NOPICK=true;
 /* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
 const CAST={FF:0,RAKE:0,RIP:0,CLAW:0,SHRED:0,BITE:0,POW:0};
-return { CAST, CLS, RESCLS, PRESSDMG, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, costTip, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, hintsFor, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, drop, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+return { CAST, CLS, RESCLS, PRESSDMG, NOPICK, WP, WL, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, costTip, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, drop, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
 }

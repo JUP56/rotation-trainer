@@ -100,11 +100,7 @@ const NUDGE={def:'Look at your health and the Situation row first.',dis:'An enem
  eradAoe:'Several enemies: how many souls are on the ground, and is Eradicate up?',imm:'Outside demon form, with a Fury and soul cooldown ready.',vr:'Look at your Fury bar.',
  con:'Nothing special applies. What\'s your builder?',conMove:'You have to move. Which spells work on the move?',
  csAoe:'Several enemies in demon form, and the soul counter is past 30.',eradAoeV:'Several enemies: souls on the ground and Voidfall pips.',cull:'Count the souls on the ground and your Voidfall pips.',vrV:'Demon form, and your channel is off cooldown.',cs:'The soul counter is past 30.',dev:'Nothing special applies in demon form. What\'s your filler?',dump:'Three Voidfall pips are lit.',vrErad:'Several enemies in demon form, no Moment of Craving yet.',immM:'Demon form, and Fury is low.'};
-function hintsFor(s){const[,rule]=decide(s);const H=[];
- H.push(s.hp<35&&s.hit?'Start with your health bar and the Situation row.':s.cast?'Look at the Situation row: an enemy is casting.':s.moving?'Look at the Situation row: you have to move.':'You\'re safe and standing still: a normal rotation decision.');
- H.push(s.vm?`You're in Void Metamorphosis: Fury ${s.fury} is draining. ${s.souls} souls stored (Collapsing Star at ${CSS}).`:`Outside demon form: ${s.souls}/${VMS} souls toward Void Metamorphosis, Fury ${s.fury}.`);
- H.push(`${s.targets} ${s.targets===1?'enemy':'enemies'} (${s.targets>=3?'AoE':'single-target'} list). ${s.frag} soul${s.frag===1?'':'s'} on the ground, Voidfall ${s.vf}/3, Reap charges ${s.reap}.`);
- H.push(E.nudge(rule));return H}
+
 const VARS={
  fury:{l:'Fury',v:[120,100,90,60,30,10,0]},
  souls:{l:'Souls (stored)',v:[0,10,20,30,35,40,50]},
@@ -327,30 +323,7 @@ const CLS={
  startNote:' with 30 Fury and about half the souls for Void Metamorphosis (you\'ve built up before the pull)',
  winIntro:'The Annihilator opener into Void Metamorphosis, and entering demon form on a pack. Press Play to watch them, or read the table.'
 };
-const TUT={
- read:[
-  ['Health and Fury','Health (green) sits above your Fury bar, which caps at 120. Outside demon form Void Ray costs 100. In <b>Void Metamorphosis</b> Fury drains faster and faster; when it hits 0 you drop out, so the bar glows when it\'s nearly empty.'],
-  ['Souls and Voidfall','Under the bars: three <b>Voidfall</b> pips (at 3, Reap calls down meteors) and the <b>soul counter</b>. Outside demon form it fills to 50 for Void Metamorphosis; inside it\'s the souls stored for <b>Collapsing Star</b> (30, marked) with a cap of 40. The souls lying on the ground, which Reap collects, are in the Situation summary and the hints.'],
-  ['Proc overlays','Violet arcs on both sides: <b>Soulburst</b> (your next Consume or Devour is instant and explodes). A dome on top: <b>Eradicate</b> is ready (a full Void Ray gave Moment of Craving).'],
-  ['Your buffs','Above your health bar: <b>Void Metamorphosis</b>, <b>Moment of Craving</b>, <b>Voidfall</b> with its stacks, <b>Emptiness</b> haste in demon form and <b>Soul Immolation</b> while it burns.'],
-  ['Your target','Your target shows <b>Catastrophe</b> after Voidfall meteors hit it (25% more damage from you for 8 s). The count badge says how many enemies there are, which decides single-target or AoE.'],
-  ['Buttons that change','Consume turns into <b>Devour</b> in demon form, and Reap into <b>Cull</b> (and into <b>Eradicate</b> after a full Void Ray), on the same key, like in the game. Reap\'s charges show in the corner of its button.']
- ],
- order:'The trainer\'s answers follow <b>SimulationCraft\'s Annihilator action priority list</b> (written by the spec\'s theorycrafters and kept up to date in the simc repository), with survival and interrupts checked first. Top Warcraft Logs Annihilator runs back up the timings: Void Ray every 7–8 s and six or seven Collapsing Stars per demon form.'
-};
-const LAD=[
- ['#94a3b8','Health under 35% and taking damage?',['DEF'],'Blur'],
- ['#0284c7','Enemy casting and Disrupt ready?',['DIS'],'interrupt (off the GCD)'],
-  ['#581c87','Outside demon form',['VM','CON','REAP','VR','REAP','IMM','CON'],'Void Metamorphosis at 50 souls · Soulburst Consume · Reap at 4+ souls · Void Ray at 100 Fury · Reap for 3 Voidfall · Soul Immolation · Consume'],
- ['#1e1b4b','In Void Metamorphosis',['DEV','CULL','CS','VR','CULL','IMM','DEV'],'Soulburst Devour · Cull at 4+ souls · Collapsing Star while Void Ray is down · Void Ray · Cull for 3 Voidfall · Soul Immolation at low Fury · Devour'],
- ['#9333ea','AoE (3+ enemies)',['VR','VR','CS','ERAD','VR'],'Void Ray right before transforming · in demon form: Void Ray for Moment of Craving · Collapsing Star at 30+ souls · Eradicate at 4+ souls · Void Ray on cooldown']
-];
-const ROT={intro:'Annihilator is a caster. Outside <b>Void Metamorphosis</b> you build souls with <b>Consume</b>, <b>Reap</b> and <b>Void Ray</b> until you have 50, then transform. In demon form Fury drains, Consume becomes <b>Devour</b> and every 30 souls buys a <b>Collapsing Star</b>; Void Ray goes on cooldown and pauses the drain. <b>Voidfall</b> stacks (from Consume and full Void Rays) turn your next Reap into three meteors. SimulationCraft\'s list is close to the same inside and outside demon form.',
- lists:[['Always check first',[['DEF','Blur','Under 35% health and taking damage.'],['DIS','Disrupt','An enemy is casting and it\'s ready.'],]],
-  ['Outside Void Metamorphosis',[['VM','Void Metamorphosis','50 souls (with potion and trinkets).'],['CON','Consume','Soulburst is up.'],['REAP','Reap','4+ souls nearby (with Eradicate up in AoE).'],['VR','Void Ray','100 Fury.'],['REAP','Reap','3 Voidfall stacks.'],['IMM','Soul Immolation','When ready.'],['CON','Consume','Filler.']]],
-  ['In Void Metamorphosis',[['DEV','Devour','Soulburst is up (single target).'],['CULL','Cull / Eradicate','4+ souls nearby.'],['CS','Collapsing Star','30+ souls while Void Ray is on cooldown.'],['VR','Void Ray','Off cooldown (pauses the drain); single target only at 100+ or under 55 Fury.'],['CULL','Cull','3 Voidfall stacks.'],['IMM','Soul Immolation','Fury under 40.'],['DEV','Devour','Filler.']]],
-  ['AoE (3+ enemies)',[['VR','Void Ray','Right before Void Metamorphosis, and in demon form while Eradicate isn\'t up.'],['CS','Collapsing Star','In demon form at 30+ souls.'],['ERAD','Eradicate','4+ souls (or 3 Voidfall) once Moment of Craving is up.'],['VR','Void Ray','Off cooldown.']]]],
- note:'SimC also keeps Eradicate up by timing, and uses Voidblade and The Hunt when Devourer\'s Bite is talented; the trainer models neither (no Moment of Craving timer, no Voidblade), so it uses Eradicate at the soul counts above.'};
+
 const WINS={
  std:{n:'Single-target opener',WL:22,segs:[[0,1,'Pre-pull','#475569'],[1,9,'Build souls','#4c1d95'],[9,22,'Void Metamorphosis','#7e22ce']],
   L:[['IMM',0,0,'Soul Immolation 2 s before the pull: 30 Fury and 3 souls.'],['CON',0,1,'Consume 1 s before the pull.'],['CON',1,2,'Consume.'],['CON',2,3,'Consume.'],['REAP',3,4,'Reap with 4+ souls.'],['CON',4,5,'Consume.'],['CON',5,6,'Consume: that\'s 100 Fury.'],['VR',6,9,'Void Ray when you can afford it. Method: if it\'s available, make it your last cast before transforming (but don\'t delay demon form for it). A full channel gives Moment of Craving and a Voidfall stack.'],
@@ -372,25 +345,7 @@ const TAL={
  top:'<p>From top Warcraft Logs runs (1–2 Dec 2026; Annihilator players only):</p><ul><li><b>Casts per minute, raid:</b> Devour 19, Void Ray 7.5, Consume 7.3, Collapsing Star 3.5, Soul Immolation 1.6, Cull 0.7, Reap 0.5.</li><li><b>Casts per minute, Mythic+:</b> Devour 14.5, Consume 6.9, Void Ray 6.6, Collapsing Star 3.2, Soul Immolation 1.5, Cull 1.1.</li><li><b>Demon form:</b> about 45 s per form with roughly 25 s of building in between; Void Ray every 7–8 s and a Collapsing Star every 7 s inside.</li><li><b>Buffs:</b> Feast of Souls up over 90%, Collapsing Star\'s build-up about 55%, Soulburst about 1.5 per minute, Voidfall consumed 4–10 times a minute.</li></ul>',
  link:'https://www.method.gg/guides/devourer-demon-hunter/playstyle-and-rotation'
 };
-const SPELLS=[
- ['Consume','rot','Builder outside demon form: Fury, a soul and Voidfall chances. Castable while moving.'],['Devour','rot','Consume in demon form: faster, more Fury against the drain, shortens Cull.'],
- ['Reap','rot','Instant; gathers up to 4 souls. Cull in demon form, Eradicate (a cone) after a full Void Ray.'],['Void Ray','rot','3 s channel. 100 Fury outside demon form; free on a cooldown inside.'],
- ['Collapsing Star','rot','Demon form only, every 30 souls. Your biggest hit.'],['Void Metamorphosis','cd','50 souls: full Fury, 3 Voidfall, Reap reset, empowered spells.'],['Soul Immolation','cd','Heal, Fury and souls; cast as demon form ends.'],
- ['Disrupt','util','Interrupt, off the GCD.'],['Blur','surv','25% damage reduction for 10 s.'],['Darkness','surv','Group damage avoidance; Method: not the best raid cooldown because it\'s random.'],['Shift','util','Teleport to a spot; First In, Last Out adds a shield.'],['Void Nova','util','2 s stun on nearby enemies.']
-];
-const ST=[
- {k:'int',n:'Intellect',c:'#7c3aed',w:1,what:'Your main stat.',why:'Main stat.'},
- {k:'mastery',n:'Mastery',c:'#16a34a',w:.6,what:'Monster Within: more damage, more in demon form.',why:'wow.gg: first secondary for raid, Mythic+ and Delves.'},
- {k:'haste',n:'Haste',c:'#0891b2',w:.55,what:'Faster casts and channels, shorter Reap and Void Ray cooldowns.',why:'Second.'},
- {k:'crit',n:'Critical Strike',c:'#e0a800',w:.5,what:'Chance for extra damage (Calamitous makes crits hit harder).',why:'Third.'},
- {k:'vers',n:'Versatility',c:'#64748b',w:.4,what:'Damage and damage reduction.',why:'Last.'}
-];
-const STNOTE='wow.gg\'s order for every content type: Intellect, Mastery, Haste, Critical Strike, Versatility. The weights are estimates; item level usually matters more than the mix.';
-const BP=null;
-const CONS=[
- ['Consumables',[['Potion of Recklessness','Combat potion','core','Use it with Void Metamorphosis (Method\'s opener).'],['Flask of the Magisters','Flask','core','wow.gg\'s pick.'],['Thalassian Phoenix Oil','Weapon oil','core',''],['Concentrated Silvermoon Health Potion','Health potion','sit','Emergency healing.'],['Void-Touched Augment Rune','Augment rune','prog',''],['Champion\'s Bento','Food','core','wow.gg\'s pick.']]],
- ['Gear and gems (wow.gg)',[['Jan\'thrazet, the Soul Fang','Main hand','core',''],['Baleful Hexblade','Off hand','core',''],['Powerful Eversong Diamond','Gems','core','Then one of each colour, favouring Mastery.']]]
-];
+
 const SRC=[
  ['Rotation',[
   ['Method: Devourer Demon Hunter rotation','https://www.method.gg/guides/devourer-demon-hunter/playstyle-and-rotation','Cross-check: Annihilator guide and opener'],
@@ -402,18 +357,10 @@ const SRC=[
   ['Warcraft Logs: Devourer rankings','https://www.warcraftlogs.com/zone/rankings/53','Top raid and Mythic+ runs the cast rates and timings come from'],
   ['Wowhead: Devourer talent builds','https://www.wowhead.com/guide/classes/demon-hunter/devourer/talent-builds-pve-dps','Talent builds (not readable by the trainer\'s tools; check it in your browser)']]]
 ];
-const THEORY=[
- ['th-model','The core idea: build souls, transform, spend souls',`<p>Everything runs on souls. Outside demon form, Consume, Reap, Void Ray and Soul Immolation gather 50 souls for <b>Void Metamorphosis</b>. Inside, every 30 souls is a <b>Collapsing Star</b>, and each Star makes the next 20% stronger, so the longer a demon form lasts, the harder it hits. Top logs show about 45 s inside and 25 s outside.</p>`],
- ['th-drain','Keeping demon form alive',`<p>In demon form Fury drains, faster the longer you stay. Devour gives Fury back, Void Ray stops the drain while you channel and Collapsing Star slows it, so Void Ray goes out on cooldown. When Fury hits 0 you drop out; Rolling Torment turns unused souls into Fury, and Soul Immolation as you leave starts the next build-up.</p>`],
- ['th-vf','Voidfall and meteors',`<p>Consume (35%) and every full Void Ray add a Voidfall stack. At 3, your next Reap calls down three meteors (Meteoric Fall); the third is bigger and gives a soul, and the target takes 25% more damage for 8 s (Catastrophe). Entering demon form hands you 3 stacks and a fresh Reap, so Cull or Eradicate comes early in every form.</p>`],
- ['th-tier','The tier set',`<p><b>The trainer assumes the full 4-piece.</b> 2-piece: a Reap that gathers 4+ souls has a 20% chance to make your next Consume instant and explode (Soulburst). 4-piece: Soulburst gives 2 souls and Moment of Craving, and Reap deals 10% more damage. That\'s why Reap waits for 4 souls and why Soulburst is always first.</p>`],
- ['th-aoe','AoE',`<p>On packs, fire Void Ray just before transforming so Eradicate (a 25-yard cone) is ready inside. Eradicate with 4+ souls once Moment of Craving is up, and in demon form Void Ray for Moment of Craving, then Collapsing Star at 30+ souls (SimulationCraft, Method, Icy Veins).</p>`],
- ['th-hero','Annihilator or Void-Scarred?',`<p>Icy Veins calls Annihilator the pick for all content in 12.1.5, but notes it has "fallen slightly behind" after the patch. The top Warcraft Logs runs agree with the second half: most top Devourers play Void-Scarred, which adds melee combos (Voidblade, Reaper\'s Toll, Pierce the Veil). Annihilator is the simpler, pure-caster version.</p>`]
-];
-const CHART={title:'Fury through the single-target opener',max:FMAX,ticks:[0,30,60,100,120],path:L=>{const pre=resPath(L);const P=[];L.forEach(([a,t0,t1],i)=>{P.push([t0,pre[i]]);const nx=i+1<L.length?pre[i+1]:pre[i];P.push([t1,nx])});return P},cap:'Consume and Reap build Fury; Void Ray outside demon form takes 100. Void Metamorphosis refills it, then it drains. Dashed line: 100, what Void Ray costs. Shaded: demon form.',band:[9,22],line:100};
+
 /** Columns in the main action bar (0 = the stylesheet default). */
 const BAR_COLS=0;
 
 const ICONS = iconData.icons;
-return { ICONS, BAR_COLS, NS, SP, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, onCd, chargeOf, blockOf, glowOf, ERR, NOGCD, spellFx, morph, mapAct, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART, TALENTS };
+return { ICONS, BAR_COLS, NS, SP, CAST, CDMAX, RULE, decide, NUDGE, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, onCd, chargeOf, blockOf, glowOf, ERR, NOGCD, spellFx, morph, mapAct, renderRes, tutorSteps, CLS, WINS, resPath, RESN, TAL, SRC, TALENTS };
 }

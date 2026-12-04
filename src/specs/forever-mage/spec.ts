@@ -111,14 +111,7 @@ const NUDGE={
  fishLow:'The window is running but you can\'t afford more Blasts. What\'s nearly free and can proc a free channel?',
  filler:'Nothing big is up. Which cheap spell can still fish for Heating Up?'
 };
-function hintsFor(s){
- const[,rule]=decide(s);const aoe=s.targets>=3;const st=s.win>0?s.stacks:0;const danger=s.hp<35&&s.hit;const H=[];
- H.push(danger?'Start with the Situation row and your health bar. Is it safe to keep casting at all?':s.moving?'Look at the Situation row. Which of your spells can you cast without standing still?':'You\'re not in danger and not moving, so this is a normal casting decision.');
- if(!danger)H.push(aoe?`There are ${s.targets} enemies. At 3 or more the AoE rules apply and Blast windows stop mattering.`:`Only ${s.targets} ${s.targets===1?'enemy':'enemies'}, so the single-target rotation applies.`);
- if(!danger&&!s.moving)H.push(s.mana<40?`Mana is at ${s.mana}%. Check the Cooldowns row for mana tools before spending more.`:`Mana is at ${s.mana}%, so mana isn\'t what decides this one.`);
- if(!danger&&!s.moving&&!aoe)H.push(st?`The window has ${st} stack${st>1?'s':''} and ${s.win} s left. Which of your procs and cooldowns are best spent at this stack count?`:'No Arcane Blast window is running. Can you afford to open one (about 30% mana, or Clearcasting)?');
- H.push(NUDGE[rule]);return H;
-}
+
 const VARS={
  stacks:{l:'Arcane Blast stacks',v:[0,1,2,3,4],f:x=>x},
  win:{l:'Window time left (s)',v:[0,1.5,3,4.5,6,7.5,9,10.5,12,13.5,15,16.5,18],f:x=>x},
@@ -449,15 +442,7 @@ const LWHY={
  'Precision':'Spell hit for raids and dungeons. It matters little against same-level questing mobs, so it goes last.'
 };
 const whyOf=x=>x[3]||'Deep Frost talent. Not reachable with 3 Frost points.';
-const LAD=[
- ['#94a3b8','Health under 35% and taking damage?',`${tag('DEF')} survive first`],
- ['#2563eb','Moving?',`${tag('AE')} if in a pack, else ${tag('FB')} if ready, else ${tag('MOVE')}`],
- ['#0d9488','Mana emergency?',`${tag('EV')} if nearly empty and no window, ${tag('GEM')} under 40% if ready`],
- ['#b9a4ff','3+ enemies?',`${tag('AE')} spam; ${tag('FS')} first on 5+ with none burning`],
- ['#7c4dff','No Blast window running?',`${tag('AB')} to open one, or with under 30% mana: free procs, ${tag('FB')}, ${tag('FBR')}`],
- ['#c81e1e','Window running: spend procs at the right stacks',`${tag('AP')} at 4 stacks · ${tag('AM')} Barrage at 2+ · ${tag('PY')} at 3 Heating Up · ${tag('POM')} at 4 · ${tag('FB')} when ready`],
- ['#3730a3','Otherwise build or fill',`${tag('AB')} to 4 stacks · ${tag('AW')} at 3+ · ${tag('SC')} / ${tag('FBR')} filler`]
-];
+
 /* ---------- spellbook ---------- */
 const PUR={rot:['Rotation','#7c4dff'],mana:['Mana & sustain','#0d9488'],surv:['Survival','#dc2626'],util:['Utility','#64748b'],trav:['Travel','#2563eb'],aoe:['AoE','#b45309']};
 const REQ=[
@@ -509,65 +494,9 @@ const OPT=[
 const TRAV={A:[[20,'Teleport: Stormwind'],[20,'Teleport: Ironforge'],[30,'Teleport: Darnassus'],[40,'Portal: Stormwind'],[40,'Portal: Ironforge'],[50,'Portal: Darnassus']],
  H:[[20,'Teleport: Orgrimmar'],[20,'Teleport: Undercity'],[30,'Teleport: Thunder Bluff'],[40,'Portal: Orgrimmar'],[40,'Portal: Undercity'],[50,'Portal: Thunder Bluff']]};
 /* ---------- stats ---------- */
-const ST=[
- {k:'hit',n:'Hit',u:'%',c:'#dc2626',w:{raid:13,lvl:8},what:'Chance for your spells to land. Raid bosses dodge about 16–17% of spells before any hit; Forever removed the guaranteed 1% miss, so you can reach 100%.',why:'A miss does zero damage and gives no procs (no Missile Barrage, no Heating Up). Top priority until you reach the cap. Precision already gives 6%. Past the cap it\'s worth nothing.'},
- {k:'sp',n:'Spell Power',u:'',c:'#7c4dff',w:{raid:1,lvl:1},what:'Adds damage to every spell, scaled by each spell\'s coefficient. Spell Damage on items counts as this, and a third of Bonus Healing also counts.',why:'The yardstick everything else is measured against. Arcane Power multiplies it.'},
- {k:'asp',n:'Arcane Spell Power',u:'',c:'#9b6bff',w:{raid:.65,lvl:.75},what:'Spell power for Arcane spells only.',why:'Arcane spells deal roughly two thirds of this build\'s damage, so it\'s worth about two thirds of generic Spell Power.'},
- {k:'fsp',n:'Fire Spell Power',u:'',c:'#ea580c',w:{raid:.35,lvl:.25},what:'Spell power for Fire spells only.',why:'Fire Blast, Pyroblast and Scorch are about a third of the damage.'},
- {k:'int',n:'Intellect',u:'',c:'#2563eb',w:{raid:.7,lvl:.6},what:'15 maximum mana per point and 1% crit per 59.5 points (Wowhead). Arcane Mind adds 10% more.',why:'In this build each Arcane Blast stack turns about 12% of your Intellect into spell damage for all spells (about 48% at 4 stacks), and Arcane Wrath adds 5% of max mana. More mana also means more Blasts before you run dry.'},
- {k:'crit',n:'Crit',u:'%',c:'#e0a800',w:{raid:11,lvl:9},what:'Chance for a spell to deal bonus damage.',why:'Arcane Mind doubles Arcane crit damage (+100%). Fire crits build Heating Up and Ignite. Arcane Blast and Fire Blast already get +10% from Incineration.'},
- {k:'haste',n:'Haste',u:'%',c:'#0891b2',w:{raid:11,lvl:8},what:'Faster casts and channels, and a shorter global cooldown. New in Forever and rare on gear.',why:'More Blasts inside each 18 s window and faster Pyroblasts. It does cost mana faster.'},
- {k:'mp5',n:'Mp5',u:'',c:'#0d9488',w:{raid:.5,lvl:.6},what:'Mana every 5 seconds, all the time, even while casting.',why:'Arcane Blast\'s doubling cost drains mana fast in long fights. Mp5 always ticks.'},
- {k:'spi',n:'Spirit',u:'',c:'#14b8a6',w:{raid:.3,lvl:.5},what:'Mana regen of 13 + Spirit ÷ 4 every 2 s (Wowhead). Normally it stops while casting, but Arcane Meditation and Mage Armor each let 50% continue.',why:'If those two add up, you keep your full Spirit regen while casting, which makes Spirit worth about 0.6 Mp5 per point. Still behind Intellect for raids, good for leveling.'},
- {k:'pen',n:'Spell Penetration',u:'',c:'#475569',w:{raid:.4,lvl:.1},what:'Ignores that much of the target\'s resistance. Called Spell Piercing on Wowhead.',why:'Arcane Subtlety already gives 15. Wowhead ranks it above Haste and Intellect and says its damage gain seems to come in 10% steps, but its level 60 value isn\'t confirmed yet.'},
- {k:'sta',n:'Stamina',u:'',c:'#64748b',w:{raid:.05,lvl:.35},what:'10 health per point.',why:'Not damage, but it keeps you alive through raid AoE and when questing. A tie-breaker.'}
-];
-const ORDTXT=[['hit','Hit to cap'],['sp','Spell Power'],['int','Intellect'],['crit','Crit'],['haste','Haste'],['mp5','Mp5'],['spi','Spirit'],['pen','Spell Pen'],['sta','Stamina']];
-const RATE={hit:10,crit:14,haste:10};
-const ICOL=['#7c4dff','#ea580c','#0d9488','#2563eb'];
-const exItems=()=>[{n:'Robe A (Intellect + Spirit)',s:{int:12,spi:10}},{n:'Robe B (Spirit + Spell Power)',s:{spi:10,sp:14}}];
+
 /* ---------- consumables ---------- */
-const TIER={core:['Every raid','#0f7a4a'],prog:['Hard bosses','#7c4dff'],sit:['Situational','#64748b'],lvl:['Leveling','#0891b2']};
-const CONS=[
- ['Flask',[
-  ['Flask of Supreme Power','+150 spell damage. Lasts through death.','core','The biggest single damage consumable. Spell damage applies to Fire and Arcane alike.',150],
-  ['Flask of Distilled Wisdom','+2000 maximum mana.','sit','For very long fights where you run dry. Also adds about 100 bonus damage to each Arcane Wrath (5% of max mana).',null],
-  ['Flask of Natural Accuracy / Swiftness','+60 Stamina and +5% hit (Accuracy) or +5% haste (Swiftness). Only works in Mount Hyjal, Hyjal Summit and the Barrow Deeps.','sit','On this site\'s weights Supreme Power is still ahead (150 vs about 65 for 5% hit), unless you\'re far under the hit cap there.',null]]],
- ['Elixirs',[
-  ['Greater Arcane Elixir','+35 spell damage.','core','Cheap, always on.',35],
-  ['Elixir of the Owl','+25 Intellect and +2% crit.','core','Intellect feeds your Blast stacks and mana; 2% crit is big with Arcane Mind. Pick this over Elixir of Greater Intellect (same stat).',40],
-  ['Greater Mageblood Elixir','20 mana every 5 s.','prog','The best sustain elixir for long fights.',10],
-  ['Elixir of the Sages','+18 Intellect and Spirit.','lvl','Good while leveling; overlaps with Owl\'s Intellect at 60.',null],
-  ['Minor Arcane Elixir','New low-level spell power elixir.','lvl','Cheap damage while leveling.',null]]],
- ['Potions and runes',[
-  ['Major Spellblasting Potion','+47 spell damage for 30 s. New in Forever.','prog','Use with your first Arcane Power at 4 stacks. Shares the 2-minute potion cooldown.',null],
-  ['Major Mana Potion','Restores 1350–2250 mana.','core','Your main mana potion after the Spellblasting Potion.',null],
-  ['Dark Rune / Demonic Rune','Restores mana at the cost of health.','prog','A separate cooldown from potions, so it\'s extra mana on top. Watch your health.',null],
-  ['Magic Resistance Potion','+50 to all magic resistances for 3 min.','sit','For heavy magic-damage phases.',null],
-  ['Purification Potion','Removes one curse, disease, poison and bane.','sit','For fights with nasty debuffs.',null],
-  ['Potion of Elemental Purging','+105 spell damage against Elementals.','sit','Elemental bosses and trash only.',null]]],
- ['Food',[
-  ['Baked Salmon','+28 spell damage.','core','The best caster food on the list.',28],
-  ['Nightfin Soup','+22 spell damage.','sit','Backup if Salmon is too pricey.',null],
-  ['Prehistoric Pulled Raptor','+20 Intellect.','sit','Worth about 14 SP on this site\'s weights, below Salmon.',null],
-  ['Any buff food while leveling','All Forever buff food also gives +5% experience from kills.','lvl','Eat it while questing for faster levels.',null]]],
- ['Weapon',[
-  ['Brilliant Wizard Oil','+36 spell damage and +1% spell crit.','core','The best temporary weapon enhancement here.',47],
-  ['Blessed Wizard Oil','+60 spell damage against Undead.','sit','Undead bosses only (quest reward).',null],
-  ['Imbue Greater Flame (scroll)','Staff: up to +20 Fire damage for 1 hour. Comprehension 175, level 46.','sit','Weaker than Wizard Oil; probably can\'t be used alongside an oil. Test in game.',null],
-  ['Imbue Precision (scroll)','Staff: +1% crit for 1 hour. Comprehension 175, level 46.','sit','Also a weapon imbue, so likely conflicts with oils.',null]]],
- ['Mage-made',[
-  ['Mana Gems','Conjure Mana Agate, Jade, Citrine and Ruby (levels 28–58).','core','Free. Have a full set before every pull.',null],
-  ['Scroll of Minor Evocation','Restores 300 mana over 4 s, 8 min cooldown.','lvl','From Comprehension. Small at 60, handy while leveling.',null],
-  ['Imbue Striking (scroll)','Staff: occasionally fires an Arcane Missile on spell hits, 1 hour.','lvl','A fun leveling boost from Comprehension 15.',null],
-  ['Imbue Manablade (scroll)','Dagger: occasionally restores mana on hit.','lvl','Only if you\'re using a dagger.',null]]],
- ['Profession extras',[
-  ['Engineering: Nitro Boosts, explosives, tinkers','Engineer-only items.','prog','Wowhead rates Nitro Boosts best in slot for Engineers, and explosives and utility tinkers as strong.',null],
-  ['Camp: Mana Well (Alchemy)','Mana regeneration from an Alchemist\'s camp.','sit','New camp features in Forever. Useful between pulls and in the open world.',null],
-  ['Camp: Incense Candle (Herbalism)','Intellect.','sit','Intellect feeds your Blast stacks and mana.',null],
-  ['Camp: Fish Bowl (Fishing)','8% increased stats.','sit','The strongest camp buff on Wowhead\'s list for a mage.',null],
-  ['Camp: Faction Banner (Tailoring) and Enchanted Lute (Enchanting)','Spirit; armor, all stats and resistances.','sit','Smaller extras if someone in your group has the profession.',null]]]
-];
+
 /* ---------- sources ---------- */
 const SRC=[
  ['Talent trees and builds',[
@@ -616,42 +545,11 @@ const SRC=[
   ['Blizzard beta development notes, 3 November (Wowhead blue tracker)','https://www.wowhead.com/blue-tracker/topic/eu/wow-forever-beta-development-notes-updated-3-november-631316','History of the Arcane Blast buff duration']]]
 ];
 
-
-
-
-
-
-
-
-
 // runs after shared step 115
-function drawTheory(){
-{const s=$('thSvg');const draw=()=>{const r=s.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:W<520?30:72,r:14,t:34,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
- const x=t=>m.l+t/18*iw,y=n=>m.t+ih-n/4*ih;
- const path=T=>{let d=`M${x(0)},${y(0)}`;for(let n=1;n<=4;n++){d+=`H${x(n*T)}V${y(n)}`}return d+`H${x(18)}`};
- const tk=[0,3,6,9,12,15,18];
- s.innerHTML=`<rect x="${x(6)}" y="${y(4)}" width="${x(18)-x(6)}" height="${y(0)-y(4)}" fill="#7c4dff" opacity=".10"/>`+
- [0,1,2,3,4].map(n=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(n)}" y2="${y(n)}" stroke="currentColor" opacity=".12"/><text x="${m.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${W<520?n:n+' ('+n*12+'%)'}</text>`).join('')+
- tk.map(t=>`<text x="${x(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${t}s</text>`).join('')+
- `<path d="${path(1.5)}" fill="none" stroke="#7c4dff" stroke-width="3"/>`+
- `<text x="0" y="14" font-size="13" font-weight="700" fill="currentColor">${W<520?'Blast stacks over the window':'Arcane Blast stacks (and % of Intellect added as spell power)'}</text>`+
- `<text x="${x(6)+6}" y="${y(4)+16}" font-size="12" font-weight="700" fill="#7c4dff">${W<520?'12 s at full stacks':'Spend phase: up to 12 s at full stacks'}</text><text x="${x(0)+6}" y="${y(4)+16}" font-size="12" font-weight="700" fill="currentColor" opacity=".75">${W<520?'Build':'Build: 0–6 s'}</text>`+
- '';
- s.style.color=getComputedStyle(document.body).color};new ResizeObserver(draw).observe(s);draw();}
-}
 
 // runs after shared step 116
-const CNSUM=`<h3>The every-raid stack adds up to</h3><div><b>249</b>spell damage (flask, elixir, food, oil)</div><div><b>+25</b>Intellect (Owl)</div><div><b>+3%</b>crit (Owl, oil)</div><div><b>+47</b>more for 30 s (Spellblasting Potion)</div>`;
 
 // runs after shared step 119
-function fillRotation(){
-/* ---------- rotation tab ---------- */
-{const L=(id,rows)=>$(id).innerHTML=rows.map(([k,t,n])=>`<li>${k.split(' ').map(tag).join(' ')}<b>${t}</b>${n?`<small>${n}</small>`:''}</li>`).join('');
- L('rotPre',[['DEF','Survive','Under 35% health and being hit: Frost Nova, Blink, Mana Shield, Healthstone.'],['AE FB MOVE','Moving','Arcane Explosion in a pack, Fire Blast on one target, otherwise just move.'],['EV','Evocation','Nearly empty (under 12%) with no window running.'],['GEM','Mana Gem','Under 40% mana. Off the GCD.']]);
- L('rotAoe',[['AE','Clearcasting','Spend it on Arcane Explosion.'],['FS','Flamestrike','5+ enemies, none burning, at least 40% mana.'],['AE','Arcane Explosion','Spam it.']]);
- L('rotOpen',[['AB','Arcane Blast','At least 30% mana, or Clearcasting: opens the window.'],['AM','Arcane Missiles','Under 30% mana, Missile Barrage up.'],['PY','Pyroblast','Under 30% mana, 3 Heating Up.'],['FB','Fire Blast','Under 30% mana, off cooldown.'],['FBR','Frostbolt (rank 1)','Under 30% mana, nothing else up: fish for Missile Barrage.']]);
- L('rotWin',[['AP','Arcane Power','4 stacks, 6+ s left, at least 45% mana. Off the GCD.'],['AM PY','Out of mana for more Blasts','Under 30% mana and no Clearcasting: fire free Barrage Missiles, or Pyroblast at 3 Heating Up, right away.'],['AM','Arcane Missiles','Missile Barrage up and 2+ stacks.'],['PY','Pyroblast','3 Heating Up and 3+ stacks (1.5 s cast).'],['POM','Presence of Mind → Pyroblast','4 stacks.'],['FB','Fire Blast','Off cooldown and Heating Up under 3.'],['AW','Arcane Wrath','Clearcasting at 4 stacks.'],['AB','Arcane Blast','Under 4 stacks, 1.5 s+ left, at least 30% mana or Clearcasting.'],['AW','Arcane Wrath','3+ stacks, 3+ s left.'],['AB','Arcane Blast','Clearcasting at 4 stacks (free).'],['SC','Scorch','2 Heating Up: fish for the 3rd.'],['SC FBR','Filler','Scorch; rank 1 Frostbolt if mana is under 20%.']]);}
-}
 
 const ICONS = iconData.icons;
 // The GCD sweep also runs over Mage's off-GCD buttons (SWEEP_SKIP empty).
@@ -660,7 +558,7 @@ const MOVEBLOCK=['AB','AW','SC','FS','EV','FBR','AM'];
 function blockOf(k,s){if(CDK[k]&&!s[CDK[k]])return'cd';if(s.moving&&(MOVEBLOCK.includes(k)||k==='PY'&&s.hu<3))return'move';return''}
 const ERR={cd:'That spell is not ready yet',move:'You can\'t do that while moving'};
 const glowOf=(k,s)=>(k==='AM'&&s.mb)||(k==='PY'&&s.hu===3&&!s.moving);
-const CMPX={ unit: 'spell power', short: 'SP', hit: 6, cap: 17, capLvl: 3, close: 'Pick the one with more Hit if you\'re under the cap, more Intellect for long fights, or more Stamina if you\'re dying.', capped: 'You\'re already at the hit you need, so hit on these items counts for nothing.' };
+
 const WP={ inst: (k, a, b) => b === a || k === 'FB' || k === 'POM', bar: (t, a, b) => (t - a) / (b - a), text: (k, t, a, b, z) => SP[k].n + (z ? ' (instant)' : ` ${Math.max(0, b - t).toFixed(1)}`), end: 'Window over: start the next one' };
 const WL=18;
 let FAC=store.get(NS+'fac','A')==='H'?'H':'A';
@@ -674,5 +572,5 @@ const SB={ ranks: 'spells', note: '<span class="lbl"> · Faded rows are above yo
 const CLS={cls:'Mage',col:'#3FC7EB'},RESCLS='mp',PRESSDMG={AB:60,AM:70,AW:55,FB:35,PY:110,POM:110,AP:0,SC:30,AE:40,FS:80,EV:0,GEM:0,FBR:30,DEF:0,MOVE:0},NOPICK=false;
 /* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
 const CAST={AB:1.5,AW:3,FB:0,PY:6,POM:0,AP:0,SC:1.5,AE:0,FS:3,GEM:0};
-return { CAST, CLS, RESCLS, PRESSDMG, NOPICK, CMPX, WP, WL, CNSUM, drawTheory, fillRotation, CONS, TIER, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, hintsFor, VARS, BOOL, DEF_ST, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, renderWin, EFF, TREES, ORDER, LWHY, LAD, PUR, REQ, OPT, TRAV, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, ST, ORDTXT, RATE, ICOL, exItems, SRC };
+return { CAST, CLS, RESCLS, PRESSDMG, NOPICK, WP, WL, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { win: 1.5, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, VARS, BOOL, DEF_ST, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, TRAV, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, SRC };
 }

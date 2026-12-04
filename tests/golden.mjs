@@ -1,6 +1,6 @@
 // Golden-master test: drives a built trainer page with seeded randomness and a
 // fake clock, and records what the page shows after every step: each tab, 45
-// practice answers (right and wrong, with the miss popup), a hint and a few
+// practice answers (right and wrong, with the miss popup) and a few
 // tutor steps, for every spec. tests/compare.mjs diffs two recordings.
 //
 //   node tests/golden.mjs <page.html> <out.json> [specId]
@@ -15,7 +15,7 @@ import fs from 'fs';
 import path from 'path';
 const [,, file, out, onlySpec] = process.argv;
 const SPECS = (onlySpec ? [onlySpec] : ['mage','rogue','paladin','hunter','druid','assassination','arM','arR','elM','elR','dvM','dvR']);
-const TABS = ['tutorial','rotation','practice','map','window','build','spells','stats','theory','consumables','sources'];
+const TABS = ['learn','practice','map','window','build','spells','sources'];
 const browser = await chromium.launch({ channel: process.env.PW_CHROME_PATH ? undefined : 'chrome', executablePath: process.env.PW_CHROME_PATH, args: ['--no-sandbox'] });
 const res = {};
 const errors = [];
@@ -40,12 +40,12 @@ for (const spec of SPECS) {
   const R = res[spec] = {};
   for (const t of TABS) { await page.evaluate(t => location.hash = t, t); await page.clock.runFor(400); R['tab:'+t] = await snap(); }
   // Click through every control on the reference tabs (buttons, sliders, selects).
-  for (const t of ['map','window','build','spells','stats','consumables','rotation','theory']) {
+  for (const t of ['learn','map','window','build','spells']) {
     await page.evaluate(t => location.hash = t, t); await page.clock.runFor(300);
-    const n = await page.evaluate(t => document.querySelectorAll(`#${t}-v button:not(#winPlay):not(#tbApply):not(#tbReset), #${t}-v .cell, #${t}-v input[type=range], #${t}-v select`).length, t);
+    const n = await page.evaluate(t => document.querySelectorAll(`#${t}-v button:not(#winPlay):not(#tbApply):not(#tbReset):not(#lGloss), #${t}-v .cell, #${t}-v input[type=range], #${t}-v select`).length, t);
     for (let i = 0; i < Math.min(n, 60); i++) {
       await page.evaluate(([t, i]) => {
-        const el = document.querySelectorAll(`#${t}-v button:not(#winPlay):not(#tbApply):not(#tbReset), #${t}-v .cell, #${t}-v input[type=range], #${t}-v select`)[i];
+        const el = document.querySelectorAll(`#${t}-v button:not(#winPlay):not(#tbApply):not(#tbReset):not(#lGloss), #${t}-v .cell, #${t}-v input[type=range], #${t}-v select`)[i];
         if (!el) return;
         if (el.matches('input[type=range]')) { el.value = String(Math.round((+el.min + +el.max) / 3)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
         else if (el.matches('select')) { el.selectedIndex = (el.selectedIndex + 1) % el.options.length; el.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -60,7 +60,6 @@ for (const spec of SPECS) {
   if (!keys.length) throw new Error(spec + ': no action bar keys found (page failed to start?)');
   R.keys = keys.join(',');
   for (let i = 0; i < 45; i++) {
-    if (i === 3) { await page.keyboard.press('h'); await page.clock.runFor(200); R['hint'+i] = await snap(); }
     const k = keys[(i * 7) % keys.length];
     await page.keyboard.press(k.length === 1 ? k.toLowerCase() : k);
     await page.clock.runFor(1600); R['p'+i+'a'] = await snap();

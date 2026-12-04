@@ -89,13 +89,7 @@ const NUDGE={
  poolAM:'Arcane Surge is nearly over and you have Clearcasting. What helps you reach 25 Salvo before Arcane Soul?',poolAB:'Arcane Surge is nearly over and your Salvo is 12 or more. Is it time to cash it in?',poolHold:'Arcane Surge is nearly over and your Salvo is already at the cap.',
  oom:'You\'re out of mana. Which spell costs nothing?',ab:'Nothing special applies. What\'s your filler?',abHold:'Is there a reason to cash in that Salvo yet: Clearcasting, 25 stacks, or 5+ targets with Orb ready?'
 };
-function hintsFor(s){
- const[,rule]=decide(s);const H=[];
- H.push(s.hp<35&&s.hit?'Start with the Situation row and your health bar. Is it safe to keep casting?':s.cast?'Look at the Situation row: the enemy is casting.':s.moving?'Look at the Situation row: you have to move, so only instants work.':'You\'re safe, standing still and nothing needs interrupting: this is a normal rotation decision.');
- H.push(`Cooldowns: Arcane Surge ${s.srT===0?'ready':s.srT+' s'}, Touch of the Magi ${s.ts?'ready':'on cooldown'}, Arcane Orb ${s.orb?'ready':'on cooldown'}.`);
- H.push(`Buffs: Clearcasting ${s.cc||'none'}, Prismatic Bolt ${s.pb?'ready':'no'}, Cumulative Power ${s.cpw||0}, Arcane Soul ${s.soul?s.soul+' s':'no'}. Salvo ${s.salvo}/25, charges ${s.ch}/4.`);
- H.push(E.nudge(rule));return H;
-}
+
 const VARS={
  salvo:{l:'Arcane Salvo',v:[0,4,8,11,12,15,19,20,24,25]},
  ch:{l:'Arcane Charges',v:[4,3,2,1,0]},
@@ -281,34 +275,7 @@ const CLS={
  tag:`<b>Sunfury</b> · ${V==='m'?'Mythic+':'Raid'} · Prismatic Bolt apex`,
  res:'Mana',winTab:'Arcane Surge Window'
 };
-const TUT={
- read:[
-  ['Health, mana and Arcane Charges','Health (green) sits above mana (blue), centered under your buff bar. Your four Arcane Charges are the pips under the mana bar, and next to them the <b>Salvo</b> meter counts Arcane Salvo from 0 to 25, with a notch at 12, the number most of the rules care about.'],
-  ['Proc overlays','Like the game\'s spell alerts, procs light up as art around your bars instead of buff icons. Inner arcs on both sides: <b>Clearcasting</b>, with a rune on the arcs for each stack (up to 3). Outer arcs: <b>Arcane Soul</b> (Sunfury, a few seconds after Arcane Surge ends). The dome on top: <b>Overpowered Missiles</b> (your next Missiles hits 7 targets and maxes Salvo). The label above the bars names what\'s lit.'],
-  ['Your buffs','Above your health bar: <b>Prismatic Bolt</b> (your Apex proc: Arcane Blast turns into it), <b>Arcane Surge</b> with its timer, <b>Arcane Salvo</b> (stacks to 25) and <b>Cumulative Power</b> from the 4-piece. Faded means you don\'t have it.'],
-  ['Your target','Each enemy gets a nameplate across the top; your target has a gold arrow and shows <b>Touch of the Magi</b> while it\'s storing damage. The badge on the right estimates how long the target will live, which matters for Touch.'],
-  ['Cooldowns and procs','Shown on the action bar like the in-game Cooldown Manager: a sweep and countdown on cooldowns, a gold flash when one comes back, and a glow on Missiles (Clearcasting), Prismatic Bolt and Barrage (Arcane Soul).'],
-  ['Situation','Must move, Taking damage and Enemy casting. When you must move, Arcane Blast, Prismatic Bolt and Arcane Surge fail; Missiles still works on the move thanks to Slipstream, and everything else is instant.']
- ],
- order:'The trainer\'s answers follow the Sunfury priority list (check it from the top after every cast), with survival, interrupts and your Surge / Touch macro cooldowns checked first.'
-};
-const LAD=[
- ['#94a3b8','Health under 35% and taking damage?',['DEF'],'defensive first'],
- ['#0284c7','Enemy casting and Counterspell ready?',['CS'],'interrupt (off the GCD)'],
- ['#c026d3','Cooldowns',['SURGE','TOUCH'],'Surge on cooldown · Barrage → Touch macro at right after Surge, or every 45 s between Surges · hold Touch if Surge is under 12 s away'],
- ['#7c3aed','1–3',['AM','BAR','PB'],'Missiles: Clearcasting under 12 Salvo · Barrage: Arcane Soul · Prismatic Bolt: 8 Cumulative Power'],
- ['#a855f7','Surge in its last 6 s (standing still, mana above 8)',['AM','AB'],'Pool Salvo for Arcane Soul (unverified habit): Missiles on Clearcasting at 12–14 Salvo, Blast otherwise, no Barrage until Soul'],
- ['#2563eb','4–6',['BAR'],'Barrage: Clearcasting at 12+ Salvo · 25 Salvo · 5+ targets with Orb ready and 12+ Salvo'],
- ['#0891b2','7–9',['ORB','AB','BAR'],'Orb under 3 charges (not right before Touch) · Arcane Blast (Prismatic Bolt when it\'s procced) · Barrage if out of mana'],
- ['#2563eb','Must move?',['AM','BAR','ORB'],'same list, but Blast, Prismatic Bolt and Surge wait: Barrage at 12+ Salvo or 4 charges, else Orb']
-];
-const ROT={intro:'Opener: <b>Arcane Surge</b> → your <b>Barrage → Touch of the Magi macro</b> → <b>Arcane Missiles</b> on the Clearcasting that Surge and Touch give. In the top Warcraft Logs runs, Touch lands about 2 s after Surge. Then the macro again every 45 s, so every 90 s you cast Surge then Touch, and halfway between them Touch alone. Keep the two synced. In between, run down the priority list after every cast and press the highest line that applies.',
- lists:[['Always check first',[['DEF','Survive','Under 35% health and taking damage.'],['CS','Counterspell','An enemy is casting and it\'s ready.']]],
-  ['Cooldowns',[['SURGE','Arcane Surge','On cooldown, standing still.'],['TOUCH','Barrage → Touch macro','Touch lands while Barrage is in the air. Right after Surge goes up, or at the 45 s mark between Surges. Hold it if Surge is under 12 s away.']]],
-  ['Priority list (from the top, after every cast)',[['AM','Arcane Missiles','Clearcasting and under 12 Salvo.'],['BAR','Arcane Barrage','Arcane Soul is active (always, whatever your Salvo).'],['PB','Prismatic Bolt','Cumulative Power is at 8.'],['BAR','Arcane Barrage','Clearcasting and 12+ Salvo.'],['BAR','Arcane Barrage','25 Salvo.'],['BAR','Arcane Barrage','Orb ready, 12+ Salvo and 5+ targets.'],['ORB','Arcane Orb','Under 3 charges (not right before the Touch macro).'],['AB','Arcane Blast','Your filler; it becomes Prismatic Bolt while that\'s procced.'],['BAR','Arcane Barrage','Out of mana.']]],
-  ['On the move',[['AM','Arcane Missiles','Still fine thanks to Slipstream.'],['BAR','Arcane Barrage','Instead of Blast or Prismatic Bolt, with 12+ Salvo or 4 charges.'],['ORB','Arcane Orb','Under 4 charges and Orb is ready.']]],
-  ['Situational',[['TW','Time Warp','On the side bar: only when your group calls for it.']]]],
- note:'Time Warp sits on the side bar with Counterspell and your defensives, since it\'s only used when the group calls for it.'};
+
 const WINS={
  std:{n:'Arcane Surge opener',WL:22,segs:[[0,2,'Casting Surge','#475569'],[2,17,'Arcane Surge (15 s)','#a21caf'],[17,21,'Arcane Soul (4 s)','#c2410c'],[21,22,'','#334155']],
   L:[['SURGE',0,2,'1. Arcane Surge: spends your mana into a big hit, then 15 s of +35% spell damage and +425% mana regen. It always gives Clearcasting, and Sunfury\'s Arcane Phoenix joins you.'],
@@ -343,27 +310,7 @@ const TAL={code:V==='m'?'C4DAAAAAAAAAAAAAAAAAAAAAAMzwYZmZmFMzQzMGAAAGAwMz0sssMDA
  top:'<p>From Murlok.io\'s snapshot of the top 50 Arcane Mages in Season 2 Mythic+ (ratings about 4,130 to 4,340), every one of them plays Sunfury.</p><ul><li><b>Taken by all 50:</b> Slipstream, High Voltage, Aegwynn\'s Technique, Orb Barrage and Merely a Setback. None take Evocation, Illuminated Thoughts, Impetus, Orb Mastery, Arcane Pulse, Reverberate, Arcane Familiar or Overflowing Insight.</li><li><b>Hero choices:</b> Savor the Moment 49, Lessons in Debilitation 44.</li><li><b>Class utility varies:</b> Time Walk 49, Supernova 39, Mass Invisibility 29, Spellsteal 18, Remove Curse 17. Mana Bomb 4.</li><li><b>Gear:</b> 4-piece tier, Jan\'thrazet, the Soul Fang (49), Aqirbane Reliquary (50), trinkets Twisted Horror\'s Tendril (45) and Freightrunner\'s Flask (20). Dwarf is the race for 41 of 50.</li></ul>',
  link:'https://www.wowhead.com/fr/guide/classes/mage/arcane/talent-builds-pve-dps'
 };
-const SPELLS=[
- ['Arcane Blast','rot','Filler. +1 charge and +2 Salvo.'],['Arcane Missiles','rot','Spend Clearcasting under 12 Salvo. Hits up to 5 targets at once (7 with an Overpowered Missiles proc, which also maxes your Salvo). 5 waves (more with Amplification and the 2-piece), each adding a Salvo stack and, with the 4-piece, Cumulative Power.'],
- ['Arcane Barrage','rot','Instant. Spends charges and Salvo; each Salvo stack spent is a 2% chance (Apex 4/4) at Prismatic Bolt. During Arcane Soul it keeps your Salvo and adds 5.'],['Arcane Orb','rot','Instant charge builder under 3 charges.'],
- ['Prismatic Bolt','rot','Apex proc: Arcane Blast turns into Prismatic Bolt (same button). Cast it right away. Hits the target and nearby enemies, gives 4 charges and Clearcasting.'],['Touch of the Magi (Barrage → Touch macro)','cd','45 s cooldown, 4 charges, always gives Clearcasting, stores damage for about 12 s. Most players macro it after Arcane Barrage so it lands while Barrage is in the air; the trainer\'s button is that macro.'],
- ['Arcane Surge','cd','Burst cooldown: +35% spell damage and 425% mana regen for 15 s. Always gives Clearcasting. Sunfury: Arcane Phoenix, then Arcane Soul.'],['Time Warp','util','Group haste. Situational: on the side bar, used when your group calls for it.'],
- ['Counterspell','util','Interrupt, off the global cooldown.'],['Prismatic Barrier','surv','Your barrier. Its cast time is now 0.5 s (Wowhead).'],['Ice Block, Mirror Image, Alter Time','surv','Defensives.'],
- ['Blink / Shimmer','util','Movement.'],['Spellsteal, Remove Curse','util','Dispels; Remove Curse is an M+ pick.'],['Arcane Explosion','util','Not in the priority: Icy Veins says to Arcane Blast instead, even in AoE.']
-];
-const ST=[
- {k:'int',n:'Intellect',c:'#7c3aed',w:1,what:'Your main stat.',why:'Always first.'},
- {k:'haste',n:'Haste',c:'#0891b2',w:.62,what:'Faster casts and GCD.',why:'Wowhead calls Haste the safest option for gearing; Icy Veins and Archon put it first among secondaries.'},
- {k:'crit',n:'Critical Strike',c:'#e0a800',w:.57,what:'Chance for extra damage.',why:'Second among secondaries for Icy Veins.'},
- {k:'mastery',n:'Mastery',c:'#16a34a',w:.53,what:'Arcane\'s mastery effect.',why:'Close to Crit.'},
- {k:'vers',n:'Versatility',c:'#64748b',w:.5,what:'Damage and damage reduction.',why:'Last for damage, but Wowhead\'s cheat sheet lists it second; secondaries are close, so sim your character.'}
-];
-const STNOTE='Wowhead\'s Arcane cheat sheet lists Intellect, Haste, Versatility, Crit, Mastery; Icy Veins lists Intellect > Haste > Crit > Mastery > Versatility and says item level matters more than secondaries. The trainer\'s weights follow Icy Veins and are estimates.';
-const BP=null;
-const CONS=[
- ['Consumables',[['Flask of the Blood Knights','Flask','core','Wowhead\'s flask pick.'],['Light\'s Potential','Combat potion','core','Wowhead: Arcane Mages will always use it. Pop it with Arcane Surge.'],['Concentrated Silvermoon Health Potion','Health potion','sit','Wowhead\'s best healing potion.'],['Thalassian Phoenix Oil','Weapon oil','core','Wowhead: always use it.'],['Void-Touched Augment Rune','Augment rune','prog','The expansion\'s augment rune.'],['Silvermoon Parade','Feast','core','Max-level main stat food.']]],
- ['Enchants and gems',[['Rite of the Hash\'ey','Weapon','core','Called the best weapon enchant.'],['Empowered Rune of Avoidance','Head','core',''],['Silvermoon\'s Mending','Shoulders','core',''],['Mark of the Worldsoul','Chest','core',''],['Arcanoweave Spellthread','Legs','core',''],['Shaladrassil\'s Roots','Boots','core',''],['Eyes of the Eagle','Rings','core',''],['Powerful Eversong Diamond','Diamond socket','core','The main-stat-only Eversong Diamond is just as good.'],['Flawless Quick Amethyst','Other sockets','core','At least one of each other gem type, then Quick Amethyst in the rest.']]]
-];
+
 const SRC=[
  ['Top players',[
   ['Murlok.io: Mythic+ top 50','https://murlok.io/mage/arcane/m+','Top 50 Arcane Mages in Season 2 Mythic+: talents, gear, stats']]],
@@ -382,19 +329,10 @@ const SRC=[
   ['Wowhead: Apex talents overview','https://www.wowhead.com/guide/midnight/apex-talents-overview','Prismatic Bolt rank by rank'],
   ['Archon: Arcane Mage Mythic+ builds','https://www.archon.gg/wow/builds/arcane/mage/mythic-plus/talents/high-keys/altar-of-fangs/this-week','Hero talent usage in high keys']]]
 ];
-const THEORY=[
- ['th-model','The core idea: Salvo in, Barrage out',`<p>Midnight\'s Arcane is built around <b>Arcane Salvo</b>: Blast and Missiles build it (up to 25), and Arcane Barrage spends it. Every stack Barrage spends is a 1% chance (more at higher Apex ranks) at <b>Prismatic Bolt</b>, which hits the target and nearby enemies and gives back 4 charges and Clearcasting. So the loop is: build Salvo, spend it at the right moment, and cast Prismatic Bolt whenever it procs.</p><p>Wowhead notes the spec is highly dependent on that random Prismatic Bolt proc to do competent damage, which is why most rules are about when to spend Salvo.</p>`],
- ['th-12','Why 12 Salvo is the magic number',`<p>Each Missiles wave is a Salvo stack, and with Amplification, the 2-piece and Focusing Crystal one Missiles adds roughly 10–13. So under 12 Salvo, Missiles has room; at 12 or more, the next Missiles would overflow the 25 cap, which is why Wowhead\'s list spends the Salvo with Barrage first and casts the Missiles afterwards. At 25, Barrage right away: anything you build is wasted.</p>`],
- ['th-cds','Arcane Surge and Touch of the Magi',`<p>Surge is your burst and your mana: press it on cooldown (Icy Veins: slightly early beats late). Touch of the Magi has a 45 s cooldown and stores 20% of your damage for 12 s, with most of it landing when it ends, so put it on the toughest target. Pair it with Surge, and use it once alone between Surges. Wowhead says not to sit on Touch, especially when it isn\'t paired with Surge. Both Surge and Touch always give you a Clearcasting proc, so an Arcane Missiles follows each of them.</p><p><span class="test">Test in game</span> The trainer holds a lone Touch when Surge is under 12 s away so the two line up; that threshold is mine.</p>`],
- ['th-sun','Sunfury',`<p>Casting Surge consumes your Spellfire Spheres into the Surge buff and spawns the Arcane Phoenix. When the Phoenix leaves you get 4 s of Arcane Soul (Memory of Al\'ar): every GCD is Arcane Barrage, and each one keeps your Salvo, adds 5 stacks and gives Clearcasting and 4 charges. You come out of Soul with a full Salvo and Clearcasting, ready for a big Barrage. Wowhead\'s one warning: don\'t Barrage on the GCD right before Arcane Soul starts.</p><p><b>Pool Salvo for Soul.</b> No guide spells this out; it\'s a habit from Jeff\'s own play, so treat it as unverified and test it in game: in the last few seconds of Surge, stop cashing in Salvo and build toward 25 (Missiles on Clearcasting at up to 14 Salvo, Blast otherwise). Barrage is cast on every GCD in Soul and each stack adds to it, so 25 stacks going in makes the whole window hit harder. The trainer treats the last 6 s of Surge as the pooling window.</p>`],
- ['th-tier','The tier set',`<p><b>The trainer always assumes you have the full 4-piece bonus (so the 2-piece too).</b> The 2-piece makes Missiles fire one more missile, and each wave deals 5% more damage; the 4-piece makes each wave add Cumulative Power to your next Blast or Prismatic Bolt (Wowhead lists 3% per wave up to 24%). Wowhead\'s rotation says to get to 8 Cumulative Power before Prismatic Bolt when you can, which is why Missiles sits above Prismatic Bolt in the list.</p>`],
- ['th-mana','Mana',`<p>Wowhead says mana isn\'t really relevant this season. The build takes neither Evocation nor Mana Adept (that choice node is left empty), so Arcane Surge (+425% mana regen) is your refill, and Enlightened speeds up regen as your mana drops. If you ever run dry, Barrage costs nothing.</p><p>The build takes Slipstream instead of Presence of Mind, so Arcane Missiles can be channelled on the move: when you have to move, the priority stays the same except that Blast, Prismatic Bolt and Surge wait.</p>`],
- ['th-mplus','Mythic+ and AoE',`<p>Arcane Blast stays your filler even in AoE (Icy Veins). On 5+ targets, Barrage at 12+ Salvo when Arcane Orb is ready to rebuild charges. Face Orb toward the pack, and use Touch of the Magi on the priority target; Arcane\'s strength in keys is killing priority targets very quickly while still doing good AoE.</p>`]
-];
-const CHART={title:'Arcane Salvo through the Arcane Surge opener',max:25,ticks:[0,5,12,20,25],path:L=>{let v=0;const P=[[0,0]];L.forEach(([a,t0,t1,n])=>{if(t0===t1)return;P.push([t0,v]);v=salvoStep(v,a,n);P.push([t1,v])});return P},cap:'Salvo jumps with each Missiles, creeps up with Blast and drops to 0 with each Barrage, except during Arcane Soul, when Barrage adds 5 instead. Dashed line: the 12-stack mark the rules care about. Shaded: Arcane Surge.',band:[2,17],line:12};
+
 /** Columns in the main action bar (0 = the stylesheet default). */
 const BAR_COLS=BAR1.length;
 
 const ICONS = iconData.icons;
-return { ICONS, BAR_COLS, NS, SP, CAST, CDMAX, RULE, decide, NUDGE, hintsFor, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, CDMAP, cdTimes, onCd, blockOf, glowOf, ERR, NOGCD, spellFx, morph, mapAct, renderRes, tutorSteps, CLS, TUT, LAD, ROT, WINS, salvoStep, resPath, RESN, TAL, SPELLS, ST, STNOTE, BP, CONS, SRC, THEORY, CHART, TALENTS };
+return { ICONS, BAR_COLS, NS, SP, CAST, CDMAX, RULE, decide, NUDGE, VARS, BOOL, MX, MY, DEF_ST, newFight, onTargetDeath, onNewPack, view, INSTANT, simStep, genState, CAT, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, CDMAP, cdTimes, onCd, blockOf, glowOf, ERR, NOGCD, spellFx, morph, mapAct, renderRes, tutorSteps, CLS, WINS, salvoStep, resPath, RESN, TAL, SRC, TALENTS };
 }
