@@ -191,7 +191,16 @@ NODE_USE_ENV_PROXY=1 node scripts/fetch-icons.ts   # add --refresh to redo every
 ```
 
 Blizzard's spell search misses many spells, so pin `"id"` in icons.json when a
-name isn't found or picks the wrong icon.
+name isn't found or picks the wrong icon. When Blizzard's media API has no icon
+for a spell at all (it shares an icon with another spell or item), pin the icon
+file itself: `{ "file": <id>, "url": ".../icons/56/<id>.jpg", "pinned": true }`.
+Get the icon name from Wowhead's Quick Facts and its file id from wago.tools
+(ManifestInterfaceData). Pinned entries need no credentials and survive `--refresh`.
+
+The same script runs in GitHub Actions: Actions > **fetch icons** > Run workflow
+(`.github/workflows/fetch-icons.yml`). It reads the repository secrets
+`BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET`, runs the tests and opens a pull
+request with the new images.
 
 ## Page size
 

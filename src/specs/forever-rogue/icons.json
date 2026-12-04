@@ -6,7 +6,11 @@
    "file": 136168,
    "url": "https://render.worldofwarcraft.com/forever-us/icons/56/136168.jpg"
   },
-  "Shank": {},
+  "Shank": {
+   "file": 132323,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132323.jpg",
+   "pinned": true
+  },
   "Garrote": {
    "id": 703,
    "file": 7195162,

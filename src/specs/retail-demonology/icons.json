@@ -65,11 +65,9 @@
    "url": "https://render.worldofwarcraft.com/us/icons/56/615103.jpg"
   },
   "Spell Lock": {
-   "id": 19647,
-   "alt": [
-    119910,
-    132409
-   ]
+   "file": 136174,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136174.jpg",
+   "pinned": true
   },
   "Survive: Unending Resolve": {
    "id": 104773,
@@ -77,10 +75,9 @@
    "url": "https://render.worldofwarcraft.com/us/icons/56/136150.jpg"
   },
   "Demonic Core": {
-   "id": 264173,
-   "alt": [
-    267102
-   ]
+   "file": 571321,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/571321.jpg",
+   "pinned": true
   },
   "Demonic Tyrant": {
    "id": 265187,
