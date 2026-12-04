@@ -9,7 +9,8 @@ import './styles/gamehud.css';
 import './styles/learn.css';
 import { labelStackTables } from './core/stackTables';
 import { lsGet, lsSet } from './core/storage';
-import { GAMES, SPECS } from './specs/registry';
+import { GAMES, SPECS, specTemplate } from './specs/registry';
+import { loadPack } from './core/specPack';
 
 labelStackTables();
 
@@ -35,9 +36,10 @@ function goSpec(v: string): void {
 
 function startSpec(id: string): void {
   const sp = SPECS.find(s => s.id === id)!;
+  const pack = loadPack(sp.pack); // only the picked spec's code and data are unpacked
   document.body.querySelectorAll(':scope>header,:scope>nav,:scope>main').forEach(e => e.remove());
   const t = document.createElement('template');
-  t.innerHTML = sp.template;
+  t.innerHTML = specTemplate(sp, pack);
   document.body.prepend(t.content);
   const root = document.documentElement;
   root.dataset.spec = id;
@@ -53,7 +55,7 @@ function startSpec(id: string): void {
     goSpec(SPECS.some(s => s.id === last && s.game === g) ? last! : SPECS.find(s => s.game === g)!.id);
   });
   ss.addEventListener('change', () => goSpec(ss.value));
-  sp.mount();
+  sp.mount(pack);
 }
 
 startSpec(getSpec());

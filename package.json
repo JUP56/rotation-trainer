@@ -24,5 +24,8 @@
     "vite-plugin-singlefile": "^2.3.4"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "fflate": "^0.8.3"
+  }
 }
