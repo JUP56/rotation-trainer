@@ -130,7 +130,7 @@ function view(f){const x=f.x;
  cdT:{SL:Math.max(0,x.cd.SL),UR:Math.max(0,x.cd.UR),DS:Math.max(0,x.dsCd),IMPL:Math.max(0,x.implCd),TYR:Math.max(0,x.tyrCd),GRIM:Math.max(0,x.grimCd),PS:Math.max(0,x.psCd),DG:Math.max(0,x.dgCd)},
  mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 /** Spending shards on a damaging spell: Demonic Art is used up, Diabolic Ritual starts or is shortened, and when it runs out the next Art appears. */
-function spend(x,n,notes,arts){
+function spend(x,n,notes,arts,ritual=true){
  if(!DIAB)return;
  if(arts&&x.art>0){
   const a=x.art;x.art=0;
@@ -138,6 +138,7 @@ function spend(x,n,notes,arts){
   if(a===3){x.ruin=true;x.ruinT=20;notes.push('Pit Lord: Ruination')}
   if(a===1)notes.push('Overlord strikes');
  }
+ if(!ritual)return;
  if(x.rt<=0)x.rt=20;
  x.rt-=n+(IMACH&&x.tyr>0?1:0);
  if(x.rt<=0){x.rt=0;x.art=x.cyc+1;x.cyc=(x.cyc+1)%3;notes.push(['Demonic Art: Overlord','Demonic Art: Mother of Chaos','Demonic Art: Pit Lord'][x.art-1])}
@@ -181,8 +182,7 @@ function simStep(f,a,rule){
    if(DOMN>=3){x.shards+=1}
   }
   if(DOOMT&&x.doom>0)x.doom=Math.max(0,x.doom-3);
-  spend(x,used,notes,true);
-  if(a==='RUIN')spend(x,0,[],true);
+  spend(x,used,notes,true,a==='HOG');
  }
  if(a==='DS'){x.dsCd=CDMAX.DS;x.dsT=12;st=.6;spend(x,0,notes,false)}
  if(a==='TYR'){x.tyrCd=CDMAX.TYR;x.tyr=TYRLEN;st=.8;if(REIGN&&x.dsT>0)x.dsT+=15;if(DOMR){x.dom=15;x.domC=0}notes.push('Demonic Tyrant: every imp and Dreadstalker empowers it')}
@@ -307,7 +307,7 @@ function renderRes(s,same){
  sv.classList.toggle('cap',s.imps>=6);sv.title=`${s.imps} Wild Imp${s.imps===1?'':'s'} out (Implosion uses 6)`;
  renderSAO([{at:'inner',on:s.core>0,id:'dc',c1:'#fbcfe8',c2:'#be185d',label:'Demonic Core',n:s.core},{at:'top',on:!!s.ruin,id:'ru',c1:'#ede9fe',c2:'#7e22ce',label:'Ruination'},{at:'outer',on:!!s.ib,id:'ib',c1:'#fed7aa',c2:'#c2410c',label:'Infernal Bolt'}]);
  const artN=['','Overlord','Mother of Chaos','Pit Lord'][s.art||0];
- $('auras').innerHTML=aura(s.core>0,'core','#fbcfe8','#831843','Demonic Core','',s.core)+aura(s.tyr>0,'tyr','#fed7aa','#7c2d12','Demonic Tyrant',s.tyr?s.tyr+'s':'')+aura(s.dsT>0,'ds','#a7f3d0','#064e3b','Dreadstalkers',s.dsT?s.dsT+'s':'')+aura(s.dom,'dom','#a5f3fc','#155e75','Dominion of Argus','')+aura(s.art>0,'art','#e9d5ff','#581c87','Demonic Art: '+artN,'')+aura(s.ruin,'ruin','#ddd6fe','#4c1d95','Ruination','')+aura(s.ib,'ib','#fed7aa','#9a3412','Infernal Bolt','');
+ $('auras').innerHTML=aura(s.core>0,'core','#fbcfe8','#831843','Demonic Core','',s.core)+aura(s.tyr>0,'tyr','#fed7aa','#7c2d12','Demonic Tyrant',s.tyr?s.tyr+'s':'')+aura(s.dsT>0,'ds','#a7f3d0','#064e3b','Dreadstalkers',s.dsT?s.dsT+'s':'')+aura(s.dom,'dom','#a5f3fc','#155e75','Dominion of Argus','')+aura(s.art>0,'art','#e9d5ff','#581c87',artN?'Demonic Art: '+artN:'Demonic Art','')+aura(s.ruin,'ruin','#ddd6fe','#4c1d95','Ruination','')+aura(s.ib,'ib','#fed7aa','#9a3412','Infernal Bolt','');
  const sit=(on,ic,c,yes,no)=>`<div class="sit${on?' on':''}" data-ic="${ic}" style="--sc:${c}">${E.SIT[ic]}<span>${on?yes:no}</span></div>`;
  $('chips').innerHTML=sit(s.moving,'move','#2563eb','MUST MOVE','Standing still')+sit(s.hit,'hit','#dc2626','TAKING DAMAGE','Not being hit')+sit(s.cast,'cast','#7c3aed','ENEMY CASTING','No cast to interrupt');
 }
