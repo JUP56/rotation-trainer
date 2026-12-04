@@ -30,7 +30,7 @@ interface UserApi { id(): Promise<string | null> }
 
 export function mountFeedback(section: HTMLElement, ctx: () => { spec: string; mode: string; tab: string }): void {
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  let cat: Category = 'idea', withProgress = false, say = '', fallback = '';
+  let cat: Category = 'idea', withProgress = false, sending = false, say = '', fallback = '';
 
   const h2 = el('h2', undefined, 'Send feedback');
   const intro = el('p', 'lbl', 'Tell Jeff what is broken, confusing, missing or great. Nothing is sent until you press a button below.');
@@ -85,7 +85,7 @@ export function mountFeedback(section: HTMLElement, ctx: () => { spec: string; m
     const long = r.code.length > NOTE_CODE_MAX;
     sizeLine.textContent = `${r.code.length.toLocaleString('en-US')} characters as a code.` + (r.cut ? ` Your note was cut to fit one Discord message (${NOTE_CODE_MAX.toLocaleString('en-US')} characters). Shorten it or use Save as file to keep it whole.` : '') + (long ? ' Too long to paste into Discord: use Save as file and send the file.' : '');
     copyB.disabled = fileB.disabled = !hasText();
-    postB.disabled = !hasText() || r.code.length > POST_MAX;
+    postB.disabled = sending || !hasText() || r.code.length > POST_MAX;
     status.textContent = say;
     box.hidden = !fallback; box.value = fallback;
   }
@@ -112,7 +112,8 @@ export function mountFeedback(section: HTMLElement, ctx: () => { spec: string; m
     sync();
   };
   postB.onclick = async () => {
-    const { code } = build(); postB.disabled = true; say = 'Sending…'; sync();
+    if (sending) return;
+    const { code } = build(); sending = true; say = 'Sending…'; sync();
     try {
       const db = await useCap<Db>('db'), user = await useCap<UserApi>('user'), uid = await user?.id();
       if (!db || !uid) { say = 'This link cannot post. Use Copy code instead.'; return; }
@@ -121,7 +122,7 @@ export function mountFeedback(section: HTMLElement, ctx: () => { spec: string; m
       await ref.set({ v: 1, items: [{ t: Date.now(), code }, ...items.filter(i => i && typeof i.code === 'string')].slice(0, KEEP_POSTS) });
       say = 'Sent to Jeff. Thank you!'; note.value = '';
     } catch { say = 'Could not send it. Use Copy code instead.'; }
-    finally { sync(); }
+    finally { sending = false; sync(); }
   };
   void useCap<Db>('db').then(db => { if (db) { postB.hidden = false; sync(); } });
   sync();
