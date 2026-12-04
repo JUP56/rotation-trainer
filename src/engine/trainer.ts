@@ -13,6 +13,7 @@ import { bus } from '../core/events';
 import { compactSteps, markFocus, tutorHTML } from './tutor';
 import { loadGcd, nextGcd, gcdLabel } from './gcdTimer';
 import { recordRun, buildRecord } from '../core/history';
+import { mountReview } from './reviewPanel';
 import { loadSimMode, saveSimMode, modeKeyPrefix, quiet, SIM_MODES } from './simMode';
 import type { Fight, DefineSpec, DebOpts, Session } from './types';
 import { mountRetailTabs } from './tabs-retail';
@@ -400,7 +401,8 @@ $('next').onclick=()=>{if(missOpen){closeMiss();return}nextState()};
 $('focus').addEventListener('change',()=>{store.set(NS+'fo',$<HTMLInputElement>('focus').value);FIGHT=null;if(MODE==='practice')newSession();else nextState()});
 $('reset').onclick=()=>{const b=$('reset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Click again to confirm';setTimeout(()=>{b.dataset.c='';b.textContent='Restart session'},3000);return}
  b.dataset.c='';b.textContent='Restart session';newSession();$('resetMsg').textContent='New session started.';setTimeout(()=>$('resetMsg').textContent='',2500)};
-function saveRun(finished){if(sess.log.length>=(finished?1:5)&&!sess.rec&&!sess.done){sess.rec=1;recordRun(buildRecord({spec:NS.replace(/\.$/,''),mode:SIMM,focus:$<HTMLInputElement>('focus').value,finished,log:sess.log,catOf}))}}
+let RV=null;
+function saveRun(finished){if(sess.log.length>=(finished?1:5)&&!sess.rec&&!sess.done){sess.rec=1;recordRun(buildRecord({spec:NS.replace(/\.$/,''),mode:SIMM,focus:$<HTMLInputElement>('focus').value,finished,log:sess.log,catOf}));RV?.onRun()}}
 function newSession(focus?){saveRun(false);sess={log:[]};FIGHT=null;lastRes=null;clearTimeout(autoT);store.set(NS+PK+'sess',sess);store.set(NS+PK+'fight',null);if(focus){$<HTMLInputElement>('focus').value=focus;store.set(NS+'fo',focus)}$('results').hidden=true;$('drill').hidden=false;answered=true;nextState();scrollTo({top:0})}
 function showResults(){
  clearTimeout(autoT);autoT=0;
@@ -502,7 +504,7 @@ function route(){const h=location.hash.slice(1);
  popBack.hidden=!popped;document.body.classList.toggle('popopen',!!popped);
  if(popped==='map')renderMap();}
 addEventListener('hashchange',route);
-renderStats();setMode(MODE);T.renderWin();$('popMap').onclick=()=>{if(cur)mapSt={...cur};if(cur&&!answered&&MODE==='practice'){hintUsed=1;cancelAnimationFrame(tRaf);$('timerW').hidden=true}location.hash='map';if(location.hash==='#map')renderMap()};
+RV=mountReview({spec:NS.replace(/\.$/,''),mode:SIMM,SP,CAT,ruleTx});renderStats();setMode(MODE);T.renderWin();$('popMap').onclick=()=>{if(cur)mapSt={...cur};if(cur&&!answered&&MODE==='practice'){hintUsed=1;cancelAnimationFrame(tRaf);$('timerW').hidden=true}location.hash='map';if(location.hash==='#map')renderMap()};
 $('popWin').onclick=()=>{location.hash='window'};
 route();
 }
