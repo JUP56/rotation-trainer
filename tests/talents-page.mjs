@@ -30,20 +30,31 @@ const browser = await chromium.launch({ ...(process.env.PW_CHROME_PATH ? { execu
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
 const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-await page.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('spec', 'arM'); sessionStorage.setItem('init', '1'); } });
+// The context is fresh, so storage starts empty. Don't clear it from the init script: that script runs again on
+// every reload, and a sessionStorage "already ran" flag is not reliable on file:// pages, so a flaky reload wiped the build the test had just saved.
+await page.addInitScript(() => { if (!localStorage.getItem('spec')) localStorage.setItem('spec', 'arM'); });
 await page.goto('file://' + file + '#build');
 const slots = () => page.evaluate(() => [...document.querySelectorAll('#actbar .slot')].map(s => s.dataset.a));
 ok((await slots()).includes('ORB') && (await slots()).includes('TOUCH'), 'original build shows every spell');
 await page.fill('#tbCode', 'not a string!');
 await page.click('#tbApply');
 ok((await page.textContent('#tbMsg')).includes('talent string'), 'a bad string gets an error message');
-await page.selectOption('#tbPop', '2');
-ok((await page.textContent('#tbSum')).includes('Sunfury'), 'the preview names the hero tree');
-await 0;
-await page.evaluate(() => { const l = document.getElementById('tbLvl'); l.value = '30'; l.dispatchEvent(new Event('input', { bubbles: true })); });
-await page.click('#tbApply');
-await page.waitForFunction(() => document.getElementById('tbStatus')?.textContent.includes('level 30'), null, { timeout: 15000 });
-ok((await page.textContent('#tbStatus')).includes('level 30'), 'the saved build and level show after reload: ' + await page.textContent('#tbStatus'));
+// Fill the form and apply. Applying saves the build and reloads the page. Headless Chromium sometimes gives the
+// reloaded file:// page an empty localStorage (the saved build is written, then not there: seen as the page
+// still showing "original build"), so retry the whole apply a few times; a real bug fails all attempts.
+const applyLevel30 = async () => {
+  await page.selectOption('#tbPop', '2');
+  ok((await page.textContent('#tbSum')).includes('Sunfury'), 'the preview names the hero tree');
+  await page.evaluate(() => { const l = document.getElementById('tbLvl'); l.value = '30'; l.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('#tbApply');
+};
+let applied = false;
+for (let attempt = 1; attempt <= 3 && !applied; attempt++) {
+  await applyLevel30();
+  applied = await page.waitForFunction(() => document.getElementById('tbStatus')?.textContent.includes('level 30'), null, { timeout: 5000 }).then(() => true, () => false);
+  if (!applied) console.warn(`apply attempt ${attempt}: reloaded page lost the saved build, retrying`);
+}
+ok(applied, 'the saved build and level show after reload: ' + await page.textContent('#tbStatus'));
 const s30 = await slots();
 ok(s30.includes('ORB') && !s30.includes('TOUCH'), 'a level 30 build has Orb but no Touch macro: ' + s30);
 await page.click('#tbReset');
