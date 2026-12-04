@@ -1,0 +1,14 @@
+package mage
+
+import (
+	"testing"
+
+	"github.com/wowsims/forever/sim/core"
+)
+
+func TestZZ(t *testing.T) {
+	core.DumpActions(t, "arcane", arcaneSuite())
+	core.DumpActions(t, "ffb", ffbSuite())
+	core.DumpActions(t, "fire", fireSuite())
+	core.DumpActions(t, "frost", frostSuite())
+}

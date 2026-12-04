@@ -1,0 +1,16 @@
+package mage
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/wowsims/forever/sim/core"
+)
+
+func TestZZ2(t *testing.T) {
+	for _, id := range []int{10216, 10202, 116, 10207} {
+		cfg := arcaneSuite()
+		cfg.Rotation = core.RotationCombo{Label: "x", Rotation: core.APLRotationFromJsonString(fmt.Sprintf(`{"type":"TypeAPL","priorityList":[{"action":{"castSpell":{"spellId":{"spellId":%d}}}}]}`, id))}
+		core.DumpActions(t, fmt.Sprintf("mage-spam-%d", id), cfg)
+	}
+}

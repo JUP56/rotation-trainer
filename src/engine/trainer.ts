@@ -238,9 +238,9 @@ let meter={fid:0,got:0,poss:0};
 // Teaching-estimate damage per press: the spec's own weights (PRESSDMG, in K) or a cast-time guess.
 const baseDmg=k=>INTR.test(SP[k].n)||(S.PRESSDMG&&S.PRESSDMG[k]===0)?0:S.PRESSDMG?.[k]??((CAST?.[k]||1)+1)*22.5;
 function meterAdd(right,got){if(!FIGHT)return;if(meter.fid!==FIGHT.id)meter={fid:FIGHT.id,got:0,poss:0};meter.poss+=baseDmg(right)*1.15;meter.got+=got}
-const fmtK=n=>n>=1000?(n/1000).toFixed(1)+'M':Math.round(n)+'K';
+const fmtK=n=>n>=1000?(n/1000).toFixed(1)+'M':n<10?n.toFixed(1)+'K':Math.round(n)+'K';
 function paintDps(){const el=$('dps');if(!el)return;const ok=FIGHT&&meter.fid===FIGHT.id&&FIGHT.t>=1&&meter.got>0;el.hidden=!ok;if(ok)el.innerHTML=`DPS <b>${fmtK(meter.got/FIGHT.t)}</b>`}
-function dpsLine(){const L=sess.log;if(!meter.poss||!FIGHT)return'';const lost=Math.round((1-meter.got/meter.poss)*100);return`<p class="lbl dpsline">Simulated damage <b>${fmtK(meter.got)}</b> at <b>${fmtK(meter.got/Math.max(1,FIGHT.t))} DPS</b>${lost>0?` · mistakes cost about <b>${lost}%</b> of the damage the right presses would have done`:' · no damage lost to mistakes'}. A teaching estimate, not real game numbers.</p>`}
+function dpsLine(){const L=sess.log;if(!meter.poss||!FIGHT)return'';const lost=Math.round((1-meter.got/meter.poss)*100);return`<p class="lbl dpsline">Simulated damage <b>${fmtK(meter.got)}</b> at <b>${fmtK(meter.got/Math.max(1,FIGHT.t))} DPS</b>${lost>0?` · mistakes cost about <b>${lost}%</b> of the damage the right presses would have done`:' · no damage lost to mistakes'}. ${S.DMGSRC||'A teaching estimate, not real game numbers.'}</p>`}
 function fxAnswer(a,right,ok){
  const b=a&&document.querySelector(`.slot[data-a="${a}"]`);
  if(b){b.classList.remove('press');void (b as HTMLElement).offsetWidth;b.classList.add('press')}
