@@ -129,12 +129,20 @@ export function mountReview(ctx: ReviewCtx): { onRun(): void } {
   const tools = () => `<div class="rvtools"><button type="button" class="btn sm" id="rvExp">Export history</button><button type="button" class="btn sm" id="rvImpB">Import history</button><input type="file" id="rvImp" accept="application/json,.json" hidden><button type="button" class="btn sm" id="rvClr">${clearArmed ? 'Really clear? Click again' : 'Clear this history'}</button><span class="lbl" id="rvNote" role="status">${esc(note)}</span></div>`;
   function wireTools() {
     const say = (t: string) => { note = t; const n = $('rvNote'); if (n) n.textContent = t; };
-    $('rvExp').onclick = () => {
+    $('rvExp').onclick = async () => {
       const all = history(); if (!all.length) { say('Nothing to export yet.'); return; }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([exportRecords(all)], { type: 'application/json' }));
-      a.download = `rotation-trainer-${spec}-${mode}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      say(`Saved ${all.length} sessions to a file.`);
+      const filename = `rotation-trainer-${spec}-${mode}.json`, data = exportRecords(all);
+      // the published page may only save files through its viewer; a plain link works everywhere else
+      const dl = await useCap<{ save(o: { filename: string; data: string }): Promise<unknown> }>('downloads');
+      try {
+        if (dl) await dl.save({ filename, data });
+        else {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+          a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+        say(`Saved ${all.length} sessions to a file.`);
+      } catch { say('The file was not saved.'); }
     };
     $('rvImpB').onclick = () => $('rvImp').click();
     $<HTMLInputElement>('rvImp').onchange = async e => {
