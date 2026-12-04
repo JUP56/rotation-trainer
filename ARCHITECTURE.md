@@ -43,6 +43,7 @@ src/
     gameIcons.ts           real spell icons drawn over the SVG ones
     util.ts                $, store, random helpers
     storage.ts             localStorage that never throws
+    history.ts             saved progress: one record per session (summary, per-category scores, folded mistakes, cast timeline vs the rotation's pick), per spec and mode, capped; summarize() for trends and top mistakes; JSON export/import. Local only
     events.ts              typed event bus (state shown, answer given)
     icons.ts               buff/aura icon builders
     stackTables.ts         phone layout for tables
@@ -130,6 +131,15 @@ page shows is forced to have those flags off. A new spec must pass its event rat
 get the training dummy. Practice keeps its session, best streak and saved fight under `<ns>p.sess`, `<ns>p.life`
 and `<ns>p.fight`; Combat sim keeps the original keys, so history from before the switch lives there.
 `tests/modes.mjs` checks both modes on every spec.
+
+**Saved progress.** `core/history.ts` keeps one record per session under `hist.v1.<spec>.<mode>` (Practice and
+Combat sim apart). The engine writes it when a session finishes (`showResults`) or is restarted after at least
+five answers (`saveRun` in `trainer.ts`). At most 200 records are kept and only the newest 20 keep their
+timeline, so storage stays small; full storage drops timelines first. Records hold no free text and no player
+identity, so the run review (timeline, top mistakes) and an opt-in leaderboard can read them later;
+`summarize()` gives the accuracy trend and most repeated mistakes, `exportRecords`/`importRecords` move them
+between devices. Nothing is sent anywhere. `tests/history.test.ts` covers it; the replay test ignores `hist.*`
+keys because the reference page never wrote them.
 
 ## Where planned features go
 
