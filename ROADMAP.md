@@ -29,7 +29,7 @@ Patch-day fixes for rotation-breaking changes jump the queue at any point.
 4. **Training dummy and Combat sim.** (Done: a mode switch in the settings gear next to Drill/Tutor, remembered between visits. Practice is the default training dummy: no interrupts, movement or damage taken. Combat sim keeps the fight with all of them. Each mode has its own session history and best streak. Practice also hides the movement, damage and cast situations and skips those tutor checks. Still to do: fold the other toggles into the gear in phase 5.)
 5. **Learn page and tab cleanup.** A Learn page, then tidy the tabs. A test round with friends follows.
 6. **Saved progress, leaderboard, run review.**
-7. **Spell animations and stylized 2D enemies.**
+7. **Spell animations and stylized 2D enemies.** Enemy art is done (original SVGs per enemy type, cast glow); spell animations remain.
 8. **Avatar and movement, then UI customization.**
 
 ## Long term
