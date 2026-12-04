@@ -31,9 +31,33 @@ export function loadPack(folder: string): SpecPack {
       if (!m) throw new Error(`Spec pack "${folder}" needs "${id}", which the page doesn't share`);
       return m;
     };
-    new Function('require', 'module', 'exports', `${code}\n//# sourceURL=spec-pack/${folder}.js`)(require, module, module.exports);
+    run(`${code}\n//# sourceURL=spec-pack/${folder}.js`, require, module);
     mod = module.exports;
   }
   loaded.set(folder, mod);
   return mod;
+}
+
+type Run = (require: (id: string) => object, module: { exports: SpecPack }, exports: SpecPack) => void;
+
+/** Runs a pack's CommonJS code. The artifact viewer allows `new Function`; if a
+ *  host's Content-Security-Policy ever forbids eval, an inline <script> (which
+ *  runs synchronously when added) is tried instead, so the page doesn't go blank. */
+function run(code: string, require: (id: string) => object, module: { exports: SpecPack }): void {
+  let fn: Run;
+  try { fn = new Function('require', 'module', 'exports', code) as Run; }
+  catch (err) {
+    if (!(err instanceof EvalError)) throw err;
+    const w = window as unknown as { __specPack?: (f: Run) => void };
+    let ran = false;
+    w.__specPack = f => { ran = true; f(require, module, module.exports); };
+    const s = document.createElement('script');
+    s.textContent = `__specPack(function(require,module,exports){${code}\n});`;
+    document.head.appendChild(s);
+    s.remove();
+    delete w.__specPack;
+    if (!ran) throw err;
+    return;
+  }
+  fn(require, module, module.exports);
 }
