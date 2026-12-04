@@ -99,15 +99,16 @@ export function mountLearn(L: LearnContent, ctx: LearnCtx) {
     return GROUPS.map(g => {
       const xs = L.spells.filter(s => g.roles.includes(s.role));
       return xs.length ? `<h3>${g.title}<small>${g.blurb}</small></h3><ul class="llist">${spellRows(xs)}</ul>` : '';
-    }).join('') + '<p class="lbl">Hover or tap a line for more.</p>' + (document.getElementById('spells-v') ? '<p><a class="btn" href="#spells">Which level do I get each spell?</a></p>' : '');
+    }).join('') + '<p class="lbl">Lines marked ⓘ have more: hover or tap them.</p>' + (document.getElementById('spells-v') ? '<p><a class="btn" href="#spells">Which level do I get each spell?</a></p>' : '');
   };
   const panelProcs = () => {
     gl.reset();
     const byName = new Map<string, string>([...L.spells.map(s => [s.name, s.key ?? ''] as [string, string])]);
     const auras = L.auras.map(a => row({ name: a.name, short: a.short, more: a.more, pill: KIND_NAME[a.kind], needs: a.needs, basis: a.basis, foot: a.where ? [`Look for it: ${a.where}`] : [] })).join('');
     const ints = L.interactions.map(x => {
-      const id = tip(x.title, x.more ?? '', [...notHeld(x.needs), ...note(x.basis)]);
-      return `<li class="lcard${held(x.needs) ? '' : ' off'}" tabindex="0" data-tip="${id}"><b>${esc(x.title)}</b><span>${gl.html(x.short)}</span><span class="lchips">${x.involves.map(n => `<i>${tag(byName.get(n))}${esc(n)}</i>`).join('')}</span></li>`;
+      const foot = [...notHeld(x.needs), ...note(x.basis)];
+      const id = x.more || foot.length ? tip(x.title, x.more ?? '', foot) : '';
+      return `<li class="lcard${held(x.needs) ? '' : ' off'}"${id ? ` tabindex="0" data-tip="${id}"` : ''}><b>${esc(x.title)}</b><span>${gl.html(x.short)}</span><span class="lchips">${x.involves.map(n => `<i>${tag(byName.get(n))}${esc(n)}</i>`).join('')}</span></li>`;
     }).join('');
     return `<h3>Procs and buffs you'll see<small>The pop-out says where to spot each one.</small></h3><ul class="llist">${auras}</ul><h3>How it fits together</h3><ul class="lcards">${ints}</ul>`;
   };

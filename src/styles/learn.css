@@ -91,3 +91,7 @@ details.fold[open]>summary{margin-bottom:8px}
 .rvbrow.me{outline:1px solid var(--arc)}.rvrk{color:var(--mut);font-weight:700}.rvpl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:600px){.rvbrow{grid-template-columns:24px 1fr 50px}.rvbrow .lbl:nth-of-type(n+2){display:none}}
 .rvwhy{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* rows and cards that have a pop-out carry a small "i" so it is clear which ones do */
+.lrow[data-tip] .ln b::after,.lcard[data-tip]>b::after{content:'i';display:inline-grid;place-items:center;width:14px;height:14px;margin-left:6px;border:1px solid var(--mut);border-radius:50%;color:var(--mut);font:italic 700 10px/1 Georgia,serif;vertical-align:1px;opacity:.7}
+.lrow[data-tip]:hover .ln b::after,.lcard[data-tip]:hover>b::after,.lrow[data-tip]:focus-visible .ln b::after{border-color:var(--arc);color:var(--arc);opacity:1}
