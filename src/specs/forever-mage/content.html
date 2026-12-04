@@ -4,27 +4,6 @@
   <p class="sub">WoW Forever · level 60 · built on a 32 / 16 / 3 Arcane-Fire hybrid with Pyroblast and Heating Up</p></div>
 <!--@buildtag-->
   <div class="buildtag"><b>32</b> Arcane · <i>16</i> Fire · 3 Frost</div></div>
-<!--@tabs-->
-  <a href="#tutorial">Tutorial</a><a href="#rotation">Rotation</a><a href="#practice">Practice</a><a href="#map">Spell map</a><a href="#window">Arcane Blast Window</a><a href="#build">Talent build</a><a href="#spells">Spellbook</a><a href="#stats">Stats</a><a href="#theory">Min-Max Theory</a><a href="#consumables">Consumables</a><a href="#sources">Sources</a>
-<!--@tutIntro-->
-  <p>Each round freezes one moment of a fight. You read the screen, press the spell you'd cast, and get told why it was right or wrong. Do enough rounds and the decisions turn into reflex.</p>
-<!--@tutHud-->
-    <div class="card"><h4>Health and mana</h4><p>Health (green) sits above mana (blue), centered under the buff bar. Health under 35% while you're taking damage means survive first. Mana decides whether you can afford a new Arcane Blast window (about 30%) and when to use your Mana Gem (under 40%) or Evocation (nearly empty).</p></div>
-    <div class="card"><h4>Enemies in range</h4><p>Each enemy gets a nameplate across the top of the screen, with your current target marked by a gold arrow. The red badge shows the count; it pulses when enemies join or die, new nameplates fade in, and dead ones fade out. 1–2 enemies: single-target rotation. 3 or more: the AoE rules take over.</p></div>
-    <div class="card"><h4>Buffs and procs</h4><p>Your buff bar sits right above your health and mana bars, like the in-game cooldown manager and personal resource display. Each buff has its own icon: a bright orb for <b>Arcane Blast</b>, a flame for <b>Heating Up</b>, a crystal for <b>Clearcasting</b> and arrows for <b>Missile Barrage</b>. The number in the icon's corner is the stack count, and the text beside it says the stacks, seconds left or what the proc does. Faded and gray means you don't have it.</p></div>
-    <div class="card"><h4>Cooldowns</h4><p>Shown right on the action bar, like in game: a spell on cooldown is darkened with a sweep and a countdown, a ready spell is bright, and a spell that just came off cooldown flashes gold.</p></div>
-    <div class="card"><h4>Situation</h4><p>Moving, Taking damage and Flamestrike ticking. A lit, coloured box means it's happening right now; a faded dashed box means it isn't. Flamestrike only matters with 3+ enemies.</p></div>
-    <div class="card"><h4>Action bar</h4><p>Your spells sit right under your health and mana bars, like the in-game cooldown manager: 12 in two rows of 6, matching the bars' width. Mana Gem, Survive (Frost Nova + Blink) and Just move sit in a separate utility bar to the right (below on a phone). Each shows its key in the corner. Like in game, spells on cooldown are darkened with a countdown, pressing a spell starts the 1.5 s global cooldown sweep, and Arcane Missiles or Pyroblast glow when Missile Barrage or 3 Heating Up are up (turn this off with <b>Proc glows</b>).</p></div>
-<!--@tutPick-->
-    <div class="card"><h4>Pick a spell</h4><p>Click a button or press its key. <b>Right:</b> your spell plays and, with <b>Auto-advance</b> on, the next state loads about 1 s later. <b>Wrong (or too slow):</b> everything pauses and a tooltip shows what you picked, what to cast instead and why. Press <b>OK</b> (or Enter) and the correct spell plays, then the fight carries on from there. Every answer and its reason is also kept in <b>Cast history</b> on the right (below the board on a phone); hover over it to pause auto-advance, then press Next state or Enter.</p></div>
-    <div class="card"><h4>See where it sits</h4><p>After you answer, "Where this state sits" shows a small map of stacks × mana with your state marked. "Open this state on the spell map" loads it into the full Spell map, where you can change any condition and watch the answer move.</p></div>
-    <div class="card"><h4>Stuck? Ask for a hint</h4><p>Before you answer, the button reads <b>Give me a hint</b> (or press <kbd>H</kbd>). Up to five hints, from general to specific, never naming the spell. Hints pause the GCD timer, and the result notes how many you used.</p></div>
-<!--@tutFight-->
-    <div class="card"><h4>Fight type</h4><p>Each session is one continuous fight that lasts until every enemy is dead. It starts with health and mana above 50% and few procs, then every state follows from the last one as if you cast the correct spell: time passes, cooldowns tick, mana is spent and regenerated, and procs roll at their in-game rates (Missile Barrage 40% per Blast, Clearcasting 10%). The line under the progress bar tells you what just happened. <b>Raid</b> is a boss with the odd add or add wave. <b>Dungeon</b> is two or three packs of 3–7 enemies. <b>Open world</b> is a random group, never more than 5 at once, with more joining as you go and more damage coming your way.</p></div>
-<!--@tutSessions-->
-    <div class="card"><h4>Sessions</h4><p>A session ends when the fight does. The bar under the title adds a square per state, green, gold (correct with hints) or red, and the line above it shows the fight's progress (boss health, pack number or enemies left). After the last enemy dies, <b>See my results</b> shows your score, how you did in each area, what to work on (with a button to drill it) and every miss explained. <b>Restart session</b> (click twice) or changing the fight type starts over.</p></div>
-<!--@tutStart-->
-  <p>Start on <b>Single target</b> with the timer off until you're above 90%. Move to <b>All situations</b>, then switch the GCD timer on. When a rule keeps showing up in Weak spots, open one of those states on the spell map and move the sliders until you can see where the answer flips.</p>
 <!--@sbIntro-->
   <h2>Spellbook: what to buy at the trainer</h2>
   <p>Every spell this build needs while leveling, in the order you get it, then the optional ones to pick up when it suits you. Mages get new spells or ranks every even level. <b>Buy every new rank of the spells marked Required</b>; talent spells such as Arcane Blast and Pyroblast also get higher ranks from the trainer.</p>
@@ -32,114 +11,11 @@
     <div><span class="lbl">Faction (for teleports and portals)</span><div class="tg" id="sbFac" style="margin-top:4px"><button data-f="A" aria-pressed="true">Alliance</button><button data-f="H" aria-pressed="false">Horde</button></div></div>
 <!--@sbSource-->
   <p class="lbl" style="margin-top:14px">Levels are from WoW Forever spell lists published around launch (Conquest Capped, Metabot). Your trainer's list is the final word.</p>
-<!--@statsIntro-->
-  <div class="disc" role="note"><b>Disclaimer: estimates, not simulations.</b> The stat values on this page (the "≈ SP" numbers on each card and the weights in the gear comparison) are on-paper estimates worked out for this 32/16/3 build. They don't come from a combat simulator or from logs of real fights, and Forever is new, so they may change as players test it. Use them to make quick choices between items; for a close call, trust a sim or your own testing.</div>
-  <p>In Forever, hit and crit are one stat each for spells, melee and ranged, and Haste exists as a new secondary stat. For this build the order is below. Intellect sits higher than in most mage guides, because Arcane Blast stacks turn Intellect into spell damage and Arcane Wrath scales with maximum mana.</p>
-<!--@statsOrder-->
-  <p class="lbl">Sources rank these a little differently: Warcraft Tavern puts Spell Power first, then Hit, Haste, Intellect, Crit, Spirit and Mp5. Icy Veins puts Hit to 17% first, then Spell Power, Crit, Intellect, Mp5 and Spirit. Wowhead (which calls its list speculative until level 60 testing) goes Hit to 17%, Spell Damage, Crit, Spell Piercing, Haste, Intellect, Spirit, Stamina. This page ranks Intellect higher than Wowhead does, because in this build Intellect also feeds Arcane Blast stacks and Arcane Wrath (Wowhead itself notes both).</p>
-<!--@cmpIntro-->
-  <p>Type in the stats from each item's tooltip. Every stat is converted into <b>spell power equivalents</b> (how much generic Spell Power it's worth), then added up. The bars show where each item's value comes from. The weights are estimates: see the disclaimer at the top of this tab.</p>
-<!--@cmpInputs-->
-      <label>Your hit % without either item<input type="number" id="cmpHit" min="0" max="30" step="0.5" value="6"></label>
-      <label>Hit you need %<input type="number" id="cmpCap" min="0" max="30" step="0.5" value="17"></label>
-      <label>Tooltips show hit/crit/haste as<select id="cmpUnit"><option value="pct">Percent (+1% hit)</option><option value="rat">Rating (+10 hit rating)</option></select></label>
-    </div>
-    <details><summary>Edit the stat weights (spell power per point)</summary><div class="wgrid" id="wGrid"></div><p class="lbl">See the disclaimer at the top of this tab. Rating conversions (10 hit rating and 14 crit rating per 1% at level 60, from RankedBoost's read of the game files; haste is a guess) are only used when "Rating" is selected.</p></details>
-<!--@cmpButtons-->
-  <div class="row" style="margin-top:10px"><button class="btn" id="cmpAdd">Add another item</button><button class="btn" id="cmpEx">Load the Intellect + Spirit vs Spirit + Spell Power example</button></div>
-<!--@theory-->
-  <div class="disc" role="note"><b>Theorycraft, not tested fact.</b> This is reasoning from the talent and spell text available at launch. Where something depends on an untested mechanic, it's marked <span class="test">Test in game</span>. Treat those as hypotheses until you or your guild confirm them.</div>
-  <div class="scroll thnav" id="thNav"><a href="#th-model">The core idea</a><a href="#th-window">Window economics</a><a href="#th-mana">Mana as a resource</a><a href="#th-procs">Proc interactions</a><a href="#th-juggle">Juggling several procs</a><a href="#th-cds">Cooldown stacking</a><a href="#th-micro">Micro-optimizations</a><a href="#th-dung">Dungeons</a><a href="#th-open">The opener</a></div>
-
-  <div class="thsec" id="th-model"><h3>The core idea: stacks are a temporary spell power buff</h3>
-  <p>Every damaging spell works out to roughly <b>(base damage + coefficient × spell power) × multipliers × hit chance × crit factor</b>. Arcane Blast's stacks add about 12% of your Intellect to spell power, for <em>every</em> school, so Fire Blast and Pyroblast gain from them too. At 4 stacks with 400 Intellect, that's about +190 spell power, more than a Flask of Supreme Power.</p>
-  <p>So the rotation is really one question asked every global cooldown: <b>how do I get my biggest-coefficient spells to land while that bonus is highest?</b> Build the bonus fast and cheaply, then fill the time at full stacks with your heaviest hitters (Pyroblast, Arcane Wrath, Barrage-boosted Missiles). Fire Blast and Scorch go anywhere their cooldowns and procs need them, because their own value is mostly Heating Up rather than raw damage.</p>
-  <div class="card" id="thFig"><svg id="thSvg" style="display:block;width:100%;height:300px" role="img" aria-label="Arcane Blast stacks over an 18 second window with 1.5 second casts"></svg></div>
-  <p class="lbl">Arcane Blast is a 1.5 s cast (confirmed in game and by Wowhead), so four back-to-back Blasts reach 4 stacks 6 s into the window, leaving up to 12 s at full power. Every Fire Blast or Missiles you weave in during the build pushes that point later, which is why the trainer only weaves them when a proc or cooldown would otherwise be wasted.</p></div>
-
-  <div class="thsec" id="th-window"><h3>Window economics: when the 4th stack is worth it</h3>
-  <p>The window lasts 18 s from the first Blast and later Blasts don't extend it, so each building cast spends window time. The 4th stack costs one cast slot (and the most expensive Blast so far) and pays back about 12% of your Intellect in spell power on every cast that lands after it.</p>
-  <ul class="tight"><li><b>Rule of thumb:</b> take the 4th stack if at least 2 more spender casts will land after it. With 1.5 s Blasts that's almost always true: skip it only in the last 3–4 s of a window, and spend at 3 stacks instead.</li>
-  <li><b>Don't Blast past 4 stacks.</b> A 5th Blast adds nothing to the bonus and costs the most. Wowhead's advice is to use fillers while you wait out the window, which is what the trainer's Scorch and rank 1 Frostbolt rules do. The one exception here is a free Blast from Clearcasting.</li>
-  <li><b>Never build at the very end.</b> A Blast that lands with 2 s left raises the bonus for nothing. That's why the trainer switches to Scorch or rank 1 Frostbolt late in the window.</li>
-  <li><b>The reset gap matters.</b> Between windows you're at 0 stacks. Bank Heating Up (it lasts 20 s) and Missile Barrage during the gap, then open the next window right away, so the gap stays as short as possible.</li></ul></div>
-
-  <div class="thsec" id="th-mana"><h3>Mana as a resource</h3>
-  <p>Each stack makes the next Blast much more expensive. Sources describe it as "doubles its mana cost", which reads either as 1×, 2×, 4×, 8× of the base cost (multiplicative) or +100% of base per stack, 1×, 2×, 3×, 4× (additive, like the Burning Crusade version). <span class="test">Test in game</span> Either way, the last building Blast is by far the most expensive cast you make.</p>
-  <ul class="tight"><li><b>Clearcasting goes on the most expensive cast you're about to make.</b> Usually that's the 3rd or 4th Blast. A Clearcasting spent on a 1st-stack Blast saves only one base cost. Free Barrage Missiles don't use it up, so you never have to choose between the two procs.</li>
-  <li><b>Arcane Power raises mana costs by 30%.</b> Press it <em>after</em> the 4th stack lands, so the expensive building Blasts aren't taxed and all 15 s go to spenders.</li>
-  <li><b>Regen while casting.</b> Arcane Meditation and Mage Armor each let 50% of Spirit regen continue while casting (Wowhead), so together they may keep all of it. Wear Mage Armor in every fight. Mp5 always ticks regardless.</li>
-   <li><b>Spend to zero.</b> Mana is meant to be spent: ending a boss fight at 0 mana is the goal, unless another pull follows right away. In short fights, stop saving for later and keep windows going; in long ones, pace so you don't hit 0 before the end.</li>
-  <li><b>Evocation in the gap, never mid-window.</b> Channeling at 3 stacks throws away the rest of the window. The trainer only suggests it with no window running.</li>
-  <li><b>Gem early, potion later.</b> Mana Gems have their own cooldown, so using one as soon as you're down that much starts the cooldown sooner and gets you more gems over the fight.</li></ul></div>
-
-  <div class="thsec" id="th-procs"><h3>Proc and talent interactions</h3>
-  <div class="thgrid">
-   <div class="card"><h4>Missile Barrage</h4><p>40% from Arcane Blast (Fireball, Frostbolt and Frostfire Bolt also proc it at half that rate). Half channel time, no cost, faster missiles: the same Missiles damage in half the time, boosted by your stacks. That's why the trainer holds it until 2+ stacks.</p><p><b>The waste case:</b> if you already have Barrage and your next Blast procs it again, the new proc is lost. If you're holding Barrage at 2+ stacks, fire it before the next Blast rather than after.</p><p><b>Barrage and Clearcasting together:</b> Barrage Missiles don't use up Clearcasting (confirmed in game). Holding both is never a conflict: fire the Missiles, and Clearcasting is still there for the next Blast or Wrath.</p></div>
-   <div class="card"><h4>Heating Up and Pyroblast</h4><p>Each stack cuts Pyroblast's 6 s cast by 25%: 4.5 s, 3 s, then 1.5 s. Fire Blast always adds a stack and adds two on a crit, and Incineration gives it +10% crit. Stacks last 20 s, longer than the gap between windows, so you can <b>bank 3 Heating Up</b> and spend it early in the next window.</p></div>
-   <div class="card"><h4>Presence of Mind</h4><p>It saves the full cast time of your next spell, so its value is the cast time it removes: an instant <b>6 s Pyroblast</b> (Heating Up 0) saves 6 s, a 1.5 s Pyroblast saves only 1.5 s, and Arcane Wrath saves 3 s. Use PoM on a Pyroblast when Heating Up is <em>low</em> and let Heating Up handle the others.</p></div>
-   <div class="card"><h4>Arcane Mind and Incineration</h4><p>Arcane Mind adds +100% crit damage to Arcane spells, so an Arcane crit hits for about double rather than 1.5×. Incineration adds +10% crit to Arcane Blast and Fire Blast. Together, crit matters more on Arcane Blast than on any other spell, which is part of why a free 4-stack Blast (with Clearcasting) is a good use.</p></div>
-   <div class="card"><h4>Accelerant and Arcane Wrath</h4><p>Wrath drops from 3.5 s to 3.0 s, and its 6 s cooldown means you can cast it about twice per window. Its bonus damage is 5% of your <em>maximum</em> mana, so Intellect, Arcane Mind and a Flask of Distilled Wisdom feed it directly.</p></div>
-   <div class="card"><h4>Ignite</h4><p>Only Fire crits ignite. Pyroblast crits are the big ones, so Ignite's value rises sharply during Arcane Power and at 4 stacks. With only 2 points it's minor; it's in the build to reach Heating Up.</p></div>
-  </div></div>
-
-  <div class="thsec" id="th-juggle"><h3>Juggling several procs at once</h3>
-  <p>When procs overlap, work out which one would be <b>wasted or expire</b> first, which is worth the most at <b>these stacks</b>, and which spends a <b>cooldown that's already rolling</b>.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>You have</th><th>Do this</th><th>Why</th></tr></thead><tbody>
-   <tr><td>Barrage + Clearcasting at 2+ stacks</td><td>Fire the Missiles first, then spend Clearcasting on the next Blast or Wrath</td><td>Barrage Missiles don't use up Clearcasting (confirmed in game), so you keep both. Blasting first would risk a second Barrage proc on top of the one you're holding (40%), and that proc would be lost.</td></tr>
-   <tr><td>Barrage held, about to cast a Blast at 2+ stacks</td><td>Fire the Missiles first</td><td>The Blast has a 40% chance to proc Barrage again, and a second proc on top of one you're holding is lost.</td></tr>
-   <tr><td>3 Heating Up and PoM ready</td><td>Pyroblast with Heating Up; save PoM</td><td>PoM on a 1.5 s Pyroblast saves 1.5 s. On the next 0-stack Pyroblast it saves 6 s.</td></tr>
-   <tr><td>2 Heating Up, Fire Blast 1 s from ready</td><td>Wait for Fire Blast if your current cast ends near then; otherwise Scorch</td><td>Fire Blast gives a guaranteed stack; Scorch is a crit gamble.</td></tr>
-   <tr><td>Arcane Power ready, only 5 s of window left</td><td>Hold it for the next window</td><td>Only if holding doesn't cost you a whole use over the fight (fight length ÷ cooldown, rounded up).</td></tr>
-   <tr><td>Clearcasting, 4 stacks, Wrath ready</td><td>Arcane Wrath</td><td>The most expensive available cast, with the most spell power behind it.</td></tr>
-   <tr><td>Barrage at 1 stack, window just opened</td><td>Keep building; fire it at 2 stacks</td><td>One more stack makes the Missiles noticeably stronger. Fire them sooner if the proc is about to expire.</td></tr>
-  </tbody></table></div></div>
-
-  <div class="thsec" id="th-cds"><h3>Cooldown stacking</h3>
-  <p>Throughput effects multiply, so stack them on the same seconds: <b>4 stacks + Arcane Power + Major Spellblasting Potion + your racial + on-use trinkets</b>. Racials that line up: Orc Blood Fury (spell power), Troll Berserking (10% cast speed) and Gnome Eureka! (damage and mana cost reduction). Human Ruthless (+1% crit) and Skyborne Wind Blessed (haste) are passive. Wowhead's sims put every race within about 0.5% of each other, so pick the one you like. The 30 s potion covers a whole spend phase; Arcane Power covers 15 s of it. Line the potion up with your first Arcane Power, then use Mana Potions on the shared cooldown for the rest of the fight.</p></div>
-
-  <div class="thsec" id="th-micro"><h3>Micro-optimizations</h3>
-  <ul class="tight">
-   <li><b>Don't let Fire Blast sit.</b> Every second it's off cooldown and unused is a lost Heating Up stack and lost damage over the fight. The trainer fires it whenever Heating Up isn't full.</li>
-   <li><b>Hold Fire Blast for known movement.</b> If you know you must move in 2–3 s, saving Fire Blast for the move beats casting it now and standing idle later.</li>
-   <li><b>Finish casts before the window ends.</b> <span class="test">Test in game</span> If damage is worked out when a cast finishes, you can start a 3 s Wrath with just over 3 s left. If it's worked out when the projectile hits, leave a little extra for travel time.</li>
-   <li><b>Don't clip the Barrage channel.</b> Moving or casting early cancels the remaining missiles, and the proc is already spent.</li>
-   <li><b>Pushback.</b> Improved Channeling protects Missiles fully and Blast and Wrath 70%. Pyroblast has no protection in this build, so cast long Pyroblasts when you're not being hit, and use Heating Up or PoM when you are.</li>
-   <li><b>Two targets</b> stay single target, but Arcane Explosion becomes worth it at 3+, and stacks don't help it enough to justify building first.</li>
-  </ul></div>
-
-  <div class="thsec" id="th-dung"><h3>Dungeons and trash</h3>
-  <p>Raid rules assume a boss you can spend everything on. In dungeons you chain pulls, so Wowhead suggests cheaper patterns: one Arcane Blast then Arcane Missiles, Arcane Wrath when Barrage doesn't proc, wand attacks, and saving mana for the pulls where Arcane Explosion hits the most targets. With Arcane Subtlety's threat reduction, Arcane Explosion is safe to use often with a solid tank.</p></div>
-
-  <div class="thsec" id="th-open"><h3>The opener</h3>
-  <p>Kami Labs' simulation priority starts with Pyroblast about 6 s before the pull, Arcane Wrath at about 3.5 s and Arcane Blast at about 2.5 s, so the long casts land as the fight starts and the window opens on the pull. Arcane Blast is a 1.5 s cast, so starting it about 1.5 s out lands it right on the pull timer. Then build, and line up Arcane Power and the potion with the first 4-stack phase. Any Heating Up you bank from Fire Blasts in the first seconds carries into the first full-stack phase, since it lasts 20 s.</p></div>
-<!--@consNote-->
-  <div class="disc" role="note"><b>Check before you buy in bulk.</b> This list comes from WoW Forever consumable guides written around launch (Method, RankedBoost, Warcraft Tavern). Stacking rules in particular are hedged: Method says flasks now stack with elixirs, and RankedBoost says there are no battle or guardian elixir slots but two elixirs for the same stat don't stack. Values in "SP" use this site's estimated weights.</div>
-<!--@consList-->
-   <li><b>Before the pull:</b> flask, elixirs, food, weapon oil. Flasks last through death; elixirs don't, so carry spares.</li>
-   <li><b>First 4-stack window:</b> Major Spellblasting Potion together with Arcane Power (both start the moment the 4th stack lands).</li>
-   <li><b>Under 40% mana:</b> Mana Gem first (its own cooldown), then a Major Mana Potion when the shared 2-minute potion cooldown is up. A Dark or Demonic Rune is a separate cooldown that costs health.</li>
-   <li><b>Every window after:</b> potions on cooldown, mana potions unless the fight is nearly over and you're full.</li>
-  </ul>
-  <p class="lbl">Sources: <a href="https://www.method.gg/wow-forever/list-of-all-consumables-and-enchants-in-wow-forever">Method: consumables and enchants</a> · <a href="https://rankedboost.com/world-of-warcraft/forever/buffs/consumables/">RankedBoost: best consumables</a> · <a href="https://www.method.gg/wow-forever/mage-comprehension-and-study-guide-in-wow-forever-how-scrolls-work-and-all-scroll-effects">Method: mage scrolls</a></p>
 <!--@srcIntro-->
   <p>Everything on this page came from the sources below, from your own in-game testing, or from my own theorycrafting on top of them. All sources are WoW Forever guides and data published around the November 2026 launch, and some were written during the beta, so numbers can change with patches.</p>
 <!--@srcOwn-->
   <div class="card" style="margin-top:16px"><h3>Confirmed in game by you</h3><ul class="tight"><li>Arcane Blast is a 1.5 s cast.</li><li>Arcane Missiles fired with Missile Barrage don't use up Clearcasting.</li></ul>
-  <h3 style="margin-top:14px">My own theorycraft (not from a source)</h3><ul class="tight"><li>The 32/16/3 build choice and the leveling order.</li><li>The decision rules behind Practice, the Spell map and the hints.</li><li>The example Arcane Blast windows.</li><li>The stat weights and spell power equivalents on the Stats and Consumables tabs.</li><li>The Min-Max Theory reasoning, apart from the parts credited above.</li></ul></div>
-<!--@rotIntro-->
-  <p>Open an <b>Arcane Blast window</b>: each Blast adds a stack (up to 4), and each stack turns 12% of your Intellect into spell damage for every spell, Fire included. The window lasts 18 s from the first Blast and isn't extended by later Blasts. Build to 4 stacks quickly, land your biggest hits (Pyroblast, Arcane Wrath, Barrage Missiles) while the bonus is maxed, keep Fire Blast rolling for Heating Up, then let the window drop and start again. With 3+ enemies, switch to Arcane Explosion.</p>
-  <p class="lbl">Work down each list and cast the first line that applies. Everything here is explained in more detail on the other tabs: <a href="#window">Arcane Blast Window</a> for a worked example, <a href="#map">Spell map</a> to see how the answer changes, <a href="#theory">Min-Max Theory</a> for the reasoning, and <a href="#practice">Practice</a> to drill it.</p>
-<!--@rotCards-->
-    <div class="card"><h3>3+ enemies (AoE)</h3><ol class="prio" id="rotAoe"></ol></div>
-    <div class="card"><h3>Single target: no window running</h3><ol class="prio" id="rotOpen"></ol></div>
-    <div class="card rotmain"><h3>Single target: window running</h3><ol class="prio" id="rotWin"></ol></div>
-  </div>
-  <p class="lbl" style="margin-top:12px">Clearcasting goes on your most expensive cast. Barrage Missiles don't use it up, so with both procs fire the Missiles first.</p>
-</section>
-
-<!--@glowBtn-->
-          <button class="btn sm" id="glowBtn" aria-pressed="true" title="Like the game, Arcane Missiles glows with Missile Barrage and Pyroblast glows at 3 Heating Up">Proc glows: on</button>
+  <h3 style="margin-top:14px">My own theorycraft (not from a source)</h3><ul class="tight"><li>The 32/16/3 build choice and the leveling order.</li><li>The decision rules behind Practice and the Spell map.</li><li>The example Arcane Blast windows.</li></ul></div>
 <!--@resBars-->
           <div class="rbar mp" id="mpBar"><i id="mpI"></i><span id="mpT"></span></div>
 <!--@mapIntro-->
@@ -186,4 +62,4 @@
       <li>The window lasts 18 s from the first Blast and isn't refreshed by later ones (Leprestore and Wowhead). Beta builds used 8 s and then 15 s, so older guides may differ.</li>
       <li>Fire Blast cooldown is 6 s with Improved Fire Blast; Pyroblast drops 25 % cast time per Heating Up stack (6 s → 1.5 s at 3).</li>
       <li>Arcane Instability is 3 ranks on Guild Order's tree data; Warcraft Tavern says only 1 point. If it's 1, move the 2 spare points to Arcane Geometry or Improved Counterspell.</li>
-      <li>Hit target vs raid bosses: 17% per Icy Veins (Forever removed the guaranteed 1% miss; Warcraft Tavern lists a 16% base miss). Precision covers 6% of it; gear the rest. See the Stats tab.</li>
+      

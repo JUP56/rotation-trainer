@@ -8,7 +8,7 @@ src/
     registry.ts            the list of specs (id, game, title, template, mount)
     retail-template.html   page markup shared by every retail spec
     forever-template.html  page markup shared by every Forever spec, with <!--@name--> slots for the per-spec text
-    <spec>/learn.ts        per-spec Learn page text (plain data, not imported by the page yet; checked by tests/learn.test.ts)
+    <spec>/learn.ts        per-spec Learn page text (plain data; the registry passes it to the trainer, `engine/learnPage.ts` draws it; checked by tests/learn.test.ts)
     retail-arcane/spec.ts     Arcane Mage: spells, priority rules, combat model, tab content
     retail-elemental/spec.ts  Elemental Shaman: same shape
     retail-devourer/spec.ts   Devourer Demon Hunter (Annihilator): same shape
@@ -20,10 +20,11 @@ src/
     forever-assassination/ WoW Forever Assassination Rogue 31/19/1 (content.html + spec.ts), built on the Rogue spec: Mutilate, Shank, Cold Blood and Expose Armor, with a leveling order
   engine/
     learnTypes.ts, learnGlossary.ts  shape of the Learn page text and the shared glossary (see docs/learn-content.md)
+    learnPage.ts           the Learn page: Start here, Spells, Procs and buffs, Rotation, Why it works and Keys panels, hover/tap pop-outs, glossary words, lines greyed for talents the imported build lacks
     talentPanel.ts         the Build tab's "Your talents" card: paste a string or pick a popular build, set a level, preview, apply (saves and reloads)
     trainer.ts             the one engine every spec runs on: fight sim, HUD, practice, tutor, hints, map, results
-    tabs-retail.ts         retail reference tabs (tutorial, rotation, talents, spells, stats, theory, sources)
-    tabs-forever.ts        Forever reference tabs (spellbook, talent build, stat calculator, consumables, window player)
+    tabs-retail.ts         retail reference tabs left beside Learn (header, Review window, talent build, sources)
+    tabs-forever.ts        Forever reference tabs left beside Learn (Review window, talent build, spells by level, sources)
     types.ts               shared shapes: Fight, FightState, Mob, Spell, SpecModule
     template.ts            fills a shared page template's <!--@name--> slots with one spec's content.html
     simMode.ts             Practice (training dummy, default) vs Combat sim: the saved choice, per-mode storage prefix, `quiet()` for zeroing event rates
@@ -63,7 +64,7 @@ tests/
 name, default key, colours), `RULE`/`decide` (the priority list), `simStep`
 (what a cast does in the fight sim), `VARS`/`BOOL` (state the map and tutor can
 show), the action bar layout (`BAR1`, `BAR2`), icons, and the tab content
-(tutorial, rotation, talents, stats, sources). `V` is the variant (`'m'` M+,
+(Learn text lives in `learn.ts`; the tab content is the window, talents and sources). `V` is the variant (`'m'` M+,
 `'r'` raid; Forever specs get `''`). `E` is the engine API (fight helpers,
 effects, current state). Forever specs bring their own fight model and HUD
 pieces (`renderRes`, debuff list `DEB`, cooldown keys `CDK`) and set the
@@ -84,7 +85,7 @@ engine). The reference tabs live in `tabs-retail.ts` and `tabs-forever.ts`.
 
 **Page markup.** Retail specs share `retail-template.html` and fill it from
 their spec data. Forever specs share `forever-template.html`; the text that
-differs per spec (titles, tutorial and theory prose, labels) sits in
+differs per spec (titles, labels, the window and talent text) sits in
 `forever-<spec>/content.html` under the same `<!--@name-->` markers.
 
 **Input.** `input/keybinds.ts` starts from each spell's default key and
@@ -113,6 +114,13 @@ or a player avatar replaces `render/domFx.ts` without touching specs.
 (a new practice state is on screen) and `answer` (what was pressed versus what
 the rotation wanted). New features such as a combat log, sounds or avatar
 animations listen to it instead of being wired into the engine.
+
+**Pages and pop-outs.** There are three tabs: Learn, Practice and Talent build. The spell map ("Hint" button), the example
+opener window ("Review"), Sources (footer link) and, for Forever, spells by level (a link on Learn's Spells panel) are
+`section.popout` blocks that open over the page you were on: `route()` in `trainer.ts` keeps the base tab and adds the pop-out
+(hash `#map`, `#window`, `#sources`, `#spells`); Escape, the × or the backdrop closes it. Opening Hint before answering counts
+as a hint in the score. Practice has no "Give me a hint" button or H key: Tutor mode is the one guided path (see ROADMAP).
+The settings gear holds the Practice / Combat sim switch, the GCD timer and auto-advance; proc glows are always on.
 
 **Practice and Combat sim.** `engine/simMode.ts` holds the saved mode (`simMode` in localStorage, shared by
 every spec). The gear next to the Drill/Tutor toggle switches it and reloads the page, so each mode starts

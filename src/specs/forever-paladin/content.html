@@ -1,111 +1,19 @@
 <!-- WoW Forever Retribution Paladin: the page text that fills each slot of src/specs/forever-template.html. -->
 <!--@title-->
   <div><h1>Retribution Paladin Rotation Trainer</h1>
-  <p class="sub">WoW Forever · level 60 · two-handed Seal of Command + Unsealed Wrath build · beta-era sources, see the Sources tab</p></div>
+  <p class="sub">WoW Forever · level 60 · two-handed Seal of Command + Unsealed Wrath build · beta-era sources, see Sources in the footer</p></div>
 <!--@buildtag-->
   <div class="buildtag"><span class="ta">~12</span> Holy · <span class="tc">~8</span> Protection · <b>~31</b> Retribution</div></div>
-<!--@tabs-->
-  <a href="#tutorial">Tutorial</a><a href="#rotation">Rotation</a><a href="#practice">Practice</a><a href="#map">Ability map</a><a href="#window">Seal Loop</a><a href="#build">Talent build</a><a href="#spells">Abilities</a><a href="#stats">Stats</a><a href="#theory">Min-Max Theory</a><a href="#consumables">Consumables</a><a href="#sources">Sources</a>
-<!--@tutIntro-->
-  <div class="disc" role="note"><b>Read this first.</b> Forever's level 60 raids are new and no guide I could read gives this build's exact talent points, mana costs, cooldown lengths or how Unsealed Wrath stacks. The priority order comes from Warcraft Tavern and wowtbc.gg; the numbers behind the simulator are my own assumptions, and the Sources tab says which is which.</div>
-  <p>Each round freezes one moment of a fight. You read the screen, press the ability you'd use, and get told why it was right or wrong. Do enough rounds and the decisions turn into reflex.</p>
-<!--@tutHud-->
-    <div class="card"><h4>Health, mana and Unsealed Wrath</h4><p>Health (green) sits above mana (blue), centered under your buff bar, and your three Unsealed Wrath stacks sit right under the mana bar. At 3 stacks they glow: that's the cue to swap to Seal of Righteousness for one swing. Mana is the real limit in this build (Warcraft Tavern), so a nearly empty bar changes what you can press.</p></div>
-    <div class="card"><h4>Your target and its debuffs</h4><p>Each enemy gets a nameplate across the top, with your target marked by a gold arrow. Undead targets are labelled, because Exorcism only works on Undead and Demons. The target's plate shows <b>Consecration</b> with seconds left when it's burning under it. The badge on the right estimates how long the target will live, which decides how you open and whether Consecration is worth it.</p></div>
-    <div class="card"><h4>Your buffs</h4><p>Above your health bar: <b>Seal of Command</b>, <b>Seal of Righteousness</b> and <b>Seal of the Crusader</b> (only one can be up) and <b>Unsealed Wrath</b> with its stack count. Faded and gray means you don't have it.</p></div>
-    <div class="card"><h4>Cooldowns</h4><p>Shown right on the action bar, like in game: an ability on cooldown is darkened with a sweep and a countdown, and one that just came off cooldown flashes gold. Cooldown lengths here are the trainer's assumptions. Dimmed blue means you can't afford it right now; dimmed gray means you can't use it (out of range, or Hammer of Wrath and Exorcism without a valid target). Costs aren't printed on the buttons because no source gives them.</p></div>
-    <div class="card"><h4>Situation</h4><p>Out of range, Taking damage and Enemy casting. A lit, coloured box means it's happening right now; a faded dashed box means it isn't. A casting enemy also shows a cast bar on its nameplate.</p></div>
-    <div class="card"><h4>Action bar</h4><p>12 abilities in two rows of 6 under your bars, and Survive (Divine Shield) and Get back in range in a utility bar to the right (below on a phone). <b>Auto-attack (wait)</b> is a real answer: when nothing is ready or you can't afford it, letting your swings work beats pressing something weaker. Like in game, Seal of Righteousness glows at 3 Unsealed Wrath stacks, Hammer of Justice glows when there's a cast to stop, and Hammer of Wrath and Exorcism glow when their target is valid; turn this off with <b>Ability glows</b>.</p></div>
-<!--@tutPick-->
-    <div class="card"><h4>Pick an ability</h4><p>Click a button or press its key. <b>Right:</b> it plays on the target and, with <b>Auto-advance</b> on, the next state loads about 1 s later. <b>Wrong (or too slow):</b> everything pauses and a tooltip shows what you picked, what to press instead and why. If you press something you can't use, you get the game's own error ("Not enough mana", "Out of range"). Press <b>OK</b> (or Enter) and the correct ability plays, then the fight carries on. Every answer is kept in <b>Cast history</b> on the right (below the board on a phone); hover over it to pause auto-advance.</p></div>
-    <div class="card"><h4>See where it sits</h4><p>After you answer, "Where this state sits" shows a small map of Unsealed Wrath stacks × mana with your state marked. "Open this state on the ability map" loads it into the full Ability map, where you can change any condition and watch the answer move.</p></div>
-    <div class="card"><h4>Stuck? Ask for a hint</h4><p>Before you answer, the button reads <b>Give me a hint</b> (or press <kbd>H</kbd>). Up to five hints, from general to specific, never naming the ability. Hints pause the GCD timer, and the result notes how many you used.</p></div>
-<!--@tutFight-->
-    <div class="card"><h4>Fight type</h4><p>Each session is one continuous fight that lasts until every enemy is dead. You start before the pull at full mana with no Seal up, then every state follows from the last as if you pressed the correct ability: mana regenerates, cooldowns tick, Consecration burns down and Unsealed Wrath stacks build on your swings. <b>Raid</b> is a boss with the odd add. <b>Dungeon</b> is two or three packs of short-lived mobs. <b>Open world</b> is a few enemies at a time with more joining and more damage coming your way.</p></div>
-<!--@tutSessions-->
-    <div class="card"><h4>Sessions</h4><p>A session ends when the fight does. The bar under the title adds a square per state, green, gold (correct with hints) or red, and the line above it shows the fight's progress. After the last enemy dies, <b>See my results</b> shows your score, how you did in each area, what to work on (with a button to drill it) and every miss explained. <b>Restart session</b> (click twice) or changing the fight type starts over.</p></div>
-<!--@tutStart-->
-  <p>Start on <b>Raid boss</b> in Tutor mode until the seal swap feels natural, then switch to Practice. Move on to <b>Dungeon</b> (Consecration on packs, short openers) and <b>Open world</b> (survival and stuns), then turn the GCD timer on. When a rule keeps showing up in What to work on, open one of those states on the ability map and move the sliders until you can see where the answer flips.</p>
 <!--@sbIntro-->
   <h2>Abilities: what to buy at the trainer</h2>
   <p>Every ability this build needs while leveling, in the order you get it, then the optional ones to pick up when it suits you. <b>Buy every new rank of the abilities marked Required.</b> Seal of Command comes from your talent points.</p>
 <!--@sbExtra-->
 <!--@sbSource-->
   <p class="lbl" style="margin-top:14px">Levels marked (CL) are the Classic levels and Forever may have changed them; Holy Strike (6), Seal of Fury (10) and Consecration (20) come from Blizzard's Forever deep dive. Your trainer's list is the final word.</p>
-<!--@statsIntro-->
-  <div class="disc" role="note"><b>Disclaimer: my own rough weights, not a sourced priority.</b> Warcraft Tavern says level 60 stat priorities are not known yet. The "≈ AP" numbers on each card and the weights in the gear comparison are on-paper estimates: Strength at 2 attack power per point is sourced, the rest are guesses. Use them for quick choices between items; for a close call, trust a sim or your own testing.</div>
-  <p>A two-handed Retribution Paladin lives on Strength (2 attack power per point), melee hit to the 8% cap (Icy Veins), crit, and enough Intellect for mana and for Champion of the Light, which turns up to 30% of Intellect into Spell Power (Blizzard).</p>
-<!--@statsOrder-->
-  <p class="lbl">Mobalytics puts Strength first then Agility for leveling. Warcraft Tavern says crit synergizes with burst and that Strength converts to attack power at 1:2.</p>
-<!--@cmpIntro-->
-  <p>Type in the stats from each item's tooltip. Every stat is converted into <b>attack power equivalents</b> (how much attack power it's worth), then added up. The bars show where each item's value comes from. The weights are estimates: see the disclaimer at the top of this tab.</p>
-<!--@cmpInputs-->
-      <label>Your hit % without either item<input type="number" id="cmpHit" min="0" max="30" step="0.5" value="3"></label>
-      <label>Hit you need %<input type="number" id="cmpCap" min="0" max="30" step="0.5" value="8"></label>
-      <label>Tooltips show hit/crit as<select id="cmpUnit"><option value="pct">Percent (+1% hit)</option><option value="rat">Rating (+10 hit rating)</option></select></label>
-    </div>
-    <details><summary>Edit the stat weights (attack power per point)</summary><div class="wgrid" id="wGrid"></div><p class="lbl">See the disclaimer at the top of this tab. The rating conversions are only used when "Rating" is selected; 10 hit and 14 crit rating per 1% are the values used for the other Forever specs here and I haven't checked them for Paladins. Hit above what you need still counts a third.</p></details>
-<!--@cmpButtons-->
-  <div class="row" style="margin-top:10px"><button class="btn" id="cmpAdd">Add another item</button><button class="btn" id="cmpEx">Load the Strength + Hit vs Attack Power + Crit example</button></div>
-<!--@theory-->
-  <div class="disc" role="note"><b>Theorycraft, not tested fact.</b> This is reasoning from Blizzard's Forever deep dive and the guides on the Sources tab. Where something depends on a mechanic no source explains, it's marked <span class="test">Test in game</span>. Treat those as hypotheses until you or your guild confirm them.</div>
-  <div class="scroll thnav" id="thNav"><a href="#th-model">The core idea</a><a href="#th-seals">Seals and Unsealed Wrath</a><a href="#th-cycle">Judgement, Holy Strike and Consecration</a><a href="#th-mana">Mana</a><a href="#th-aoe">Groups of enemies</a><a href="#th-unk">What I don't know</a></div>
-
-  <div class="thsec" id="th-model"><h3>The core idea: keep a Seal on every swing, and press what's ready</h3>
-  <p>A two-handed Retribution Paladin's damage is its swings with a Seal riding on them, plus a handful of instant Holy buttons. Judgement no longer consumes the Seal in Forever (Blizzard), so there's no choice between judging and keeping the Seal up. Every global cooldown asks: <b>is a Seal up, is something ready, and can I afford it?</b></p>
-  <div class="card" id="thFig"><svg id="thSvg" style="display:block;width:100%;height:300px" role="img" aria-label="Mana over one 12 second seal cycle, one target and three or more enemies"></svg></div>
-  <p class="lbl">Mana through the two example cycles on the Seal Loop tab. These are the model's rough numbers, not measured costs. The point is the shape: Seals and Consecration take big bites, Judgement gives some back, and the long gaps between buttons are what let mana recover.</p></div>
-
-  <div class="thsec" id="th-seals"><h3>Seals and Unsealed Wrath</h3>
-  <p>Seal of Command is the default: its swing proc scales with Spell Power and weapon damage, and judging it deals a chunk of Holy damage (Warcraft Tavern). Warcraft Tavern's order says: maintain Seal of Command, and with 3 Unsealed Wrath stacks swap to Seal of Righteousness for your next swing. wowtbc.gg describes the same trick as seal twisting through Unsealed Wrath.</p>
-  <ul class="tight"><li><b>Why swap at all?</b> Unsealed Wrath is described as burst damage. The sources don't say how stacks are gained or spent, so the trainer assumes a stack per swing under Seal of Command and that the Righteousness swing spends them. <span class="test">Test in game</span></li>
-  <li><b>Seal of the Crusader</b> is weak alone. Its value is its Judgement, which raises your Holy damage to the target, so you put it up before long fights only. Only one Judgement per Paladin can sit on an enemy.</li>
-  <li><b>Twist of Light</b> (31 points in Retribution) is Blizzard's replacement for baseline seal twisting. Warcraft Tavern's build doesn't use it; wowtbc.gg mentions twisting through Unsealed Wrath instead.</li></ul></div>
-
-  <div class="thsec" id="th-cycle"><h3>Judgement, Holy Strike and Consecration</h3>
-  <ul class="tight"><li><b>Judgement on cooldown.</b> It's the first button after the Seal, and Sanctified Judgement can refund part of the Seal's cost.</li>
-  <li><b>Holy Strike</b> is a new Forever spell: instant Holy damage from 50% of weapon damage, plus a bonus per rank. Sacred Arbiter adds 20% and refreshes every Judgement on the target.</li>
-  <li><b>Consecration</b> is baseline at level 20. Warcraft Tavern keeps it up on one target; the MythicSim list casts it at 2+ targets or with plenty of mana. The trainer's thresholds (mana 40%, target living 10 s+) are mine.</li>
-  <li><b>Hammer of Wrath</b> only in the last 20% of health: wowtbc.gg and the MythicSim list agree. Champion of the Light makes it worth a button.</li>
-  <li><b>Exorcism</b> last, and only on Undead (Warcraft Tavern) or Demons (wowtbc.gg).</li></ul></div>
-
-  <div class="thsec" id="th-mana"><h3>Mana</h3>
-  <p>Retribution relies on mana rather than a resource it builds (Warcraft Tavern). Benediction, Sanctified Judgement and Holy Conduit are the build's mana talents; a Major Mana Potion is on the MythicSim cooldown list; Lay on Hands drains your whole pool and gives back a small amount, so don't use it as a heal for mana.</p>
-  <p>When the right button costs more than you have, the trainer says to swing. It's the rule most likely to differ from your own experience, because the real costs are not in any source. <span class="test">Test in game</span></p></div>
-
-  <div class="thsec" id="th-aoe"><h3>Groups of enemies</h3>
-  <p>Consecration is the only AoE in either guide's list. Blizzard says it deals moderate damage to the first 4 enemies that enter it and very low damage to the rest, so against a pack of five or more it stops scaling. Everything else stays single-target.</p></div>
-
-  <div class="thsec" id="th-unk"><h3>What I don't know</h3>
-  <ul class="tight"><li>The exact talent point split. Warcraft Tavern's build image is named 12-8-31, which is probably Holy, Protection and Retribution, but the text never says.</li>
-  <li>Mana costs and cooldown lengths for Holy Strike, Judgement, Hammer of Wrath and Exorcism in Forever.</li>
-  <li>How Unsealed Wrath stacks are gained and spent.</li>
-  <li>Whether Holy Strike goes before Judgement (wowtbc.gg) or after it (Warcraft Tavern, MythicSim). This page follows Warcraft Tavern.</li>
-  <li>Beta-era notes: Blizzard says content may still change, and the Crusade talent is described as removed in one guide and present in another.</li></ul></div>
-<!--@consNote-->
-  <div class="disc" role="note"><b>Check before you buy in bulk.</b> This list is short on purpose: it only has what Warcraft Tavern, Icy Veins and the MythicSim list name. No guide I could read gives a full Forever Paladin consumable stack.</div>
-<!--@consList-->
-   <li><b>Before the pull:</b> Well Fed food, and Seal of the Crusader if the fight will be long.</li>
-   <li><b>Under 20% mana:</b> a Mana Potion (off the GCD).</li>
-   <li><b>When things go wrong:</b> Divine Shield first, then a healing potion or Healthstone.</li>
-  </ul>
-  <p class="lbl">Sources: <a href="https://www.warcrafttavern.com/forever/guides/retribution-paladin/">Warcraft Tavern: Retribution Paladin</a> · <a href="https://kami-labs.fr/en/wow-forever/build-paladin-vindicte-wow-forever/">Kami Labs: MythicSim cooldowns</a> · <a href="https://www.icy-veins.com/wow-forever/retribution-paladin-melee-dps-pve-guide">Icy Veins: leveling consumables</a></p>
 <!--@srcIntro-->
   <p>Everything on this page came from the sources below or from my own theorycrafting on top of them. They are Forever guides written around the beta and early launch, and Blizzard says the Paladin details may still change. Where two guides disagree, the page says so.</p>
 <!--@srcOwn-->
-  <div class="card" style="margin-top:16px"><h3>My own theorycraft (not from a source)</h3><ul class="tight"><li>Every mana cost shown or used in the model, and every cooldown length (Judgement, Holy Strike, Hammer of Wrath, Exorcism, Hammer of Justice, Mana Potion).</li><li>How Unsealed Wrath stacks are gained and spent (a stack per swing under Seal of Command, spent by the Righteousness swing).</li><li>The decision thresholds behind Practice, the Ability map and the hints: Consecration at 40% mana and a target living 10 s+, the potion under 20% mana, Seal of the Crusader on targets living 40 s+, Holy Light under half health.</li><li>The stat weights on the Stats tab, except Strength at 2 attack power per point.</li><li>Which talents are listed as in the build and which are not; the ranks and the leveling order are not given by any source, so none are shown.</li></ul></div>
-<!--@rotIntro-->
-  <p>Before a long fight put up <b>Seal of the Crusader</b> and open with <b>Judgement</b>. Then keep <b>Seal of Command</b> up and cast <b>Judgement</b> on cooldown, <b>Holy Strike</b> when it's ready and <b>Consecration</b> when it has fallen off. At 3 Unsealed Wrath stacks swap to <b>Seal of Righteousness</b> for one swing and put Command back. <b>Exorcism</b> only on Undead and Demons, <b>Hammer of Wrath</b> only in the last 20%, and swing when nothing is ready or affordable.</p>
-  <p class="lbl">Work down each list and press the first line that applies. Warcraft Tavern and wowtbc.gg disagree on a few details (Holy Strike before or after Judgement, Consecration thresholds); this page follows Warcraft Tavern and says where it guessed. See <a href="#window">Seal Loop</a> for a worked example, <a href="#map">Ability map</a> to see how the answer changes, <a href="#theory">Min-Max Theory</a> for the reasoning, and <a href="#sources">Sources</a> for what is and isn't sourced.</p>
-<!--@rotCards-->
-    <div class="card"><h3>Before the pull (the opener)</h3><ol class="prio" id="rotAoe"></ol></div>
-    <div class="card"><h3>Seals</h3><ol class="prio" id="rotOpen"></ol></div>
-    <div class="card rotmain"><h3>Otherwise, top to bottom</h3><ol class="prio" id="rotWin"></ol></div>
-  </div>
-  <p class="lbl" style="margin-top:12px">More than one enemy? Consecration moves up to just after Judgement. It deals moderate damage to the first 4 enemies entering it and very low damage to the rest (Blizzard), so past 4 enemies it stops scaling.</p>
-</section>
-<!--@glowBtn-->
-          <button class="btn sm" id="glowBtn" aria-pressed="true" title="Like the game, Seal of Righteousness glows at 3 Unsealed Wrath stacks and Hammer of Justice glows when the enemy casts">Ability glows: on</button>
+  <div class="card" style="margin-top:16px"><h3>My own theorycraft (not from a source)</h3><ul class="tight"><li>Every mana cost shown or used in the model, and every cooldown length (Judgement, Holy Strike, Hammer of Wrath, Exorcism, Hammer of Justice, Mana Potion).</li><li>How Unsealed Wrath stacks are gained and spent (a stack per swing under Seal of Command, spent by the Righteousness swing).</li><li>The decision thresholds behind Practice, the Ability map: Consecration at 40% mana and a target living 10 s+, the potion under 20% mana, Seal of the Crusader on targets living 40 s+, Holy Light under half health.</li><li>Which talents are listed as in the build and which are not; the ranks and the leveling order are not given by any source, so none are shown.</li></ul></div>
 <!--@resBars-->
           <div class="rbar en" id="mpBar"><i id="mpI"></i><span id="mpT"></span></div>
 <!--@mapIntro-->
@@ -141,5 +49,5 @@
   </tbody></table></div>
 <!--@buildAssumptions-->
       <li>Confirmed by Blizzard: Holy Strike at level 6 (instant Holy damage from 50% of weapon damage), Consecration at level 20 for every Paladin, Judgement no longer consuming the Seal, Twist of Light replacing baseline seal twisting, the Retribution talent changes in the Talents tab.</li>
-      <li>Confirmed by guides: the single-target order on the Rotation tab, Seal of Command as the default Seal, the 3-stack swap to Seal of Righteousness.</li>
+      <li>Confirmed by guides: the single-target order on the Learn page, Seal of Command as the default Seal, the 3-stack swap to Seal of Righteousness.</li>
       <li>Mine: every mana cost, cooldown length, the Unsealed Wrath stacking, and the thresholds for Consecration and the mana potion.</li>

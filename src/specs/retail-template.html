@@ -5,45 +5,12 @@
   <div class="buildtag" id="clsTag"></div></div>
 </div></header>
 <nav><div class="scroll" id="tabs">
-  <a href="#tutorial">Tutorial</a><a href="#rotation">Rotation</a><a href="#practice">Practice</a><a href="#map">Spell map</a><a href="#window" id="winTabA">Window</a><a href="#build">Talent build</a><a href="#spells">Spellbook</a><a href="#stats">Stats</a><a href="#theory">Min-Max Theory</a><a href="#consumables">Consumables</a><a href="#sources">Sources</a>
+  <a href="#learn">Learn</a><a href="#practice">Practice</a><a href="#build">Talent build</a>
 </div></nav>
 
 <main>
-<!-- TUTORIAL -->
-<section data-view="tutorial" class="band">
-  <h2>How the Practice tab works</h2>
-  <p>Each round freezes one moment of a fight. You read the screen, press the spell you'd cast, and get told why it was right or wrong. Do enough rounds and the decisions turn into reflex.</p>
-  <div class="row" style="margin:6px 0 18px"><a class="btn pri linkbtn" href="#practice">Start practicing</a></div>
-  <h3>1 · Read the screen</h3>
-  <div class="tut" id="tutRead"></div>
-  <h3 style="margin-top:22px">2 · Check it in this order</h3>
-  <p id="tutOrder"></p>
-  <div class="ladder" id="ladder"></div>
-  <h3 style="margin-top:22px">3 · Answer, then learn</h3>
-  <p><b>Practice mode</b> is a scored session that lasts the whole fight. <b>Tutor mode</b> (the toggle at the top of the Practice tab) walks you through each state one check at a time, outlining the part of the screen each step looks at, and isn't scored.</p>
-  <div class="tut">
-    <div class="card"><h4>Pick a spell</h4><p>Click a button or press its key. <b>Right:</b> it plays on the target and, with <b>Auto-advance</b> on, the next state loads about 1 s later. <b>Wrong (or too slow):</b> everything pauses and a tooltip shows what you picked, what to press instead and why. Pressing something you can't use shows the game's own error ("Spell is not ready yet", "Can't do that while moving"). Press <b>OK</b> (or Enter) and the correct spell plays. Every answer is kept in <b>Cast history</b>.</p></div>
-    <div class="card"><h4>See where it sits</h4><p>After you answer, "Where this state sits" shows a small map of your state; "Open this state on the spell map" loads it into the full Spell map, where you can change any condition and watch the answer move.</p></div>
-    <div class="card"><h4>Stuck? Ask for a hint</h4><p>Before you answer, press <b>Give me a hint</b> (or <kbd>H</kbd>) for up to four hints, from general to specific, never naming the spell.</p></div>
-  </div>
-  <h3 style="margin-top:22px">4 · Fight types and tracking</h3>
-  <div class="tut">
-    <div class="card"><h4>Fight types</h4><p id="tutFights"></p></div>
-    <div class="card"><h4>GCD timer and sessions</h4><p>Turn on the GCD timer for 1 s per state, the in-game global cooldown at normal Haste; click again for 2 s or 4 s while you learn. Running out counts as a miss. A session lasts until every enemy is dead, then <b>See my results</b> shows your score, each area of the rotation, what to work on (with a button to drill it) and every miss explained.</p></div>
-    <div class="card"><h4>A simplified model</h4><p>The fight simulator is a teaching model: proc chances, cast times and damage are rounded estimates, not a simulation of the live game. The decisions it asks for are what matter.</p></div>
-  </div>
-  <h3 style="margin-top:22px">Keys</h3>
-  <div class="keygrid" id="keys"></div>
-</section>
-
-<!-- ROTATION -->
-<section data-view="rotation" class="band">
-  <h2>The rotation at a glance</h2>
-  <p id="rotIntro"></p>
-  <p class="lbl">Work down each list and press the first line that applies. More detail: the <a href="#window">window tab</a> for a worked example, the <a href="#map">Spell map</a> to see how the answer changes, <a href="#theory">Min-Max Theory</a> for the reasoning and <a href="#practice">Practice</a> to drill it.</p>
-  <div class="rotgrid" id="rotGrid"></div>
-  <p class="lbl" style="margin-top:12px" id="rotNote"></p>
-</section>
+<!-- LEARN -->
+<section data-view="learn" class="band"><div id="learnRoot"></div></section>
 <!-- PRACTICE -->
 <section data-view="practice" class="band">
   <div id="results" hidden></div>
@@ -51,23 +18,19 @@
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
         <div><h2 style="margin:0">What do you press?</h2><div class="lbl" id="progT" style="margin-top:2px">State 1</div></div>
-        <div class="row" style="gap:8px;flex-wrap:nowrap"><div class="tg modes" id="modeTg" style="margin:0"><button data-m="practice" aria-pressed="true">Drill</button><button data-m="tutor" aria-pressed="false">Tutor</button></div><div id="gearWrap" class="gearwrap"><button class="btn sm gearbtn" id="gearBtn" aria-haspopup="true" aria-expanded="false" title="Settings: practice mode or combat sim"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span></span></button><div class="gearpop" id="gearPop" role="menu" hidden></div></div></div>
+        <div class="row" style="gap:8px;flex-wrap:nowrap"><div class="tg modes" id="modeTg" style="margin:0"><button data-m="practice" aria-pressed="true">Drill</button><button data-m="tutor" aria-pressed="false">Tutor</button></div><div id="gearWrap" class="gearwrap"><button class="btn sm gearbtn" id="gearBtn" aria-haspopup="true" aria-expanded="false" title="Settings: practice mode, GCD timer, auto-advance"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span></span></button><div class="gearpop" id="gearPop" role="menu" hidden><div id="gearModes"></div><div class="gprefs"><button class="gopt gtog" id="gcdBtn" aria-pressed="false" role="menuitemcheckbox">GCD timer: off</button><button class="gopt gtog" id="autoBtn" aria-pressed="true" role="menuitemcheckbox" title="Move on to the next state automatically after you answer">Auto-advance: on</button></div></div></div></div>
       </div>
       <div class="row" style="justify-content:space-between;margin-top:8px">
         <div class="row ctlrow">
           <select id="focus" class="sm" aria-label="Fight type"></select>
-          <button class="btn sm" id="gcdBtn" aria-pressed="false">GCD timer: off</button>
-          <button class="btn sm" id="autoBtn" aria-pressed="true" title="Move on to the next state automatically after you answer">Auto-advance: on</button>
           <button class="btn sm" id="soundBtn" aria-pressed="false" title="Short synthesised tones for right and wrong answers and procs">Sound: off</button>
-          <button class="btn sm" id="glowBtn" aria-pressed="true" title="Like the game, spells glow when a proc makes them the right press">Proc glows: on</button>
         </div>
       </div>
       <div class="prog" id="prog" aria-hidden="true"></div>
-      <div class="hintrow"><div class="clog" id="clog" role="status"></div><button class="btn sm" id="toMap">Give me a hint</button></div>
+      <div class="hintrow"><div class="clog" id="clog" role="status"></div><span class="popbtns"><button class="btn sm" id="popMap" title="Open the spell map: see how the right press changes with the situation (counts as a hint if you open it before answering)">Hint</button><button class="btn sm" id="popWin" title="Open an example opener to review">Review</button></span></div>
       <div class="cdhead" style="margin-top:12px"><span class="lbl" style="font-weight:600;color:var(--ink)">Situation</span><span class="cdkey">lit up = happening right now</span></div>
       <div class="sits" id="chips"></div>
       <div class="hudtop" id="hudTop"><div class="fct" id="fct" aria-live="polite"></div>
-        <div class="fb hintbox callout" id="hintBox" hidden></div>
         <div class="miss-pop" id="missPop" role="alertdialog" aria-modal="false" aria-labelledby="missT" hidden></div>
         <div class="tgtf" id="tgtF"><div class="ecount" id="tgtL">1 enemy</div><div class="ttdb" id="ttdB"></div><div class="dps" id="dps" title="Simulated damage per second so far this fight" hidden></div><div class="plates" id="pips"></div></div>
         <div class="prdgrid">
@@ -100,24 +63,24 @@
         <div id="weak" hidden></div>
         <div class="row" style="margin-top:4px"><button class="btn sm" id="reset">Restart session</button><span class="lbl" id="resetMsg" role="status"></span></div>
       </div>
-      <div class="card" id="histCard" style="margin-top:16px">
-        <h3>Cast history</h3>
-        <p class="lbl" style="margin:0 0 6px">Why each answer was right or wrong, newest at the bottom. Click an entry to see it on the map below.</p>
+      <details class="card fold" id="histCard" style="margin-top:16px">
+        <summary><h3>Cast history</h3></summary>
+        <p class="lbl" style="margin:0 0 6px">Why each answer was right or wrong, newest at the bottom. Click an entry to see it on the small map below.</p>
         <ol class="hist" id="hist"></ol>
-      </div>
-      <div class="card" id="miniCard" style="margin-top:16px">
-        <h3 id="miniTitle">Where this state sits</h3>
+      </details>
+      <details class="card fold" id="miniCard" style="margin-top:16px">
+        <summary><h3 id="miniTitle">Where this state sits</h3></summary>
         <p class="lbl" id="miniCap">Answer first; the map appears after you pick, with this state marked.</p>
         <div id="mini" hidden></div>
-      </div>
+      </details>
     </div>
   </div>
 </section>
 
 <!-- MAP -->
-<section data-view="map" class="band">
-  <h2>The spell map</h2>
-  <p>Every cell is a game state; its colour is the spell to cast there. Pick the two conditions you want on the axes, set everything else with the sliders and toggles, and watch the regions move. Tap a cell to read why.</p>
+<section data-view="map" class="band popout" role="dialog" aria-modal="true" aria-label="Hint: the spell map">
+  <h2>Hint: the spell map</h2>
+  <p>Not sure what to press? Every cell is a game state; its colour is the spell to cast there. Pick the two conditions you want on the axes, set everything else with the sliders and toggles, and watch the regions move. Tap a cell to read why.</p>
   <div class="grid2">
     <div class="card">
       <div class="row"><label class="lbl">Across <select id="xv"></select></label><label class="lbl">Down <select id="yv"></select></label></div>
@@ -128,8 +91,6 @@
       <h3>Everything else about this moment</h3>
       <div class="ctl" id="sliders"></div>
       <div class="tg" id="toggles"></div>
-      <p class="lbl" id="lockNote" hidden>Locked to your practice state until you answer.</p>
-      <p class="fb" id="cellPeek" hidden style="min-height:0;font-size:14px"></p>
       <div class="fb" id="why" style="margin-top:16px"><h3>Tap a cell</h3><p class="lbl">The rule that decides it shows here.</p></div>
       <div class="row" style="margin-top:10px"><button class="btn" id="randMap">Random state</button></div>
     </div>
@@ -137,7 +98,7 @@
 </section>
 
 <!-- WINDOW -->
-<section data-view="window" class="band">
+<section data-view="window" class="band popout" role="dialog" aria-modal="true" aria-label="Review: an example opener">
   <h2 id="winH"></h2>
   <p id="winP"></p>
   <div class="row" style="align-items:center;gap:12px"><div class="tg" id="winPick" style="margin:0"></div><button class="btn pri" id="winPlay">▶ Play window</button></div>
@@ -159,59 +120,13 @@
   <div class="rbuild" id="rbuild"></div>
 </section>
 
-<!-- SPELLS -->
-<section data-view="spells" class="band">
-  <h2>Spellbook: what you'll press</h2>
-  <p>At max level you have everything, so this tab just sorts your spells by what they're for.</p>
-  <div class="legend" id="sbLegend" style="margin:12px 0 4px"></div>
-  <div class="sbtl" id="sbReq"></div>
-</section>
-
-<!-- STATS -->
-<section data-view="stats" class="band">
-  <h2>Stats: what to look for on gear</h2>
-  <div class="disc" role="note"><b>Disclaimer: estimates, not simulations.</b> The weights below are on-paper estimates that follow the published stat priorities. In retail, secondary stats are close and depend on your gear, so for real decisions sim your character on Raidbots.</div>
-  <div class="statorder" id="statOrder"></div>
-  <div class="stgrid" id="statCards"></div>
-  <p class="lbl" id="statNote"></p>
-  <h2 style="margin-top:30px">Compare gear for one slot</h2>
-  <p>Type in the stats from each item's tooltip (ratings, as the tooltip shows them). Each stat is converted into <b>Intellect equivalents</b> and added up.</p>
-  <div class="card cmpset" id="cmpSet">
-    <div class="cmprow" id="bpRow">
-      <label>Your Mastery rating without either item<input type="number" id="cmpHit" min="0" step="10" value="1000"></label>
-      <label>Mastery breakpoint<input type="number" id="cmpCap" min="0" step="10" value="1200"></label>
-    </div>
-    <details><summary>Edit the stat weights (Intellect per rating point)</summary><div class="wgrid" id="wGrid"></div></details>
-  </div>
-  <div class="cmpitems" id="cmpItems"></div>
-  <div class="row" style="margin-top:10px"><button class="btn" id="cmpAdd">Add another item</button><button class="btn" id="cmpEx">Load an example</button></div>
-  <div class="card" style="margin-top:14px"><h3 id="cmpVerdict">Result</h3><div id="cmpBars"></div><div id="cmpWhy" style="margin-top:10px"></div></div>
-</section>
-
-<!-- THEORY -->
-<section data-view="theory" class="band theory">
-  <h2>Min-max theory: why the rotation works</h2>
-  <div class="disc" role="note"><b>Reasoning, not tested fact.</b> This explains the published priority lists using what Wowhead and the other guides on the Sources tab say. Anything that's my own call is marked <span class="test">Test in game</span>.</div>
-  <div class="scroll thnav" id="thNav"></div>
-  <div class="card" id="thFig"><svg id="thSvg" style="display:block;width:100%;height:300px" role="img" aria-label="Resource over the example window"></svg></div>
-  <p class="lbl" id="thCap"></p>
-  <div id="thBody"></div>
-</section>
-
-<!-- CONSUMABLES -->
-<section data-view="consumables" class="band">
-  <h2>Consumables, enchants and gems</h2>
-  <div class="disc" role="note"><b>From Wowhead's guides.</b> Names are as Wowhead lists them for patch 12.1.7. Effects aren't always described there, so check tooltips in game.</div>
-  <div class="tg" id="cnTier" style="margin:14px 0 4px"><button data-t="all" aria-pressed="true">Everything</button><button data-t="core" aria-pressed="false">Always</button><button data-t="prog" aria-pressed="false">Hard content</button><button data-t="sit" aria-pressed="false">Situational</button></div>
-  <div id="cnList"></div>
-</section>
-
 <!-- SOURCES -->
-<section data-view="sources" class="band">
+<section data-view="sources" class="band popout" role="dialog" aria-modal="true" aria-label="Sources">
   <h2>Sources</h2>
   <p>The builds come from Wowhead, as requested. Rotation details come from Wowhead where its guide has them, and otherwise from the guides credited below.</p>
   <div class="srcgrid" id="srcList"></div>
-  <div class="card" style="margin-top:16px"><h3>My own calls (not from a source)</h3><ul class="tight"><li>The fight simulator: proc chances, cast times, damage and enemy health are rounded teaching estimates.</li><li>The stat weights on the Stats tab.</li><li>Small thresholds the guides leave open, marked "Test in game" on the Min-Max Theory tab.</li></ul></div>
+  <div class="card" style="margin-top:16px"><h3>My own calls (not from a source)</h3><ul class="tight"><li>The fight simulator: proc chances, cast times, damage and enemy health are rounded teaching estimates.</li><li>Lines marked "guess" on the Learn page are the trainer's own rules or numbers.</li></ul></div>
 </section>
 </main>
+<footer class="pgfoot band"><a href="#sources">Sources</a></footer>
 
