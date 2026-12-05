@@ -61,21 +61,23 @@ export function mountFeedback(section: HTMLElement, ctx: () => { spec: string; m
   section.append(h2, intro, form, prevCard, acts, status, box, fine);
 
   const progressCount = () => loadAllHistory();
-  function build(): { code: string; bundle: Bundle; cut: boolean; kept: number; all: number } {
+  async function build(): Promise<{ code: string; bundle: Bundle; cut: boolean; kept: number; all: number }> {
     const c = ctx(), all = withProgress ? progressCount() : [];
     const b = makeBundle({ category: cat, nick: nick.value, note: note.value, ctx: { b: BUILD, s: c.spec, d: c.mode, z: sizeClass(innerWidth), t: c.tab } });
-    if (withProgress && all.length) { const r = fitWithProgress(b, all); return { ...r, cut: false, kept: r.kept, all: all.length }; }
-    const r = fitNote(b); return { ...r, kept: 0, all: 0 };
+    if (withProgress && all.length) { const r = await fitWithProgress(b, all); return { ...r, cut: false, kept: r.kept, all: all.length }; }
+    const r = await fitNote(b); return { ...r, kept: 0, all: 0 };
   }
   const hasText = () => note.value.trim().length > 0;
 
-  function sync() {
+  let seq = 0;
+  async function sync() {
     catBtns.forEach((b, i) => { const on = CATEGORIES[i] === cat; b.setAttribute('aria-checked', String(on)); b.setAttribute('aria-pressed', String(on)); });
     count.textContent = `${[...note.value].length}/${NOTE_MAX}`;
     const n = progressCount().length;
     progTx.textContent = n ? ` Also include my saved progress (${n} session${n > 1 ? 's' : ''}: scores, timings and mistakes per spell, no typed text)` : ' Also include my saved progress (none saved on this device yet)';
     prog.disabled = !n; if (!n) { prog.checked = false; withProgress = false; }
-    const r = build();
+    const my = ++seq, r = await build();
+    if (my !== seq) return; // a newer keystroke is already being drawn
     prevList.textContent = '';
     const row = (k: string, v: string) => { prevList.append(el('dt', undefined, k), el('dd', undefined, v)); };
     row('Category', CAT_LABEL[r.bundle.c][0]); row('Name', r.bundle.n || '(none)');
@@ -95,13 +97,13 @@ export function mountFeedback(section: HTMLElement, ctx: () => { spec: string; m
   prog.onchange = () => { withProgress = prog.checked; touch(); };
 
   copyB.onclick = async () => {
-    const { code } = build();
+    const { code } = await build();
     try { await navigator.clipboard.writeText(code); say = 'Copied. Paste it to Jeff on Discord.'; fallback = ''; }
     catch { say = 'Your browser blocked copying. Select the code below and copy it yourself.'; fallback = code; }
-    sync(); if (fallback) { box.focus(); box.select(); }
+    await sync(); if (fallback) { box.focus(); box.select(); }
   };
   fileB.onclick = async () => {
-    const { code } = build();
+    const { code } = await build();
     const filename = `rotation-trainer-feedback-${new Date().toISOString().slice(0, 10)}.txt`;
     try {
       const dl = await useCap<{ save(o: { filename: string; data: string }): Promise<unknown> }>('downloads');
@@ -113,7 +115,7 @@ export function mountFeedback(section: HTMLElement, ctx: () => { spec: string; m
   };
   postB.onclick = async () => {
     if (sending) return;
-    const { code } = build(); sending = true; say = 'Sending…'; sync();
+    const { code } = await build(); sending = true; say = 'Sending…'; sync();
     try {
       const db = await useCap<Db>('db'), user = await useCap<UserApi>('user'), uid = await user?.id();
       if (!db || !uid) { say = 'This link cannot post. Use Copy code instead.'; return; }

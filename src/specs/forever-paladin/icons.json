@@ -9,7 +9,11 @@
    "file": 132347,
    "url": "https://render.worldofwarcraft.com/forever-us/icons/56/132347.jpg"
   },
-  "Seal of Righteousness": {},
+  "Seal of Righteousness": {
+   "file": 132325,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132325.jpg",
+   "pinned": true
+  },
   "Seal of the Crusader": {
    "id": 385728,
    "file": 135924,
@@ -22,7 +26,11 @@
    "url": "https://render.worldofwarcraft.com/us/icons/56/135959.jpg",
    "namespace": "static-us"
   },
-  "Holy Strike": {},
+  "Holy Strike": {
+   "file": 626003,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/626003.jpg",
+   "pinned": true
+  },
   "Consecration": {
    "id": 26573,
    "file": 135926,

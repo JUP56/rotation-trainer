@@ -9,7 +9,6 @@
  * Everything decoded is treated as untrusted: keys are whitelisted, strings are capped, and the result must
  * only ever be shown with textContent.
  */
-import { deflateSync, inflateSync } from 'fflate';
 import { isRecord, type RunRecord } from './history';
 
 export const FEEDBACK_VERSION = 1;
@@ -89,13 +88,32 @@ function sum(s: string): string {
   return (h >>> 0).toString(36).padStart(7, '0');
 }
 
-export function encodeBundle(b: Bundle): string {
-  const body = toB64(deflateSync(enc.encode(JSON.stringify(b)), { level: 9 }));
+/** Raw deflate through the browser's own CompressionStream (also in node): no library in the page. */
+async function pipe(data: Uint8Array, t: CompressionStream | DecompressionStream, max = Infinity): Promise<Uint8Array | null> {
+  const w = t.writable.getWriter();
+  const fed = w.write(data as BufferSource).then(() => w.close()).catch(() => {});
+  const r = t.readable.getReader(), parts: Uint8Array[] = []; let n = 0;
+  try {
+    for (;;) {
+      const { done, value } = await r.read(); if (done) break;
+      n += value.length;
+      if (n > max) { await r.cancel().catch(() => {}); return null; } // a hostile code stops expanding here
+      parts.push(value);
+    }
+  } catch { return null; }
+  await fed;
+  const out = new Uint8Array(n); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; }
+  return out;
+}
+
+export async function encodeBundle(b: Bundle): Promise<string> {
+  const z = await pipe(enc.encode(JSON.stringify(b)), new CompressionStream('deflate-raw'));
+  const body = toB64(z ?? new Uint8Array());
   return `${PREFIX}${sum(body)}:${body}`;
 }
 
 /** Reads a code the player pasted. Tolerates surrounding text, whitespace and line breaks a chat app added. Null when anything is off. */
-export function decodeBundle(text: string): Bundle | null {
+export async function decodeBundle(text: string): Promise<Bundle | null> {
   if (typeof text !== 'string' || text.length > CODE_MAX * 2) return null;
   const at = text.indexOf(PREFIX); if (at < 0) return null;
   const m = /^RT1:([0-9a-z]{7}):(\S+)((?:\s+\S+)*)/.exec(text.slice(at));
@@ -108,8 +126,9 @@ export function decodeBundle(text: string): Bundle | null {
   if (!ok) return null;
   const bytes = fromB64(body); if (!bytes) return null;
   try {
-    // a fixed output buffer caps what a hostile code can expand to (the result is cut, then fails to parse)
-    const json = dec.decode(inflateSync(bytes, { out: new Uint8Array(JSON_MAX) })).replace(/\0+$/, ''); // the buffer comes back whole, zero-padded
+    const raw = await pipe(bytes, new DecompressionStream('deflate-raw'), JSON_MAX); // capped: a hostile code cannot expand without limit
+    if (!raw) return null;
+    const json = dec.decode(raw);
     return validate(JSON.parse(json));
   } catch { return null; }
 }
@@ -117,17 +136,17 @@ export function decodeBundle(text: string): Bundle | null {
 /**
  * A note-only code that fits NOTE_CODE_MAX. Cuts the note if it must (`cut` says so, so the UI can tell the player).
  */
-export function fitNote(b: Bundle, max = NOTE_CODE_MAX): { code: string; bundle: Bundle; cut: boolean } {
+export async function fitNote(b: Bundle, max = NOTE_CODE_MAX): Promise<{ code: string; bundle: Bundle; cut: boolean }> {
   const base: Bundle = { ...b }; delete base.p;
-  let code = encodeBundle(base);
+  let code = await encodeBundle(base);
   if (code.length <= max) return { code, bundle: base, cut: false };
   const chars = [...base.m]; let lo = 0, hi = chars.length;
   while (lo < hi) { // longest prefix of the note that fits
     const mid = (lo + hi + 1) >> 1;
-    if (encodeBundle({ ...base, m: chars.slice(0, mid).join('') }).length <= max) lo = mid; else hi = mid - 1;
+    if ((await encodeBundle({ ...base, m: chars.slice(0, mid).join('') })).length <= max) lo = mid; else hi = mid - 1;
   }
   const bundle = { ...base, m: chars.slice(0, lo).join('') };
-  code = encodeBundle(bundle);
+  code = await encodeBundle(bundle);
   return { code, bundle, cut: true };
 }
 
@@ -135,12 +154,12 @@ export function fitNote(b: Bundle, max = NOTE_CODE_MAX): { code: string; bundle:
  * A code with progress attached. Drops the oldest sessions until it is at most `max` characters
  * (default CODE_MAX), so a long history never makes an undecodable code.
  */
-export function fitWithProgress(b: Bundle, progress: RunRecord[], max = CODE_MAX): { code: string; bundle: Bundle; kept: number } {
+export async function fitWithProgress(b: Bundle, progress: RunRecord[], max = CODE_MAX): Promise<{ code: string; bundle: Bundle; kept: number }> {
   let list = progress.slice(-RECORDS_MAX);
   for (;;) {
     const bundle: Bundle = { ...b, p: list.length ? list : undefined };
     if (!list.length) delete bundle.p;
-    const code = encodeBundle(bundle);
+    const code = await encodeBundle(bundle);
     if (code.length <= max || list.length === 0) return { code, bundle, kept: list.length };
     list = list.slice(Math.ceil(list.length * 0.25));
   }

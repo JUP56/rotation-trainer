@@ -5,7 +5,7 @@ index.html                 page shell (fonts + one script tag)
 src/
   main.ts                  boot: game/spec pickers, mounts the chosen trainer
   specs/
-    registry.ts            the list of specs (id, game, title, pack folder, mount); each spec folder ships as a compressed pack (see Page size)
+    registry.ts            the list of specs (id, game, title, pack folder, mount); each spec folder ships in its class's compressed pack (see Page size)
     retail-template.html   page markup shared by every retail spec
     forever-template.html  page markup shared by every Forever spec, with <!--@name--> slots for the per-spec text
     <spec>/learn.ts        per-spec Learn page text (plain data; the registry passes it to the trainer, `engine/learnPage.ts` draws it; checked by tests/learn.test.ts)
@@ -45,8 +45,8 @@ src/
   core/
     talents.ts             retail talent strings: decode, hero-tree pick, level trim, `TalentSet.has(name)` (no imports, no network)
     talentBuild.ts         the saved build per spec (localStorage `talents.<spec>`) and what a spec module gets from it
-    gameIcons.ts           real spell icons drawn over the SVG ones
-    specPack.ts            unpacks the picked spec's compressed pack (see Page size)
+    gameIcons.ts           real spell icons drawn over the SVG ones; `registerIcons` adds the picked spec's `.gi-<id>` rules at run time
+    specPack.ts            unpacks the picked spec's class pack: code, icons (see Page size)
     util.ts                $, store, random helpers
     storage.ts             localStorage that never throws
     history.ts             saved progress: one record per session (summary, per-category scores, folded mistakes, cast timeline vs the rotation's pick), per spec and mode, capped; summarize() for trends and top mistakes; JSON export/import. Local only
@@ -59,7 +59,7 @@ src/
 scripts/
   talents/build.mjs        writes each retail spec's talents.json (the class's full node list) from SimulationCraft's trait data
   fetch-icons.ts           looks up spell icons via Blizzard's Game Data API (see Game icons)
-src/assets/icons/          the icon images the build inlines
+src/assets/icons/          the icon images the build stores inside the class packs
 tests/
   golden.mjs, compare.mjs  before/after replay test (npm test)
   reference.html           the page as it should behave (today: the original single-file page)
@@ -186,9 +186,11 @@ list), and writes back the spell id, icon file id and public
 render.worldofwarcraft.com URL. It also saves each image to `src/assets/icons/`
 as a 56 px WebP (quality 85): the largest size the page draws an icon, at about
 60% of the original JPEG's bytes. The published page can't load images from other sites, so
-the build turns each image into a `.gi-<file id>` CSS rule with the image
-inlined (`vite.config.ts`), and `core/gameIcons.ts` draws an `<i class="gi">`
-on top of the drawn SVG icon. The layer is transparent until its image paints,
+the build stores each image inside its class's compressed pack (see Page size;
+not in the stylesheet, because the artifact host refuses to share a file that
+embeds hundreds of data: URIs). When a spec is picked, `core/gameIcons.ts` adds
+a `.gi-<file id>` rule per image through the CSS object model, and draws an
+`<i class="gi">` on top of the drawn SVG icon. The layer is transparent until its image paints,
 so if an image is blocked the drawn icon shows, and a name with no icon keeps
 the SVG.
 
@@ -200,36 +202,61 @@ NODE_USE_ENV_PROXY=1 node scripts/fetch-icons.ts   # add --refresh to redo every
 ```
 
 Blizzard's spell search misses many spells, so pin `"id"` in icons.json when a
-name isn't found or picks the wrong icon.
+name isn't found or picks the wrong icon. When Blizzard's media API has no icon
+for a spell at all (it shares an icon with another spell or item), pin the icon
+file itself: `{ "file": <id>, "url": ".../icons/56/<id>.jpg", "pinned": true }`.
+Get the icon name from Wowhead's Quick Facts and its file id from wago.tools
+(ManifestInterfaceData). Pinned entries need no credentials and survive `--refresh`.
+
+The same script runs in GitHub Actions: Actions > **fetch icons** > Run workflow
+(`.github/workflows/fetch-icons.yml`). It reads the repository secrets
+`BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET`, runs the tests and opens a pull
+request with the new images.
 
 ## Page size
 
 Everything ships in one file, so `npm test` checks its size first
-(`tests/size.mjs`, budget `BUDGET`). Going over the budget fails the test;
-raising it is a deliberate change with a reason in the commit message. What
+(`tests/size.mjs`). Going over a budget fails the test; raising it is a
+deliberate change with a reason in the commit message. The page is a shell
+(engine, styles, fonts, the LZMA decoder: `SHELL_BUDGET`) plus one blob per
+class group (`SPEC_BUDGET` per spec), with `BUDGET` capping the total. What
 keeps the page small:
 
 - **Fonts** (`src/styles/fonts.css`, Cinzel and IBM Plex Sans) are cut down at
   build time to the characters the page uses: printable ASCII plus every
   character written anywhere in `src` (`subsetFonts` in `vite.config.ts`). A
   new symbol in page text is picked up on the next build.
-- **Icons** are 56 px WebP (see Game icons).
+- **Icons** are 56 px WebP (see Game icons), stored once per class group.
 - **Forever page markup** is shared (`forever-template.html`), with only the
   text per spec.
-
-- **Spec packs.** Each `src/specs/<folder>` with a `spec.ts` (its spec.ts,
+- **Class packs.** Each `src/specs/<folder>` with a `spec.ts` (its spec.ts,
   learn.ts, content.html and the JSON they import) is built on its own as a
-  CommonJS module, deflated and stored in the page as base64 (`specPacks` in
-  `vite.config.ts`). `core/specPack.ts` unpacks only the spec that is picked,
-  synchronously (fflate's `inflateSync`, then `new Function`), so the page
+  CommonJS module (`specPacks` in `vite.config.ts`). `src/specs/groups.json` maps
+  each folder to a group: currently one per game, `retail` and `forever`. Class
+  groups (`retail-mage`, ...) also work; the two games never mix. The modules of a group, plus the icon images they use
+  (each image once), are laid out as one blob (a header with offsets, then the
+  bytes) and compressed solid with LZMA, because specs of one class share much
+  of their code and text (and so do the specs of one game). `core/specPack.ts` unpacks only the picked spec's
+  group (the `lzma1` decoder, about 14 kB, MIT/Apache), registers its icons,
+  then runs its module with `new Function`, all synchronously, so the page
   starts exactly as before. Anything a spec imports from outside its folder
   (`core/util`, `core/gameIcons`, `core/talentBuild`, `render/domFx`) is left
   out of the pack and handed over from the page's own copy, so there is one
-  instance of each. A new spec needs only its folder and its line in
-  `registry.ts`. The dev server skips packing. `tests/size.mjs` also checks
-  each pack against `PACK_BUDGET` (sizes in `dist/spec-packs.json`).
-  Icons and fonts stay in the stylesheet: they are already compressed, and
-  base64 of compressed base64 saves nothing.
+  instance of each. A new spec needs its folder, a line in `groups.json` and a
+  line in `registry.ts`. The dev server skips packing. The build writes
+  `dist/spec-packs.json` (sizes per pack and group) for `tests/size.mjs`, and
+  `tests/icons-page.mjs` checks that every spec's icons decode and the first
+  screen shows quickly on a 4x slower CPU.
+- **Grouping is a knob.** Compression only finds repeats inside a group, so
+  fewer, larger groups are smaller but unpack more at startup. Measured on
+  2026-12-04, before icons: separate packs 218 kB, per class about 203 kB (only
+  the two Rogue specs share a class), per game (retail, Forever) 154 kB, all in
+  one 148 kB. Jeff chose per game: page 799 kB, and unpacking the biggest group
+  (Forever, about 590 kB) takes about 45 ms in Node. If a group ever unpacks too
+  slowly (`tests/icons-page.mjs` times startup on a 4x slower CPU), split it by
+  class in `groups.json`.
+- Fonts stay in the stylesheet (already compressed). Icons are WebP, so their
+  bytes don't shrink further, only get stored once.
 
 If the page ever outgrows this, the reserve plan is one page per game version.
 

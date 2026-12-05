@@ -44,20 +44,23 @@ const vis = (p, s) => p.$eval(s, e => !!(e.offsetWidth || e.offsetHeight)).catch
   await page.click('#feedback-v .fbcats button:nth-child(1)');
   await page.fill('#feedback-v .fbnote', 'Blast greys out <b>early</b>');
   await page.fill('#feedback-v .fbrow input', 'Dana');
+  await page.waitForFunction(() => document.querySelector('#feedback-v .fbpre')?.textContent.includes('early'));
   ok((await page.textContent('#feedback-v .fbpre')).includes('<b>early</b>'), 'preview shows the note as plain text');
   ok(await page.$eval('#feedback-v .fbpre', e => !e.querySelector('b')), 'markup is not injected');
   ok(!(await vis(page, '#feedback-v .fbacts .btn:nth-child(2)')), 'no Post button without a database');
+  await page.waitForSelector('#feedback-v .fbacts .btn.pri:not([disabled])');
   await page.click('#feedback-v .fbacts .btn.pri');
   const got = await page.evaluate(() => navigator.clipboard.readText());
-  const b = F.decodeBundle(got);
+  const b = await F.decodeBundle(got);
   ok(b && b.c === 'bug' && b.n === 'Dana' && b.m === 'Blast greys out <b>early</b>' && b.x.s === 'ram' && b.x.z === 'desktop' && !b.p, 'copied code decodes to the note, context and no progress: ' + JSON.stringify(b));
   ok(got.length < 500, 'note-only code is short');
   // progress is attached only when ticked
   ok(!(await page.$eval('#feedback-v .fbchk input', i => i.checked)), 'progress box is off by default');
   await page.check('#feedback-v .fbchk input');
+  await page.waitForFunction(() => document.querySelector('#feedback-v .fbdl')?.textContent.includes('3 sessions'));
   ok((await page.textContent('#feedback-v .fbdl')).includes('3 sessions'), 'preview says 3 sessions are attached');
   await page.click('#feedback-v .fbacts .btn.pri');
-  const b2 = F.decodeBundle(await page.evaluate(() => navigator.clipboard.readText()));
+  const b2 = await F.decodeBundle(await page.evaluate(() => navigator.clipboard.readText()));
   ok(b2?.p?.length === 3, 'ticked box attaches the 3 sessions');
   // gear entry
   await page.keyboard.press('Escape');
@@ -72,9 +75,10 @@ const vis = (p, s) => p.$eval(s, e => !!(e.offsetWidth || e.offsetHeight)).catch
   const { page, ctx } = await open({ db: false, viewport: { width: 1280, height: 900 }, clip: false });
   await page.evaluate(() => { location.hash = 'feedback'; Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } }); });
   await page.fill('#feedback-v .fbnote', 'hello');
+  await page.waitForSelector('#feedback-v .fbacts .btn.pri:not([disabled])');
   await page.click('#feedback-v .fbacts .btn.pri');
   ok(await vis(page, '#feedback-v .fbcode'), 'fallback box shown when copying is refused');
-  ok(!!F.decodeBundle(await page.$eval('#feedback-v .fbcode', e => e.value)), 'fallback box holds a valid code');
+  ok(!!(await F.decodeBundle(await page.$eval('#feedback-v .fbcode', e => e.value))), 'fallback box holds a valid code');
   await ctx.close();
 }
 // 3. with a database: Post to Jeff writes feedback/<id> only when pressed
@@ -82,6 +86,7 @@ const vis = (p, s) => p.$eval(s, e => !!(e.offsetWidth || e.offsetHeight)).catch
   const { page, ctx } = await open({ db: true, viewport: { width: 390, height: 800 } });
   await page.evaluate(() => { location.hash = 'feedback'; });
   await page.fill('#feedback-v .fbnote', 'Phone layout check');
+  await page.waitForFunction(() => !document.querySelector('#feedback-v .fbpre')?.textContent.startsWith('(write'));
   await page.waitForSelector('#feedback-v .fbacts .btn:nth-child(2):not([hidden])');
   ok((await page.evaluate(() => window.__writes.length)) === 0, 'nothing is written before pressing Post');
   await page.screenshot({ path: process.env.FB_SHOT || '/tmp/fb-phone.png' });
@@ -91,7 +96,8 @@ const vis = (p, s) => p.$eval(s, e => !!(e.offsetWidth || e.offsetHeight)).catch
   const [p, d] = await page.evaluate(() => window.__writes[0]);
   const doc = JSON.parse(d);
   ok(p === 'feedback/me' && doc.v === 1 && doc.items.length === 1, 'wrote feedback/me: ' + p);
-  ok(F.decodeBundle(doc.items[0].code)?.m === 'Phone layout check' && F.decodeBundle(doc.items[0].code).x.z === 'phone', 'posted code decodes');
+  const pb = await F.decodeBundle(doc.items[0].code);
+  ok(pb?.m === 'Phone layout check' && pb.x.z === 'phone', 'posted code decodes');
   ok((await page.inputValue('#feedback-v .fbnote')) === '', 'note is cleared after sending');
   await ctx.close();
 }
