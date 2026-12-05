@@ -42,7 +42,7 @@ Work runs in waves of parallel threads, one branch each, each testable on its ow
 - **Then:** add retail Demonology Warlock (one thread; Jeff's change 2026-12-04, so a friend tester has a familiar spec; done in this PR, with the Soul Harvester hero tree and the Blizzard-API icons as follow-ups), before the friend test round.
 - **Then:** friend test round of the Learn page (needs friends); phase 8 part 1 player avatar with movement, built on Combat sim, as one thread; phase 8 part 2 UI customization, as one thread.
 - **Later, in parallel:** more classes and specs (one thread per spec; on-demand spec data is done); Forever talent import for the hybrid trees; research tracks, starting with B.
-- **Small follow-ups:** find working Blizzard icon ids for Demonology's Spell Lock and Demonic Core (the icon lookup has no entry for 19647, 119910, 132409, 264173 or 267102, so they still draw placeholders); also still placeholders from before: Shank, Seal of Righteousness, Holy Strike, Cumulative Power. Progress backup/restore is done (Review > My runs).
+- **Small follow-ups:** the six placeholder icons (Spell Lock, Demonic Core, Shank, Seal of Righteousness, Holy Strike, Cumulative Power) now use pinned icon files (done 2026-12-04; Holy Strike has only the generic paladin class icon in Forever's data); icon fetching can run in GitHub Actions once the Blizzard secrets are added. Progress backup/restore is done (Review > My runs).
 
 **Merge rule:** one branch at a time. Foundational and riskiest branch first. Every later branch merges the updated main in, reruns `npm test` (updating `tests/reference.html` only for a deliberate change to what the page shows), and merges only once it passes. Within a wave, a data-only branch can go in any order.
 

@@ -69,7 +69,11 @@
    "file": 7439202,
    "url": "https://render.worldofwarcraft.com/us/icons/56/7439202.jpg"
   },
-  "Cumulative Power": {},
+  "Cumulative Power": {
+   "file": 135732,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135732.jpg",
+   "pinned": true
+  },
   "Touch of the Magi": {
    "id": 321507,
    "file": 6035311,
