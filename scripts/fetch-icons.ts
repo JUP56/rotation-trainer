@@ -12,6 +12,11 @@
 //   "Kick": { "id": 1766 }                                pin an exact spell id
 //   "Spell Lock": { "id": 19647, "alt": [119910] }        ids to try, in order, when the first has no icon
 //                                                         (hidden passives and pet spells often have none)
+//   "Shank": { "file": 132323, "url": "https://render.worldofwarcraft.com/us/icons/56/132323.jpg", "pinned": true }
+//                                                         pin an exact icon file id, for spells Blizzard's media API has no icon for
+//                                                         (they share an icon with another spell or item; find the id on Wowhead's
+//                                                         Quick Facts icon name, then the file id in wago.tools ManifestInterfaceData).
+//                                                         Pinned entries need no credentials and survive --refresh.
 // (Blizzard's spell search misses many spells, so pin ids where it fails.)
 // The script writes back the spell id, the icon's file id and its public
 // render.worldofwarcraft.com URL, and downloads the 56 px image, saved as WebP at
@@ -32,7 +37,7 @@ const ASSETS = path.join(ROOT, 'src/assets/icons');
 const API = 'https://us.api.blizzard.com';
 const refresh = process.argv.includes('--refresh');
 
-interface Entry { spell?: string; id?: number; alt?: number[]; namespace?: string; file?: number; url?: string }
+interface Entry { spell?: string; id?: number; alt?: number[]; namespace?: string; file?: number; url?: string; pinned?: boolean }
 /** `fallback`: namespaces to try when `namespace` lacks the spell. The Forever
  *  (and Classic) game data only lists talents, so baseline spells such as Kick
  *  come from the retail namespace, which uses the same icon art. */
@@ -117,7 +122,7 @@ for (const dir of fs.readdirSync(SPECS)) {
   if (!fs.existsSync(f)) continue;
   const data: IconFile = JSON.parse(fs.readFileSync(f, 'utf8'));
   for (const [shown, e] of Object.entries(data.icons)) {
-    if (e.file && e.url && !refresh) { await download(e.file, e.url); continue; }
+    if (e.file && e.url && (!refresh || e.pinned)) { await download(e.file, e.url); continue; }
     if (!TOKEN) TOKEN = await token();
     let hit: { id: number; file: number; url: string } | null = null, used = '';
     for (const ns of [data.namespace, ...(data.fallback ?? [])]) {
