@@ -25,9 +25,7 @@ for (const spec of SPECS) {
     const size = e => { const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; };
     const frame = document.getElementById('plF');
     const bars = [...frame.querySelectorAll('.rbar')].filter(e => e.offsetParent).map(e => ({ id: e.id, s: size(e) }));
-    const mc=[...frame.parentElement.children].map(c=>{const o=c.style.cssText;c.style.cssText+=';width:max-content!important;justify-self:start';const w=Math.round(c.getBoundingClientRect().width);c.style.cssText=o;return (c.id||c.className)+':'+w}).join(' ');
-    const cs=getComputedStyle(frame),ps=getComputedStyle(frame.parentElement);
-    return { dbg: { mc, w: cs.width, disp: cs.display, js: cs.justifySelf, pos: cs.position, parent: frame.parentElement.className, pdisp: ps.display, cols: ps.gridTemplateColumns, vw: innerWidth }, frame: size(frame), name: size(frame.querySelector('.uf-name')), bars };
+    return { frame: size(frame), name: size(frame.querySelector('.uf-name')), bars };
   });
   if (r.frame[0] < 150) fails.push(`${spec}: player frame is ${r.frame[0]}px wide`);
   if (!r.bars.length) fails.push(`${spec}: no visible bars in the player frame`);
