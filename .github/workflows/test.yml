@@ -20,3 +20,19 @@ jobs:
       # Replays every spec on the build and on tests/reference.html in the runner's
       # Google Chrome, and fails if any screen differs.
       - run: npm test
+
+  # Same page in Firefox (a friend lost the energy bar there while Chrome was fine).
+  # Runs in parallel with the job above and checks only that the player frame is laid out.
+  firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps firefox
+      - run: npm run build
+      - run: node tests/firefox.mjs dist/index.html
