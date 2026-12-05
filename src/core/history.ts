@@ -110,7 +110,7 @@ export function buildRecord(inp: RunInput): RunRecord {
   };
 }
 
-const isRecord = (r: unknown): r is RunRecord =>
+export const isRecord = (r: unknown): r is RunRecord =>
   !!r && typeof r === 'object' && (r as RunRecord).v === HISTORY_VERSION &&
   typeof (r as RunRecord).id === 'string' && typeof (r as RunRecord).t === 'number' &&
   typeof (r as RunRecord).spec === 'string' && typeof (r as RunRecord).n === 'number' &&

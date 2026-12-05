@@ -24,6 +24,7 @@ src/
     learnPage.ts           the Learn page: Start here, Spells, Procs and buffs, Rotation, Why it works and Keys panels, hover/tap pop-outs, glossary words, lines greyed for talents the imported build lacks
     talentPanel.ts         the Build tab's "Your talents" card: paste a string or pick a popular build, set a level, preview, apply (saves and reloads)
     trainer.ts             the one engine every spec runs on: fight sim, HUD, practice, tutor, hints, map, results
+    feedbackPanel.ts       the Feedback pop-out (footer link and settings gear): form, exact preview, Copy code / Post to Jeff / Save as file. Nothing is sent until a button is pressed
     reviewPanel.ts         the Review pop-out: My runs (run review), Friends (leaderboard, artifact database via `claude.use('db')`, null anywhere else), Example opener. Wraps what the template already puts in #window-v
     tabs-retail.ts         retail reference tabs left beside Learn (header, Review window, talent build, sources)
     tabs-forever.ts        Forever reference tabs left beside Learn (Review window, talent build, spells by level, sources)
@@ -49,6 +50,7 @@ src/
     util.ts                $, store, random helpers
     storage.ts             localStorage that never throws
     history.ts             saved progress: one record per session (summary, per-category scores, folded mistakes, cast timeline vs the rotation's pick), per spec and mode, capped; summarize() for trends and top mistakes; JSON export/import. Local only
+    feedback.ts            feedback bundle: category, note, nickname, coarse context, optional saved progress; `RT1:` text code (deflate + base64url + checksum), validation that treats input as untrusted. Runs in plain node; tests/feedback.test.ts
     leaderboard.ts         friends leaderboard, pure part: the shared totals (`statOf`), ranking, the opt-in flag. Runs in plain node; tests/leaderboard.test.ts
     events.ts              typed event bus (state shown, answer given)
     icons.ts               buff/aura icon builders
@@ -153,6 +155,13 @@ identity, so the run review (timeline, top mistakes) and an opt-in leaderboard c
 `summarize()` gives the accuracy trend and most repeated mistakes, `exportRecords`/`importRecords` move them
 between devices. Nothing is sent anywhere. `tests/history.test.ts` covers it; the replay test ignores `hist.*`
 keys because the reference page never wrote them.
+
+**Feedback.** The Feedback pop-out (`#feedback`) builds one bundle (`core/feedback.ts`) and offers three routes that all carry the same
+`RT1:` code, so one importer can read them all: copy the code (Discord; a note-only code is kept under 1,500 characters, the
+note is cut to fit and the UI says so), post to Jeff when the page has the artifact database, or save as a file. Saved progress is
+attached only if the player ticks the box (off by default), newest sessions first, with no free text. The preview shows exactly
+what the code holds. The post route writes `feedback/<account id>` as `{ v: 1, items: [{ t, code }] }`, newest 10 notes. The
+importer, the board and the `npm run inbox` digest are a later thread.
 
 ## Where planned features go
 
