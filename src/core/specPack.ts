@@ -1,9 +1,9 @@
 /* Per-spec code, data and icons, unpacked on demand. The build (`specPacks` in
    vite.config.ts) builds each src/specs/<folder> (spec.ts, learn.ts,
    content.html and its JSON) as a CommonJS module and stores the modules of one
-   class, together with the icon images they use, as a single LZMA-compressed
+   group, together with the icon images they use, as a single LZMA-compressed
    blob (src/specs/groups.json says which specs share one). Picking a spec
-   unpacks its class's blob and runs only that spec. A pack's imports from the
+   unpacks its group's blob and runs only that spec. A pack's imports from the
    engine, core and render come from the page's own modules (`SHARED`), so both
    share one copy of things like the talent store and the icon list.
    Unpacking is synchronous, so a spec starts exactly as it did when it was part
@@ -15,13 +15,13 @@ import { PACKS, SHARED, GROUPS, GROUP_OF, ICON_URLS, PACK_ICONS } from 'virtual:
 /** What a pack exports: its spec.ts exports (`defineX`), `learn`, and `content` for Forever. */
 export type SpecPack = Record<string, any>;
 
-/** A class group once unpacked: the bytes, and where each pack's code and each icon sit in them. */
+/** A group once unpacked: the bytes, and where each pack's code and each icon sit in them. */
 interface Group { bytes: Uint8Array; head: { p: Record<string, [number, number, number[]]>; i: Record<number, [number, number]> }; at: number }
 
 const groups = new Map<string, Group>();
 const loaded = new Map<string, SpecPack>();
 
-/** Unpacks a class group (base64, LZMA) once; its specs share the result. */
+/** Unpacks a group (base64, LZMA) once; its specs share the result. */
 function openGroup(name: string): Group {
   let g = groups.get(name);
   if (g) return g;

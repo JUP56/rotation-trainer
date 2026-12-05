@@ -214,11 +214,11 @@ keeps the page small:
 - **Class packs.** Each `src/specs/<folder>` with a `spec.ts` (its spec.ts,
   learn.ts, content.html and the JSON they import) is built on its own as a
   CommonJS module (`specPacks` in `vite.config.ts`). `src/specs/groups.json` maps
-  each folder to a class group (`retail-mage`, `forever-rogue`, ...; retail and
-  Forever never mix). The modules of a group, plus the icon images they use
+  each folder to a group: currently one per game, `retail` and `forever`. Class
+  groups (`retail-mage`, ...) also work; the two games never mix. The modules of a group, plus the icon images they use
   (each image once), are laid out as one blob (a header with offsets, then the
   bytes) and compressed solid with LZMA, because specs of one class share much
-  of their code and text. `core/specPack.ts` unpacks only the picked spec's
+  of their code and text (and so do the specs of one game). `core/specPack.ts` unpacks only the picked spec's
   group (the `lzma1` decoder, about 14 kB, MIT/Apache), registers its icons,
   then runs its module with `new Function`, all synchronously, so the page
   starts exactly as before. Anything a spec imports from outside its folder
@@ -231,9 +231,12 @@ keeps the page small:
   screen shows quickly on a 4x slower CPU.
 - **Grouping is a knob.** Compression only finds repeats inside a group, so
   fewer, larger groups are smaller but unpack more at startup. Measured on
-  2026-12-04: separate packs 218 kB, per class about 203 kB (only the two Rogue specs
-  share a class), per game (retail, Forever) 154 kB, all in one 148 kB, before
-  icons. Changing `groups.json` is all it takes to regroup.
+  2026-12-04, before icons: separate packs 218 kB, per class about 203 kB (only
+  the two Rogue specs share a class), per game (retail, Forever) 154 kB, all in
+  one 148 kB. Jeff chose per game: page 799 kB, and unpacking the biggest group
+  (Forever, about 590 kB) takes about 45 ms in Node. If a group ever unpacks too
+  slowly (`tests/icons-page.mjs` times startup on a 4x slower CPU), split it by
+  class in `groups.json`.
 - Fonts stay in the stylesheet (already compressed). Icons are WebP, so their
   bytes don't shrink further, only get stored once.
 
