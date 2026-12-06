@@ -3,7 +3,7 @@
    PICTURE: the live decision map / HUD is the picture; each cell is the spell you'd cast
    COLOUR and TYPE: arcane violet + fire orange on deep night; Cinzel titles, Plex Sans body
    LAYOUT: sticky tab row; Practice opens mid-drill; map, window timeline and build follow */
-:root{color-scheme:light dark;--bg:light-dark(#efeaf6,#100c18);--panel:light-dark(#fff,#1a1427);--panel2:light-dark(#f6f2fc,#221a33);--ink:light-dark(#1b1428,#ece6f7);--mut:light-dark(#5d5470,#a79cbd);--line:light-dark(#dcd3ea,#33284a);--arc:light-dark(#6d3df0,#a78bfa);--fire:light-dark(#c2410c,#fb923c);--ok:light-dark(#0f7a4a,#34d399);--bad:light-dark(#b42318,#f87171)}
+:root{color-scheme:light dark;--bg:light-dark(#eef0f5,#0a0d13);--panel:light-dark(#fff,#111620);--panel2:light-dark(#f4f6fa,#171d2a);--ink:light-dark(#171b26,#e8ecf4);--mut:light-dark(#566074,#8b95a8);--line:light-dark(#d9dde7,#ffffff13);--acc:light-dark(#4f5fe0,#7c8cff);--arc:light-dark(#6d3df0,#a78bfa);--fire:light-dark(#c2410c,#fb923c);--ok:light-dark(#0f7a4a,#34d399);--bad:light-dark(#b42318,#f87171)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
