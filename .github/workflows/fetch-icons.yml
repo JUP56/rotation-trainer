@@ -40,6 +40,13 @@ jobs:
         run: |
           git add -A src
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; echo "No icon changes."; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Refresh the reference page
+        if: steps.diff.outputs.changed == 'true'
+        # New icons change what the page shows, so the golden replay's reference copy must follow (CLAUDE.md).
+        run: |
+          npm run build
+          cp dist/index.html tests/reference.html
+          git add tests/reference.html
       - name: Test
         if: steps.diff.outputs.changed == 'true'
         run: npm run typecheck && npm test
