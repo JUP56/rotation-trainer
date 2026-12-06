@@ -8,7 +8,7 @@ import path from 'path';
 import http from 'http';
 import fs from 'fs';
 const file = process.argv[2] || 'dist/index.html';
-const SPECS = (process.env.SPECS || 'mage,frost,rogue,paladin,hunter,survival,druid,assassination,arM,arR,elM,elR,dvM,dvR,dmM,dmR').split(',');
+const SPECS = (process.env.SPECS || 'mage,frost,rogue,paladin,hunter,survival,marksmanship,druid,assassination,arM,arR,elM,elR,dvM,dvR,dmM,dmR').split(',');
 const EVENT = /you have to move|you need to move|must move|\bmoving\b|taking damage|\bcasting\b|cast went off|in front of|out of range|moved out of melee|interrupted/i;
 // Served over http: Chromium can lose recent localStorage writes across a reload on file:// pages, which is a test-browser quirk, not the page.
 const server = http.createServer((_, res) => { res.setHeader('content-type', 'text/html'); res.end(fs.readFileSync(path.resolve(file))); });
