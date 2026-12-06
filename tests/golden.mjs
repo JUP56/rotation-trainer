@@ -42,10 +42,10 @@ for (const spec of SPECS) {
   // Click through every control on the reference tabs (buttons, sliders, selects).
   for (const t of ['learn','map','window','build','spells']) {
     await page.evaluate(t => location.hash = t, t); await page.clock.runFor(300);
-    const n = await page.evaluate(t => document.querySelectorAll(`#${t}-v button:not(#winPlay):not(#tbApply):not(#tbReset):not(#lGloss), #${t}-v .cell, #${t}-v input[type=range], #${t}-v select`).length, t);
+    const n = await page.evaluate(t => document.querySelectorAll(`#${t}-v button:not(#winPlay):not(#tbApply):not(#tbReset):not(#wApply):not(#wReset):not(#lGloss), #${t}-v .cell, #${t}-v input[type=range], #${t}-v select`).length, t);
     for (let i = 0; i < Math.min(n, 60); i++) {
       await page.evaluate(([t, i]) => {
-        const el = document.querySelectorAll(`#${t}-v button:not(#winPlay):not(#tbApply):not(#tbReset):not(#lGloss), #${t}-v .cell, #${t}-v input[type=range], #${t}-v select`)[i];
+        const el = document.querySelectorAll(`#${t}-v button:not(#winPlay):not(#tbApply):not(#tbReset):not(#wApply):not(#wReset):not(#lGloss), #${t}-v .cell, #${t}-v input[type=range], #${t}-v select`)[i];
         if (!el) return;
         if (el.matches('input[type=range]')) { el.value = String(Math.round((+el.min + +el.max) / 3)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
         else if (el.matches('select')) { el.selectedIndex = (el.selectedIndex + 1) % el.options.length; el.dispatchEvent(new Event('change', { bubbles: true })); }
