@@ -18,7 +18,7 @@ Scope: WoWSims Forever ships **one Hunter class with three trees (Beast Mastery,
 1. A Hunter harness (`hunter_exp_test.go.txt`): talent string, one of seven APLs, one of three gear sets, pet, start distance and per-variable overrides. The sim's `.apl.siml` files load through `GetAplRotation`.
 2. **Matrix:** five presets plus the nine census builds x 7 APLs x 3 gear sets = 294 sims.
 3. **Screen:** all 50 talents toggled on the five presets, each on its own APL, gear and pet: 255 sims.
-4. **Switches:** every rotation variable flipped on all 14 builds on the APL their tree picks: 109 sims.
+4. **Switches:** every rotation variable flipped on all 14 builds on the APL their tree picks: 154 sims.
 5. **Spread:** 60 random valid builds (two seeds of 30) x 7 APLs x 3 gear sets = 1260 sims. Seed 11 tuned the rule; seed 22 was frozen before it was scored.
 6. thott.bot census (3 free lookups; 8 left this month), Method's Forever pages.
 
