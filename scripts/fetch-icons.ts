@@ -53,14 +53,15 @@ function loadEnv() {
 }
 
 async function token(): Promise<string> {
-  const id = process.env.BLIZZARD_CLIENT_ID, secret = process.env.BLIZZARD_CLIENT_SECRET;
+  // Trim: a pasted GitHub secret often carries a trailing newline, which makes Blizzard answer 401.
+  const id = process.env.BLIZZARD_CLIENT_ID?.trim(), secret = process.env.BLIZZARD_CLIENT_SECRET?.trim();
   if (!id || !secret) throw new Error('Set BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET (in .env.local or the environment).');
   const r = await fetch('https://oauth.battle.net/token', {
     method: 'POST',
     headers: { Authorization: 'Basic ' + Buffer.from(id + ':' + secret).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
     body: 'grant_type=client_credentials',
   });
-  if (!r.ok) throw new Error('Blizzard token request failed: ' + r.status);
+  if (!r.ok) throw new Error('Blizzard token request failed: ' + r.status + (r.status === 401 ? ' (client id or secret rejected: check both values, with no spaces or quotes, and that the secret belongs to this client id)' : ''));
   return (await r.json()).access_token;
 }
 
