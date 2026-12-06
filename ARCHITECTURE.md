@@ -22,6 +22,7 @@ src/
   engine/
     learnTypes.ts, learnGlossary.ts  shape of the Learn page text and the shared glossary (see docs/learn-content.md)
     learnPage.ts           the Learn page: Start here, Spells, Procs and buffs, Rotation, Why it works and Keys panels, hover/tap pop-outs, glossary words, lines greyed for talents the imported build lacks
+    weaponPanel.ts         the Build tab's "Your weapons" card (main/off hand type, main-hand speed), mounted by tabs-forever.ts for specs that export `WEAPONS`; saving reloads the page like a talent import
     talentPanel.ts         the Build tab's "Your talents" card: paste a string or pick a popular build, set a level, preview, apply (saves and reloads)
     trainer.ts             the one engine every spec runs on: fight sim, HUD, practice, tutor, hints, map, results
     feedbackPanel.ts       the Feedback pop-out (footer link and settings gear): form, exact preview, Copy code / Post to Jeff / Save as file. Nothing is sent until a button is pressed
@@ -44,6 +45,7 @@ src/
     types.ts               FxRenderer: the calls any effects renderer must provide
   core/
     talents.ts             retail talent strings: decode, hero-tree pick, level trim, `TalentSet.has(name)` (no imports, no network)
+    weapons.ts             the weapons a Forever player holds (type per hand, main-hand speed), saved per spec in localStorage `weapons.<spec>`; helpers `bothDaggers`, `mainDagger`, `twoHanded`, `dualWield`. Separate from the talent build; runs in plain node (tests/weapons.test.ts)
     talentBuild.ts         the saved build per spec (localStorage `talents.<spec>`) and what a spec module gets from it
     gameIcons.ts           real spell icons drawn over the SVG ones; `registerIcons` adds the picked spec's `.gi-<id>` rules at run time
     specPack.ts            unpacks the picked spec's class pack: code, icons (see Page size)
