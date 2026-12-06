@@ -10,7 +10,7 @@
    of the main bundle. */
 import { decompress } from 'lzma1';
 import { registerIcons } from './gameIcons';
-import { PACKS, SHARED, GROUPS, GROUP_OF, ICON_URLS, PACK_ICONS } from 'virtual:spec-packs';
+import { PACKS, SHARED, GROUPS, GROUP_URLS, GROUP_OF, ICON_URLS, PACK_ICONS } from 'virtual:spec-packs';
 
 /** What a pack exports: its spec.ts exports (`defineX`), `learn`, and `content` for Forever. */
 export type SpecPack = Record<string, any>;
@@ -19,14 +19,30 @@ export type SpecPack = Record<string, any>;
 interface Group { bytes: Uint8Array; head: { p: Record<string, [number, number, number[]]>; i: Record<number, [number, number]> }; at: number }
 
 const groups = new Map<string, Group>();
+const fetched = new Map<string, Uint8Array>(); // hosted build: group files already downloaded, still LZMA-packed
 const loaded = new Map<string, SpecPack>();
 
-/** Unpacks a group (base64, LZMA) once; its specs share the result. */
+/** Hosted build: downloads the picked spec's group file (once) so that `loadPack` can stay synchronous. Does nothing in the single-file build and on the dev server. */
+export function preloadPack(folder: string): Promise<void> | undefined {
+  const name = GROUP_OF[folder], url = name && GROUP_URLS[name];
+  if (!url || fetched.has(name)) return undefined; // nothing to download: the caller can go on synchronously
+  return fetch(url).then(res => {
+    if (!res.ok) throw new Error(`Could not load ${url} (${res.status})`);
+    return res.arrayBuffer();
+  }).then(buf => { fetched.set(name, new Uint8Array(buf)); });
+}
+
+/** Unpacks a group (LZMA; base64 inside the page, or the downloaded file) once; its specs share the result. */
 function openGroup(name: string): Group {
   let g = groups.get(name);
   if (g) return g;
-  const bin = atob(GROUPS[name]), packed = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) packed[i] = bin.charCodeAt(i);
+  let packed = fetched.get(name);
+  if (!packed) {
+    if (!(name in GROUPS)) throw new Error(`Spec group "${name}" was not downloaded`);
+    const bin = atob(GROUPS[name]);
+    packed = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) packed[i] = bin.charCodeAt(i);
+  }
   const bytes = decompress(packed);
   const n = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true);
   g = { bytes, head: JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + n))), at: 4 + n };
