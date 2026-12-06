@@ -326,5 +326,17 @@ shows no import card). A third group's extra suffix (`-12` on talentsforever lin
 `loadForeverBuild(specKey, TREES)` returns the build in force: the saved import (localStorage `ftal.<NS>`), else the
 trainer's own build. A spec's rules query it: `b.rank('Improved Scorch')`, `b.has('missile_barrage')`,
 `b.points('Frost')`, or `b.matches(cond)` with the rule files' `{talent, min}`, `all`, `any`, `none` and
-`<tree>PointsMin` conditions. Names ignore case, spaces and punctuation. Nothing in practice reads the build yet;
-the "gate" rule field is the next step. Import changes no screen except the Build tab's card.
+`<tree>PointsMin` conditions. Names ignore case, spaces and punctuation.
+
+**Gates and tiers** (`core/foreverGate.ts`, shared by every Forever spec). `buildGate(NS, TREES)` returns the build in
+force, re-read whenever the saved import changes (importing does not reload the page): `.has(t, min)`, `.rank(t)`,
+`.open(gate)` and `.tier(rules)`. A rule line in a spec's rules file may carry a `gate`, a condition in the shape above;
+`open(build, gate)` is true when the build allows it (no gate is open). A spec uses the gate three ways: spells the build
+lacks drop out of the practice state (Frost: Ice Lance, Cold Snap, Ice Barrier), proc rates follow ranks (Frost: Winter's
+Chill 20% a rank, Fingers of Frost 7.5% a rank), and the build gets a tier. A spec that wants tiers exports
+`TIER()` built from `TierRules { verified, learnOnly }` (conditions; learn-only is checked first, then verified, else
+approximate). The Build tab's card shows the tier, and `trainer.ts` stamps `approx: true` on a run record whose tier is
+not verified; `statOf` skips those records, so they never reach the Friends board (they still count on the local Review
+tab). Frost is the first user; Rogue Subtlety and Feral Druid (its Shredding Attacks check) adopt the same module.
+With the default build every gate is open and nothing in the golden replay changes, which `tests/foreverGate.test.ts`
+and the golden compare both check.

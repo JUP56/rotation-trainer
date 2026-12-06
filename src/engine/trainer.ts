@@ -403,7 +403,7 @@ $('focus').addEventListener('change',()=>{store.set(NS+'fo',$<HTMLInputElement>(
 $('reset').onclick=()=>{const b=$('reset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Click again to confirm';setTimeout(()=>{b.dataset.c='';b.textContent='Restart session'},3000);return}
  b.dataset.c='';b.textContent='Restart session';newSession();$('resetMsg').textContent='New session started.';setTimeout(()=>$('resetMsg').textContent='',2500)};
 let RV=null;
-function saveRun(finished){if(sess.log.length>=(finished?1:5)&&!sess.rec&&!sess.done){sess.rec=1;recordRun(buildRecord({spec:NS.replace(/\.$/,''),mode:SIMM,focus:$<HTMLInputElement>('focus').value,finished,log:sess.log,catOf}));RV?.onRun()}}
+function saveRun(finished){if(sess.log.length>=(finished?1:5)&&!sess.rec&&!sess.done){sess.rec=1;recordRun(buildRecord({spec:NS.replace(/\.$/,''),mode:SIMM,focus:$<HTMLInputElement>('focus').value,finished,log:sess.log,catOf,approx:!!S.TIER&&S.TIER()!=='verified'}));RV?.onRun()}}
 function newSession(focus?){saveRun(false);sess={log:[]};FIGHT=null;lastRes=null;clearTimeout(autoT);store.set(NS+PK+'sess',sess);store.set(NS+PK+'fight',null);if(focus){$<HTMLInputElement>('focus').value=focus;store.set(NS+'fo',focus)}$('results').hidden=true;$('drill').hidden=false;answered=true;nextState();scrollTo({top:0})}
 function showResults(){
  clearTimeout(autoT);autoT=0;

@@ -26,6 +26,12 @@ await page.waitForSelector('#ftCode', { state: 'visible' });
 ok((await page.inputValue('#ftCode')).startsWith('0502052031'), 'kept after reload');
 await page.click('#ftReset');
 ok(await page.evaluate(() => localStorage.getItem('ftal.mf.')) === null, 'reset clears it');
+// A spec with build tiers (Frost) names the tier of the build in force on the card.
+await page.evaluate(() => { localStorage.setItem('spec', 'frost'); location.hash = 'build'; });
+await page.reload();
+await page.evaluate(() => (location.hash = 'build'));
+await page.waitForSelector('#ftTier', { state: 'visible' });
+ok(/Verified build/.test(await page.textContent('#ftTier')), 'the trainer\'s own Frost build shows as verified');
 ok(errors.length === 0, 'page errors: ' + errors);
 await browser.close();
 if (fails) process.exit(1);
