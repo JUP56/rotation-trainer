@@ -1,6 +1,7 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
 import { floatText, burst, bolt, power } from '../../render/domFx';
+import { loadForeverBuild, readSavedForever } from '../../core/foreverTalents';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
 import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
 /**
@@ -33,7 +34,10 @@ const SP={
 };
 // Energy costs are the game files' numbers after this build's talents: Rake 40 and Claw 45 minus Ferocity's 5, Shred 60 minus Shredding
 // Attacks' 18; Rip 30 and Ferocious Bite 35 are unchanged. Faerie Fire costs nothing in Cat Form (Blizzard, Oct 16).
-const COST={FF:0,RAKE:35,RIP:30,CLAW:40,SHRED:42,BITE:35,POW:0,MP:0,DEF:0,AA:0,MOVE:0};
+/* The build in force (the trainer's own, or one imported on the Build tab). Shredding Attacks decides the builder: with it Shred costs 42, without it 60 and the sim builds with Claw (docs/forever-druid-research). */
+/* Re-read when the saved build changes: importing a build on the Build tab does not reload the page. */
+let _fb,_fc;const SA=()=>{const c=readSavedForever(NS)?.code??'';if(!_fb||c!==_fc){_fc=c;_fb=loadForeverBuild(NS,TREES as any)}return _fb.has('Shredding Attacks')};
+const COST={FF:0,RAKE:35,RIP:30,CLAW:40,get SHRED(){return SA()?42:60},BITE:35,POW:0,MP:0,DEF:0,AA:0,MOVE:0};
 // Shifting Power: 55% of base mana (game files). The mana bar is my assumption (about 3,000 with gear Intellect against a base of
 // roughly 1,200 at level 60), so it comes to about 22% of the model's bar.
 const MANA={POW:22};
@@ -55,6 +59,7 @@ const RULE={
  rake:'Rake isn\'t on the target (and it lives 6 s or more): Rake. A 9 s bleed that also gives a combo point. Both guides say to apply it unless it\'s active, and not to refresh it before it falls off.',
  shred:'Nothing above applies and you\'re behind the target: Shred builds a combo point. It costs 60 energy, 18 less with Shredding Attacks. Icy Veins\' cat-only list builds with Shred; Warcraft Tavern does too.',
  claw:'Nothing above applies but you\'re not behind the target, so Shred would fail: Claw builds the combo point instead (Warcraft Tavern: Claw if you can\'t get behind).',
+ clawNoSA:'Nothing above applies and your build has no Shredding Attacks, so Shred costs 60 energy instead of 42. Claw is the better builder: WoWSims\' own cat list builds with Claw here, and a Shred rule loses 7 to 12% on such builds in its tests.',
  hold:'5 combo points and Rip has under 3 s left: hold them. Spending a builder now would waste the point, and Rip comes back when it falls off (Warcraft Tavern: don\'t reapply before they fall off). This one is my own rule.'
 };
 const ruleTx=r=>{if(!r.startsWith('pool:'))return RULE[r];const k=r.slice(5);
@@ -76,7 +81,7 @@ function decide(o){
  if(s.cp>=5&&s.rip<=0&&s.ttd>=10) return need('RIP','rip');
  if(s.rake<=0&&s.ttd>=6) return need('RAKE','rake');
  if(s.cp>=5) return s.rip>=3?['AA','pool:BITE']:['AA','hold'];
- return s.behind?need('SHRED','shred'):need('CLAW','claw');
+ return s.behind?(SA()?need('SHRED','shred'):need('CLAW','clawNoSA')):need('CLAW','claw');
 }
 const NUDGE={
  def:'Your health is under 35% and you\'re being hit. A potion is ready and doesn\'t cancel your form.',
@@ -94,6 +99,7 @@ const NUDGE={
  rake:'Check the target\'s debuffs: the 9 s bleed is missing and the target will live a while.',
  shred:'Nothing special applies. You\'re behind the target and need combo points.',
  claw:'Nothing special applies, but you\'re not behind the target. Which builder works from the front?',
+ clawNoSA:'Nothing special applies. Your build has no Shredding Attacks: which builder is cheaper for you, Shred or Claw?',
  hold:'5 combo points and the 12 s bleed is about to fall off. Should you spend another builder?'
 };
 const nudge=r=>r.startsWith('pool:')?(r==='pool:BITE'?'5 combo points and a healthy bleed. Look at your energy bar: what are you saving it for?':`The right ability costs ${COST[r.slice(5)]} energy. Look at your energy bar.`):NUDGE[r];
@@ -221,7 +227,7 @@ const CAT={
  safe:{n:'Survival, range and mana',r:['def','move','moveFF','mp'],f:'world',tip:'Check the Situation row and your health bar first. Under 35% health while being hit with a potion ready: drink it. Out of range: close the gap (Faerie Fire on the way if it is missing). Mana under 25%: Mana Potion.'},
  ff:{n:'Faerie Fire',r:['ffOpen','ff'],f:'raid',tip:'Faerie Fire is free in Cat Form and has a 30 yard range. Put it on before the pull, and again whenever it is missing and the target will live 10 s or more.'},
  bite:{n:'Ferocious Bite and Shifting Power',r:['bite','biteShort','pow','pool:BITE'],f:'raid',tip:'Bite only at 5 points with Rip healthy and 70+ energy (40+ with Omen). Shifting Power at 50 energy or less. Between those, pool: Predatory Discipline turns spare energy into Bite damage.'},
- omen:{n:'Builders, Omen of Clarity and position',r:['oc','ocClaw','shred','claw'],f:'raid',tip:'A free cast goes on Shred, not at 5 points. If you are not behind the target Shred fails: use Claw instead.'},
+ omen:{n:'Builders, Omen of Clarity and position',r:['oc','ocClaw','shred','claw','clawNoSA'],f:'raid',tip:'A free cast goes on Shred, not at 5 points. If you are not behind the target Shred fails: use Claw instead.'},
  bleeds:{n:'Rip, Rake and holding points',r:['rip','rake','hold'],f:'raid',tip:'Rip at 5 points when missing (target lives 10 s+), Rake when missing (6 s+). At 5 points with Rip about to fall off, hold: do not spend another builder.'}
 };
 const catOf=r=>r==='pool:BITE'?'bite':r==='pool:RIP'||r==='pool:RAKE'?'bleeds':r.startsWith('pool:')?'omen':Object.keys(CAT).find(k=>CAT[k].r.includes(r));
@@ -298,7 +304,7 @@ function tutorSteps(o){
  const afford=a=>{if(free(a)){add(['mpBar','auras'],'Can you afford it?',`Yes: the Omen of Clarity free cast makes it cost nothing.`,'y',a);return L}
   if(s.energy>=COST[a]){add(['mpBar'],'Can you afford it?',`Yes: ${COST[a]} energy, and you have ${s.energy}.`,'y',a);return L}
   add(['mpBar'],'Can you afford it?',`No: ${SP[a].n} costs ${COST[a]} energy and you have ${s.energy}. Pool energy instead of pressing something weaker; it comes back at about 10 per second.`,'n','AA');return L};
- const builder=()=>s.behind?'SHRED':'CLAW';
+ const builder=()=>s.behind&&SA()?'SHRED':'CLAW';
  const danger=s.hp<35&&s.hit&&s.pot;
  add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}, ${s.pot?'a healing potion is ready':'no potion ready'}. `+(danger?'Under 35% while being hit with a potion ready: drink it (it doesn\'t cancel your form).':'No need to drink one, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return L;
  add(['chips'],'Are you in melee range?',s.moving?'No: every cat attack would fail. Get back to the target.':'Yes.',s.moving?'n':'y',null,'in melee range');
@@ -321,7 +327,7 @@ function tutorSteps(o){
  }
  if(chk(s.rake<=0&&s.ttd>=6,'RAKE',['tgtDeb','ttdB'],'Rake is missing and the target lives 6 s or more',[s.rake>0&&`Rake has ${s.rake} s left`,s.rake<=0&&s.ttd<6&&'the target dies too soon'],'Rake?'))return afford('RAKE');
  if(s.cp>=5){add(['cpRow','mpBar'],'5 points, everything up: what now?',s.rip>=3?'Rip is healthy, so pool for Ferocious Bite: Predatory Discipline turns the extra energy into damage.':'Rip is about to fall off. Another builder would waste its point, so hold until it does.','n','AA');return L}
- add(['chips'],'Are you behind the target?',s.behind?'Yes: Shred.':'No: Shred would fail, so Claw.','i');
+ add(['chips'],'Are you behind the target?',s.behind?(SA()?'Yes: Shred.':'Yes, but your build has no Shredding Attacks: Shred costs 60, so Claw.'):'No: Shred would fail, so Claw.','i');
  chk(true,builder(),['cpRow','slot-'+builder()],'nothing else applies, so build a combo point',[],'Otherwise?');return afford(builder());
 }
 /* ---------- cat window timeline ---------- */
