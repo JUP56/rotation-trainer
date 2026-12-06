@@ -92,13 +92,13 @@ const BOOL={fbc:'Frostbolt in progress',il:'Ice Lance ready',cs:'Cold Snap ready
 /* ---------- state ---------- */
 const DEF_ST={wc:3,fof:0,coneT:0,ib:30,mana:70,hp:90,targets:1,fbc:false,il:true,cs:true,evo:true,gem:false,moving:false,hit:false};
 /* ---------- combat simulator: each state follows from the last ---------- */
-const CDMAX={CC:10,IL:8,CS:480,EV:480,GEM:120};
+const CDMAX={CC:10,IL:8,CS:600,EV:480,GEM:120};
 const EV_RATE={raid:{mv:.08,hit:.09},dungeon:{mv:.05,hit:.13},world:{mv:.05,hit:.16}};
 function newFight(focus){
  if(!EV_RATE[focus])focus='raid';
  const f: Fight={focus,t:0,n:0,adv:0,over:0,log:'Combat starts. Everything is fresh.'};
  const x: FightState={hp:Math.round(rr(55,100)),mana:rr(55,100),wc:0,wcT:0,fof:0,fofT:0,fbc:false,ib:R()<.5?0:rr(5,55),moving:false,hit:false,
-  cd:{CC:R()<.2?rr(1,10):0,IL:R()<.2?rr(1,8):0,CS:R()<.1?rr(20,470):0,EV:R()<.2?rr(60,470):0,GEM:R()<.15?rr(10,110):0}};
+  cd:{CC:R()<.2?rr(1,10):0,IL:R()<.2?rr(1,8):0,CS:R()<.1?rr(20,590):0,EV:R()<.2?rr(60,470):0,GEM:R()<.15?rr(10,110):0}};
  f.id=Math.random();f.mid=0;f.kills=0;
  const mob=n=>({id:++f.mid,n,hp:n==='Boss'?100:rr(90,100)});
  if(focus==='raid'){x.mobs=[{...mob('Boss'),boss:1}]}
