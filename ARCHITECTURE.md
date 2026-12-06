@@ -14,6 +14,7 @@ src/
     retail-devourer/spec.ts   Devourer Demon Hunter (Annihilator): same shape
     retail-demonology/spec.ts Demonology Warlock (Diabolist): same shape. Models shards, Demonic Core, Wild Imps (a list of remaining lifetimes), Dreadstalkers, Demonic Tyrant, Dominion of Argus and the Diabolic Ritual cycle (Overlord, Mother of Chaos, Pit Lord); Shadow Bolt and Hand of Gul'dan change shape (Infernal Bolt, Ruination) like Devourer's Consume. `CORE_IMP` is calibrated against SimC
     forever-mage/          WoW Forever Arcane/Fire Mage (content.html + spec.ts)
+    forever-frost/         WoW Forever Frost Mage 18/0/33 (content.html + spec.ts + learn.ts): Frostbolt, Winter's Chill stacks spent by Cone of Cold, Ice Lance on Fingers of Frost, Ice Barrier. Rules are WoWSims' Frost list as checked in docs/forever-mage-frost/README.md; other common Frost builds share the rotation
     forever-rogue/         WoW Forever Subtlety Rogue (content.html + spec.ts)
     forever-paladin/       WoW Forever Retribution Paladin (content.html + spec.ts). Its sources give no talent ranks, so it exports an empty ORDER and the talent tab lists talents without ranks or a level slider
     forever-hunter/        WoW Forever Beast Mastery Hunter 31/20/0 (content.html + spec.ts), with a real leveling order and a level slider
@@ -22,6 +23,7 @@ src/
   engine/
     learnTypes.ts, learnGlossary.ts  shape of the Learn page text and the shared glossary (see docs/learn-content.md)
     learnPage.ts           the Learn page: Start here, Spells, Procs and buffs, Rotation, Why it works and Keys panels, hover/tap pop-outs, glossary words, lines greyed for talents the imported build lacks
+    foreverTalentPanel.ts  the Forever Build tab's "Your talents" card: paste a string or planner link, see how it differs from the trainer's build, keep it
     weaponPanel.ts         the Build tab's "Your weapons" card (main/off hand type, main-hand speed), mounted by tabs-forever.ts for specs that export `WEAPONS`; saving reloads the page like a talent import
     talentPanel.ts         the Build tab's "Your talents" card: paste a string or pick a popular build, set a level, preview, apply (saves and reloads)
     trainer.ts             the one engine every spec runs on: fight sim, HUD, practice, tutor, hints, map, results
@@ -45,6 +47,7 @@ src/
     types.ts               FxRenderer: the calls any effects renderer must provide
   core/
     talents.ts             retail talent strings: decode, hero-tree pick, level trim, `TalentSet.has(name)` (no imports, no network)
+    foreverTalents.ts      WoW Forever talent strings (digit-per-talent, one group per tree): parse, validate, saved build, and the queries rotation rules use (`rank`, `has`, `points`, `matches`)
     weapons.ts             the weapons a Forever player holds (type per hand, main-hand speed), saved per spec in localStorage `weapons.<spec>`; helpers `bothDaggers`, `mainDagger`, `twoHanded`, `dualWield`. Separate from the talent build; runs in plain node (tests/weapons.test.ts)
     talentBuild.ts         the saved build per spec (localStorage `talents.<spec>`) and what a spec module gets from it
     gameIcons.ts           real spell icons drawn over the SVG ones; `registerIcons` adds the picked spec's `.gi-<id>` rules at run time
@@ -309,3 +312,19 @@ Memory of Al'ar, Voidfall needs Voidfall); a hero tree the spec doesn't model ge
 Level: `pointsAt(level)` is an approximation of Blizzard's schedule (class and spec points every
 other level from 10, hero points one a level from 71, ten extra points over 81 to 90). A level
 build keeps the imported build's bought nodes in row order until each tree's points run out.
+
+### Forever talent builds
+
+Forever's hybrid trees use the Classic-style string the sim presets and the planners share (talentsforever.com
+links end in it; Guild Order, Icy Veins and the in-game addon strings were not documented, so they are not read yet):
+one group per tree in the spec's tree order, one digit per talent cell in reading order, trailing zeros trimmed,
+groups joined by `-` (`250205203100311531-35-03303`). `core/foreverTalents.ts` reads that string, or a planner link
+whose last path part is one, against the spec's `TREES` (so it needs each talent's max rank: Paladin has none yet and
+shows no import card). A third group's extra suffix (`-12` on talentsforever links) is ignored. Errors are readable
+(rank over max, too many points, wrong class). Tier-gate violations are warnings.
+
+`loadForeverBuild(specKey, TREES)` returns the build in force: the saved import (localStorage `ftal.<NS>`), else the
+trainer's own build. A spec's rules query it: `b.rank('Improved Scorch')`, `b.has('missile_barrage')`,
+`b.points('Frost')`, or `b.matches(cond)` with the rule files' `{talent, min}`, `all`, `any`, `none` and
+`<tree>PointsMin` conditions. Names ignore case, spaces and punctuation. Nothing in practice reads the build yet;
+the "gate" rule field is the next step. Import changes no screen except the Build tab's card.

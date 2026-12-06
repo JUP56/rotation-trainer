@@ -1,0 +1,60 @@
+<!-- WoW Forever Frost Mage: the page text that fills each slot of src/specs/forever-template.html. -->
+<!--@title-->
+  <div><h1>Rotation Trainer</h1>
+  <p class="sub">WoW Forever · level 60 · the most common Frost build, 18 / 0 / 33</p></div>
+<!--@buildtag-->
+  <div class="buildtag"><b>18</b> Arcane · 0 Fire · <i>33</i> Frost</div></div>
+<!--@sbIntro-->
+  <h2>Spellbook: what to buy at the trainer</h2>
+  <p>Every spell this build needs while leveling, in the order you get it, then the optional ones to pick up when it suits you. Mages get new spells or ranks every even level. <b>Buy every new rank of the spells marked Required</b>; Frostbolt and Cone of Cold are your two damage buttons all game, and talent spells such as Ice Lance and Ice Barrier also get higher ranks from the trainer.</p>
+<!--@sbExtra-->
+    <div><span class="lbl">Faction (for teleports and portals)</span><div class="tg" id="sbFac" style="margin-top:4px"><button data-f="A" aria-pressed="true">Alliance</button><button data-f="H" aria-pressed="false">Horde</button></div></div>
+<!--@sbSource-->
+  <p class="lbl" style="margin-top:14px">Levels are from WoW Forever spell lists published around launch (Conquest Capped, Metabot). Your trainer's list is the final word.</p>
+<!--@srcIntro-->
+  <p>Everything on this page came from the sources below, from your own in-game testing, or from my own theorycrafting on top of them. All sources are WoW Forever guides and data published around the November 2026 launch, and some were written during the beta, so numbers can change with patches.</p>
+<!--@srcOwn-->
+  <div class="card" style="margin-top:16px"><h3>Checked with a simulator</h3><ul class="tight"><li>The rotation follows the WoWSims Forever Frost action list; on 120 Frost builds picked at random in proportion to what players run, it was never more than 3.6% from the best variant I could build (docs/forever-mage-frost/).</li></ul>
+  <h3 style="margin-top:14px">My own theorycraft (not from a source)</h3><ul class="tight"><li>The leveling order, the mana and survival rules, and the decision rules behind Practice and the Spell map.</li><li>The example Cone of Cold cycles.</li></ul></div>
+<!--@resBars-->
+          <div class="rbar mp" id="mpBar"><i id="mpI"></i><span id="mpT"></span></div>
+<!--@mapIntro-->
+  <h2>The spell map</h2>
+  <p>Every cell is a game state; its colour is the spell to cast there. Pick the two conditions you want on the axes, set everything else with the sliders and toggles, and watch the regions move. Tap a cell to read why.</p>
+<!--@winIntro-->
+  <h2>The Cone of Cold cycle</h2>
+  <p>The whole build is a loop: Frostbolt adds a Winter's Chill stack, Fingers of Frost procs turn an Ice Lance into a triple-damage hit, and at 5 stacks you spend them all on Cone of Cold. Ice Barrier goes up once a minute. A cycle is about 15 s.</p>
+  <div class="row" style="align-items:center;gap:12px"><div class="tg" id="winPick" style="margin:0"><button aria-pressed="true" data-w="std">Standard cycle</button><button aria-pressed="false" data-w="snap">With Cold Snap</button></div><button class="btn pri" id="winPlay">▶ Play cycle</button></div>
+<!--@winCastbar-->
+    <div class="castbar" id="castbar"><i id="cbI"></i><span id="cbT">Press Play to watch the cycle</span></div>
+<!--@winNote-->
+    <p class="lbl" id="tlNote" style="margin:6px 0 0">* Dashed block: only happens if Fingers of Frost procs. See its row below for what to do without the proc.</p>
+    <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Time</th><th>Cast</th><th>Why here</th></tr></thead><tbody id="wtab"></tbody></table></div>
+<!--@winSteps-->
+    <div class="card" style="--c:#38bdf8"><h3>1 · Build</h3><p>Frostbolt, Frostbolt, Frostbolt. Each one adds a Winter's Chill stack (100% at 5/5) and rolls for Fingers of Frost.</p></div>
+    <div class="card" style="--c:#7dd3fc"><h3>2 · Lance</h3><p>With Fingers of Frost up, press Ice Lance while a Frostbolt is casting. It is instant and counts as a frozen hit.</p></div>
+    <div class="card" style="--c:#2563eb"><h3>3 · Spend</h3><p>At 5 stacks, Cone of Cold. Then Cold Snap if it has 7+ s left, and start again. Recast Ice Barrier when it has 3 s left.</p></div>
+<!--@buildIntro-->
+  <h2>The build: 18 / 0 / 33</h2>
+  <p>The most common Frost build in thott.bot's 2026-12-05 count (9% of Frost Mages; the top three are 25%). Frost is all damage: <strong>Improved Frostbolt</strong>, <strong>Ice Shards</strong>, <strong>Shatter</strong>, <strong>Fingers of Frost</strong>, <strong>Winter's Chill</strong> and <strong>Ice Barrier</strong>, plus <strong>Ice Lance</strong>, <strong>Improved Cone of Cold</strong> and <strong>Cold Snap</strong>. The 18 Arcane points are mostly fillers that unlock <strong>Arcane Meditation</strong> for mana. Other Frost builds differ only in utility talents, so the same rotation fits them.</p>
+  <div class="card lvl">
+    <div class="lvlhead"><label for="lvl"><span class="lbl">Leveling: drag to a level</span><b id="lvlT">Level 60</b></label>
+      <div class="row"><button class="btn" id="lvlPrev" aria-label="Previous level">◀</button><button class="btn" id="lvlNext" aria-label="Next level">▶</button><button class="btn" id="lvlFull">Full build</button></div></div>
+    <input type="range" id="lvl" min="10" max="60" step="1" value="60" aria-describedby="lvlNew">
+    <div class="lvlticks"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div>
+    <div class="lvlnew" id="lvlNew"></div>
+  </div>
+<!--@buildLevelOrder-->
+  <details class="card" style="margin-top:14px" open><summary>Full leveling order (tap a row to jump the slider there)</summary><div class="lvlorder" id="lvlList"></div></details>
+<!--@buildCompare-->
+  <h3 style="margin-top:22px">How this compares with the published builds</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Source</th><th>Split</th><th>What differs</th></tr></thead><tbody>
+    <tr><td><a href="https://www.method.gg/wow-forever/class-guides/frost-mage/talents">Method</a></td><td class="n">Three builds</td><td>Raid (Improved Cone of Cold and Arcane Meditation), Incineration Pure ST and Dungeon blend (both add Missile Barrage 2/2 and Incineration 5/5). Winter's Chill, Shatter, Arcane Concentration, Improved Frostbolt and Precision are core in all of them.</td></tr>
+    <tr><td>This trainer</td><td class="n">18/0/33</td><td>Matches Method's raid build in spirit and is the most common build players run. The rotation is the same for every build in the table.</td></tr>
+  </tbody></table></div>
+  <p class="lbl" style="margin-top:8px"><b>Taking Missile Barrage?</b> Frostbolt can proc it. In the simulator, casting Arcane Missiles on every proc loses damage when your mana is fine, and gains when it is short. See the Learn page.</p>
+<!--@buildAssumptions-->
+      <li>Frostbolt is a 2.5 s cast at 5/5 Improved Frostbolt (3.0 s base, from the game files).</li>
+      <li>Cone of Cold has a 10 s cooldown and Cold Snap a 10 min one (WoWSims Forever spell data).</li>
+      <li>Ice Lance has an 8 s cooldown (same spell data). The sim list casts it only while a Frostbolt is casting.</li>
+      <li>Fingers of Frost gives 2 charges and has a 15% chance per Chill hit; Winter's Chill stacks to 5 and is spent by Cone of Cold (both from the WoWSims Forever data).</li>
