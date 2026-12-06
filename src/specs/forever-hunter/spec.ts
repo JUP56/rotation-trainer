@@ -3,6 +3,7 @@ import { gameIcon } from '../../core/gameIcons';
 import { floatText, burst, bolt, drop, patch, power } from '../../render/domFx';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
 import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
+import { readWeapons, twoHanded, WEAPON_LABEL, type Weapons } from '../../core/weapons';
 /**
  * WoW Forever Beast Mastery Hunter (31/20/0: Summon Hawk, Bestial Wrath and a pet): what the
  * shared engine needs to know about this spec (spells, priority rules, combat model,
@@ -18,6 +19,13 @@ import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/typ
  */
 export function defineHunter(V: string, E: any): SpecModule {
 const { aura } = E;
+// What you hold decides the playstyle (docs/forever-hunter-research/README.md): with a two-hander and a bow you weave (shoot,
+// walk in for one swing, walk out), with anything else you stand still and shoot. The weave is the sim's `default` list;
+// the stand-still list is its `turret_hawk`. Set on the Build tab.
+const WDEF: Weapons={mh:'twohand',oh:'none',speed:3.5,ranged:true};
+const W=readWeapons('forever-hunter',WDEF),WV=twoHanded(W);
+const WEAPONS={key:'forever-hunter',def:WDEF,w:W,note:(w:Weapons)=>twoHanded(w)?(twoHanded(WDEF)&&w.speed!==WDEF.speed?`Your swing is ${w.speed.toFixed(1)} s: the trainer weaves with a two-hander, and a slower swing means fewer walks in.`:null):
+ `You hold ${WEAPON_LABEL[w.mh].toLowerCase()}${w.oh==='none'?'':' and '+WEAPON_LABEL[w.oh].toLowerCase()}, not a two-hander. The trainer then has you stand still and shoot (Aimed Shot, hawks, Arcane Shot), which is the sim's list for that setup. Weaving needs a slow two-hander and a bow.`};
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const NS='hn.';
 const SP={
@@ -29,6 +37,8 @@ const SP={
  RF:{n:'Rapid Fire',k:'Q',c:'#ca8a04',t:'#1b1428'}, BW:{n:'Bestial Wrath',k:'W',c:'#be123c',t:'#fff'},
  MEND:{n:'Mend Pet',k:'E',c:'#16a34a',t:'#fff'}, MP:{n:'Mana Potion',k:'R',c:'#2563eb',t:'#fff'},
  AA:{n:'Auto Shot (wait)',k:'T',c:'#64748b',t:'#fff'},
+ RS:{n:'Raptor Strike',k:'F',c:'#92400e',t:'#fff'}, WC:{n:'Wing Clip',k:'G',c:'#57534e',t:'#fff'},
+ IN:{n:'Walk in',k:'H',c:'#0369a1',t:'#fff'}, OUT:{n:'Walk out',k:'J',c:'#155e75',t:'#fff'},
  DEF:{n:'Survive: Feign Death',k:'Y',c:'#94a3b8',t:'#1b1428'}, MOVE:{n:'Just move',k:'U',c:'#475569',t:'#fff'}
 };
 // Model costs in % of the mana bar: the game files' mana (Aimed Shot 310, Serpent Sting 250, Immolation Trap 245,
@@ -36,8 +46,10 @@ const SP={
 // (Arcane Shot and Summon Hawk 11, Multi-Shot 13.9, Bestial Wrath 12), divided by an ASSUMED 3,000-point bar
 // (base mana is about 1,700 at level 60; gear Intellect adds the rest). The bar size is my guess, so only the order
 // of magnitude is meant.
-const COST={HM:2,PET:0,SS:8,HAWK:6,AIM:10,ARC:6,MUL:8,IMM:8,EXP:17,VOL:16,RF:3,BW:7,MEND:16,MP:0,AA:0,DEF:3,MOVE:0};
-const MELEE=[];
+const COST={HM:2,PET:0,SS:8,HAWK:6,AIM:10,ARC:6,MUL:8,IMM:8,EXP:17,VOL:16,RF:3,BW:7,MEND:16,MP:0,AA:0,DEF:3,MOVE:0,RS:3,WC:2,IN:0,OUT:0};
+const MELEE=WV?['RS','WC']:[];
+const RANGED=['AIM','ARC','MUL','SS','VOL'];
+const AUTO_P=2.9; // model: one Auto Shot about every 2.9 s (bow speed with quiver and haste)
 const MOVEBLOCK=['AIM','VOL','MEND'];
 const RULE={
  def:'Health under 35% while you\'re being hit and Feign Death is ready: Feign Death. It drops you out of combat and does not affect your pet, which keeps attacking (Icy Veins). It has no global cooldown and a 30 s cooldown.',
@@ -64,6 +76,14 @@ const RULE={
  ss:'Serpent Sting has fallen off: put it back (Icy Veins and Warcraft Tavern both say maintain it). Improved Stings adds 20% damage, and if the target dies while stung you get Rapid Killing (+20% to your next Shot).',
  aim:'Aimed Shot is ready: cast it on cooldown. It\'s a 2 s cast, and Auto Shot keeps firing while it casts (Blizzard\'s developer note), so it costs you nothing. It shares its cooldown with Multi-Shot.',
  imm:'Nothing else is ready and a trap is: drop an Immolation Trap (last on Icy Veins\' single-target list). Only one Fire trap can be active at a time.',
+ wvOpen:'Mark and pet are set: open with Multi-Shot, an instant (the weave list has no Aimed Shot, whose 2 s cast does not fit a walk). Then the first Auto Shot fires and the weave starts.',
+ wvMul:'Serpent Sting and the hawks are fine and Multi-Shot is ready: press it. In the weave the sim\'s list leaves Aimed Shot off (its 2 s cast would cost you the walk) and uses Multi-Shot on its 6 s cooldown instead.',
+ wvIn:'Auto Shot has fired since your last swing and nothing at range is ready: walk in for one swing. The weave works because your two-hander swings for a lot: each walk in is worth a Raptor Strike and the swing itself. WoWSims\' weave list does exactly this: "Auto Shot went off since my last swing: walk in and swing."',
+ wvRs:'You are in melee: press Raptor Strike. It goes off on your next swing, which is why you walked in. It is the biggest single melee press the list has (WoWSims).',
+ wvImm:'You are in melee and Immolation Trap is ready: drop it at your feet. The sim\'s weave list presses it only in melee, which is why it is not in your opener.',
+ wvExp:'Two or more enemies and you are in melee: Explosive Trap at your feet.',
+ wvWc:'You are in melee, your swing has not landed yet and nothing better is ready: Wing Clip fills the global cooldown (the sim\'s list does this too while it waits for the swing).',
+ wvOut:'Your swing has landed: walk out and shoot. Every second in melee is a second without Auto Shots, so leave as soon as the swing is done.',
  aa:'Nothing is ready or worth the mana: let Auto Shot work. Standing still and keeping Auto Shots going is the goal (Icy Veins); your pet and hawks do the rest.'
 };
 const ruleTx=r=>{if(!r.startsWith('low:'))return RULE[r];const k=r.slice(4);
@@ -85,6 +105,7 @@ function decide(o){
  if(s.st){
   if(!s.hm) return need('HM','hm');
   if(!s.pet) return['PET','pet'];
+  if(WV)return need('MUL','wvOpen');
   if(s.tr&&s.ttd>=10) return s.targets>=2?need('EXP','exOpen'):need('IMM','immOpen');
   return need('AIM','aimOpen');
  }
@@ -92,15 +113,27 @@ function decide(o){
  if(!s.pet) return['PET','petRe'];
  if(s.bw&&s.ttd>=10&&s.mana>=COST.BW) return['BW','bw'];
  if(s.rf&&s.ttd>=15&&s.mana>=COST.RF) return['RF','rf'];
+ if(WV&&s.mel){
+  if(s.targets>=2&&s.tr&&s.ttd>=8&&s.mana>=COST.EXP) return['EXP','wvExp'];
+  if(s.rsr&&s.mana>=COST.RS) return['RS','wvRs'];
+  if(s.tr&&s.ttd>=8&&s.mana>=COST.IMM) return['IMM','wvImm'];
+  if(!s.shot) return['OUT','wvOut'];
+  return s.mana>=COST.WC?['WC','wvWc']:['OUT','wvOut'];
+ }
  if(s.targets>=2){
   if(s.am) return need('MUL','mul');
-  if(s.tr&&s.ttd>=8) return need('EXP','exp');
+  if(!WV&&s.tr&&s.ttd>=8) return need('EXP','exp');
   if(s.sh) return hawkUp(s)?need('ARC','arc'):need('HAWK','hawk');
-  if(s.targets>=3) return need('VOL','vol');
-  return['AA','aa'];
+  if(s.targets>=(WV?5:3)) return need('VOL','vol');
+  return WV&&s.shot?['IN','wvIn']:['AA','aa'];
  }
  if(s.ss<=0&&s.ttd>=8) return need('SS','ss');
  if(s.sh&&!hawkUp(s)) return need('HAWK','hawk');
+ if(WV){
+  if(s.sh&&hawkUp(s)) return need('ARC','arc');
+  if(s.am) return need('MUL','wvMul');
+  return s.shot?['IN','wvIn']:['AA','aa'];
+ }
  if(s.am) return need('AIM','aim');
  if(s.sh&&hawkUp(s)) return need('ARC','arc');
  if(s.tr&&s.ttd>=15) return need('IMM','imm');
@@ -131,7 +164,15 @@ const NUDGE={
  ss:'Check the target\'s debuff row: your damage-over-time has run out.',
  aim:'The hawks are fine, the sting is up, and your two-second cast is ready.',
  imm:'Nothing is ready except a trap, and the fight has a while to go.',
- aa:'Nothing is ready and nothing is worth the mana. What keeps firing on its own?'
+ aa:'Nothing is ready and nothing is worth the mana. What keeps firing on its own?',
+ wvOpen:'Mark and pet are set and you weave: which instant shot opens without a long cast?',
+ wvMul:'Sting and hawks are fine and the shot that shares nothing with the hawks is ready.',
+ wvIn:'An Auto Shot has fired since your last swing and nothing at range is ready. Where does your two-hander do its damage?',
+ wvRs:'You are in melee and the swing is coming. Which press goes off on it?',
+ wvImm:'You are in melee, a trap is ready, and it has to go at your feet.',
+ wvExp:'A pack, you are in melee and a trap is ready.',
+ wvWc:'You are in melee, waiting for the swing, and nothing else is ready. What fills the global cooldown?',
+ wvOut:'The swing has landed. What does every second in melee cost you?'
 };
 const nudge=r=>r.startsWith('low:')?`The right ability costs mana (about ${COST[r.slice(4)]}% in this model) and you have less than that. Look at your mana bar.`:NUDGE[r];
 
@@ -145,20 +186,20 @@ const VARS={
  ttd:{l:'Target lives (s)',v:[3,5,8,10,15,30,40,60,90]},
  hp:{l:'Health %',v:[100,80,60,40,30,20,10]}
 };
-const BOOL={hm:'Hunter\'s Mark on target',pet:'Pet attacking',am:'Aimed Shot / Multi-Shot ready',sh:'Summon Hawk / Arcane Shot ready',tr:'Trap ready',rf:'Rapid Fire ready',bw:'Bestial Wrath ready',fd:'Feign Death ready',mp:'Mana Potion ready',st:'Before the pull',moving:'Have to move',hit:'Taking damage'};
+const BOOL={...(WV?{mel:'In melee range',shot:'Auto Shot fired since your last swing',rsr:'Raptor Strike ready'}:{}),hm:'Hunter\'s Mark on target',pet:'Pet attacking',am:'Aimed Shot / Multi-Shot ready',sh:'Summon Hawk / Arcane Shot ready',tr:'Trap ready',rf:'Rapid Fire ready',bw:'Bestial Wrath ready',fd:'Feign Death ready',mp:'Mana Potion ready',st:'Before the pull',moving:'Have to move',hit:'Taking damage'};
 /* ---------- map ---------- */
 const MX='ss',MY='mana',MAPN='ability map';
 /* ---------- state ---------- */
-const DEF_ST={mana:70,ss:0,hawks:1,hawkT:12,pethp:100,ttd:90,hp:90,targets:1,st:false,hm:true,pet:true,am:true,sh:false,tr:false,rf:false,bw:false,fd:true,mp:true,moving:false,hit:false}; /* ---------- combat simulator: each state follows from the last ---------- */
+const DEF_ST={mana:70,ss:0,hawks:1,hawkT:12,pethp:100,ttd:90,hp:90,targets:1,st:false,hm:true,pet:true,am:true,sh:false,tr:false,rf:false,bw:false,fd:true,mp:true,moving:false,hit:false,mel:false,shot:false,rsr:true}; /* ---------- combat simulator: each state follows from the last ---------- */
 // Cooldown lengths are the game files' numbers (see the note at the top of this file), except the potion.
-const CDMAX={AIM:6,MUL:6,ARC:6,HAWK:6,IMM:30,EXP:30,RF:180,BW:120,MP:120,DEF:30};
+const CDMAX={AIM:6,MUL:6,ARC:6,HAWK:6,IMM:30,EXP:30,RF:180,BW:120,MP:120,DEF:30,RS:6};
 const EV_RATE={raid:{mv:.05,hit:.05},dungeon:{mv:.05,hit:.08},world:{mv:.06,hit:.09}};
 function newFight(focus){
  if(!EV_RATE[focus])focus='raid';
  const f: Fight={focus,t:0,n:0,adv:0,over:0,log:'You\'re at full mana before the pull. The target isn\'t marked and your pet isn\'t attacking yet.'};
  const x: FightState={hp:Math.round(rr(65,100)),m:100,ss:0,hw:[],hm:false,pet:false,ph:Math.round(rr(60,100)),st:true,moving:false,hit:false,
-  rfT:0,bwT:0,trap:'',trapT:0,volT:0,
-  cd:{AM:0,SH:0,TR:R()<.6?0:rr(4,28),RF:R()<.6?0:rr(30,170),BW:R()<.5?0:rr(10,110),FD:R()<.15?rr(4,28):0,MP:R()<.25?rr(30,110):0}};
+  rfT:0,bwT:0,trap:'',trapT:0,volT:0,mel:false,shot:false,rsq:false,swT:0,asT:rr(.3,AUTO_P),
+  cd:{RS:0,AM:0,SH:0,TR:R()<.6?0:rr(4,28),RF:R()<.6?0:rr(30,170),BW:R()<.5?0:rr(10,110),FD:R()<.15?rr(4,28):0,MP:R()<.25?rr(30,110):0}};
  f.id=Math.random();f.mid=0;f.kills=0;
  const mob=n=>({id:++f.mid,n,hp:n==='Boss'?100:rr(90,100)});
  if(focus==='raid'){x.mobs=[{...mob('Boss'),boss:1}]}
@@ -172,21 +213,22 @@ const sec=v=>Math.max(0,Math.ceil(v-.05));
 function view(f){const x=f.x,T=x.mobs[0],hwT=x.hw.length?Math.min(...x.hw):0;
  return{mana:Math.floor(x.m),ss:sec(x.ss),hawks:x.hw.length,hawkT:sec(hwT),pethp:Math.round(x.ph),
  ttd:T?Math.max(1,Math.round(T.hp/rateOf(f,T))):0,hp:Math.round(x.hp),targets:x.targets,st:x.st,hm:x.hm,pet:x.pet,
- am:x.cd.AM<=0,sh:x.cd.SH<=0,tr:x.cd.TR<=0,rf:x.cd.RF<=0,bw:x.cd.BW<=0,fd:x.cd.FD<=0,mp:x.cd.MP<=0,moving:x.moving,hit:x.hit,rfT:sec(x.rfT),bwT:sec(x.bwT),
- cdT:{AIM:Math.max(0,x.cd.AM),MUL:Math.max(0,x.cd.AM),ARC:Math.max(0,x.cd.SH),HAWK:Math.max(0,x.cd.SH),IMM:Math.max(0,x.cd.TR),EXP:Math.max(0,x.cd.TR),RF:Math.max(0,x.cd.RF),BW:Math.max(0,x.cd.BW),DEF:Math.max(0,x.cd.FD),MP:Math.max(0,x.cd.MP)},
+ am:x.cd.AM<=0,sh:x.cd.SH<=0,tr:x.cd.TR<=0,rf:x.cd.RF<=0,bw:x.cd.BW<=0,fd:x.cd.FD<=0,mp:x.cd.MP<=0,moving:x.moving,hit:x.hit,mel:x.mel,shot:x.shot,rsr:x.cd.RS<=0,rfT:sec(x.rfT),bwT:sec(x.bwT),
+ cdT:{AIM:Math.max(0,x.cd.AM),MUL:Math.max(0,x.cd.AM),ARC:Math.max(0,x.cd.SH),HAWK:Math.max(0,x.cd.SH),IMM:Math.max(0,x.cd.TR),EXP:Math.max(0,x.cd.TR),RF:Math.max(0,x.cd.RF),BW:Math.max(0,x.cd.BW),DEF:Math.max(0,x.cd.FD),MP:Math.max(0,x.cd.MP),RS:Math.max(0,x.cd.RS)},
  fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const SC_B=.27,SC_D=1.1,SC_W=2.2;
 const DMG=['SS','HAWK','AIM','ARC','MUL','VOL'];
-const CDKEY={AIM:'AM',MUL:'AM',ARC:'SH',HAWK:'SH',IMM:'TR',EXP:'TR',RF:'RF',BW:'BW',DEF:'FD',MP:'MP'};
+const CDKEY={RS:'RS',AIM:'AM',MUL:'AM',ARC:'SH',HAWK:'SH',IMM:'TR',EXP:'TR',RF:'RF',BW:'BW',DEF:'FD',MP:'MP'};
 function simStep(f,a,rule){
  const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[],fo=f.focus;
  const T=x.mobs[0];
  // Aimed Shot is a 2 s cast, a wait is one Auto Shot (about 2 s); Rapid Fire, Bestial Wrath, the potion and the pet command are off the GCD
- const dt={RF:0,BW:0,MP:0,PET:0,AIM:2,MOVE:2,AA:2}[a]??1;
+ const dt={RF:0,BW:0,MP:0,PET:0,AIM:2,MOVE:2,AA:2,IN:1,OUT:1}[a]??1;
+ const wasMel=x.mel,walk=a==='IN'||a==='OUT';
  x.m-=COST[a]||0;
  if(CDKEY[a])x.cd[CDKEY[a]]=CDMAX[a];
  const tn=Math.min(3,x.targets);
- const direct={AIM:1.7,ARC:1.0,HAWK:.6,SS:.2,MUL:.9+.45*(tn-1)}[a]||0;
+ const direct={AIM:1.7,ARC:1.0,HAWK:.6,SS:.2,MUL:.9+.45*(tn-1),WC:.3}[a]||0;
  if(a==='HM')x.hm=true;
  if(a==='PET')x.pet=true;
  if(a==='SS')x.ss=15;
@@ -200,14 +242,22 @@ function simStep(f,a,rule){
  if(a==='MP')x.m+=30;
  if(a==='DEF'){x.hit=false;x.hp=Math.min(100,x.hp+20);notes.push('you\'re out of combat; your pet keeps fighting')}
  if(a==='MOVE')x.moving=false;
+ if(a==='IN'){x.mel=true;x.swT=Math.max(x.swT,(R()<.6?1.4:1)+dt)} // the swing lands one or two global cooldowns after you arrive (the sim's weave presses about 1.3 melee buttons per walk)
+ if(a==='OUT')x.mel=false;
+ if(a==='RS')x.rsq=true;
  if(DMG.includes(a)&&x.st)x.st=false;
  x.m=Math.max(0,Math.min(100,x.m));
  // time passes: Auto Shots, pet, hawks and damage over time
- let dot=0,auto=0,petD=0,hawkD=0;
+ let dot=0,auto=0,petD=0,hawkD=0,swing=0;
  const up=t=>Math.max(0,Math.min(dt,t));
  if(dt>0&&T&&!x.st){
   const tt=1+.5*(Math.min(4,x.targets)-1);
-  auto=x.moving?0:.9*dt*(x.rfT>0?1.4:1);
+  if(WV){
+   // the weave: a swing lands when you start the step in melee and the swing timer is ready; it resets Auto Shot
+   if(wasMel&&a!=='OUT'&&x.swT<=dt){swing=x.rsq?1.6:.8;x.rsq=false;x.swT=W.speed;x.shot=false;x.asT=AUTO_P}else x.swT=Math.max(0,x.swT-dt);
+   if(!wasMel&&!walk&&!x.moving){x.asT-=dt*(x.rfT>0?1.4:1);if(x.asT<=0){x.shot=true;x.asT+=AUTO_P}}
+  }
+  auto=x.moving||(WV&&(wasMel||walk))?0:.9*dt*(x.rfT>0?1.4:1);
   petD=x.pet&&x.ph>0?.7*dt*(x.bwT>0?1.5:1):0;
   hawkD=x.hw.reduce((s,t)=>s+.3*up(t),0);
   dot=.12*up(x.ss)+(x.trap==='IMM'?.2*up(x.trapT):x.trap==='EXP'?.13*up(x.trapT)*tt:0)+.28*up(x.volT)*tt;
@@ -219,7 +269,7 @@ function simStep(f,a,rule){
   if(x.ss>0&&x.ss-dt<=0&&!x.st)notes.push('Serpent Sting ran out');
   x.ss=Math.max(0,x.ss-dt);x.rfT=Math.max(0,x.rfT-dt);x.bwT=Math.max(0,x.bwT-dt);
   for(const k in x.cd)x.cd[k]-=dt}
- const mine=direct+auto+dot+petD+hawkD;
+ const mine=direct+auto+dot+petD+hawkD+swing;
  const sc=m=>m.boss?SC_B:fo==='world'?SC_W:SC_D;
  if(T)T.hp-=mine*sc(T)/(T.k||1);
  if(dt>0){
@@ -228,7 +278,7 @@ function simStep(f,a,rule){
  }
  // the fight moves on
  if(dt>0&&!x.st){
-  if(x.moving&&a!=='MOVE'){if(R()<.5)x.moving=false}else if(!x.moving&&R()<ev.mv*dt){x.moving=true;notes.push('you have to move')}
+  if(x.moving&&a!=='MOVE'){if(R()<.5)x.moving=false}else if(!x.moving&&!x.mel&&R()<ev.mv*dt){x.moving=true;notes.push('you have to move')}
   const hitP=ev.hit*dt*(fo==='world'?1+.25*(x.mobs.length-1):1)*(x.pet?.7:1.5);
   if(x.hit){if(R()<.4)x.hit=false}else if(a!=='DEF'&&R()<hitP){x.hit=true;notes.push('you\'re taking damage')}
   x.hp=Math.max(6,Math.min(100,x.hp+(x.hit?-rr(4,11):rr(1.5,4))*dt));
@@ -259,10 +309,11 @@ function genState(){
  s.targets=ch(.6)?1:rnd(2,5);s.st=ch(.08);
  s.am=ch(.5);s.sh=ch(.5);s.tr=ch(.4);s.rf=ch(.2);s.bw=ch(.3);s.fd=ch(.6);s.mp=ch(.3);
  s.moving=ch(.07);s.hit=ch(.25);
+ if(WV){s.mel=!s.st&&ch(.3);s.shot=ch(.5);s.rsr=ch(.5);if(s.mel){s.moving=false;s.shot=ch(.3)}}
  return s;
 }
 /* ---------- practice ---------- */
-const CAT={
+const CAT: Record<string, {n:string;r:string[];f:string;tip:string}>={
  safe:{n:'Survival, pet care and moving',r:['def','mend','move','moveMul','moveSS','moveSh'],f:'world',tip:'Check the Situation row first. Under 35% while being hit with Feign Death ready: Feign Death. Pet under half health and you\'re standing still: Mend Pet. Have to move: only instants work (Multi-Shot on a pack, Serpent Sting, Summon Hawk or Arcane Shot), otherwise just move.'},
  open:{n:'Openers',r:['hm','pet','immOpen','exOpen','aimOpen','hmRe','petRe'],f:'raid',tip:'Before the pull: Hunter\'s Mark, then send the pet, then a trap on the ground (Explosive on a pack), then pre-cast Aimed Shot.'},
  hawks:{n:'Serpent Sting and hawks',r:['ss','hawk','arc'],f:'raid',tip:'Keep Serpent Sting up. Keep two hawks up: Summon Hawk when you have fewer than 2 or the older one has under 6 s left, Arcane Shot when both have 6 s or more. They share one cooldown.'},
@@ -270,13 +321,16 @@ const CAT={
  cds:{n:'Cooldowns',r:['bw','rf'],f:'raid',tip:'Bestial Wrath (2 min) as soon as the pet is on a target that lives 10 s+; Rapid Fire on a target that lives 15 s+. Both are off the global cooldown.'},
  mana:{n:'Mana',r:['mp','aa'],f:'raid',tip:'Under 20% mana: potion if it\'s ready. If the right button costs more than you have, let Auto Shot work instead of pressing something weaker.'}
 };
+if(WV){CAT.weave={n:'Weaving: walk in, swing, walk out',r:['wvIn','wvRs','wvImm','wvExp','wvWc','wvOut'],f:'raid',tip:'Shoot at range. When an Auto Shot has fired since your last swing and nothing at range is ready, walk in. In melee: Raptor Strike, a trap if one is ready, Wing Clip to fill. Once the swing lands, walk out.'};
+ CAT.shots.r=['wvMul','mul','imm','exp','vol'];CAT.open.r=['hm','pet','wvOpen','hmRe','petRe'];CAT.shots.n='Multi-Shot, traps and Volley'}
 const catOf=r=>r.startsWith('low:')?'mana':Object.keys(CAT).find(k=>CAT[k].r.includes(r));
 function descState(s){const a=[];
  a.push(`${s.targets} ${s.targets===1?'enemy':'enemies'} (target lives ~${s.ttd} s)`);a.push(`mana ${s.mana}%`);
  if(s.st)a.push('before the pull');
  a.push(s.hm?'Mark on':'no Mark',s.pet?'pet attacking':'pet idle',`pet ${s.pethp}%`,`Sting ${s.ss?s.ss+' s':'off'}`,`hawks ${s.hawks}${s.hawks?` (shortest ${s.hawkT} s)`:''}`);
+ if(WV&&!s.st)a.push(s.mel?'in melee':'at range',s.shot?'Auto Shot fired since your swing':'swung since the last Auto Shot');
  if(s.hp<50)a.push(`health ${s.hp}%`);if(s.moving)a.push('have to move');if(s.hit)a.push('taking damage');
- const r=[['am','Aimed Shot/Multi-Shot'],['sh','Summon Hawk/Arcane Shot'],['tr','a trap'],['bw','Bestial Wrath'],['rf','Rapid Fire'],['fd','Feign Death'],['mp','Mana Potion']].filter(([k])=>s[k]).map(x=>x[1]);
+ const r=[['am','Aimed Shot/Multi-Shot'],['sh','Summon Hawk/Arcane Shot'],['tr','a trap'],['bw','Bestial Wrath'],['rf','Rapid Fire'],['fd','Feign Death'],['mp','Mana Potion'],...(WV?[['rsr','Raptor Strike']]:[])].filter(([k])=>s[k]).map(x=>x[1]);
  a.push(r.length?'ready: '+r.join(', '):'nothing off cooldown');return a.join(' · ');}
 const arrow=(x1,y1,x2,y2,c='#fff',w=2.6)=>{const a=Math.atan2(y2-y1,x2-x1),h=6.5,p=t=>`${(x2-Math.cos(a+t)*h).toFixed(1)},${(y2-Math.sin(a+t)*h).toFixed(1)}`;return`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x2} ${y2}L${p(.5)}L${p(-.5)}z" fill="${c}"/>`};
 const rays=(cx,cy,r1,r2,n,c='#fff',w=2)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2;return`<path d="M${(cx+Math.cos(a)*r1).toFixed(1)} ${(cy+Math.sin(a)*r1).toFixed(1)}L${(cx+Math.cos(a)*r2).toFixed(1)} ${(cy+Math.sin(a)*r2).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`}).join('');
@@ -301,20 +355,28 @@ const AGL={
  MP:'<path d="M16 5h8v8l7 14a5 5 0 0 1-4.5 7h-13A5 5 0 0 1 9 27l7-14z" fill="#fff"/><path d="M12 25h16l3 4a3 3 0 0 1-2.7 4H11.7A3 3 0 0 1 9 29z" fill="#60a5fa"/><path d="M14 5h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
  AA:bow(),
  DEF:'<path d="M9 35V17a11 11 0 0 1 22 0v18l-4.5-3-4 3-2.5-3-2.5 3-4-3z" fill="#fff"/><circle cx="16" cy="17" r="2.4" fill="#475569"/><circle cx="24" cy="17" r="2.4" fill="#475569"/>',
+ RS:'<path d="M8 6c10 4 17 12 22 28M15 4c9 5 14 12 17 26M22 4c6 5 9 10 10 20" stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none"/>',
+ WC:'<path d="M6 31L30 7l-3 12 7-2L12 37z" fill="#fff"/>',
+ IN:'<g fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h22M20 11l9 9-9 9"/><path d="M34 8v24"/></g>',
+ OUT:'<g fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M34 20H12M20 11l-9 9 9 9"/><path d="M6 8v24"/></g>',
  MOVE:'<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20h20M26 12l8 8-8 8"/><path d="M5 14h7M3 20h6M5 26h7" opacity=".6"/></g>'
 };
-const BAR1=['HM','PET','SS','HAWK','AIM','ARC','MUL','IMM','EXP','VOL','RF','BW'],BAR2=['MEND','MP','AA','DEF','MOVE'];
+const BAR1=['HM','PET','SS','HAWK','AIM','ARC','MUL','IMM','EXP','VOL','RF','BW'],BAR2=WV?['MEND','MP','AA','DEF','MOVE','RS','WC','IN','OUT']:['MEND','MP','AA','DEF','MOVE'];
 const GLY={asp:AGL.HAWK,rf:AGL.RF,bw:AGL.BW,hm:AGL.HM,ss:AGL.SS};
 const DEB=[['hm','#fca5a5','#7f1d1d','Hunter\'s Mark','hm',{v:h=>h.hm?1:0,noT:true}],['ss','#bef264','#365314','Serpent Sting']];
-const CDK={AIM:'am',MUL:'am',ARC:'sh',HAWK:'sh',IMM:'tr',EXP:'tr',RF:'rf',BW:'bw',DEF:'fd',MP:'mp'};
+const CDK={...(WV?{RS:'rsr'}:{}),AIM:'am',MUL:'am',ARC:'sh',HAWK:'sh',IMM:'tr',EXP:'tr',RF:'rf',BW:'bw',DEF:'fd',MP:'mp'};
 const FLAGCD=Object.keys(CDK);
-function cdTimes(){const am=1+R()*5,sh=1+R()*5,tr=2+R()*28;return{AIM:am,MUL:am,ARC:sh,HAWK:sh,IMM:tr,EXP:tr,RF:20+R()*160,BW:10+R()*110,DEF:2+R()*28,MP:20+R()*100}}
+function cdTimes(){const am=1+R()*5,sh=1+R()*5,tr=2+R()*28;return{RS:1+R()*5,AIM:am,MUL:am,ARC:sh,HAWK:sh,IMM:tr,EXP:tr,RF:20+R()*160,BW:10+R()*110,DEF:2+R()*28,MP:20+R()*100}}
 function blockOf(k,s){
  if(FLAGCD.includes(k)&&!s[CDK[k]])return'cd';
+ if(WV&&s.mel&&RANGED.includes(k))return'near';
+ if(WV&&!s.mel&&MELEE.includes(k))return'far';
+ if(WV&&k==='IN'&&s.mel)return'there';
+ if(WV&&k==='OUT'&&!s.mel)return'there';
  if(s.moving&&MOVEBLOCK.includes(k))return'range';
  if(s.mana<(COST[k]||0))return'mana';
  return'';}
-const ERR={cd:'Ability is not ready yet',range:'Can\'t do that while moving',mana:'Not enough mana'};
+const ERR={cd:'Ability is not ready yet',range:'Can\'t do that while moving',mana:'Not enough mana',near:'Too close: ranged shots need distance',far:'Out of melee range',there:'You are already there'};
 const errOf=(why,a)=>ERR[why];
 function spellFx(a){
  if(RM.matches)return;const plates=[...document.querySelectorAll('#pips .np:not(.dying)')];if(!plates.length)return;
@@ -369,6 +431,7 @@ function tutorSteps(o){
  if(s.st){
   if(chk(!s.hm,'HM',['tgtDeb'],'the target isn\'t marked',['Hunter\'s Mark is already on it'],'Hunter\'s Mark?'))return afford('HM');
   if(chk(!s.pet,'PET',['chips'],'your pet isn\'t attacking yet',['your pet is already attacking'],'Pet attacking?'))return L;
+  if(WV){add(['slot-MUL'],'Open with what?','Multi-Shot: an instant, and the weave list has no Aimed Shot.','y','MUL');return afford('MUL')}
   if(chk(s.tr&&s.ttd>=10,s.targets>=2?'EXP':'IMM',['slot-IMM','slot-EXP'],`a trap is ready and the target lives ~${s.ttd} s: ${s.targets>=2?'Explosive Trap under the pack':'Immolation Trap where the enemy will walk'}`,[!s.tr&&'the trap is on cooldown',s.tr&&s.ttd<10&&'the target dies too soon to bother'],'Pre-place a trap?'))return afford(s.targets>=2?'EXP':'IMM');
   add(['slot-AIM'],'Pre-cast Aimed Shot?','Yes: everything else is set, and it lands as the pull starts.','y','AIM');return afford('AIM');
  }
@@ -376,16 +439,31 @@ function tutorSteps(o){
  if(chk(!s.pet,'PET',['chips'],'your pet has stopped attacking',['your pet is attacking'],'Pet attacking?'))return L;
  if(chk(s.bw&&s.ttd>=10&&s.mana>=COST.BW,'BW',['slot-BW'],'it\'s ready, the pet is on the target and it will live 10 s+',[!s.bw&&'Bestial Wrath is on cooldown',s.bw&&s.ttd<10&&'the target dies too soon',s.bw&&s.mana<COST.BW&&'not enough mana'],'Bestial Wrath?'))return L;
  if(chk(s.rf&&s.ttd>=15&&s.mana>=COST.RF,'RF',['slot-RF'],'it\'s ready and the target will live 15 s+',[!s.rf&&'Rapid Fire is on cooldown',s.rf&&s.ttd<15&&'the target dies too soon',s.rf&&s.mana<COST.RF&&'not enough mana'],'Rapid Fire?'))return L;
+ if(WV&&s.mel){
+  add(['chips'],'Are you in melee?','Yes: you walked in for a swing. Ranged shots do not work this close.','i',null,'in melee');
+  if(chk(s.targets>=2&&s.tr&&s.ttd>=8&&s.mana>=COST.EXP,'EXP',['slot-EXP'],'a pack, you are in melee and a trap is ready',[s.targets<2&&'only one enemy',!s.tr&&'the trap is on cooldown',s.tr&&s.ttd<8&&'the target dies too soon'],'Explosive Trap at your feet?'))return L;
+  if(chk(s.rsr&&s.mana>=COST.RS,'RS',['slot-RS'],'it is ready and goes off on your next swing',[!s.rsr&&'Raptor Strike is on cooldown',s.rsr&&s.mana<COST.RS&&'not enough mana'],'Raptor Strike?'))return L;
+  if(chk(s.tr&&s.ttd>=8&&s.mana>=COST.IMM,'IMM',['slot-IMM'],'you are in melee and the trap is ready: at your feet',[!s.tr&&'the trap is on cooldown',s.tr&&s.ttd<8&&'the target dies too soon'],'Immolation Trap at your feet?'))return L;
+  if(chk(!s.shot,'OUT',['chips'],'your swing has landed since the last Auto Shot: leave',['you have not swung yet'],'Walk out?'))return L;
+  chk(true,'WC',['slot-WC'],'the swing has not landed and nothing else is ready: Wing Clip fills the global cooldown',[],'Otherwise?');return L;
+ }
  add(['pips'],'Is it a pack?',s.targets>=2?`Yes: ${s.targets} enemies, so use the multi-target list.`:'No: one enemy, so use the single-target list.','i',null,s.targets>=2?`${s.targets} enemies`:'one enemy');
  if(s.targets>=2){
   if(chk(s.am,'MUL',['slot-MUL'],'it\'s ready and hits three targets',['Multi-Shot is on cooldown'],'Multi-Shot?'))return afford('MUL');
-  if(chk(s.tr&&s.ttd>=8,'EXP',['slot-EXP'],'a trap is ready',[!s.tr&&'the trap is on cooldown',s.tr&&s.ttd<8&&'the target dies too soon'],'Explosive Trap?'))return afford('EXP');
+  if(!WV&&chk(s.tr&&s.ttd>=8,'EXP',['slot-EXP'],'a trap is ready',[!s.tr&&'the trap is on cooldown',s.tr&&s.ttd<8&&'the target dies too soon'],'Explosive Trap?'))return afford('EXP');
   if(chk(s.sh,up?'ARC':'HAWK',['slot-HAWK','cpRow'],up?'both hawks have 6 s or more, so Arcane Shot':'you have fewer than 2 hawks, or the older one has under 6 s left',['Summon Hawk and Arcane Shot are on cooldown'],'Summon Hawk or Arcane Shot?'))return afford(up?'ARC':'HAWK');
-  if(chk(s.targets>=3,'VOL',['slot-VOL'],'three or more enemies and nothing else is ready',['only two enemies'],'Volley?'))return afford('VOL');
+  if(chk(s.targets>=(WV?5:3),'VOL',['slot-VOL'],'three or more enemies and nothing else is ready',['only two enemies'],'Volley?'))return afford('VOL');
+  if(WV&&chk(s.shot,'IN',['slot-IN','chips'],'an Auto Shot has fired since your last swing and nothing at range is ready',['you have not had an Auto Shot since your last swing'],'Walk in?'))return L;
   chk(true,'AA',['mpBar'],'nothing is ready, so let Auto Shot work',[],'Otherwise?');return L;
  }
  if(chk(s.ss<=0&&s.ttd>=8,'SS',['tgtDeb'],'Serpent Sting has run out and the target will live 8 s+',[s.ss>0&&`Serpent Sting has ${s.ss} s left`,s.ss<=0&&s.ttd<8&&'the target dies too soon'],'Serpent Sting?'))return afford('SS');
  if(chk(s.sh&&!up,'HAWK',['slot-HAWK','cpRow'],'it\'s ready and you have fewer than 2 hawks, or the older one has under 6 s left',[!s.sh&&'Summon Hawk is on cooldown',s.sh&&up&&'both hawks have 6 s or more'],'Summon Hawk?'))return afford('HAWK');
+ if(WV){
+  if(chk(s.sh&&up,'ARC',['slot-ARC','cpRow'],'it\'s ready and both hawks have 6 s or more',[!s.sh&&'Arcane Shot is on cooldown',s.sh&&!up&&'the hawks need Summon Hawk instead'],'Arcane Shot?'))return afford('ARC');
+  if(chk(s.am,'MUL',['slot-MUL'],'it\'s ready: the weave has no Aimed Shot, so Multi-Shot is the filler',['Multi-Shot is on cooldown'],'Multi-Shot?'))return afford('MUL');
+  if(chk(s.shot,'IN',['slot-IN','chips'],'an Auto Shot has fired since your last swing and nothing at range is ready: walk in for a swing',['you have not had an Auto Shot since your last swing'],'Walk in?'))return L;
+  chk(true,'AA',['mpBar'],'nothing is ready and no Auto Shot has fired since your swing: wait for it',[],'Otherwise?');return L;
+ }
  if(chk(s.am,'AIM',['slot-AIM'],'it\'s ready',['Aimed Shot is on cooldown'],'Aimed Shot?'))return afford('AIM');
  if(chk(s.sh&&up,'ARC',['slot-ARC','cpRow'],'it\'s ready and both hawks have 6 s or more',[!s.sh&&'Arcane Shot is on cooldown',s.sh&&!up&&'the hawks need Summon Hawk instead'],'Arcane Shot?'))return afford('ARC');
  if(chk(s.tr&&s.ttd>=15,'IMM',['slot-IMM'],'nothing else is ready and the fight has a while to go',[!s.tr&&'the trap is on cooldown',s.tr&&s.ttd<15&&'the target dies too soon'],'Immolation Trap?'))return afford('IMM');
@@ -393,8 +471,7 @@ function tutorSteps(o){
 }
 /* ---------- the hawk cycle timeline (illustrative: costs and the Auto Shot waits are model numbers) ---------- */
 const WL=18;
-const WIN={
- std:[['SS',0,1,'Serpent Sting first: it lasts 15 s, so it comes back at 16 s.'],
+const STAND=[['SS',0,1,'Serpent Sting first: it lasts 15 s, so it comes back at 16 s.'],
   ['HAWK',1,2,'Summon Hawk: no hawks yet, so cast one. 18 s long; it shares its 6 s cooldown with Arcane Shot.'],
   ['AIM',2,4,'Aimed Shot: a 2 s cast, and Auto Shot keeps firing while it casts. 6 s cooldown, shared with Multi-Shot.'],
   ['AA',4,7,'Nothing is ready (the hawk button comes back at 7 s, Aimed Shot at 8 s): stand still and let Auto Shot work.'],
@@ -404,7 +481,26 @@ const WIN={
   ['ARC',13,14,'Both hawks are up with 6 s or more left on the older one: Arcane Shot instead of another hawk.'],
   ['AIM',14,16,'Aimed Shot.'],
   ['SS',16,17,'Serpent Sting has just run out: reapply.'],
-  ['AA',17,18,'The older hawk leaves at 19 s: the next cycle starts with a hawk.']],
+  ['AA',17,18,'The older hawk leaves at 19 s: the next cycle starts with a hawk.']];
+const WEAVE=[['SS',0,1,'Serpent Sting first: it lasts 15 s.'],
+  ['HAWK',1,2,'Summon Hawk: no hawks yet, so cast one.'],
+  ['MUL',2,3,'Multi-Shot: the weave\'s single-target filler (no Aimed Shot, its 2 s cast does not fit a walk).'],
+  ['IN',3,4,'Walk in: an Auto Shot has fired since your last swing and the hawk and Multi-Shot windows are cooling down.'],
+  ['RS',4,5,'Raptor Strike goes off on the swing. Then you are done here.'],
+  ['OUT',5,6,'The swing has landed: walk out and shoot.'],
+  ['HAWK',6,7,'Summon Hawk again for the second hawk.'],
+  ['MUL',7,8,'Multi-Shot is ready again.'],
+  ['AA',8,10,'Auto Shots while both windows cool down.'],
+  ['ARC',10,11,'Both hawks are up with 6 s or more on the older one: Arcane Shot.'],
+  ['IN',11,12,'Walk in again once an Auto Shot has fired.'],
+  ['IMM',12,13,'Immolation Trap at your feet: it is only pressed in melee.'],
+  ['RS',13,14,'Raptor Strike on the swing.'],
+  ['OUT',14,15,'Walk out.'],
+  ['SS',15,16,'Serpent Sting has just run out: reapply.'],
+  ['MUL',16,17,'Multi-Shot.'],
+  ['AA',17,18,'Auto Shots: the next cycle starts with a hawk.']];
+const WIN={
+ std:WV?WEAVE:STAND,
  aoe:[['MUL',0,1,'Three or more enemies: Multi-Shot first. It hits 3 targets and shares its cooldown with Aimed Shot.'],
   ['EXP',1,2,'Explosive Trap under the group (30 s cooldown).'],
   ['HAWK',2,3,'Summon Hawk (the shared hawk/Arcane cooldown).'],
@@ -419,7 +515,7 @@ function manaPath(L,m0){const P: EnergyPath=[[0,m0]];let m=m0,t=0;const go=t1=>{
 function renderWin(){
  const L=WIN[E.wsel];
  $('tl').innerHTML=L.map(([a,t0,t1])=>`<div class="blk" style="left:${t0/WL*100}%;width:${(t1-t0)/WL*100}%;background:${SP[a].c};color:${SP[a].t}" title="${SP[a].n}">${a}</div>`).join('');
- const segs: [number, number, string, string][]=E.wsel==='aoe'?[[0,3,'Multi-Shot, trap, hawk','#475569'],[3,17,'Volley between the cooldowns','#6d28d9'],[17,WL,'Next cycle','#334155']]:[[0,7,'Sting, first hawk, Aimed Shot','#475569'],[7,13,'Second hawk, Aimed Shot','#b45309'],[13,WL,'Arcane Shot, Sting again','#334155']];
+ const segs: [number, number, string, string][]=E.wsel==='aoe'?[[0,3,'Multi-Shot, trap, hawk','#475569'],[3,17,'Volley between the cooldowns','#6d28d9'],[17,WL,'Next cycle','#334155']]:WV?[[0,3,'Sting, hawk, Multi-Shot','#475569'],[3,6,'First weave','#0369a1'],[6,11,'Second hawk, Multi-Shot, Arcane Shot','#b45309'],[11,WL,'Second weave, Sting again','#334155']]:[[0,7,'Sting, first hawk, Aimed Shot','#475569'],[7,13,'Second hawk, Aimed Shot','#b45309'],[13,WL,'Arcane Shot, Sting again','#334155']];
  $('stk').innerHTML=segs.map(([a,b,n,c])=>`<div style="width:${(b-a)/WL*100}%;background:${c}">${n}</div>`).join('');
  $('ticks').innerHTML=[0,3,6,9,12,15,18].map(t=>`<span style="left:${t/WL*100}%">${t}s</span>`).join('');
  const P=manaPath(L,70);
@@ -591,13 +687,13 @@ const SRC=[
 // runs after shared step 119
 
 const ICONS = iconData.icons;
-const NOGCD=['MP','AA','MOVE','PET','RF','BW','DEF'],NORES=['mana'],NOUSE=['range'],OKTXT={AA:'Firing…'};
+const NOGCD=['MP','AA','MOVE','PET','RF','BW','DEF'],NORES=['mana'],NOUSE=['range','near','far','there'],OKTXT={AA:'Firing…'};
 const glowOf=(k,s)=>(k==='BW'&&s.bw&&s.pet)||(k==='RF'&&s.rf);
 
 const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a) / Math.min(1, b - a)), text: (k, t, a, b) => k === 'AA' ? `Swinging… ${Math.max(0, b - t).toFixed(1)}` : `${SP[k].n} · global cooldown`, end: 'The cycle repeats' };
 // What the shared HUD reads: class frame, resource bar colour, simulated damage per press (K), enemy plates.
-const CLS={cls:'Hunter',col:'#ABD473'},RESCLS='en',PRESSDMG={HM:0,PET:0.6,SS:2.0,HAWK:0,AIM:1.3,ARC:1.0,MUL:0.9,IMM:0.9,EXP:1.0,VOL:2.0,RF:0,BW:0,MEND:0,MP:0,AA:0.8,DEF:0,MOVE:0},DMGSRC='Damage per press is from WoWSims Forever level 60 sims, in thousands. A few spells the sims never cast are scaled estimates.',NOPICK=true;
+const CLS={cls:'Hunter',col:'#ABD473'},RESCLS='en',PRESSDMG={HM:0,PET:0.6,SS:2.0,HAWK:0,AIM:1.3,ARC:1.0,MUL:0.9,IMM:0.9,EXP:1.0,VOL:2.0,RF:0,BW:0,MEND:0,MP:0,AA:0.8,DEF:0,MOVE:0,RS:1.2,WC:0.3,IN:0,OUT:0},DMGSRC='Damage per press is from WoWSims Forever level 60 sims, in thousands. A few spells the sims never cast are scaled estimates.',NOPICK=true;
 /* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
-const CAST={HM:0,SS:0,HAWK:0,AIM:2,ARC:0,MUL:0,IMM:0,EXP:0,VOL:0,RF:0,BW:0};
-return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
+const CAST={HM:0,SS:0,HAWK:0,AIM:2,ARC:0,MUL:0,IMM:0,EXP:0,VOL:0,RF:0,BW:0,RS:0,WC:0,IN:0,OUT:0};
+return { WEAPONS, CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
 }
