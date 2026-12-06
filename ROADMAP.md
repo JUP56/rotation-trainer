@@ -8,7 +8,7 @@ This is the plan in plain language. It changes as we learn; the order below is t
 - One shared engine for every spec, retail and Forever, with real spell icons embedded at build time (the page loads nothing from game sites)
 - Custom keybinds, Quick Keybind Mode, and a tutor mode that walks through each decision
 - Retail specs: Arcane Mage (Sunfury), Elemental Shaman (Farseer), Devourer Demon Hunter (Annihilator), Demonology Warlock (Diabolist; added for a friend tester who mains it. Rotation from SimC's Diabolist list, cast shares checked with `npm run simc`; Soul Harvester and spell icons are still to do, see below)
-- WoW Forever specs: Arcane/Fire Mage, Frost Mage (18/0/33), Subtlety Rogue, Retribution Paladin, Beast Mastery Hunter (weaves with a two-hander, stands still otherwise), Survival Hunter (0/20/31: weaves with a two-hander; with two one-handers, Strider Kick and Expose Prey it plays WoWSims' normal_weave or melee list), Feral Druid, Assassination Rogue
+- WoW Forever specs: Arcane/Fire Mage, Frost Mage (18/0/33), Subtlety Rogue, Retribution Paladin, Beast Mastery Hunter (weaves with a two-hander, stands still otherwise), Marksmanship Hunter (stands still, no pet, WoWSims `turret` list), Survival Hunter (0/20/31: weaves with a two-hander; with two one-handers, Strider Kick and Expose Prey it plays WoWSims' normal_weave or melee list), Feral Druid, Assassination Rogue
 - Visual overhaul, stages 1 to 4
 - Talent import (retail): paste a talent string or pick a popular build on the Build tab, set a level, and practice only the spells that build has (Arcane, Elemental, Devourer). The original build stays the default
 - SimulationCraft check (`npm run simc`, see `scripts/simc/README.md`): Devourer and Arcane rules now follow SimC's action lists

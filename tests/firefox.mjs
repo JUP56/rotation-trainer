@@ -6,7 +6,7 @@ import path from 'path';
 import http from 'http';
 import fs from 'fs';
 const file = process.argv[2] || 'dist/index.html';
-const SPECS = (process.env.SPECS || 'mage,frost,rogue,paladin,hunter,survival,druid,assassination,arM,arR,elM,elR,dvM,dvR,dmM,dmR').split(',');
+const SPECS = (process.env.SPECS || 'mage,frost,rogue,paladin,hunter,survival,marksmanship,druid,assassination,arM,arR,elM,elR,dvM,dvR,dmM,dmR').split(',');
 const server = http.createServer((_, res) => { res.setHeader('content-type', 'text/html'); res.end(fs.readFileSync(path.resolve(file))); });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const URL_ = 'http://127.0.0.1:' + server.address().port + '/';
