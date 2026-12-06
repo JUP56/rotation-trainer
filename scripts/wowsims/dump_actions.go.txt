@@ -78,3 +78,8 @@ func max32(a, b int32) int32 {
 	}
 	return b
 }
+
+// Used by mage_exp_test.go.txt (the talent experiments).
+func CharacterSuiteDefaultPlayerAndRaid(c CharacterSuiteConfig) (*proto.Player, *proto.Raid) {
+	return c.defaultPlayerAndRaid()
+}
