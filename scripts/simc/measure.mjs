@@ -17,13 +17,13 @@ page.on('pageerror', e => errors.push(e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
 await page.clock.install({ time: new Date('2026-12-01T12:00:00Z') });
 let seed = 777;
-// TALENT_BUILD='{"key":"arcane","code":"...","level":30}' plays the fights with an imported talent build
+// TALENT_BUILD='{"key":"arcane","code":"...","level":30}' plays the fights with an imported talent build ({"forever":true,"key":"sv.","code":"..."} for a Forever build)
 const tb = process.env.TALENT_BUILD ? JSON.parse(process.env.TALENT_BUILD) : null;
 // WEAPONS='{"key":"forever-assassination","w":{"mh":"sword","oh":"dagger","speed":2.6}}' plays them with those weapons held
 const wp = process.env.WEAPONS ? JSON.parse(process.env.WEAPONS) : null;
 await page.addInitScript(([spec, seed, tb, wp]) => {
   let s = seed; Math.random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
-  if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('spec', spec); sessionStorage.setItem('init', '1'); if (wp) localStorage.setItem('weapons.' + wp.key, JSON.stringify(wp.w)); if (tb) localStorage.setItem('talents.' + tb.key, JSON.stringify({ code: tb.code, level: tb.level })); }
+  if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('spec', spec); sessionStorage.setItem('init', '1'); if (wp) localStorage.setItem('weapons.' + wp.key, JSON.stringify(wp.w)); if (tb) localStorage.setItem((tb.forever ? 'ftal.' : 'talents.') + tb.key, JSON.stringify(tb.forever ? { code: tb.code } : { code: tb.code, level: tb.level })); }
 }, [spec, seed, tb, wp]);
 await page.goto('file://' + path.resolve(file));
 await page.clock.runFor(500);

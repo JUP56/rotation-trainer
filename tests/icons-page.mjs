@@ -9,7 +9,7 @@ import { chromium } from 'playwright-core';
 import path from 'node:path';
 
 const file = path.resolve(process.argv[2] ?? 'dist/index.html');
-const SPECS = ['mage', 'frost', 'rogue', 'paladin', 'hunter', 'druid', 'assassination', 'arM', 'elM', 'dvM', 'dmM'];
+const SPECS = ['mage', 'frost', 'rogue', 'paladin', 'hunter', 'survival', 'druid', 'assassination', 'arM', 'elM', 'dvM', 'dmM'];
 const START_BUDGET_MS = 4000; // generous: this catches a decoder that went wrong, not noise
 const browser = await chromium.launch({ channel: process.env.PW_CHROME_PATH ? undefined : 'chrome', executablePath: process.env.PW_CHROME_PATH, args: ['--no-sandbox'] });
 let fails = 0;

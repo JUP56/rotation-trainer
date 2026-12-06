@@ -33,6 +33,19 @@ ok(still.errors.length === 0 && still.steps > 30, 'hunter stand-still fights ran
 ok(!still.counts.IN && !still.counts.RS && !still.counts.OUT && !still.counts.WC, 'dual wield: no walking in, no melee presses');
 ok(still.counts.AIM > 0, 'dual wield: Aimed Shot is back');
 
+// Survival Hunter: a two-hander weaves with Raptor Strike, Strider Kick and Mongoose Bite; two one-handers with Strider Kick and Expose Prey
+// play normal_weave (Aimed Shot is back), and with Summon Hawk too the melee list (walks in once, never walks out).
+const splay = (w, code) => JSON.parse(execFileSync('node', ['scripts/simc/measure.mjs', file, 'survival', '2'], { env: { ...process.env, ...(w ? { WEAPONS: JSON.stringify({ key: 'forever-survival', w }) } : {}), ...(code ? { TALENT_BUILD: JSON.stringify({ forever: true, key: 'sv.', code }) } : {}) }, maxBuffer: 1 << 26 }).toString());
+const sweave = splay(null);
+ok(sweave.errors.length === 0 && sweave.steps > 30, 'survival weave fights ran: ' + sweave.errors);
+ok(sweave.counts.IN > 0 && sweave.counts.RS > 0 && sweave.counts.OUT > 0 && sweave.counts.SK > 0 && sweave.counts.MB > 0, 'a two-hander walks in, presses Raptor Strike, Strider Kick, Mongoose Bite and walks out');
+ok(!sweave.counts.AIM && !sweave.counts.HAWK, 'the weave never recommends Aimed Shot, and this build has no hawks');
+const snw = splay({ mh: 'sword', oh: 'dagger', speed: 2.6, ranged: true });
+ok(snw.errors.length === 0 && snw.steps > 30 && snw.counts.AIM > 0 && snw.counts.RS > 0, 'normal_weave: Aimed Shot is back and the melee presses stay');
+const sml = splay({ mh: 'sword', oh: 'dagger', speed: 2.6, ranged: true }, '51202005001-005005-5002302300502201');
+ok(sml.errors.length === 0 && sml.steps > 30 && sml.counts.RS > 0 && !sml.counts.AIM, 'melee list (Summon Hawk, dual wield): no Aimed Shot');
+ok((sml.counts.OUT || 0) <= sml.counts.IN * 0.2, 'melee list: stays in melee after the first walk in (' + sml.counts.OUT + ' walks out, ' + sml.counts.IN + ' in)');
+
 const browser = await chromium.launch({ ...(process.env.PW_CHROME_PATH ? { executablePath: process.env.PW_CHROME_PATH } : fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : { channel: 'chrome' }), args: ['--no-sandbox'] });
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
 const errs = []; page.on('pageerror', e => errs.push(e.message));
