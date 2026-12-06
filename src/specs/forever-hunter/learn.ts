@@ -10,11 +10,11 @@ export const learn: LearnContent = {
   spec: 'forever-hunter',
   game: 'forever',
   title: 'Beast Mastery Hunter (WoW Forever)',
-  pitch: 'A ranged hunter who stands still shooting while a pet and two summoned hawks do much of the damage.',
+  pitch: 'A ranged hunter who shoots while a pet and two summoned hawks do much of the damage. With a two-hander you also weave: walk in for one swing, then back out. Without one you stand still.',
   basics: [
-    'Stand still whenever Auto Shot is ready. It is your biggest single source of damage.',
+    'Stand still when Auto Shot is ready. With a two-hander, weave in between.',
     'Keep Hunter\'s Mark, Serpent Sting and two Summon Hawks up.',
-    'Press Aimed Shot on cooldown; use Arcane Shot when the hawks are fine.',
+    'Press Aimed Shot on cooldown (Multi-Shot instead if you weave); use Arcane Shot when the hawks are fine.',
     'Use Bestial Wrath and Rapid Fire when they are ready.',
   ],
   resources: [
@@ -29,6 +29,9 @@ export const learn: LearnContent = {
     { name: 'Aimed Shot', role: 'spender', key: 'AIM', short: 'A 2 s cast on cooldown. Auto Shot keeps firing while it casts.', more: 'It shares its 6 s cooldown with Multi-Shot, so on a pack Multi-Shot replaces it.' },
     { name: 'Arcane Shot', role: 'filler', key: 'ARC', short: 'Instant. Press it when both hawks have 6+ s left.', more: 'It shares a cooldown with Summon Hawk, so it only gets a turn when the hawks do not need you.' },
     { name: 'Multi-Shot', role: 'spender', key: 'MUL', short: 'Hits 3 targets. Replaces Aimed Shot on packs. Instant.' },
+    { name: 'Raptor Strike', role: 'spender', key: 'RS', short: 'Weaving only: in melee, press it as you swing. It goes off on your next swing.', more: 'The biggest melee press in the sim\'s weave list. Without a two-hander you never walk in, so you never press it.' },
+    { name: 'Wing Clip', role: 'filler', key: 'WC', short: 'Weaving only: fills the global cooldown in melee while you wait for the swing.' },
+    { name: 'Walk in / Walk out', role: 'utility', key: 'IN', short: 'Weaving only: walk in once an Auto Shot has fired since your last swing, walk out once the swing has landed.', more: 'This is the weave. Each trip costs a few Auto Shots and buys one swing, a Raptor Strike or Wing Clip, and sometimes a trap at your feet.' },
     { name: 'Immolation Trap', role: 'utility', key: 'IMM', short: 'Place it where the enemy will walk. Only one Fire trap at a time.', basis: 'unchecked' },
     { name: 'Explosive Trap', role: 'utility', key: 'EXP', short: 'Your AoE trap on 2+ enemies. Place it under the group.', basis: 'unchecked' },
     { name: 'Volley', role: 'spender', key: 'VOL', short: 'A 6 s channel on a group of 3 or more. Last on the AoE list.', basis: 'unchecked' },
@@ -49,6 +52,7 @@ export const learn: LearnContent = {
   interactions: [
     { title: 'Two shared cooldowns', short: 'Aimed Shot shares one with Multi-Shot, Summon Hawk with Arcane Shot.', more: 'Each is a 6 s window with one decision. A hawk lasts 18 s, so two hawks plus the window repeat on an 18 s cycle: hawk, hawk, Arcane Shot.', involves: ['Aimed Shot', 'Multi-Shot', 'Summon Hawk', 'Arcane Shot'] },
     { title: 'Stand still for Auto Shot', short: 'Auto Shot waits 0.5 s of standing still before it fires.', more: 'So only walk when you have to, and use instants (Serpent Sting, Arcane Shot, Multi-Shot) while you do.', involves: ['Serpent Sting', 'Arcane Shot', 'Multi-Shot', 'Aimed Shot'] },
+    { title: 'The weave', short: 'Shoot, walk in for a swing, walk out. Only worth it with a slow two-hander and a bow.', more: 'In WoWSims Forever\'s tests, dropping the weave costs a Beast Mastery hunter about 10% and a Survival hunter 20 to 24%. The sim\'s list does it by the Auto Shot and swing timers, with a reaction time of 150 to 350 ms, so a real player will not match its numbers exactly.', involves: ['Raptor Strike', 'Wing Clip', 'Walk in / Walk out', 'Multi-Shot'] },
     { title: 'Pet-first openers', short: 'Send the pet before you shoot so its talents help from the start.', involves: ['Pet: attack', 'Bestial Wrath', 'Hunter\'s Mark'] },
     { title: 'Traps', short: 'Frost and Fire traps may share or have separate cooldowns; sources disagree.', more: 'Blizzard says Frost and Fire have separate cooldowns; Icy Veins says all traps share one. Only one Fire trap can be active anyway.', involves: ['Immolation Trap', 'Explosive Trap'], basis: 'unchecked' },
   ],
@@ -77,6 +81,14 @@ export const learn: LearnContent = {
         { when: 'Serpent Sting has fallen off', press: 'Serpent Sting', why: 'Both guides say maintain it.', key: 'SS' },
         { when: 'Aimed Shot is ready', press: 'Aimed Shot', why: 'On cooldown; it costs you no Auto Shots.', key: 'AIM' },
         { when: 'Nothing is ready or worth the mana', press: 'Auto Shot (wait)', why: 'Stand still and keep Auto Shots going.', key: 'AA' },
+      ] },
+      { title: 'Weaving (a two-hander, the default)', steps: [
+        { when: 'You are at range, an Auto Shot has fired since your last swing and nothing at range is ready', press: 'Walk in', why: 'One swing, one Raptor Strike.', key: 'IN' },
+        { when: 'You are in melee and Raptor Strike is ready', press: 'Raptor Strike', why: 'It goes off on the swing.', key: 'RS' },
+        { when: 'You are in melee and Immolation Trap is ready', press: 'Immolation Trap', why: 'At your feet; the weave list only presses it in melee.', key: 'IMM' },
+        { when: 'You are in melee and waiting for the swing', press: 'Wing Clip', why: 'It fills the global cooldown.', key: 'WC' },
+        { when: 'The swing has landed', press: 'Walk out', why: 'Auto Shot cannot fire in melee.', key: 'OUT' },
+        { when: 'At range with the weave: Multi-Shot is ready', press: 'Multi-Shot', why: 'In the weave Multi-Shot replaces Aimed Shot, whose 2 s cast does not fit a walk.', key: 'MUL' },
       ] },
       { title: 'When you must move', steps: [
         { when: 'Multi-Shot is ready on a pack', press: 'Multi-Shot', why: 'An instant.', key: 'MUL' },
