@@ -30,16 +30,23 @@ user: scopes: ["profile"]
 Per the artifact docs: declare, then publish the build that uses them. Until then the Friends tab just says the board is unavailable.
 
 ## Feedback posts (added with the Feedback button)
-The "Post to Jeff" route writes `feedback/<account id>` on the published page. It needs one more database rule, declared with
-the others at release (it replaces the whole declaration, so keep the board rules):
+The "Post to Jeff" route writes `feedback/<account id>` on the published page. The rule is declared on the published
+artifact (2026-12-06). Declaring replaces the whole declaration, so keep the board rules when changing it:
 
 ```
 db: rules: [
   { path: "board", read: "view", write: "owner" }, { path: "board/{self}", write: "interact" },
-  { path: "feedback", read: "admin", write: "admin" }, { path: "feedback/{self}", write: "interact" }
+  { path: "feedback", read: "admin", write: "admin" }, { path: "feedback/{self}", read: "interact", write: "interact" }
 ]
 ```
 
-Friends can write only their own document and cannot read anyone's; Jeff (an editor) reads them all. Each document holds
-the newest ten notes as `RT1:` codes. Until the rule is declared the post may be refused, and the page tells the player to
-copy the code instead.
+(The server needs `read` stated on the last rule, because a write level below the inherited read level is refused.)
+A friend can only reach their own document, and only Jeff (admin) reads them all. Each document holds the newest ten
+notes as `{ t, code }` with `RT1:` codes.
+
+## Reading feedback
+One reader for every route: `npm run feedback -- <file>` (or paste on stdin) prints each note readably: category,
+nickname, build/spec/mode/screen, the text, and a per-spec summary when progress was attached. It finds codes
+anywhere in the text (a Discord paste, a saved feedback file, a JSON dump of `feedback/*`), shows duplicates once and
+lists damaged codes. `--json` gives machine-readable output. It lives in `scripts/feedback/`, not the page, so it adds nothing to page size.
+For posts made on the page, ask Claude to "read the feedback" (it lists `feedback/` in the artifact database as admin and runs the reader).

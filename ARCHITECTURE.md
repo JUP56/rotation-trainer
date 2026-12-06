@@ -161,7 +161,7 @@ keys because the reference page never wrote them.
 note is cut to fit and the UI says so), post to Jeff when the page has the artifact database, or save as a file. Saved progress is
 attached only if the player ticks the box (off by default), newest sessions first, with no free text. The preview shows exactly
 what the code holds. The post route writes `feedback/<account id>` as `{ v: 1, items: [{ t, code }] }`, newest 10 notes. The
-importer, the board and the `npm run inbox` digest are a later thread.
+board import is a later thread. Reading codes: `npm run feedback` (scripts/feedback/read.ts, outside the page; see docs/leaderboard.md).
 
 ## Where planned features go
 
