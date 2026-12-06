@@ -41,6 +41,7 @@ Work runs in waves of parallel threads, one branch each, each testable on its ow
 - **Wave C:** phase 6 part 2 friends leaderboard and run review (replaces the Window tab); phase 7 part 2 spell animations (Opus).
 - **Then:** add retail Demonology Warlock (one thread; Jeff's change 2026-12-04, so a friend tester has a familiar spec; done in this PR, with the Soul Harvester hero tree and the Blizzard-API icons as follow-ups), before the friend test round.
 - **Then:** friend test round of the Learn page (needs friends); phase 8 part 1 player avatar with movement, built on Combat sim, as one thread; phase 8 part 2 UI customization, as one thread.
+- **Visual polish:** first pass merged (PR 50, 2026-12-06; core budget raised to 366 kB). Next: a second pass for the remaining Cinzel headings and page-by-page density, after the Forever packs land (Jeff's choice). Held: the optional cast timeline under the action bar (Practice and Combat sim, off by default); see the Trello backlog.
 - **Later, in parallel:** more classes and specs (one thread per spec; on-demand spec data is done); research tracks, starting with B.
 - **Small follow-ups:** the six placeholder icons (Spell Lock, Demonic Core, Shank, Seal of Righteousness, Holy Strike, Cumulative Power) now use pinned icon files (done 2026-12-04; Holy Strike has only the generic paladin class icon in Forever's data); icon fetching can run in GitHub Actions once the Blizzard secrets are added. Progress backup/restore is done (Review > My runs).
 
