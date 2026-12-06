@@ -1,0 +1,10 @@
+{
+  // Cloudflare hosting: serves the built page (dist/) as static assets. No Worker script.
+  // Cloudflare's build runs `npm run build`, then `npx wrangler deploy` (main) or `npx wrangler preview` (other branches / PRs).
+  // See docs/cloudflare.md.
+  "name": "rotation-trainer",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
