@@ -14,6 +14,7 @@ src/
     retail-devourer/spec.ts   Devourer Demon Hunter (Annihilator): same shape
     retail-demonology/spec.ts Demonology Warlock (Diabolist): same shape. Models shards, Demonic Core, Wild Imps (a list of remaining lifetimes), Dreadstalkers, Demonic Tyrant, Dominion of Argus and the Diabolic Ritual cycle (Overlord, Mother of Chaos, Pit Lord); Shadow Bolt and Hand of Gul'dan change shape (Infernal Bolt, Ruination) like Devourer's Consume. `CORE_IMP` is calibrated against SimC
     forever-mage/          WoW Forever Arcane/Fire Mage (content.html + spec.ts)
+    forever-frost/         WoW Forever Frost Mage 18/0/33 (content.html + spec.ts + learn.ts): Frostbolt, Winter's Chill stacks spent by Cone of Cold, Ice Lance on Fingers of Frost, Ice Barrier. Rules are WoWSims' Frost list as checked in docs/forever-mage-frost/README.md; other common Frost builds share the rotation
     forever-rogue/         WoW Forever Subtlety Rogue (content.html + spec.ts)
     forever-paladin/       WoW Forever Retribution Paladin (content.html + spec.ts). Its sources give no talent ranks, so it exports an empty ORDER and the talent tab lists talents without ranks or a level slider
     forever-hunter/        WoW Forever Beast Mastery Hunter 31/20/0 (content.html + spec.ts), with a real leveling order and a level slider

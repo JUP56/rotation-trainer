@@ -32,6 +32,9 @@ Method's Frost guide (2026-12-02) says to cast Arcane Missiles whenever Missile 
 
 It is a mana trade: Barrage makes the Missiles free, so it pays when mana is short. A mana gate fixes it: **Arcane Missiles on Barrage only at 60% mana or lower.** On a fresh holdout of 60 census-weighted builds (14 with Missile Barrage; drawn after the rule was frozen) the gated line averages +1.1% (range -0.3 to +2.6%) over the plain list, and the rule's regret against the best variant is 0.02% mean, 0.5% worst, against 0.27% mean and 2.9% worst for the plain list on every build. The gate (60%) is my choice and the sim is the only evidence, so the line is flagged `verified: false`: the scorer should show it as a note, not count it as a mistake. 46% of all Frost Mages pick Missile Barrage, so this decides many real builds.
 
+## Damage per press (used by the trainer's DPS meter)
+Average damage per cast in the Frost list on the 18/0/33 build, 180 s, pre-raid Frost gear (`exp1.py`, base row): Frostbolt about 1.85k (61 casts, 68% of damage), Ice Lance about 2.1k (5.7 casts, 7%), Cone of Cold about 3.4k (12 casts, 25%). Blizzard is a scaled estimate, not simmed.
+
 ## Census and tiers
 
 | Build (thott.bot 2026-12-05) | Share | Tier | Why |
