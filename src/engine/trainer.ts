@@ -386,6 +386,7 @@ function answer(a){
  const[right,rule]=decide(cur);const ok=a===right;
  bus.emit('answer',{pick:a,right,rule,correct:ok});
  sess.log.push({s:{...cur},right,rule,pick:a,ok,hints:hintUsed,ms:Math.round(performance.now()-tShown)});
+ if(S.TIER&&S.TIER()!=='verified')sess.approx=1; /* sticky: one answer on a non-verified build keeps the whole run off the board */
  life.best=Math.max(life.best,sStreak());store.set(NS+PK+'sess',sess);store.set(NS+PK+'life',life);renderStats();if(ok)fxAnswer(a,right,ok);
  advance();renderStats();if(FIGHT&&FIGHT.over)$('next').textContent='See my results';
  lastRes={ok,a,right,rule};
@@ -403,7 +404,7 @@ $('focus').addEventListener('change',()=>{store.set(NS+'fo',$<HTMLInputElement>(
 $('reset').onclick=()=>{const b=$('reset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Click again to confirm';setTimeout(()=>{b.dataset.c='';b.textContent='Restart session'},3000);return}
  b.dataset.c='';b.textContent='Restart session';newSession();$('resetMsg').textContent='New session started.';setTimeout(()=>$('resetMsg').textContent='',2500)};
 let RV=null;
-function saveRun(finished){if(sess.log.length>=(finished?1:5)&&!sess.rec&&!sess.done){sess.rec=1;recordRun(buildRecord({spec:NS.replace(/\.$/,''),mode:SIMM,focus:$<HTMLInputElement>('focus').value,finished,log:sess.log,catOf,approx:!!S.TIER&&S.TIER()!=='verified'}));RV?.onRun()}}
+function saveRun(finished){if(sess.log.length>=(finished?1:5)&&!sess.rec&&!sess.done){sess.rec=1;recordRun(buildRecord({spec:NS.replace(/\.$/,''),mode:SIMM,focus:$<HTMLInputElement>('focus').value,finished,log:sess.log,catOf,approx:!!sess.approx}));RV?.onRun()}}
 function newSession(focus?){saveRun(false);sess={log:[]};FIGHT=null;lastRes=null;clearTimeout(autoT);store.set(NS+PK+'sess',sess);store.set(NS+PK+'fight',null);if(focus){$<HTMLInputElement>('focus').value=focus;store.set(NS+'fo',focus)}$('results').hidden=true;$('drill').hidden=false;answered=true;nextState();scrollTo({top:0})}
 function showResults(){
  clearTimeout(autoT);autoT=0;

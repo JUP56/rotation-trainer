@@ -15,11 +15,7 @@ function trees(spec: string) {
   return new Function('return ' + t.slice(j, k + 1))();
 }
 const frost = trees('frost');
-// The same rules the Frost spec uses (docs/forever-mage-frost/frost-rules.json, tiers).
-const RULES = {
-  verified: { all: [{ talent: 'Ice Lance' }, { talent: 'Fingers of Frost', min: 2 }, { talent: 'Ice Barrier' }, { frostPointsMin: 25 }, { none: [{ talent: 'Arcane Blast' }, { firePointsMin: 1 }] }] },
-  learnOnly: { any: [{ none: [{ frostPointsMin: 25 }] }, { none: [{ any: [{ talent: 'Ice Lance' }, { talent: 'Fingers of Frost' }] }] }] },
-};
+const { TIER_RULES: RULES } = await import('../src/specs/forever-frost/tiers.ts');
 
 const own = trainerForeverBuild(frost);
 assert.equal(tierOf(own, RULES), 'verified', "the trainer's own build is the verified one");
@@ -42,6 +38,13 @@ writeSavedForever('mfr.', { code: str(withAB) });
 assert.equal(g.has('Arcane Blast'), true, 'the gate re-reads the saved build');
 assert.equal(g.tier(RULES), 'approximate', 'Arcane Blast was never simmed with the Frost list');
 
+// Boundaries: Fingers of Frost at 1/2, or no Ice Barrier, is approximate.
+const cell = (n: string) => { const t = frost.flatMap((T: any, ti: number) => T.t.flat().map((c: any, i: number) => [ti, i, c[0]])); const f = t.find((x: any) => x[2] === n); return [f[0], f[1]]; };
+for (const [name, to] of [['Fingers of Frost', 1], ['Ice Barrier', 0]] as const) {
+  const r = trained.map((x: number[]) => x.slice()); const [ti, i] = cell(name); r[ti][i] = to;
+  writeSavedForever('mfr.', { code: str(r) });
+  assert.equal(g.tier(RULES), 'approximate', `${name} at ${to}: approximate`);
+}
 // No Frost to speak of: learn-only.
 writeSavedForever('mfr.', { code: str(trained.map((r: number[], i: number) => (i === 2 ? r.map(() => 0) : r))) });
 assert.equal(g.tier(RULES), 'learn-only');

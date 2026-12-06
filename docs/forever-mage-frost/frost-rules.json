@@ -1,134 +1,134 @@
 {
- "class": "mage",
- "family": "frost",
- "simBuild": "wowsims-forever 010d84c / 2026-12-06",
- "note": "Same format as the pilot's rule draft (docs/forever-mage-pilot/README.md). Research data only: nothing reads this file yet. Lines are in the WoWSims list's order (first line that applies wins; mana tools and AoE come before them).",
- "family_when": {
-  "all": [
-   {
-    "talent": "ice_lance"
-   },
-   {
-    "talent": "fingers_of_frost"
-   },
-   {
-    "frostPointsMin": 25
-   }
+  "class": "mage",
+  "family": "frost",
+  "simBuild": "wowsims-forever 010d84c / 2026-12-06",
+  "note": "Same format as the pilot's rule draft (docs/forever-mage-pilot/README.md). Each line's `gate` is read by tests/foreverGate.test.ts (open on the verified build for verified lines); the spec's own rules live in src/specs/forever-frost/. Lines are in the WoWSims list's order (first line that applies wins; mana tools and AoE come before them).",
+  "family_when": {
+    "all": [
+      {
+        "talent": "ice_lance"
+      },
+      {
+        "talent": "fingers_of_frost"
+      },
+      {
+        "frostPointsMin": 25
+      }
+    ]
+  },
+  "tiers": {
+    "verified": "Ice Lance, Fingers of Frost and Ice Barrier known. Scored in full, Friends board included.",
+    "approximate": "Frost builds missing Fingers of Frost rank 2, Ice Lance or Ice Barrier, or carrying Arcane Blast or Fire spells (never simmed with a Frost list). Scored against the Frost lines, flagged, off the Friends board.",
+    "learn-only": "Fewer than 25 Frost points, or no Ice Lance and no Fingers of Frost: not a Frost build, route to another family (Frostfire etc.) or Learn page."
+  },
+  "lines": [
+    {
+      "id": "cold-snap",
+      "requires": [
+        "cold_snap"
+      ],
+      "press": "Cold Snap",
+      "when": "Cone of Cold has 7 s or more left on its cooldown",
+      "verified": true,
+      "valueDps": 0.1,
+      "gate": {
+        "all": [
+          {
+            "talent": "cold_snap"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cone-at-5",
+      "requires": [
+        "winters_chill"
+      ],
+      "press": "Cone of Cold",
+      "when": "Winter's Chill at 5 stacks",
+      "verified": true,
+      "valueDps": 20.0,
+      "note": "With Winter's Chill under 5 ranks the line never fires, and that is correct: casting Cone at the rank's max stacks lost 3 to 7% in the sim.",
+      "gate": {
+        "all": [
+          {
+            "talent": "winters_chill",
+            "min": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ice-lance-on-fof",
+      "requires": [
+        "ice_lance",
+        "fingers_of_frost"
+      ],
+      "press": "Ice Lance",
+      "when": "Fingers of Frost up (spend it while a Frostbolt is casting or in flight)",
+      "verified": true,
+      "valueDps": 3.5,
+      "note": "Ice Lance whenever Fingers is up, ahead of Frostbolt, was 2% worse than the sim list's timing.",
+      "gate": {
+        "all": [
+          {
+            "talent": "ice_lance"
+          },
+          {
+            "talent": "fingers_of_frost"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ice-barrier",
+      "requires": [
+        "ice_barrier"
+      ],
+      "press": "Ice Barrier",
+      "when": "buff has 3 s or less left",
+      "verified": true,
+      "valueDps": 15.0,
+      "gate": {
+        "all": [
+          {
+            "talent": "ice_barrier"
+          }
+        ]
+      }
+    },
+    {
+      "id": "frostbolt",
+      "press": "Frostbolt",
+      "when": "otherwise",
+      "verified": true
+    },
+    {
+      "id": "am-on-barrage",
+      "requires": [
+        "missile_barrage"
+      ],
+      "press": "Arcane Missiles",
+      "when": "Missile Barrage up and mana at or below 60%",
+      "verified": false,
+      "evidence": "mean +1.1% (range -0.3 to +2.6) over 14 Missile Barrage builds of a fresh 60-build holdout; always pressing it lost 4.5% in mana-comfortable builds",
+      "note": "Method's Frost guide says to press Arcane Missiles on every Barrage proc. In the sim that costs 4 to 5% unless mana is short.",
+      "gate": {
+        "all": [
+          {
+            "talent": "missile_barrage"
+          }
+        ]
+      }
+    }
+  ],
+  "traps": [
+    {
+      "talents": [
+        "missile_barrage"
+      ],
+      "effect": "Arcane Missiles on every Barrage proc is a mistake unless mana is short (-4.5% with comfortable mana, +8 to +14% on a 6-minute fight without Frost Channeling or Arcane Meditation)",
+      "verified": true
+    }
   ]
- },
- "tiers": {
-  "verified": "Ice Lance, Fingers of Frost and Ice Barrier known. Scored in full, Friends board included.",
-  "approximate": "Frost builds missing Fingers of Frost rank 2, Ice Lance or Ice Barrier, or carrying Arcane Blast or Fire spells (never simmed with a Frost list). Scored against the Frost lines, flagged, off the Friends board.",
-  "learn-only": "Fewer than 25 Frost points, or no Ice Lance and no Fingers of Frost: not a Frost build, route to another family (Frostfire etc.) or Learn page."
- },
- "lines": [
-  {
-   "id": "cold-snap",
-   "requires": [
-    "cold_snap"
-   ],
-   "press": "Cold Snap",
-   "when": "Cone of Cold has 7 s or more left on its cooldown",
-   "verified": true,
-   "valueDps": 0.1,
-   "gate": {
-    "all": [
-     {
-      "talent": "cold_snap"
-     }
-    ]
-   }
-  },
-  {
-   "id": "cone-at-5",
-   "requires": [
-    "winters_chill"
-   ],
-   "press": "Cone of Cold",
-   "when": "Winter's Chill at 5 stacks",
-   "verified": true,
-   "valueDps": 20.0,
-   "note": "With Winter's Chill under 5 ranks the line never fires, and that is correct: casting Cone at the rank's max stacks lost 3 to 7% in the sim.",
-   "gate": {
-    "all": [
-     {
-      "talent": "winters_chill",
-      "min": 5
-     }
-    ]
-   }
-  },
-  {
-   "id": "ice-lance-on-fof",
-   "requires": [
-    "ice_lance",
-    "fingers_of_frost"
-   ],
-   "press": "Ice Lance",
-   "when": "Fingers of Frost up (spend it while a Frostbolt is casting or in flight)",
-   "verified": true,
-   "valueDps": 3.5,
-   "note": "Ice Lance whenever Fingers is up, ahead of Frostbolt, was 2% worse than the sim list's timing.",
-   "gate": {
-    "all": [
-     {
-      "talent": "ice_lance"
-     },
-     {
-      "talent": "fingers_of_frost"
-     }
-    ]
-   }
-  },
-  {
-   "id": "ice-barrier",
-   "requires": [
-    "ice_barrier"
-   ],
-   "press": "Ice Barrier",
-   "when": "buff has 3 s or less left",
-   "verified": true,
-   "valueDps": 15.0,
-   "gate": {
-    "all": [
-     {
-      "talent": "ice_barrier"
-     }
-    ]
-   }
-  },
-  {
-   "id": "frostbolt",
-   "press": "Frostbolt",
-   "when": "otherwise",
-   "verified": true
-  },
-  {
-   "id": "am-on-barrage",
-   "requires": [
-    "missile_barrage"
-   ],
-   "press": "Arcane Missiles",
-   "when": "Missile Barrage up and mana at or below 60%",
-   "verified": false,
-   "evidence": "mean +1.1% (range -0.3 to +2.6) over 14 Missile Barrage builds of a fresh 60-build holdout; always pressing it lost 4.5% in mana-comfortable builds",
-   "note": "Method's Frost guide says to press Arcane Missiles on every Barrage proc. In the sim that costs 4 to 5% unless mana is short.",
-   "gate": {
-    "all": [
-     {
-      "talent": "missile_barrage"
-     }
-    ]
-   }
-  }
- ],
- "traps": [
-  {
-   "talents": [
-    "missile_barrage"
-   ],
-   "effect": "Arcane Missiles on every Barrage proc is a mistake unless mana is short (-4.5% with comfortable mana, +8 to +14% on a 6-minute fight without Frost Channeling or Arcane Meditation)",
-   "verified": true
-  }
- ]
 }
