@@ -51,3 +51,13 @@ footer.pgfoot .disc{order:3;flex-basis:100%;margin:0!important;padding:0!importa
  #practice-v .card .btn,#practice-v .card select{min-height:38px;padding-inline:12px}
  .hudtop{padding:8px 6px 10px}
 }
+/* ---- action bar: six icons per row, wrapping; smaller icons, labels keep the full column ---- */
+:root .actbar.cdmain,:root .actbar.cdutil{--si:44px;display:grid!important;grid-template-columns:repeat(6,var(--si));justify-content:center;gap:6px 4px!important;flex-wrap:unset!important;width:auto;max-width:100%}
+:root .actbar.cdutil{--si:40px}
+:root .actbar .slot,:root .actbar.cdutil .slot{flex:none;width:var(--si)}
+:root .prdgrid .actbar .slot .aic{width:calc(var(--si) - 8px);margin-inline:auto}
+:root .prdgrid .actbar .slot .anm{font-size:9px;max-width:var(--si);text-align:center}
+@media(max-width:600px){
+ :root .actbar.cdmain,:root .actbar.cdutil{--si:46px}
+ :root .prdgrid .actbar .slot .aic{width:calc(var(--si) - 11px)}
+}
