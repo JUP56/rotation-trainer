@@ -1,0 +1,36 @@
+{
+  "class": "druid",
+  "simBuild": "wowsims-forever 010d84c / 2026-12-06, feralcat/apls/adaptive.apl.siml and balance/defaults.siml",
+  "note": "Each Druid DPS spec has ONE sim rotation that reads the build itself. A pack is that list plus gates; there are no families and no weapon input. Gate = the talent condition that turns a line on.",
+  "inputs": ["talents"],
+  "specs": {
+    "feral-cat": {
+      "builder": [
+        { "id": "shred", "gate": { "talent": "shreddingAttacks", "min": 1 }, "press": "Shred (42 energy with the talent)", "verified": true,
+          "evidence": "page rule with this gate is -1.5% on the Cat preset and census #2; ignoring the gate costs 3.4 to 3.6%" },
+        { "id": "claw", "gate": "otherwise", "press": "Claw (Shred costs 60 energy without the talent)", "verified": true,
+          "evidence": "a fixed Shred rule loses 7 to 12% on the Hybrid preset and census #1 and #3; with the gate the loss is 2.2 to 3.6%; 40 random builds without the talent: -7.8% fixed, -2.3% gated" }
+      ],
+      "lines": [
+        { "id": "shifting-power", "gate": { "talent": "shiftingPower", "min": 1 }, "press": "Shifting Power at about 50 energy or less, when the spell is ready", "verified": true, "valueDps": 15.3, "note": "valueDps is the talent; the gate itself is worth under 0.3% because the line is guarded by 'spell ready'" },
+        { "id": "bite-pooling", "gate": { "talent": "predatoryDiscipline", "min": 1 }, "press": "Pool energy for Ferocious Bite at 5 combo points with Rip up", "verified": true, "valueDps": 1.2 },
+        { "id": "bite-combo-point", "gate": { "talent": "bloodFrenzy", "min": 1 }, "press": "Bite thresholds one combo point lower", "verified": "partial", "valueDps": 0.2, "note": "under 0.3% measured, kept as a note" },
+        { "id": "primal-bite", "gate": { "talent": "primalBite", "min": 1 }, "press": "not on the sim list", "verified": false, "valueDps": null }
+      ]
+    },
+    "balance": {
+      "builder": [],
+      "lines": [
+        { "id": "moonfire-dot", "gate": "always", "press": "Moonfire kept up (multidot up to 4)", "verified": true, "valueDps": 7.2 },
+        { "id": "insect-swarm-dot", "gate": { "talent": "insectSwarm", "min": 1 }, "press": "Insect Swarm kept up", "verified": true, "valueDps": 6.8 },
+        { "id": "starfire-in-eclipse", "gate": { "talent": "eclipse", "min": 1 }, "press": "Starfire while the Eclipse buff is up, Wrath otherwise", "verified": true, "valueDps": 4.9 },
+        { "id": "moonkin-form", "gate": { "talent": "moonkinForm", "min": 1 }, "press": "Moonkin Form before the pull", "verified": true, "valueDps": 11.5 }
+      ]
+    }
+  },
+  "tiers": {
+    "verified": "a census or preset build: Cat, Hybrid, census Feral 1 to 3, Balance default, census Balance 1 to 3",
+    "approximate": "any other valid Feral build with 25 or more Feral Combat points, or any Balance build; unverified-talent lines (Blood Frenzy, Primal Bite) are notes, score flagged and kept off the Friends board",
+    "learnOnly": "Feral builds under 25 Feral points, Feral Bear (tank) and Restoration (the sim does not model healing)"
+  }
+}
