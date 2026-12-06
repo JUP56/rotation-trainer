@@ -23,6 +23,7 @@ src/
   engine/
     learnTypes.ts, learnGlossary.ts  shape of the Learn page text and the shared glossary (see docs/learn-content.md)
     learnPage.ts           the Learn page: Start here, Spells, Procs and buffs, Rotation, Why it works and Keys panels, hover/tap pop-outs, glossary words, lines greyed for talents the imported build lacks
+    foreverTalentPanel.ts  the Forever Build tab's "Your talents" card: paste a string or planner link, see how it differs from the trainer's build, keep it
     talentPanel.ts         the Build tab's "Your talents" card: paste a string or pick a popular build, set a level, preview, apply (saves and reloads)
     trainer.ts             the one engine every spec runs on: fight sim, HUD, practice, tutor, hints, map, results
     feedbackPanel.ts       the Feedback pop-out (footer link and settings gear): form, exact preview, Copy code / Post to Jeff / Save as file. Nothing is sent until a button is pressed
@@ -45,6 +46,7 @@ src/
     types.ts               FxRenderer: the calls any effects renderer must provide
   core/
     talents.ts             retail talent strings: decode, hero-tree pick, level trim, `TalentSet.has(name)` (no imports, no network)
+    foreverTalents.ts      WoW Forever talent strings (digit-per-talent, one group per tree): parse, validate, saved build, and the queries rotation rules use (`rank`, `has`, `points`, `matches`)
     talentBuild.ts         the saved build per spec (localStorage `talents.<spec>`) and what a spec module gets from it
     gameIcons.ts           real spell icons drawn over the SVG ones; `registerIcons` adds the picked spec's `.gi-<id>` rules at run time
     specPack.ts            unpacks the picked spec's class pack: code, icons (see Page size)
@@ -308,3 +310,19 @@ Memory of Al'ar, Voidfall needs Voidfall); a hero tree the spec doesn't model ge
 Level: `pointsAt(level)` is an approximation of Blizzard's schedule (class and spec points every
 other level from 10, hero points one a level from 71, ten extra points over 81 to 90). A level
 build keeps the imported build's bought nodes in row order until each tree's points run out.
+
+### Forever talent builds
+
+Forever's hybrid trees use the Classic-style string the sim presets and the planners share (talentsforever.com
+links end in it; Guild Order, Icy Veins and the in-game addon strings were not documented, so they are not read yet):
+one group per tree in the spec's tree order, one digit per talent cell in reading order, trailing zeros trimmed,
+groups joined by `-` (`250205203100311531-35-03303`). `core/foreverTalents.ts` reads that string, or a planner link
+whose last path part is one, against the spec's `TREES` (so it needs each talent's max rank: Paladin has none yet and
+shows no import card). A third group's extra suffix (`-12` on talentsforever links) is ignored. Errors are readable
+(rank over max, too many points, wrong class). Tier-gate violations are warnings.
+
+`loadForeverBuild(specKey, TREES)` returns the build in force: the saved import (localStorage `ftal.<NS>`), else the
+trainer's own build. A spec's rules query it: `b.rank('Improved Scorch')`, `b.has('missile_barrage')`,
+`b.points('Frost')`, or `b.matches(cond)` with the rule files' `{talent, min}`, `all`, `any`, `none` and
+`<tree>PointsMin` conditions. Names ignore case, spaces and punctuation. Nothing in practice reads the build yet;
+the "gate" rule field is the next step. Import changes no screen except the Build tab's card.
