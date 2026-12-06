@@ -32,7 +32,7 @@ Of the four settings the build can change (`Use Backstab`, `Use Vanish for Damag
 "Best" is the best of four settings of the sim's own list, not a proven optimum. A hand-tuned list could beat all of them. Unlike Mage (fixed base priority lost 24 to 32%), the fixed default here only loses about 0.7 to 0.9% on average, because the sim list already does the talent branching. The loss is concentrated in dagger builds without Mutilate or Hemorrhage, where the sim default presses Sinister Strike and Backstab wins by 1 to 7%.
 
 ### 2. Which talents change what you press ([talent-table.md](talent-table.md))
-- **Yes (5):** Mutilate (the builder), Hemorrhage (builder plus debuff, ignoring it costs 1.6 to 2.3%), Death Mark (finisher, 1.7 to 4.6%), Dirty Deeds (opens Garrote without stealth or being behind: 7 to 13% in this sim, which assumes you are behind the target in most phases; this number depends on the sim's positioning setting and should be re-checked with `InFrontOfTarget`), Flawless Execution (cheaper Eviscerate, 2.0 to 2.2%).
+- **Yes (5):** Mutilate (the builder), Hemorrhage (builder plus debuff, ignoring it costs 1.6 to 2.3%), Death Mark (finisher, 1.7 to 4.6%), Dirty Deeds (opens Garrote without stealth or being behind: 7 to 13% in this sim, which assumes you are behind the target in most phases; re-checked on 6 December with `InFrontOfTarget`: see "Dirty Deeds re-check" below), Flawless Execution (cheaper Eviscerate, 2.0 to 2.2%).
 - **Maybe (9):** Blood Splatter, Cold Blood, Blade Flurry, Adrenaline Rush, Improved Ambush, Premeditation, Serrated Blades, Ghostly Strike, Boot Knife. The list has a gate for each, but ignoring it costs under 1.5% when the build holds the talent. Cooldown presses (Cold Blood, Blade Flurry, Adrenaline Rush, Premeditation) are worth pressing but they are "press on cooldown" lines, not branches.
 - **Cadence (3):** Improved Slice and Dice, Seal Fate, Puncturing Wounds move cast counts but not the order.
 - **No (37):** everything else, including the large damage talents (Malice, Aggression, Relentless Strikes, Vile Poisons, Dual Wield Specialization...). Removing Malice costs 4%, Relentless Strikes up to 13%, but nobody presses anything differently.
@@ -63,7 +63,7 @@ Differences from Mage: no `families` selector, a `builderRule` block (talents pl
 ## Go / no-go for Rogue
 **GO, cheaper than Mage.** The engine change is a builder rule with one weapon input and a verified flag per line; there are no families. The existing `forever-assassination` spec already runs the Mutilate case, so the first deliverable is verifying it against Asn Muti plus the other two census Assassination builds. Combat SS, Combat Venom and Subtlety are separate small packs after that.
 
-Conditions: (1) ask for the weapon type; (2) re-run Dirty Deeds with `InFrontOfTarget` before trusting its 7 to 13%; (3) re-verify monthly.
+Conditions: (1) ask for the weapon type; (2) ~~re-run Dirty Deeds with `InFrontOfTarget`~~ done, see below; (3) re-verify monthly.
 
 ## New doors
 - **Weapon type as a trainer input:** it is the biggest single swing (68% on Mutilate builds). The same input would help Hunter and Paladin packs.
@@ -75,3 +75,16 @@ Conditions: (1) ask for the weapon type; (2) re-run Dirty Deeds with `InFrontOfT
 Paladin, Hunter and Druid are independent and can follow the Mage and Rogue templates in separate threads; the shared harness now has both a Mage and a Rogue file. Verifying the Combat and Subtlety packs is independent of Assassination.
 
 Tip: when a sim exposes a rotation as named settings, the whole decision space is a handful of switches; dumping them (`dump_actions.go.txt`) first saves most of the exploration.
+
+## Dirty Deeds re-check (6 December 2026)
+
+Question: the first pass assumed you stand behind the target. Does Dirty Deeds still matter when you are in front?
+
+Method: the Subtlety build `005320011-320003-025210231321101151` (hemo gear, `Use Backstab` off), 4,000 iterations, with and without the 2 points in Dirty Deeds and nothing else changed, once behind the target and once with `InFrontOfTarget` on (a new `front` option in the harness, `scripts/wowsims/rogue_exp_test.go.txt`; the script is `scripts/wowsims/rogue-research/dirty_deeds.py`).
+
+| Position | Without Dirty Deeds | With Dirty Deeds 2 | Dirty Deeds is worth |
+|---|---|---|---|
+| Behind the target | 946 DPS | 1,073 DPS | +13.3% |
+| In front of the target | 774 DPS | 952 DPS | +23.0% |
+
+Result: **Dirty Deeds stays a "changes what you press" talent in both positions, and matters more in front.** In the sim's code (`garrote.go`) Garrote needs stealth (or Ghostly Strike) and either being behind the target or Dirty Deeds, so in front it is the only way to open with Garrote. Standing in front also costs the whole build about 11% (Backstab and Ambush need you behind, per `backstab.go` and `ambush.go`), so the position question belongs in the trainer's "where am I standing" note, not in the rule. The pack keeps the existing rule: with Dirty Deeds 2, open with Garrote from stealth; without it, open with Ambush (behind, dagger) or Sinister Strike. One caveat: this is a single build on a stationary single-target fight.
