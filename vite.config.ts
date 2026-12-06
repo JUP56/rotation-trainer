@@ -107,13 +107,13 @@ function iconIds(folder: string): number[] {
 function specPacks(): Plugin {
   const ENTRY = '\0spec-entry:';
   let serve = false;
-  /** RT_SPLIT=1 (the hosted build, `npm run build`'s second pass): group blobs are written as files next to the page and fetched when needed, instead of being stored in it. */
-  const split = !!process.env.RT_SPLIT;
+  /** `--mode host` (the hosted build, `npm run build`'s second pass): group blobs are written as files next to the page and fetched when needed, instead of being stored in it. */
+  let split = false;
   const files: Record<string, Buffer> = {}; // split build: packs/<group>.<hash>.bin -> LZMA bytes
   const sizes: { packs: Record<string, PackSize>; groups: Record<string, GroupSize> } = { packs: {}, groups: {} };
   return {
     name: 'spec-packs',
-    configResolved(c) { serve = c.command === 'serve'; },
+    configResolved(c) { serve = c.command === 'serve'; split = c.mode === 'host'; },
     resolveId(id) {
       if (id === 'virtual:spec-packs') return '\0' + id;
       if (id.startsWith(ENTRY)) return id;

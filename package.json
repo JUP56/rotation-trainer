@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && RT_SPLIT=1 vite build --outDir dist-host",
+    "build": "vite build && vite build --mode host --outDir dist-host",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.ported.json",
     "simc": "node scripts/simc/compare.mjs",
