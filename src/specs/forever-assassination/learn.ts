@@ -45,6 +45,7 @@ export const learn: LearnContent = {
     { name: 'Seal Fate', kind: 'passive', short: 'A Mutilate crit adds a third combo point.', needs: ['Seal Fate'] },
   ],
   interactions: [
+    { title: 'What you wield decides your builder', short: 'Mutilate needs a dagger in both hands, Ambush one in your main hand. With a slow weapon, build with Sinister Strike.', more: 'Set your weapons on the Talent build tab. WoWSims has no Assassination list for non-dagger weapons, so the trainer\'s advice for them is approximate, not verified.', involves: ['Mutilate', 'Ambush', 'Sinister Strike'] },
     { title: 'Four points: Sinister Strike', short: 'Mutilate would waste a point, so Sinister Strike takes you to 5.', involves: ['Mutilate', 'Sinister Strike'] },
     { title: 'Cold Blood and Eviscerate', short: 'Press Cold Blood first, then Eviscerate for a guaranteed crit.', involves: ['Cold Blood', 'Eviscerate'], needs: ['Cold Blood'] },
     { title: 'Shank and Venom', short: 'Shank refunds energy and powers up your poisons.', involves: ['Shank', 'Venom', 'Poisons'], needs: ['Venom'] },

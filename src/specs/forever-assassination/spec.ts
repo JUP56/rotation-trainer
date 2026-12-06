@@ -1,5 +1,6 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
+import { readWeapons, bothDaggers, mainDagger, WEAPON_LABEL, type Weapons } from '../../core/weapons';
 import { floatText, burst, bolt } from '../../render/domFx';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
 import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
@@ -14,6 +15,12 @@ const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const tlv=n=>ORDER.indexOf(n)+10;
 const NS='sa.';
+// Mutilate needs a dagger in both hands; Backstab and Ambush a main-hand dagger. The player sets their weapons on the Build tab.
+const WDEF: Weapons={mh:'dagger',oh:'dagger',speed:1.8};
+const W=readWeapons('forever-assassination',WDEF),MUT_OK=bothDaggers(W),DAG=mainDagger(W);
+const wName=t=>WEAPON_LABEL[t].toLowerCase();
+const WEAPONS={key:'forever-assassination',def:WDEF,w:W,note:(w:Weapons)=>bothDaggers(w)?null:
+ `Mutilate needs a dagger in both hands, and you hold ${wName(w.mh)}${w.oh==='none'?'':' and '+wName(w.oh)}. The trainer builds with Sinister Strike instead${mainDagger(w)?'':' and opens short fights with Garrote, since Ambush needs a main-hand dagger'}. This is not a verified rotation: WoWSims has no Assassination list for it, so treat the advice as approximate.`};
 const EMAX=105; // 100 plus 5 from the one point in Vigor
 const SP={
  MUT:{n:'Mutilate',k:'1',c:'#15803d',t:'#fff'}, SS:{n:'Sinister Strike',k:'2',c:'#ca8a04',t:'#1b1428'},
@@ -43,6 +50,8 @@ const RULE={
  evi:'5 combo points with Slice and Dice and Rupture healthy: Eviscerate (20 energy with Flawless Execution). Relentless Strikes gives 25 energy back at 5 points, so it\'s nearly free.',
  eviShort:'5 combo points on a target that dies in under 12 s: Rupture wouldn\'t finish, so Eviscerate. Spend points before the target dies; combo points vanish with it.',
  ss4:'4 combo points: Mutilate gives 2 and one would be wasted. Sinister Strike (40 energy with Efficient Strikes) gives exactly 1 and takes you to 5. Warcraft Tavern\'s advice, and what Efficient Strikes and Aggression are for.',
+ buildSS:'Nothing else applies: Sinister Strike (40 energy with Efficient Strikes, 1 combo point). Mutilate needs a dagger in both hands, so this is the builder for the weapons you set. Not a verified rotation: the sim has no list for it.',
+ garNoDag:'In Stealth on a short-lived target, but Ambush needs a main-hand dagger and you don\'t have one: open with Garrote (50 energy, from behind) anyway. Not a verified rotation.',
  build:'Nothing else applies: Mutilate (60 energy, 2 combo points, a third on a crit with Seal Fate, +20% against a poisoned target). Every guide uses it as the builder; it needs daggers.'
 };
 const ruleTx=r=>{if(!r.startsWith('pool:'))return RULE[r];const k=r.slice(5);
@@ -53,7 +62,7 @@ function decide(o){
  if(s.hp<35&&s.hit) return['DEF','def'];
  if(s.moving) return['MOVE','move'];
  if(s.cast&&s.kick&&s.energy>=25) return['KICK','kick'];
- if(s.st) return s.ttd>=9?need('GAR','opener'):need('AMB','ambSt');
+ if(s.st) return s.ttd>=9?need('GAR','opener'):DAG?need('AMB','ambSt'):need('GAR','garNoDag');
  if(s.tea&&s.energy<30) return['TEA','tea'];
  if(s.snd<2&&s.cp>=1) return need('SND','snd');
  if(s.shk&&s.energy<70) return need('SHK','shank');
@@ -64,8 +73,8 @@ function decide(o){
   if(s.cb&&!s.cbA&&s.energy>=COST.EVI) return['CB','cb'];
   return need('EVI',s.ttd<12?'eviShort':'evi');
  }
- if(s.cp===4) return need('SS','ss4');
- return need('MUT','build');
+ if(s.cp===4&&MUT_OK) return need('SS','ss4');
+ return MUT_OK?need('MUT','build'):need('SS','buildSS');
 }
 const NUDGE={
  def:'Your health is under 35% and you\'re being hit. Damage can wait.',
@@ -83,7 +92,9 @@ const NUDGE={
  evi:'5 combo points and your finisher-applied effects are healthy.',
  eviShort:'5 combo points, but the target won\'t live long enough for a bleed to finish.',
  ss4:'You have 4 combo points. Which builder gives exactly 1?',
- build:'Nothing special applies. Build combo points.'
+ build:'Nothing special applies. Build combo points.',
+ buildSS:'Nothing special applies, and Mutilate needs two daggers. Which builder do you have?',
+ garNoDag:'You\'re in Stealth on a short-lived target, but Ambush needs a dagger in your main hand.'
 };
 const nudge=r=>r.startsWith('pool:')?`The right ability costs ${COST[r.slice(5)]} energy. Look at your energy bar.`:NUDGE[r];
 
@@ -211,10 +222,10 @@ function genState(){
 /* ---------- practice ---------- */
 const CAT={
  safe:{n:'Survival, range and interrupts',r:['def','move','kick'],f:'world',tip:'Check the Situation row and your health bar first. Under 35% health while being hit: Evasion and Feint. Out of range: just get back. Enemy casting with Kick ready: Kick, it\'s off the GCD.'},
- open:{n:'Stealth openers',r:['opener','ambSt'],f:'dungeon',tip:'In Stealth: Garrote on anything that will live 9 s or more, Ambush on anything that won\'t. Both need you behind the target; Ambush needs a dagger.'},
+ open:{n:'Stealth openers',r:['opener','ambSt','garNoDag'],f:'dungeon',tip:'In Stealth: Garrote on anything that will live 9 s or more, Ambush on anything that won\'t. Both need you behind the target; Ambush needs a dagger.'},
  upkeep:{n:'Slice and Dice, Expose Armor and Rupture',r:['snd','snd5','exp','rup'],f:'raid',tip:'Slice and Dice comes first: any points when it\'s down, a full 5-point refresh when it has under 5 s. At 5 points: Expose Armor if nobody else has the armor down and the target lives 15 s+, then Rupture on targets living 12 s+.'},
  cb:{n:'Cold Blood and Eviscerate',r:['cb','evi','eviShort'],f:'raid',tip:'At 5 points with everything above healthy: Cold Blood (off the GCD) when it\'s ready, then Eviscerate. Spend 5 points right away; sitting at 5 wastes every point you build after.'},
- eco:{n:'Energy and combo points',r:['shank','tea','ss4','build'],f:'raid',tip:'Shank whenever it\'s ready and you\'re under 70 energy. Thistle Tea under 30. Mutilate to build, but Sinister Strike at 4 points so none is wasted. If the right ability costs more than you have, pool instead of pressing a weaker one.'}
+ eco:{n:'Energy and combo points',r:['shank','tea','ss4','build','buildSS'],f:'raid',tip:'Shank whenever it\'s ready and you\'re under 70 energy. Thistle Tea under 30. Mutilate to build, but Sinister Strike at 4 points so none is wasted. If the right ability costs more than you have, pool instead of pressing a weaker one.'}
 };
 const catOf=r=>r.startsWith('pool:')?'eco':Object.keys(CAT).find(k=>CAT[k].r.includes(r));
 function descState(s){const a=[];
@@ -565,5 +576,5 @@ const SB={ ranks: 'abilities and poisons' };
 const CLS={cls:'Rogue',col:'#FFF569'},RESCLS='en',PRESSDMG={MUT:0.7,SS:0.4,SHK:0.1,GAR:1.9,AMB:1.9,SND:0,RUP:1.8,EVI:1.7,EXP:0,CB:0,TEA:0,POOL:0,DEF:0,MOVE:0},DMGSRC='Damage per press is from WoWSims Forever level 60 sims, in thousands. A few spells the sims never cast are scaled estimates.',NOPICK=true;
 /* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
 const CAST={MUT:0,SS:0,SHK:0,GAR:0,AMB:0,SND:0,RUP:0,EVI:0,EXP:0,CB:0,TEA:0,KICK:0};
-return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
+return { WEAPONS, CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, SB, NOGCD, NORES, NOUSE, OKTXT, glowOf, BARCOST: COST, renderRes, ICONS, tag, tlv, NS, SP, COST, FIN, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, dag, drop, HOOD, SKULL, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, energyPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
 }
