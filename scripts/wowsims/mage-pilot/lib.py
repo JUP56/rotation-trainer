@@ -49,6 +49,6 @@ def run(exps,name,iters=4000):
     for e in exps: e.setdefault('iterations',iters)
     json.dump(exps,open(f'{WORK}/{name}.in.json','w'))
     env=dict(os.environ,ZZ_EXP=f'{WORK}/{name}.in.json',ZZ_OUT=f'{WORK}/{name}.out.json',PATH=os.environ['PATH']+':/root/go/bin')
-    r=subprocess.run(['go','test','-tags','with_db','./sim/mage','-run','TestZZExp','-timeout','3h'],cwd=BIN,env=env,capture_output=True,text=True)
+    r=subprocess.run(['go','test','-count=1','-tags','with_db','./sim/mage','-run','TestZZExp','-timeout','3h'],cwd=BIN,env=env,capture_output=True,text=True)
     if r.returncode: print(r.stdout[-2000:],r.stderr[-2000:])
     return {o['label']:o for o in json.load(open(f'{WORK}/{name}.out.json'))}

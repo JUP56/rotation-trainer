@@ -1,0 +1,2 @@
+# Mage Frost pass (dev-time only)
+Needs the pilot's setup (`../mage-pilot/README.md`). `python3 mkapls.py` builds the Frost list variants into `$PILOT_WORK/apl/`, then `exp1.py` (toggles), `exp2.py <seed>` (census-weighted spread, `FROST_ONLY=1` skips the other four lists), `exp3.py` (Method builds), `exp4.py`, `exp5.py` (mana test), `analyze.py <seed>` (summary). Report: `docs/forever-mage-frost/README.md`.
