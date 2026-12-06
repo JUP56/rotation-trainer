@@ -35,6 +35,7 @@ type zzExp struct {
 	Iterations int32             `json:"iterations"`
 	Duration   float64           `json:"duration"`
 	Vars       map[string]string `json:"vars"`
+	Front      bool              `json:"front"`
 }
 
 type zzSpell struct {
@@ -132,6 +133,9 @@ func runZZ(t *testing.T, e zzExp) (out zzOut) {
 		dur = 180
 	}
 	_, raid := core.CharacterSuiteDefaultPlayerAndRaid(cfg)
+	if e.Front {
+		raid.Parties[0].Players[0].InFrontOfTarget = true
+	}
 	enc := core.MakeSingleTargetEncounter(0)
 	enc.Duration = dur
 	rsr := &proto.RaidSimRequest{
