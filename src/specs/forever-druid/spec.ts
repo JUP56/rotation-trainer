@@ -36,7 +36,7 @@ const SP={
 // Attacks' 18; Rip 30 and Ferocious Bite 35 are unchanged. Faerie Fire costs nothing in Cat Form (Blizzard, Oct 16).
 /* The build in force (the trainer's own, or one imported on the Build tab). Shredding Attacks decides the builder: with it Shred costs 42, without it 60 and the sim builds with Claw (docs/forever-druid-research). */
 /* Re-read when the saved build changes: importing a build on the Build tab does not reload the page. */
-const G=buildGate(NS,TREES as any),SA=()=>G.has('Shredding Attacks'); /* shared build gate (core/foreverGate.ts), re-read when the saved import changes */
+let G;const SA=()=>(G??=buildGate(NS,TREES as any)).has('Shredding Attacks'); /* shared build gate (core/foreverGate.ts), re-read when the saved import changes */
 const COST={FF:0,RAKE:35,RIP:30,CLAW:40,get SHRED(){return SA()?42:60},BITE:35,POW:0,MP:0,DEF:0,AA:0,MOVE:0};
 // Shifting Power: 55% of base mana (game files). The mana bar is my assumption (about 3,000 with gear Intellect against a base of
 // roughly 1,200 at level 60), so it comes to about 22% of the model's bar.
