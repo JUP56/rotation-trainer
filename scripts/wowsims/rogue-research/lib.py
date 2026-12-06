@@ -53,7 +53,7 @@ def _chunk(exps, name, k, iters):
     inp = f'{WORK}/{name}.{k}.in.json'; outp = f'{WORK}/{name}.{k}.out.json'
     json.dump(exps, open(inp, 'w'))
     env = dict(os.environ, ZZ_EXP=inp, ZZ_OUT=outp, PATH=os.environ['PATH'] + ':/root/go/bin')
-    r = subprocess.run(['go', 'test', '-tags', 'with_db', './sim/rogue', '-run', 'TestZZExp', '-timeout', '3h'], cwd=BIN, env=env, capture_output=True, text=True)
+    r = subprocess.run(['go', 'test', '-tags', 'with_db', './sim/rogue', '-count=1', '-run', 'TestZZExp', '-timeout', '3h'], cwd=BIN, env=env, capture_output=True, text=True)
     if r.returncode: print(r.stdout[-1500:], r.stderr[-1500:])
     return json.load(open(outp))
 
