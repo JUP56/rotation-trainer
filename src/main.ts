@@ -10,7 +10,7 @@ import './styles/learn.css';
 import { labelStackTables } from './core/stackTables';
 import { lsGet, lsSet } from './core/storage';
 import { GAMES, SPECS, specTemplate } from './specs/registry';
-import { loadPack } from './core/specPack';
+import { loadPack, preloadPack } from './core/specPack';
 
 labelStackTables();
 
@@ -30,7 +30,7 @@ function goSpec(v: string): void {
     setTimeout(() => location.reload(), 120);
   } else {
     memSpec = v;
-    startSpec(v);
+    begin(v);
   }
 }
 
@@ -58,4 +58,16 @@ function startSpec(id: string): void {
   sp.mount(pack);
 }
 
-startSpec(getSpec());
+/** Starts a spec. The hosted build downloads its pack first; the single-file build has it already and starts at once. */
+function begin(id: string): void {
+  const wait = preloadPack(SPECS.find(s => s.id === id)!.pack);
+  if (!wait) return startSpec(id);
+  wait.then(() => startSpec(id), err => {
+    const m = document.createElement('p');
+    m.style.cssText = 'padding:2em;color:#e8d9a8;font:16px sans-serif';
+    m.textContent = `Could not load this spec's data (${err instanceof Error ? err.message : err}). Check your connection and reload.`;
+    document.body.prepend(m);
+  });
+}
+
+begin(getSpec());

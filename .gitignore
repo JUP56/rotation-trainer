@@ -5,3 +5,4 @@ tests/baseline.json
 .env*
 tests/cb-baseline.json
 tests/cb-out.json
+dist-host

@@ -77,6 +77,8 @@ async function open(withDb, history) {
 {
   const { page, ctx, errs } = await open(true, seed);
   await page.click('#popWin');
+  // The pop-out opens when the hash changes, a moment after the click: wait for it instead of checking at once.
+  await page.waitForSelector('#window-v .rvgrid', { state: 'visible', timeout: 5000 }).catch(() => {});
   ok(await vis(page, '#window-v .rvgrid'), 'with history, My runs shows first');
   const txt = await page.textContent('#window-v .rvpane[data-rv=runs]');
   ok(/Top mistakes/.test(txt) && /instead of/.test(txt), 'top mistakes are listed');

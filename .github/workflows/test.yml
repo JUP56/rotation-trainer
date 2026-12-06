@@ -1,9 +1,19 @@
 name: test
 
+# Keeps GitHub Actions use small:
+#  - docs-only changes, and changes only to the icon fetcher and the patch-watch scripts, skip the
+#    tests (scripts/simc is not skipped: the tests read it);
+#  - a newer push to the same branch or PR cancels the run still in progress.
 on:
   pull_request:
+    paths-ignore: ['README.md', 'ROADMAP.md', 'ARCHITECTURE.md', 'CLAUDE.md', 'docs/**', 'scripts/fetch-icons.ts', 'scripts/watch/**', '.github/workflows/fetch-icons.yml']
   push:
     branches: [main]
+    paths-ignore: ['README.md', 'ROADMAP.md', 'ARCHITECTURE.md', 'CLAUDE.md', 'docs/**', 'scripts/fetch-icons.ts', 'scripts/watch/**', '.github/workflows/fetch-icons.yml']
+
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
