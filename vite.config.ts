@@ -6,6 +6,7 @@ import { build as viteBuild, type Rollup } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { compress } from 'lzma1';
+import { createHash } from 'node:crypto';
 
 const ICONS = path.resolve(import.meta.dirname, 'src/assets/icons');
 
@@ -106,6 +107,9 @@ function iconIds(folder: string): number[] {
 function specPacks(): Plugin {
   const ENTRY = '\0spec-entry:';
   let serve = false;
+  /** RT_SPLIT=1 (the hosted build, `npm run build`'s second pass): group blobs are written as files next to the page and fetched when needed, instead of being stored in it. */
+  const split = !!process.env.RT_SPLIT;
+  const files: Record<string, Buffer> = {}; // split build: packs/<group>.<hash>.bin -> LZMA bytes
   const sizes: { packs: Record<string, PackSize>; groups: Record<string, GroupSize> } = { packs: {}, groups: {} };
   return {
     name: 'spec-packs',
@@ -124,7 +128,7 @@ function specPacks(): Plugin {
         const all = [...new Set(folders.flatMap(iconIds))];
         return folders.map((f, i) => `import * as p${i} from ${JSON.stringify(ENTRY + f)};`).join('\n')
           + all.map(n => `\nimport u${n} from ${JSON.stringify(path.join(ICONS, n + '.webp') + '?url')};`).join('')
-          + `\nexport const SHARED = {};\nexport const GROUPS = {};\nexport const GROUP_OF = {};`
+          + `\nexport const SHARED = {};\nexport const GROUPS = {};\nexport const GROUP_URLS = {};\nexport const GROUP_OF = {};`
           + `\nexport const ICON_URLS = {${all.map(n => `${n}: u${n}`).join(', ')}};`
           + `\nexport const PACKS = {${folders.map((f, i) => `${JSON.stringify(f)}: p${i}`).join(', ')}};`
           + `\nexport const PACK_ICONS = ${JSON.stringify(Object.fromEntries(folders.map(f => [f, iconIds(f)])))};`;
@@ -159,7 +163,7 @@ function specPacks(): Plugin {
         codes[f] = chunks[0].code;
       }
       // One blob per class group: [header length u32 LE][header JSON][pack code and icon bytes...], LZMA-compressed.
-      const groups: Record<string, string> = {};
+      const groups: Record<string, string> = {}, urls: Record<string, string> = {};
       for (const g of [...new Set(Object.values(group))].sort()) {
         const members = folders.filter(f => group[f] === g);
         const parts: Buffer[] = [];
@@ -175,9 +179,18 @@ function specPacks(): Plugin {
         const head = Buffer.from(JSON.stringify(header)), len = Buffer.alloc(4);
         len.writeUInt32LE(head.length);
         const raw = Buffer.concat([len, head, ...parts]);
-        const packed = Buffer.from(compress(raw, { level: 9, dictSize: Math.max(1 << 12, 2 ** Math.ceil(Math.log2(raw.length))) })).toString('base64');
-        groups[g] = packed;
-        sizes.groups[g] = { packed: packed.length, packs: members };
+        const bytes = Buffer.from(compress(raw, { level: 9, dictSize: Math.max(1 << 12, 2 ** Math.ceil(Math.log2(raw.length))) }));
+        if (split) {
+          // The file name carries a hash of the bytes, so a changed pack is never served from an old cache.
+          const url = `packs/${g}.${createHash('sha256').update(bytes).digest('hex').slice(0, 10)}.bin`;
+          files[url] = bytes;
+          urls[g] = url;
+          sizes.groups[g] = { packed: bytes.length, packs: members };
+        } else {
+          const packed = bytes.toString('base64');
+          groups[g] = packed;
+          sizes.groups[g] = { packed: packed.length, packs: members };
+        }
       }
       const keys = [...shared].sort();
       const missing = keys.filter(k => !fs.existsSync(path.join(SRC, k + '.ts')));
@@ -185,11 +198,17 @@ function specPacks(): Plugin {
       return keys.map((k, i) => `import * as s${i} from ${JSON.stringify(path.join(SRC, k + '.ts'))};`).join('\n')
         + `\nexport const SHARED = {${keys.map((k, i) => `${JSON.stringify('rt:' + k)}: s${i}`).join(', ')}};`
         + `\nexport const GROUPS = ${JSON.stringify(groups)};`
+        + `\nexport const GROUP_URLS = ${JSON.stringify(urls)};`
         + `\nexport const GROUP_OF = ${JSON.stringify(group)};`
         + `\nexport const PACKS = {};\nexport const ICON_URLS = {};\nexport const PACK_ICONS = {};`;
     },
     writeBundle(opts) {
-      if (opts.dir) fs.writeFileSync(path.join(opts.dir, 'spec-packs.json'), JSON.stringify(sizes, null, 1) + '\n');
+      if (!opts.dir) return;
+      fs.writeFileSync(path.join(opts.dir, split ? 'host-packs.json' : 'spec-packs.json'), JSON.stringify(sizes, null, 1) + '\n');
+      for (const [url, bytes] of Object.entries(files)) {
+        fs.mkdirSync(path.dirname(path.join(opts.dir, url)), { recursive: true });
+        fs.writeFileSync(path.join(opts.dir, url), bytes);
+      }
     },
   };
 }
