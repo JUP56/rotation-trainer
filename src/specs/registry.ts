@@ -29,6 +29,7 @@ export const GAMES: [GameId, string][] = [['forever', 'WoW Forever'], ['retail',
 /** Adding a spec = one entry here plus its folder under src/specs (the build packs every folder with a spec.ts). */
 export const SPECS: SpecDef[] = [
   { id: 'mage', game: 'forever', pack: 'forever-mage', name: 'Mage · Arcane/Fire', title: 'Rotation Trainer', mount: p => trainer('', p.defineMage, 'forever', p.learn) },
+  { id: 'frost', game: 'forever', pack: 'forever-frost', name: 'Mage · Frost', title: 'Frost Mage Rotation Trainer', mount: p => trainer('', p.defineFrost, 'forever', p.learn) },
   { id: 'rogue', game: 'forever', pack: 'forever-rogue', name: 'Rogue · Subtlety', title: 'Subtlety Rogue Rotation Trainer', mount: p => trainer('', p.defineRogue, 'forever', p.learn) },
   { id: 'assassination', game: 'forever', pack: 'forever-assassination', name: 'Rogue · Assassination', title: 'Assassination Rogue Rotation Trainer', mount: p => trainer('', p.defineAssassination, 'forever', p.learn) },
   { id: 'paladin', game: 'forever', pack: 'forever-paladin', name: 'Paladin · Retribution', title: 'Retribution Paladin Rotation Trainer', mount: p => trainer('', p.definePaladin, 'forever', p.learn) },
