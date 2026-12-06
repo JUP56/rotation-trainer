@@ -330,20 +330,16 @@ const STAND=[['SS',0,1,'Serpent Sting first: it lasts 15 s, so it comes back at 
   ['SS',17,18,'Serpent Sting back on. Sniper Shot comes back at 19 s, so the next cycle starts with Arcane Shot.']];
 const WIN={
  std:STAND,
- aoe:[['VOL',0,6,'Five or more enemies: Volley, a 6 s channel on the group. It is the first line of the list for five or more targets.'],
-  ['MUL',6,7,'Multi-Shot: hits 3 targets and shares its cooldown with Aimed Shot.'],
-  ['SS',7,8,'Serpent Sting on the main target.'],
-  ['VOL',8,14,'Nothing else is ready: Volley again.'],
-  ['MUL',14,15,'Multi-Shot, ready again.'],
-  ['ARC',15,16,'Arcane Shot.'],
-  ['VOL',16,18,'Volley is a channel: the next one starts the cycle again.']]
+ aoe:[['VOL',0,6,'Five or more enemies: Volley, a 6 s channel on the group. It is the first line of the list for five or more targets, and it has no cooldown.'],
+  ['VOL',6,12,'Volley again: while five or more enemies are up, nothing below it on the list gets a turn.'],
+  ['VOL',12,18,'Volley again. When the group drops to four or fewer, go back to Multi-Shot, Serpent Sting and Arcane Shot.']]
 };
 function manaPath(L,m0){const P: EnergyPath=[[0,m0]];let m=m0,t=0;const go=t1=>{if(t1>t){m=Math.min(100,m+(t1-t)*REGEN);t=t1;P.push([t,m])}};
  P.pre=[];L.forEach(([a,t0,t1],i)=>{go(t0);P.pre[i]=Math.round(m);m-=COST[a]||0;m=Math.max(0,m);P.push([t,m])});go(WL);return P}
 function renderWin(){
  const L=WIN[E.wsel];
  $('tl').innerHTML=L.map(([a,t0,t1])=>`<div class="blk" style="left:${t0/WL*100}%;width:${(t1-t0)/WL*100}%;background:${SP[a].c};color:${SP[a].t}" title="${SP[a].n}">${a}</div>`).join('');
- const segs: [number, number, string, string][]=E.wsel==='aoe'?[[0,6,'Volley','#6d28d9'],[6,8,'Multi-Shot, Sting','#475569'],[8,14,'Volley','#6d28d9'],[14,WL,'Multi-Shot, Arcane Shot, Volley','#334155']]:[[0,4,'Sting, Arcane Shot, Aimed Shot','#475569'],[4,8,'Sniper Shot','#0e7490'],[8,15,'Arcane Shot, Aimed Shot, waits','#7c3aed'],[15,WL,'Aimed Shot, Sting','#334155']];
+ const segs: [number, number, string, string][]=E.wsel==='aoe'?[[0,6,'Volley','#6d28d9'],[6,12,'Volley','#6d28d9'],[12,WL,'Volley','#6d28d9']]:[[0,4,'Sting, Arcane Shot, Aimed Shot','#475569'],[4,8,'Sniper Shot','#0e7490'],[8,15,'Arcane Shot, Aimed Shot, waits','#7c3aed'],[15,WL,'Aimed Shot, Sting','#334155']];
  $('stk').innerHTML=segs.map(([a,b,n,c])=>`<div style="width:${(b-a)/WL*100}%;background:${c}">${n}</div>`).join('');
  $('ticks').innerHTML=[0,3,6,9,12,15,18].map(t=>`<span style="left:${t/WL*100}%">${t}s</span>`).join('');
  const P=manaPath(L,70);
@@ -442,11 +438,11 @@ const LWHY={
  'Rapid Killing':'Levels 38 and 39: Rapid Fire every 3 minutes, and +20% on the shot after a kill.',
  'Trueshot Aura':'Level 40: the prerequisite for Sniper Shot, plus 20 Ranged Attack Power for the group.',
  'Mortal Shots':'Levels 41 to 45: +30% ranged crit damage. These five points are what open the row Sniper Shot sits on.',
- 'Sniper Shot':'Level 46: the 31st Marksmanship point. A 4 s cast that hits harder than Aimed Shot and fills the gaps, about 10% of your damage.',
+ 'Sniper Shot':'Level 46: the 32nd Marksmanship point (it needs 30 in the tree). A 4 s cast that hits harder than Aimed Shot and fills the gaps, about 10% of your damage.',
  'Rapid Recuperation':'Levels 47 and 48: half your mana regeneration keeps running while you cast.',
  'Ranged Weapon Specialization':'Levels 49 to 53: +5% ranged weapon damage.',
  'Lone Wolf':'Level 54: +20% damage with no pet. It is why this build does not summon one.',
- 'Barrage':'Level 55: Multi-Shot, Aimed Shot and Volley deal 15% more damage per rank; the popular build takes one rank.',
+ 'Barrage':'Level 55: Multi-Shot, Aimed Shot and Volley deal 5% more damage per rank (15% at 3 ranks); the popular build takes one rank.',
  'Improved Tracking':'Levels 56 to 60: the last five points go into Survival, for 5% more damage against the creature type you track.'
 };
 
@@ -463,7 +459,7 @@ const REQ=[
  [26,'Rapid Fire','rot','Your 15 s attack-speed cooldown. 5 minutes, or about 3 with Rapid Killing.'],
  [30,'Feign Death','surv','Your emergency button: drops you out of combat. 30 s cooldown.'],
  [40,'Volley','rot','A 6 s channel on a group of five or more.'],
- [46,'Sniper Shot','rot','From the Marksmanship talent of that name (31 points in the tree). 4 s cast, 15 s cooldown. Ranks 2 and 3 at 48 and 58.',1]
+ [46,'Sniper Shot','rot','From the Marksmanship talent of that name (it needs 30 points in the tree). 4 s cast, 15 s cooldown. Ranks 2 and 3 at 48 and 58.',1]
 ];
 const OPT=[
  [1,'Raptor Strike','util','Melee strike; not part of this build.'],
