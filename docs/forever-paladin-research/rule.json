@@ -1,0 +1,38 @@
+{
+  "class": "paladin", "spec": "retribution",
+  "simBuild": "wowsims-forever 777b7d9 / 2026-12-06 (default, uw_sor_sof, holy_shock APLs)",
+  "note": "Research data only: nothing reads this file yet. Paladin is closer to Mage than Rogue: the sim ships three APLs (a family choice) plus a seal knob, and the choice depends on one weapon input (two-hander speed). 'gate' is the proposed per-line condition (talents and the weapon input); 'requires' is the talent-only shorthand the Mage and Rogue drafts use.",
+  "inputs": ["talents", "mainHandSpeedSeconds"],
+  "familyRule": [
+    { "id": "holy-shock", "gate": { "talent": "holyShock" }, "apl": "holy_shock", "verified": true,
+      "evidence": "Holy Shock builds lose 10 to 16% on the default APL (census #3 and the preset, 4000 fights, slow and fast weapon)" },
+    { "id": "uw-fury-twist", "gate": { "talent": "unsealedWrath", "any": [ { "mainHandSpeedMax": 2.2 }, { "noTalent": "sealOfCommand" } ] }, "apl": "uw_sor_sof", "verified": true,
+      "evidence": "beats the Seal of Command twist by 3.3% on a 2.0 s two-hander; without Seal of Command it wins by 7.5 to 8% even on a slow weapon" },
+    { "id": "default", "gate": "otherwise", "apl": "default", "verified": true }
+  ],
+  "sealRule": {
+    "applies": "builds without Unsealed Wrath (Unsealed Wrath's own twist picks the seals)",
+    "gate": { "talent": "sealOfCommand", "mainHandSpeedMin": 2.9 }, "press": "Seal of Command", "otherwise": "Seal of Righteousness", "verified": true,
+    "evidence": "flips between 2.8 s and 3.0 s on Holy Shock and plain builds: Righteousness is 0.6 to 5% better below, Command 2.7 to 9% better above"
+  },
+  "lines": [
+    { "id": "unsealed-wrath-twist", "requires": ["unsealedWrath", "sealOfCommand"], "press": "Seal of Command, then swap to Seal of Righteousness at 3 stored stacks", "verified": true, "valueDps": 11.6,
+      "note": "Ignoring the twist while holding the talent costs 11.6% on a slow weapon, 12.7% on a fast one." },
+    { "id": "holy-shock", "requires": ["holyShock"], "press": "Holy Shock on cooldown", "verified": true, "valueDps": 10.9 },
+    { "id": "divine-favor", "requires": ["holyShock", "divineFavor"], "press": "Divine Favor before Holy Shock", "verified": "partial", "valueDps": 0.5 },
+    { "id": "judgement", "press": "Judgement on cooldown (not under Seal of Fury)", "verified": true },
+    { "id": "holy-strike", "press": "Holy Strike on cooldown", "verified": true },
+    { "id": "hammer-of-wrath", "press": "Hammer of Wrath when it is usable and the cast fits before the next swing", "verified": true },
+    { "id": "consecration-exorcism", "press": "Consecration, then Exorcism (undead and demons), when mana is above 10%", "verified": true },
+    { "id": "swift-judgement", "requires": ["swiftJudgement"], "press": "second Judgement on its own cooldown", "verified": false, "evidence": "no line in any sim APL, so unmeasured" }
+  ],
+  "tiers": {
+    "verified": "the sim's Unsealed Wrath or Holy Shock preset, or a census build, with a stated weapon speed: family and seal from the rule above; counts everywhere",
+    "approximate": "any other valid build (rule scored 0.06 to 0.11% mean regret on 240 random-build and weapon pairs): scored against the rule's list, lines tied to talents outside the checked set become notes; flagged and off the Friends board",
+    "learnOnly": "a main-hand weapon that is not a two-hander (the sim's Ret list is built for one; the Holy Shock preset's Pummeler swap is a gear-line, not a talent line), a build with 30+ Protection points and Shieldsworn, or Swift Judgement builds"
+  },
+  "traps": [
+    { "talents": ["sealOfCommand"], "effect": "Seal of Command is the default but Seal of Righteousness is better on a two-hander under about 2.9 s outside Unsealed Wrath (Righteousness 0.6 to 5% ahead)", "verified": true },
+    { "talents": ["unsealedWrath"], "effect": "Unsealed Wrath without the twist is an 11.6% loss: it is a rotation talent, not a stat talent", "verified": true }
+  ]
+}

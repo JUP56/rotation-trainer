@@ -1,5 +1,6 @@
 import type { SpecModule } from './types';
 import { $, store, RM } from '../core/util';
+import { mountWeaponPanel } from './weaponPanel';
 import { mountForeverTalentPanel } from './foreverTalentPanel';
 
 /**
@@ -11,6 +12,7 @@ export function mountForeverTabs(S: SpecModule, ctx: Record<string, any>) {
 const { NS, SPELL, SPELLW } = ctx;
 const { ORDER, TREES, LWHY, EFF, PUR, WIN, REQ, OPT, SRC } = S;
 const renderWin = () => S.renderWin();
+if (S.WEAPONS) mountWeaponPanel(S.WEAPONS); // optional: specs whose rotation follows the weapon
 const whyOf=S.whyOf||(x=>x[3]||'Not part of this build.');
 const setLV=v=>{LV=Math.min(60,Math.max(10,v));renderTrees()};
 const talAt=b=>{const[ti,ri,i]=b.dataset.t.split('-').map(Number);return[TREES[ti],TREES[ti].t[ri][i],ri]};
