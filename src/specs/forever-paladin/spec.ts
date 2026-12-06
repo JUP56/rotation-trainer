@@ -42,8 +42,10 @@ const SP={
 // (Seals and Consecration are the expensive buttons, Judgement and Hammer of Wrath the cheap ones).
 const COST={SOC:12,SOR:12,SOTC:8,JUD:6,HS:9,CON:18,HOW:6,EXO:9,HOJ:8,HL:20,MP:0,AA:0,DEF:0,MOVE:0};
 const MELEE=['HS','HOW','HOJ'];
-// WoWSims' Retribution list casts Consecration and Exorcism while mana is at least 10%.
-const CON_MIN=10;
+// WoWSims' list swaps seals only when Judgement will not be ready before the swing and the next global cooldown (3.6 s weapon and 1.5 s GCD there);
+// this model's swing is about 2.5 s, so Judgement must be at least this many seconds from ready.
+const SWAP_GAP=3;
+const jwait=s=>s.jud?0:s.cdT?s.cdT.JUD:99; // seconds until Judgement is ready (the ability map gives no timer: far)
 const RULE={
  def:'Health under 35% while you\'re being hit: survive first. Divine Shield is the priority defensive (Warcraft Tavern): Divine Protection and Blessing of Protection stop you attacking, and all three cause Forbearance. Then a Healthstone or potion.',
  defHL:'Health under 35% and you\'re being hit, but Divine Shield is on cooldown (it causes Forbearance and is long): heal through it with Holy Light while you still have mana.',
@@ -61,7 +63,7 @@ const RULE={
  conAoe:'Two or more enemies and no Consecration under them: Consecration first. It deals moderate damage to the first 4 enemies that enter it and very low damage to the rest (Blizzard\'s deep dive), so it\'s your AoE button.',
  how:'Hammer of Wrath is ready and the target is under 20% health: use it. Champion of the Light makes it usable in PvE (Warcraft Tavern); wowtbc.gg and the MythicSim list both cast it only in the last 20%.',
  hs:'Holy Strike is ready: instant Holy damage from 50% of weapon damage (Blizzard). Sacred Arbiter adds 20% to it and refreshes every Judgement on the target. It\'s your button between Judgements.',
- con:'Consecration has fallen off, the fight has a while to go and mana is fine: put it back down. Both guides list "maintain Consecration" in the single-target order, after Holy Strike.',
+ con:'Consecration has fallen off, the fight has a while to go: put it back down (WoWSims keeps casting it down to 10% mana, so only the cost stops it). Both guides list "maintain Consecration" in the single-target order, after Holy Strike.',
  exo:'The target is Undead (or a Demon, per wowtbc.gg) and Exorcism is ready: cast it. It\'s the last button on the list and only works on those creature types.',
  aa:'Nothing else is ready or worth the mana: let your swings work. A two-handed Retribution Paladin\'s auto-attacks, with the Seal riding on them, are most of the damage between buttons.'
 };
@@ -84,8 +86,8 @@ function decide(o){
  if(s.targets>=2&&s.con<=0&&s.ttd>=8) return need('CON','conAoe');
  if(s.how) return need('HOW','how');
  if(s.hs) return need('HS','hs');
- if(s.soc&&s.uw>=3) return need('SOR','uw');
- if(s.con<=0&&s.ttd>=10&&s.mana>=CON_MIN) return need('CON','con');
+ if(s.soc&&s.uw>=3&&jwait(s)>=SWAP_GAP) return need('SOR','uw');
+ if(s.con<=0&&s.ttd>=10) return need('CON','con');
  if(s.exo) return need('EXO','exo');
  return['AA','aa'];
 }
@@ -106,7 +108,7 @@ const NUDGE={
  conAoe:'There is more than one enemy and nothing burning under them.',
  how:'The target is almost dead and a ranged-looking Hammer is ready.',
  hs:'Nothing special is up, and your instant Holy melee strike is ready.',
- con:'Nothing is ready, the ground under the target is empty and mana is healthy.',
+ con:'Nothing is ready and the ground under the target is empty.',
  exo:'The target is Undead or a Demon and your demon-and-undead spell is ready.',
  aa:'Nothing is ready and nothing is worth the mana. What does the sword do on its own?'
 };
@@ -125,7 +127,7 @@ const BOOL={ds:'Divine Shield ready',soc:'Seal of Command up',sor:'Seal of Right
 const MX='uw',MY='mana',MAPN='ability map';
 /* ---------- state ---------- */
 const DEF_ST={mana:70,uw:0,con:0,ttd:90,hp:90,targets:1,st:false,soc:true,sor:false,sotc:false,jud:false,hs:false,how:false,exo:false,hoj:true,ds:true,mp:true,moving:false,hit:false,cast:false}; /* ---------- combat simulator: each state follows from the last ---------- */
-// Cooldown lengths are model assumptions, except Judgement: 8 s (10 s less 2 for Improved Judgement), which is what WoWSims' Unsealed Wrath build casts (23 a fight).
+// Cooldown lengths are model assumptions, except Judgement: 8 s (10 s less 2 for Improved Judgement 2/2, which the trainer's build holds), which is what WoWSims' Unsealed Wrath build casts (23 a fight). Imported builds don't change practice.
 const CDMAX={JUD:8,HS:10,HOW:6,EXO:15,HOJ:60,MP:120,DEF:300};
 const EV_RATE={raid:{mv:.04,hit:.06,cast:.03},dungeon:{mv:.05,hit:.1,cast:.1},world:{mv:.06,hit:.09,cast:.09}};
 function newFight(focus){
@@ -329,37 +331,37 @@ function tutorSteps(o){
  if(chk(s.targets>=2&&s.con<=0&&s.ttd>=8,'CON',['pips','tgtDeb'],`${s.targets} enemies and nothing burning under them`,[s.targets<2&&'only one enemy',s.targets>=2&&s.con>0&&`Consecration has ${s.con} s left`,s.targets>=2&&s.con<=0&&s.ttd<8&&'the target dies too soon'],'Consecration for the pack?'))return afford('CON');
  if(chk(s.how,'HOW',['slot-HOW','pips'],'the target is under 20% health and it\'s ready',['Hammer of Wrath isn\'t usable right now (it needs a target under 20% health, off cooldown)'],'Hammer of Wrath?'))return afford('HOW');
  if(chk(s.hs,'HS',['slot-HS'],'it\'s ready',['Holy Strike is on cooldown'],'Holy Strike?'))return afford('HS');
- if(chk(s.soc&&s.uw>=3,'SOR',['auras','cpRow'],'Seal of Command is up and Unsealed Wrath is at 3 stacks',[s.uw<3&&`Unsealed Wrath has ${s.uw} of 3 stacks`,!s.soc&&'Seal of Command isn\'t the active Seal'],'Swap to Righteousness?'))return afford('SOR');
- if(chk(s.con<=0&&s.ttd>=10&&s.mana>=CON_MIN,'CON',['tgtDeb','mpBar'],'nothing burning, the fight has a while to go and mana is healthy',[s.con>0&&`Consecration has ${s.con} s left`,s.con<=0&&s.ttd<10&&'the target dies soon',s.con<=0&&s.ttd>=10&&s.mana<CON_MIN&&`only ${s.mana}% mana`],'Keep Consecration up?'))return afford('CON');
+ if(chk(s.soc&&s.uw>=3&&jwait(s)>=SWAP_GAP,'SOR',['auras','cpRow','slot-JUD'],'Seal of Command is up, Unsealed Wrath is at 3 stacks and Judgement will not be ready before the swing',[s.uw<3&&`Unsealed Wrath has ${s.uw} of 3 stacks`,!s.soc&&'Seal of Command isn\'t the active Seal',s.soc&&s.uw>=3&&jwait(s)<SWAP_GAP&&'Judgement is about to be ready: wait and judge under Seal of Command first'],'Swap to Righteousness?'))return afford('SOR');
+ if(chk(s.con<=0&&s.ttd>=10,'CON',['tgtDeb','mpBar'],'nothing burning and the fight has a while to go',[s.con>0&&`Consecration has ${s.con} s left`,s.con<=0&&s.ttd<10&&'the target dies soon'],'Keep Consecration up?'))return afford('CON');
  if(chk(s.exo,'EXO',['slot-EXO','pips'],'the target is Undead or a Demon and it\'s ready',['Exorcism needs an Undead or Demon target and to be off cooldown'],'Exorcism?'))return afford('EXO');
  chk(true,'AA',['mpBar'],'nothing else is ready or worth the mana, so let your swings work',[],'Otherwise?');return L;
 }
 /* ---------- the seal loop timeline (illustrative: cooldown lengths are model assumptions) ---------- */
 const WL=12;
 const WIN={
- std:[['JUD',0,1,'Judgement on cooldown. It no longer consumes the Seal, and Sanctified Judgement can refund part of the Seal\'s cost.'],
+ std:[['JUD',0,1,'Judgement on cooldown (8 s with Improved Judgement). It no longer consumes the Seal, and Sanctified Judgement can refund part of the Seal\'s cost.'],
   ['HS',1,2,'Holy Strike: instant Holy damage from 50% of weapon damage; Sacred Arbiter adds 20% and refreshes every Judgement on the target.'],
-  ['CON',2,3,'Consecration, if it has fallen off and mana is healthy (Warcraft Tavern: "maintain Consecration").'],
-  ['AA',3,7,'Nothing is ready: swing. Seal of Command rides on the swings and, in this model, builds one Unsealed Wrath stack per swing (about every 2.5 s).'],
-  ['SOR',7,8,'3 Unsealed Wrath stacks: swap to Seal of Righteousness for the next swing.'],
-  ['AA',8,10,'The swing fires Unsealed Wrath and spends the Seal. Judgement came off cooldown at 8 s and Holy Strike is due at 10 s, but nothing can be judged with no Seal up. WoWSims\' list avoids this by swapping only when Judgement will not be ready before the swing.'],
-  ['SOC',10,11,'No Seal up: Seal of Command goes first, even though Judgement is ready.'],
-  ['JUD',11,12,'Judgement, one second late because the Seal came first.']],
+  ['CON',2,3,'Consecration, if it has fallen off (Warcraft Tavern: "maintain Consecration").'],
+  ['AA',3,8,'Nothing is ready: swing. Seal of Command rides on the swings and, in this model, builds one Unsealed Wrath stack per swing (about every 2.5 s).'],
+  ['JUD',8,9,'Judgement is ready again and Unsealed Wrath is at 3 stacks, but Judgement comes first: under Seal of Command it unleashes the Seal. The swap waits for it.'],
+  ['SOR',9,10,'3 stacks, and Judgement is on cooldown until 16 s, longer than the swing: swap to Seal of Righteousness for the next swing (WoWSims\' rule).'],
+  ['AA',10,11,'The swing fires Unsealed Wrath and spends the Seal. Holy Strike has come off cooldown.'],
+  ['SOC',11,12,'No Seal up: Seal of Command goes first, then Holy Strike.']],
  aoe:[['CON',0,1,'Two or more enemies and nothing burning under them: Consecration first (moderate damage to the first 4 enemies, Blizzard).'],
   ['JUD',1,2,'Judgement on the target everyone is hitting.'],
   ['HS',2,3,'Holy Strike.'],
-  ['AA',3,7,'Swing and build stacks.'],
-  ['SOR',7,8,'3 stacks: swap to Righteousness for one swing.'],
-  ['AA',8,10,'The swing fires Unsealed Wrath. Consecration ran out at 8 s.'],
-  ['SOC',10,11,'No Seal up: Seal of Command first.'],
-  ['JUD',11,12,'Judgement again, then Consecration, then Holy Strike.']]
+  ['AA',3,9,'Swing and build stacks. Consecration ran out at 8 s.'],
+  ['JUD',9,10,'Judgement is ready again: it comes before the swap.'],
+  ['SOR',10,11,'3 stacks, and Judgement is on cooldown: swap to Righteousness for one swing.'],
+  ['AA',11,12,'The swing fires Unsealed Wrath. Then Seal of Command, then Consecration and Holy Strike.']]
 };
+
 function manaPath(L,m0){const P: EnergyPath=[[0,m0]];let m=m0,t=0;const go=t1=>{if(t1>t){m=Math.min(100,m+(t1-t)*1.6);t=t1;P.push([t,m])}};
  P.pre=[];L.forEach(([a,t0,t1],i)=>{go(t0);P.pre[i]=Math.round(m);m-=COST[a]||0;if(a==='JUD')m+=5;m=Math.max(0,m);P.push([t,m])});go(WL);return P}
 function renderWin(){
  const L=WIN[E.wsel];
  $('tl').innerHTML=L.map(([a,t0,t1])=>`<div class="blk" style="left:${t0/WL*100}%;width:${(t1-t0)/WL*100}%;background:${SP[a].c};color:${SP[a].t}" title="${SP[a].n}">${a}</div>`).join('');
- const segs: [number, number, string, string][]=[[0,7,'Cooldowns, then swings','#475569'],[7,10,'The Righteousness swap','#b45309'],[10,WL,'Next cycle','#334155']];
+ const segs: [number, number, string, string][]=[[0,8,'Cooldowns, then swings','#475569'],[8,11,'Judgement, then the Righteousness swap','#b45309'],[11,WL,'Next cycle','#334155']];
  $('stk').innerHTML=segs.map(([a,b,n,c])=>`<div style="width:${(b-a)/WL*100}%;background:${c}">${n}</div>`).join('');
  $('ticks').innerHTML=[0,2,4,6,8,10,12].map(t=>`<span style="left:${t/WL*100}%">${t}s</span>`).join('');
  const P=manaPath(L,70);

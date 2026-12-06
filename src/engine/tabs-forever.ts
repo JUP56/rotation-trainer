@@ -36,7 +36,7 @@ $('winPlay').onclick=()=>{if(wRaf){stopPlay();return}
 $('winPick').addEventListener('click',e=>{stopPlay();const b=(e.target as HTMLElement).closest('button');if(!b)return;wsel=b.dataset.w;document.querySelectorAll('#winPick button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderWin()});
 let LV=Math.min(60,Math.max(10,+store.get(NS+'lvl',60)||60));
 function ptsAt(lv){const c={};ORDER.slice(0,lv-9).forEach(n=>c[n]=(c[n]||0)+1);return c}
-// A spec with no leveling order (no source gives the ranks) lists its talents without ranks or a level slider.
+// A spec with no leveling order (no source gives one) has no level slider and lists its talents plainly. The import card needs only the trees' ranks, so it mounts for every spec.
 const LEVELING=ORDER.length>0;
 // sanity: the leveling order spends exactly the build's ranks
 if(LEVELING){const want={};TREES.forEach(T=>T.t.flat().forEach(x=>{if(x[1])want[x[0]]=x[1]}));const got={};ORDER.forEach(n=>got[n]=(got[n]||0)+1);
