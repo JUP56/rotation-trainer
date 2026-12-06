@@ -15,6 +15,7 @@ import { loadPack, preloadPack } from './core/specPack';
 labelStackTables();
 
 let memSpec: string | null = null; // used when localStorage is unavailable
+let startToken = 0; // the newest begin() call; an older, slower download must not mount over it
 
 function getSpec(): string {
   const v = memSpec || lsGet('spec');
@@ -60,9 +61,11 @@ function startSpec(id: string): void {
 
 /** Starts a spec. The hosted build downloads its pack first; the single-file build has it already and starts at once. */
 function begin(id: string): void {
+  const mine = ++startToken;
   const wait = preloadPack(SPECS.find(s => s.id === id)!.pack);
   if (!wait) return startSpec(id);
-  wait.then(() => startSpec(id), err => {
+  wait.then(() => { if (mine === startToken) startSpec(id); }, err => {
+    if (mine !== startToken) return;
     const m = document.createElement('p');
     m.style.cssText = 'padding:2em;color:#e8d9a8;font:16px sans-serif';
     m.textContent = `Could not load this spec's data (${err instanceof Error ? err.message : err}). Check your connection and reload.`;
