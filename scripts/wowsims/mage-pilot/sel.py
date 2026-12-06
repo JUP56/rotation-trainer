@@ -32,7 +32,7 @@ def no_trap(builds):
 if __name__=='__main__':
     from builds import B
     W=os.environ.get('PILOT_WORK','/tmp/exp')
-    sets=[(B,'builds.res.json','TRAIN'),(json.load(open(os.path.join(W,'holdout.builds.json'))),'hold.res.json','HOLDOUT 1'),(json.load(open(os.path.join(W,'holdout123.builds.json'))),'hold123.res.json','HOLDOUT 2')]
+    sets=[(B,'builds.res.json','TRAIN'),(json.load(open(os.path.join(W,'holdout99.builds.json'))),'hold99.res.json','HOLDOUT seed 99'),(json.load(open(os.path.join(W,'holdout123.builds.json'))),'hold123.res.json','HOLDOUT seed 123')]
     for b,f,l in sets:
         R=json.load(open(os.path.join(W,f)))
         evaluate(R,no_trap(b),l+' without the Pyroblast/Heating Up trap')

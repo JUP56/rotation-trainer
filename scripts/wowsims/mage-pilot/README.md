@@ -1,6 +1,6 @@
 # Mage Forever research pilot (dev-time only)
 
-Scripts behind `docs/forever-mage-pilot.md`. Nothing here ships in the page and none of it needs keys.
+Scripts behind `docs/forever-mage-pilot/README.md`. Nothing here ships in the page and none of it needs keys.
 
 Setup: clone WoWSims Forever (MIT) to `$WOWSIMS_DIR` (default `/tmp/wsf`), generate its protobuf Go files
 (`protoc` plus `protoc-gen-go`, see its `docs/installation.md`), copy `../dump_actions.go.txt` to
@@ -14,3 +14,5 @@ Setup: clone WoWSims Forever (MIT) to `$WOWSIMS_DIR` (default `/tmp/wsf`), gener
 - `sel.py`: the rotation-picking rule and its regret against the best preset rotation. `table.py`: the per-talent table.
 
 Run as `python3 screen.py`, then `python3 table.py`. Each experiment is one 180 s single-target fight, 4000 iterations, seed 101, the sim's pre-raid gear and default buffs.
+
+Notes: every build-spread and holdout run (`run2.py`, `run4.py`, `run3.py`, `screen2.py`) uses the Arcane `preraid` gear set; `screen.py` uses `preraidFire` for its Fire base. Holdouts: `python3 run4.py 99` (used a little while tuning the rule) and `python3 run4.py 123` (frozen first; never seen before the rule was final), then `python3 sel.py`.
