@@ -1,0 +1,59 @@
+{
+ "namespace": "static-forever-us",
+ "fallback": [
+  "static-us"
+ ],
+ "icons": {
+  "Frostbolt": {
+   "id": 116,
+   "file": 135846,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135846.jpg",
+   "namespace": "static-us"
+  },
+  "Ice Lance": {
+   "id": 1240047,
+   "alt": [
+    400640
+   ]
+  },
+  "Cone of Cold": {
+   "id": 10161
+  },
+  "Ice Barrier": {
+   "id": 13033
+  },
+  "Cold Snap": {
+   "id": 12472
+  },
+  "Blizzard": {
+   "id": 10187
+  },
+  "Evocation": {
+   "id": 12051,
+   "file": 136075,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/136075.jpg",
+   "namespace": "static-us"
+  },
+  "Mana Gem": {
+   "id": 759,
+   "file": 134132,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/134132.jpg",
+   "namespace": "static-us"
+  },
+  "Survive: Nova + Blink": {
+   "id": 122,
+   "file": 135848,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/135848.jpg",
+   "namespace": "static-us"
+  },
+  "Fingers of Frost": {
+   "id": 400669,
+   "alt": [
+    400647
+   ]
+  },
+  "Winter's Chill": {
+   "id": 12579
+  }
+ }
+}

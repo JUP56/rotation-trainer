@@ -7,7 +7,7 @@ import path from 'path';
 import http from 'http';
 import fs from 'fs';
 const dir = path.resolve(process.argv[2] || 'dist-host');
-const SPECS = { mage: 'forever', rogue: 'forever', paladin: 'forever', hunter: 'forever', druid: 'forever', assassination: 'forever', arM: 'retail', arR: 'retail', elM: 'retail', elR: 'retail', dvM: 'retail', dvR: 'retail', dmM: 'retail', dmR: 'retail' };
+const SPECS = { mage: 'forever', frost: 'forever', rogue: 'forever', paladin: 'forever', hunter: 'forever', druid: 'forever', assassination: 'forever', arM: 'retail', arR: 'retail', elM: 'retail', elR: 'retail', dvM: 'retail', dvR: 'retail', dmM: 'retail', dmR: 'retail' };
 const VISIT_BUDGET = 600_000; // bytes: page + the biggest group file a visitor downloads (545,000 on 2026-12-06)
 const TYPES = { '.html': 'text/html', '.bin': 'application/octet-stream' };
 const server = http.createServer((req, res) => {

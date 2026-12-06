@@ -1,0 +1,32 @@
+{
+  "class": "hunter",
+  "simBuild": "wowsims-forever 777b7d9 / 2026-12-06, ui/specs/hunter/dps/apls/*.apl.siml",
+  "note": "Hunter ships seven rotations (three playstyles) and the build picks between them. The pick needs the talents AND the weapon setup; the rotation's own switches are then set from the talents.",
+  "inputs": ["talents", "weapon setup: two-hander + bow (weave), two-hander standing still, or dual wield"],
+  "gate": "optional field on a line: the talent or spell that must be known for the line to count",
+  "aplRule": [
+    { "id": "melee-dual-wield", "when": { "weapon": "dualWield", "talents": ["striderKick", "exposePrey"] }, "apl": "melee", "if": { "talent": "summonHawk" }, "else": "normal_weave", "verified": true },
+    { "id": "dual-wield-kick-only", "when": { "weapon": "dualWield", "talent": "striderKick" }, "apl": "default", "verified": true },
+    { "id": "dual-wield-ranged", "when": { "weapon": "dualWield", "none": ["striderKick"] }, "apl": "turret (Sniper Shot) | turret_hawk (BM) | default", "verified": true },
+    { "id": "marksman-standing", "when": { "weapon": "twoHandStill", "talent": "sniperShot", "mainTree": "marksmanship" }, "apl": "turret", "verified": true },
+    { "id": "otherwise", "when": "otherwise", "apl": "default", "verified": true }
+  ],
+  "settings": [
+    { "setting": "Use Summon Hawk", "set": true, "when": { "talent": "summonHawk" }, "valueDps": 3.6, "verified": true },
+    { "setting": "Use Sniper Shot", "set": true, "when": { "talent": "sniperShot" }, "valueDps": 6.5, "verified": true },
+    { "setting": "Melee weave", "set": true, "when": { "weapon": "twoHandWeave" }, "valueDps": 10, "verified": true }
+  ],
+  "lines": [
+    { "id": "strider-kick", "gate": "striderKick", "press": "Strider Kick on cooldown in melee", "verified": true, "valueDps": 5.9 },
+    { "id": "mongoose-bite", "gate": "exposePrey", "press": "Mongoose Bite inside the Expose Prey window", "verified": true, "valueDps": 6.6 },
+    { "id": "sniper-shot", "gate": "sniperShot", "press": "Sniper Shot when no shot is ready", "verified": true, "valueDps": 6.5 },
+    { "id": "summon-hawk", "gate": "summonHawk", "press": "Two Summon Hawk, then Arcane Shot", "verified": true, "valueDps": 3.9 },
+    { "id": "bestial-wrath", "gate": "bestialWrath", "press": "Bestial Wrath with the pet out", "verified": "partial", "valueDps": 2.5 },
+    { "id": "lacerating-strikes", "gate": "laceratingStrikes", "press": "no change in what you press (a bleed follows Mongoose Bite)", "verified": "partial", "valueDps": 1.5 }
+  ],
+  "tiers": {
+    "verified": "a census or preset build, or any build whose weapon setup is known and whose talents gate only the verified lines above",
+    "approximate": "any other valid build: the APL rule applies, lines gated on unverified talents are notes, score flagged and kept off the Friends board",
+    "learnOnly": "Counterattack, Scatter Shot, Deterrence, Entrapment, Improved Wing Clip, Improved Concussive Shot, Intimidation: the sim does not model them, so nothing can be checked; and any melee-weave line on a build with no melee weapon"
+  }
+}
