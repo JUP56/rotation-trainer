@@ -72,7 +72,7 @@ const RULE={
  exp:'Two or more enemies and a trap is ready: Explosive Trap under the group (Icy Veins and Warcraft Tavern both list it on cooldown). It\'s a Fire trap with a 30 s cooldown.',
  hawk:'Summon Hawk: you have fewer than 2 hawks, or the older one has under 6 s left. Keep two hawks up (Icy Veins, Warcraft Tavern, wowtbc.gg). It shares its 6 s cooldown with Arcane Shot, so you can\'t cast both in one window.',
  arc:'Two hawks with 6 s or more left on both: Arcane Shot instead (Warcraft Tavern says 6 or more, Icy Veins "more than 6"; with a 6 s cooldown it only matters at exactly 6 s). It shares the cooldown with Summon Hawk, so it only gets a turn when the hawks don\'t need you.',
- vol:'Three or more enemies and nothing else ready: Volley, a 6 s channel on the group. Icy Veins puts it last in the multi-target list and wants Multi-Shot instead while you\'re moving.',
+ vol:(WV?'Five or more':'Three or more')+' enemies and nothing else ready: Volley, a 6 s channel on the group. Icy Veins puts it last in the multi-target list and wants Multi-Shot instead while you\'re moving.',
  ss:'Serpent Sting has fallen off: put it back (Icy Veins and Warcraft Tavern both say maintain it). Improved Stings adds 20% damage, and if the target dies while stung you get Rapid Killing (+20% to your next Shot).',
  aim:'Aimed Shot is ready: cast it on cooldown. It\'s a 2 s cast, and Auto Shot keeps firing while it casts (Blizzard\'s developer note), so it costs you nothing. It shares its cooldown with Multi-Shot.',
  imm:'Nothing else is ready and a trap is: drop an Immolation Trap (last on Icy Veins\' single-target list). Only one Fire trap can be active at a time.',
@@ -160,7 +160,7 @@ const NUDGE={
  exp:'More than one enemy, a trap is ready and the target will live a while.',
  hawk:'Check the hawk pips under your mana bar: do you have both, and is the older one about to leave?',
  arc:'Both hawks have plenty of time left. Which instant shares a cooldown with the hawk button?',
- vol:'Three or more enemies and nothing is ready: what channel hits the whole group?',
+ vol:'A big group and nothing is ready: what channel hits the whole group?',
  ss:'Check the target\'s debuff row: your damage-over-time has run out.',
  aim:'The hawks are fine, the sting is up, and your two-second cast is ready.',
  imm:'Nothing is ready except a trap, and the fight has a while to go.',
@@ -445,6 +445,7 @@ function tutorSteps(o){
   if(chk(s.rsr&&s.mana>=COST.RS,'RS',['slot-RS'],'it is ready and goes off on your next swing',[!s.rsr&&'Raptor Strike is on cooldown',s.rsr&&s.mana<COST.RS&&'not enough mana'],'Raptor Strike?'))return L;
   if(chk(s.tr&&s.ttd>=8&&s.mana>=COST.IMM,'IMM',['slot-IMM'],'you are in melee and the trap is ready: at your feet',[!s.tr&&'the trap is on cooldown',s.tr&&s.ttd<8&&'the target dies too soon'],'Immolation Trap at your feet?'))return L;
   if(chk(!s.shot,'OUT',['chips'],'your swing has landed since the last Auto Shot: leave',['you have not swung yet'],'Walk out?'))return L;
+  if(s.mana<COST.WC){chk(true,'OUT',['mpBar','chips'],'you cannot afford Wing Clip, so there is nothing to wait for: leave',[],'Otherwise?');return L}
   chk(true,'WC',['slot-WC'],'the swing has not landed and nothing else is ready: Wing Clip fills the global cooldown',[],'Otherwise?');return L;
  }
  add(['pips'],'Is it a pack?',s.targets>=2?`Yes: ${s.targets} enemies, so use the multi-target list.`:'No: one enemy, so use the single-target list.','i',null,s.targets>=2?`${s.targets} enemies`:'one enemy');
@@ -452,7 +453,7 @@ function tutorSteps(o){
   if(chk(s.am,'MUL',['slot-MUL'],'it\'s ready and hits three targets',['Multi-Shot is on cooldown'],'Multi-Shot?'))return afford('MUL');
   if(!WV&&chk(s.tr&&s.ttd>=8,'EXP',['slot-EXP'],'a trap is ready',[!s.tr&&'the trap is on cooldown',s.tr&&s.ttd<8&&'the target dies too soon'],'Explosive Trap?'))return afford('EXP');
   if(chk(s.sh,up?'ARC':'HAWK',['slot-HAWK','cpRow'],up?'both hawks have 6 s or more, so Arcane Shot':'you have fewer than 2 hawks, or the older one has under 6 s left',['Summon Hawk and Arcane Shot are on cooldown'],'Summon Hawk or Arcane Shot?'))return afford(up?'ARC':'HAWK');
-  if(chk(s.targets>=(WV?5:3),'VOL',['slot-VOL'],'three or more enemies and nothing else is ready',['only two enemies'],'Volley?'))return afford('VOL');
+  if(chk(s.targets>=(WV?5:3),'VOL',['slot-VOL'],WV?'five or more enemies and nothing else is ready':'three or more enemies and nothing else is ready',[WV?'fewer than five enemies':'only two enemies'],'Volley?'))return afford('VOL');
   if(WV&&chk(s.shot,'IN',['slot-IN','chips'],'an Auto Shot has fired since your last swing and nothing at range is ready',['you have not had an Auto Shot since your last swing'],'Walk in?'))return L;
   chk(true,'AA',['mpBar'],'nothing is ready, so let Auto Shot work',[],'Otherwise?');return L;
  }
