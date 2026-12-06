@@ -1,5 +1,6 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
+import { readWeapons, twoHanded, WEAPON_LABEL, type Weapons } from '../../core/weapons';
 import { floatText, burst, bolt, drop, patch, power } from '../../render/domFx';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
 import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
@@ -17,6 +18,17 @@ export function definePaladin(V: string, E: any): SpecModule {
 const { aura } = E;
 const tag=k=>`<span class="tag" style="background:${SP[k].c};color:${SP[k].t}">${k}</span>`;
 const NS='pl.';
+// Main-hand speed decides the main Seal and the twist in WoWSims (docs/forever-paladin-research): without Unsealed Wrath, Seal of Righteousness beats
+// Seal of Command below about 2.9 s and Command wins above it; with Unsealed Wrath, the Seal of Fury twist beats the Seal of Command twist on a
+// 2.0 s weapon. The trainer teaches the Seal of Command twist (the sim's list for the build it is built on) and says when your weapon differs.
+const WDEF: Weapons={mh:'twohand',oh:'none',speed:3.6};
+const W=readWeapons('forever-paladin',WDEF);
+const WEAPONS={key:'forever-paladin',def:WDEF,w:W,note:(w:Weapons):string|null=>
+ !twoHanded(w)?`The trainer's rotation is WoWSims' list for a two-hander; you hold ${WEAPON_LABEL[w.mh].toLowerCase()}${w.oh==='none'?'':' and '+WEAPON_LABEL[w.oh].toLowerCase()}. The sim has no list for that, so the rotation here is not verified for your weapons.`
+ :w.speed<=2.2?`On a ${w.speed.toFixed(1)} s two-hander WoWSims twists Seal of Righteousness with Seal of Fury instead of Seal of Command (about 3% more damage there). The trainer still teaches the Seal of Command twist; treat Judgement and Holy Strike timing as right but the seal swap as approximate for your weapon.`
+ :w.speed<2.9?`On a ${w.speed.toFixed(1)} s two-hander the Seal of Command twist is still right with Unsealed Wrath. Without Unsealed Wrath, Seal of Righteousness would beat Seal of Command at this speed (WoWSims, 0.6 to 5%).`
+ :null};
+
 const SP={
  SOC:{n:'Seal of Command',k:'1',c:'#b45309',t:'#fff'}, SOR:{n:'Seal of Righteousness',k:'2',c:'#ca8a04',t:'#1b1428'},
  SOTC:{n:'Seal of the Crusader',k:'3',c:'#0e7490',t:'#fff'}, JUD:{n:'Judgement',k:'4',c:'#f59e0b',t:'#1b1428'},
@@ -30,6 +42,8 @@ const SP={
 // (Seals and Consecration are the expensive buttons, Judgement and Hammer of Wrath the cheap ones).
 const COST={SOC:12,SOR:12,SOTC:8,JUD:6,HS:9,CON:18,HOW:6,EXO:9,HOJ:8,HL:20,MP:0,AA:0,DEF:0,MOVE:0};
 const MELEE=['HS','HOW','HOJ'];
+// WoWSims' Retribution list casts Consecration and Exorcism while mana is at least 10%.
+const CON_MIN=10;
 const RULE={
  def:'Health under 35% while you\'re being hit: survive first. Divine Shield is the priority defensive (Warcraft Tavern): Divine Protection and Blessing of Protection stop you attacking, and all three cause Forbearance. Then a Healthstone or potion.',
  defHL:'Health under 35% and you\'re being hit, but Divine Shield is on cooldown (it causes Forbearance and is long): heal through it with Holy Light while you still have mana.',
@@ -42,7 +56,7 @@ const RULE={
  socOpen:'Short fight (target lives under 40 s): skip Seal of the Crusader and put up Seal of Command, your main Seal, before the pull.',
  judOpen:'Seal of Command is up and the pull is about to start: open with Judgement. It no longer consumes the Seal in Forever, so it\'s free value.',
  soc:'Neither Seal of Command nor Seal of Righteousness is up (Seal of the Crusader doesn\'t count: its Judgement is on the target now): Seal of Command, your default (Warcraft Tavern, wowtbc.gg). It scales with Spell Power and weapon damage, and judging it deals a chunk of Holy damage. Judgement no longer consumes it, so you only recast when it has gone.',
- uw:'3 Unsealed Wrath stacks: swap to Seal of Righteousness for your next swing (Warcraft Tavern; wowtbc.gg calls the same swap "twisting"). Then put Seal of Command back up.',
+ uw:'3 Unsealed Wrath stacks and Judgement, Holy Strike and Hammer of Wrath are all on cooldown: swap to Seal of Righteousness for your next swing (Warcraft Tavern; wowtbc.gg calls the same swap "twisting"). WoWSims\' list does the swap after those buttons and only when Judgement will not be ready before the swing, so Judgement unleashes the stored Seal of Command. Then put Seal of Command back up.',
  jud:'Judgement is ready: cast it on cooldown. It no longer consumes your Seal, and Sanctified Judgement can refund part of the Seal\'s mana cost, so it pays for itself.',
  conAoe:'Two or more enemies and no Consecration under them: Consecration first. It deals moderate damage to the first 4 enemies that enter it and very low damage to the rest (Blizzard\'s deep dive), so it\'s your AoE button.',
  how:'Hammer of Wrath is ready and the target is under 20% health: use it. Champion of the Light makes it usable in PvE (Warcraft Tavern); wowtbc.gg and the MythicSim list both cast it only in the last 20%.',
@@ -66,12 +80,12 @@ function decide(o){
   return s.soc?need('JUD','judOpen'):need('SOC','socOpen');
  }
  if(!s.soc&&!s.sor) return need('SOC','soc');
- if(s.soc&&s.uw>=3) return need('SOR','uw');
  if(s.jud) return need('JUD','jud');
  if(s.targets>=2&&s.con<=0&&s.ttd>=8) return need('CON','conAoe');
  if(s.how) return need('HOW','how');
  if(s.hs) return need('HS','hs');
- if(s.con<=0&&s.ttd>=10&&s.mana>=40) return need('CON','con');
+ if(s.soc&&s.uw>=3) return need('SOR','uw');
+ if(s.con<=0&&s.ttd>=10&&s.mana>=CON_MIN) return need('CON','con');
  if(s.exo) return need('EXO','exo');
  return['AA','aa'];
 }
@@ -111,8 +125,8 @@ const BOOL={ds:'Divine Shield ready',soc:'Seal of Command up',sor:'Seal of Right
 const MX='uw',MY='mana',MAPN='ability map';
 /* ---------- state ---------- */
 const DEF_ST={mana:70,uw:0,con:0,ttd:90,hp:90,targets:1,st:false,soc:true,sor:false,sotc:false,jud:false,hs:false,how:false,exo:false,hoj:true,ds:true,mp:true,moving:false,hit:false,cast:false}; /* ---------- combat simulator: each state follows from the last ---------- */
-// Cooldown lengths are model assumptions, not sourced (see the note at the top of this file).
-const CDMAX={JUD:9,HS:10,HOW:6,EXO:15,HOJ:60,MP:120,DEF:300};
+// Cooldown lengths are model assumptions, except Judgement: 8 s (10 s less 2 for Improved Judgement), which is what WoWSims' Unsealed Wrath build casts (23 a fight).
+const CDMAX={JUD:8,HS:10,HOW:6,EXO:15,HOJ:60,MP:120,DEF:300};
 const EV_RATE={raid:{mv:.04,hit:.06,cast:.03},dungeon:{mv:.05,hit:.1,cast:.1},world:{mv:.06,hit:.09,cast:.09}};
 function newFight(focus){
  if(!EV_RATE[focus])focus='raid';
@@ -311,12 +325,12 @@ function tutorSteps(o){
   add(['auras'],'Is Seal of Command up?','Yes: open with Judgement.','y',null);return afford('JUD');
  }
  if(chk(!s.soc&&!s.sor,'SOC',['auras'],s.sotc?'only Seal of the Crusader is up, and its Judgement is already on the target':'no Seal is up',[s.soc&&'Seal of Command is up',s.sor&&'Seal of Righteousness is up'],'Seal of Command or Righteousness up?'))return afford('SOC');
- if(chk(s.soc&&s.uw>=3,'SOR',['auras','cpRow'],'Seal of Command is up and Unsealed Wrath is at 3 stacks',[s.uw<3&&`Unsealed Wrath has ${s.uw} of 3 stacks`,!s.soc&&'Seal of Command isn\'t the active Seal'],'Swap to Righteousness?'))return afford('SOR');
  if(chk(s.jud,'JUD',['slot-JUD'],'it\'s ready; it no longer consumes your Seal',['Judgement is on cooldown'],'Judgement?'))return afford('JUD');
  if(chk(s.targets>=2&&s.con<=0&&s.ttd>=8,'CON',['pips','tgtDeb'],`${s.targets} enemies and nothing burning under them`,[s.targets<2&&'only one enemy',s.targets>=2&&s.con>0&&`Consecration has ${s.con} s left`,s.targets>=2&&s.con<=0&&s.ttd<8&&'the target dies too soon'],'Consecration for the pack?'))return afford('CON');
  if(chk(s.how,'HOW',['slot-HOW','pips'],'the target is under 20% health and it\'s ready',['Hammer of Wrath isn\'t usable right now (it needs a target under 20% health, off cooldown)'],'Hammer of Wrath?'))return afford('HOW');
  if(chk(s.hs,'HS',['slot-HS'],'it\'s ready',['Holy Strike is on cooldown'],'Holy Strike?'))return afford('HS');
- if(chk(s.con<=0&&s.ttd>=10&&s.mana>=40,'CON',['tgtDeb','mpBar'],'nothing burning, the fight has a while to go and mana is healthy',[s.con>0&&`Consecration has ${s.con} s left`,s.con<=0&&s.ttd<10&&'the target dies soon',s.con<=0&&s.ttd>=10&&s.mana<40&&`only ${s.mana}% mana`],'Keep Consecration up?'))return afford('CON');
+ if(chk(s.soc&&s.uw>=3,'SOR',['auras','cpRow'],'Seal of Command is up and Unsealed Wrath is at 3 stacks',[s.uw<3&&`Unsealed Wrath has ${s.uw} of 3 stacks`,!s.soc&&'Seal of Command isn\'t the active Seal'],'Swap to Righteousness?'))return afford('SOR');
+ if(chk(s.con<=0&&s.ttd>=10&&s.mana>=CON_MIN,'CON',['tgtDeb','mpBar'],'nothing burning, the fight has a while to go and mana is healthy',[s.con>0&&`Consecration has ${s.con} s left`,s.con<=0&&s.ttd<10&&'the target dies soon',s.con<=0&&s.ttd>=10&&s.mana<CON_MIN&&`only ${s.mana}% mana`],'Keep Consecration up?'))return afford('CON');
  if(chk(s.exo,'EXO',['slot-EXO','pips'],'the target is Undead or a Demon and it\'s ready',['Exorcism needs an Undead or Demon target and to be off cooldown'],'Exorcism?'))return afford('EXO');
  chk(true,'AA',['mpBar'],'nothing else is ready or worth the mana, so let your swings work',[],'Otherwise?');return L;
 }
@@ -328,7 +342,7 @@ const WIN={
   ['CON',2,3,'Consecration, if it has fallen off and mana is healthy (Warcraft Tavern: "maintain Consecration").'],
   ['AA',3,7,'Nothing is ready: swing. Seal of Command rides on the swings and, in this model, builds one Unsealed Wrath stack per swing (about every 2.5 s).'],
   ['SOR',7,8,'3 Unsealed Wrath stacks: swap to Seal of Righteousness for the next swing.'],
-  ['AA',8,10,'The swing fires Unsealed Wrath and spends the Seal. Judgement and Holy Strike come off cooldown at 10 s.'],
+  ['AA',8,10,'The swing fires Unsealed Wrath and spends the Seal. Judgement came off cooldown at 8 s and Holy Strike is due at 10 s, but nothing can be judged with no Seal up. WoWSims\' list avoids this by swapping only when Judgement will not be ready before the swing.'],
   ['SOC',10,11,'No Seal up: Seal of Command goes first, even though Judgement is ready.'],
   ['JUD',11,12,'Judgement, one second late because the Seal came first.']],
  aoe:[['CON',0,1,'Two or more enemies and nothing burning under them: Consecration first (moderate damage to the first 4 enemies, Blizzard).'],
@@ -352,42 +366,86 @@ function renderWin(){
  $('wtab').innerHTML=L.map(([a,t0,t1,n],i)=>`<tr><td class="n">${t0}–${t1} s</td><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${SP[a].c}"></span> ${SP[a].n}</td><td class="n">${P.pre[i]}</td><td>${n}</td></tr>`).join('');
 }
 /* ---------- talents ---------- */
-// What Blizzard's Forever deep dive and the guides say about each talent. The exact point split and
-// the ranks are not readable from any source, so the page lists talents without ranks or a leveling order.
+// Each talent's text is the game files' (thott.bot, build 1.60.1.71309, 2026-12-06); the trainer's build is the sim's Unsealed Wrath preset
+// (also the #1 census build, 72% of Ret Paladins). No source gives a leveling order, so there is no level slider.
 const EFF={
-'Benediction':'Reduces the mana cost of all instant-cast spells and abilities by up to 10% (it was Seals and Judgement only, up to 15%, before Forever). Warcraft Tavern lists it for mana sustain.',
-'Sanctified Judgement':'New. Judgement has up to a 100% chance to refund up to 60% of the judged Seal\'s mana cost.',
-'Holy Conduit':'New. Consecration, Holy Wrath and Exorcism cost up to 40% less mana.',
-'Conviction':'More melee crit chance (the tooltip is melee only in Forever). Moved from row 3 to row 2.',
-'Two-Handed Weapon Specialization':'More damage with a two-handed weapon. Warcraft Tavern lists it as passive damage.',
-'Vengeance':'Crits give a damage stack: up to 3% per stack, 3 stacks (9%), lasting 30 s. Needs Sanctified Judgement.',
-'Sacred Arbiter':'16-point gold talent: Holy Strike damage +20%, and it refreshes every Judgement effect on the target, including other Paladins\'.',
-'Champion of the Light':'New, row 6: spell damage up to 30% of your Intellect (the beta value was 100%, then 60%). It makes Hammer of Wrath a usable PvE spell and is a reliable Spell Power source.',
-'Instrument of the Law':'New, row 6: Hammer of Wrath cast time down by up to 1 s (instant at max rank); 20% less threat while Righteous Fury is off.',
-'Pursuit of Justice':'Movement speed up to 15% (it was 8%): mobility mitigation.',
-'Improved Judgement':'Judgement is available more often.',
-'Twist of Light':'31-point gold. The Forever replacement for seal twisting: Seal mana costs down 20%, and a damage Seal leaves an Echo when replaced, so your next melee attack gets the replaced Seal plus the active one. Not part of the Warcraft Tavern build.',
-'Seal of Command':'Your primary Seal here: scales with Spell Power and weapon damage, and judging it deals a chunk of Holy damage.',
-'Unsealed Wrath':'Burst damage, tied to swapping Seals. The sources use it as "3 stacks, swap to Seal of Righteousness for a swing". They don\'t explain the stacking, so the trainer\'s version of it is an assumption.',
-'Divine Strength':'More Strength. Strength gives 2 attack power per point.',
-'Divine Intellect':'More Intellect, which raises Champion of the Light\'s Spell Power.',
-'Improved Seals':'Now covers every Seal and Judgement; costs 3 points (was 5).',
-'Holy Shock':'Moved to the 21-point tier with a 10 s cooldown (was 30 s). The centre of the Shockadin build.',
-'Consecrated Ground':'Holy spells deal up to 10% more damage to the first 4 enemies entering your Consecration.',
-'Light\'s Vigil':'New 31-point gold: 1.5 s cast, usable on allies or enemies. On an enemy the next Holy Shock skips its cooldown, deals extra Holy damage and refunds 75% of its mana.',
-'Repentance':'Incapacitates a target. Now a 21-point gold talent.',
-'Eye for an Eye':'Reflects up to 10% of damage taken on crits (it was 30%).',
-'Vindication':'Redesigned: melee hits can lower the target\'s attack power and raise yours by up to 3% for 30 s.',
-'Deflection':'Parry chance. Moved to row 1.'
+ 'Spiritual Focus':'Your Flash of Light, Holy Light and Light\'s Vigil have a 70% chance not to lose casting time when you take damage.',
+ 'Divine Strength':'Increases your Strength by 10%.',
+ 'Healing Light':'Increases healing from Holy Light, Flash of Light and Holy Shock by 12%.',
+ 'Reverence':'30% of your mana regeneration continues while casting.',
+ 'Improved Seals':'Your Seals and Judgements deal 15% more damage.',
+ 'Purifying Power':'Cleanse and Purify cost 20% less mana; Exorcism and Holy Wrath cooldowns are 33% shorter.',
+ 'Divine Favor':'When activated, your next Flash of Light, Holy Light or Holy Shock is a guaranteed critical.',
+ 'Illumination':'A critical heal from Flash of Light, Holy Light, Light\'s Vigil or Holy Shock returns mana equal to 50% of its base cost.',
+ 'Holy Conduit':'Consecration, Holy Wrath, Exorcism and Hammer of Wrath cost 40% less mana.',
+ 'Divine Precision':'+8% chance to hit with Holy spells; Silence lasts 20% less.',
+ 'Infusion of Light':'Holy Shock and Flash of Light crits cut the cast time of your next Holy Light by 1 s.',
+ 'Oath of Light':'Swear an Oath to an ally for 1 hour, increasing the healing of your Holy Light, Flash of Light and Holy Shock on them.',
+ 'Consecrated Ground':'Your Holy spells deal 10% more damage to the first 4 enemies that enter your Consecration.',
+ 'Holy Shock':'Blasts the target with Holy energy: 129 to 139 Holy damage to an enemy, or 132 to 142 healing to an ally. A button of its own.',
+ 'Boundless Light':'Holy Shock has 30% more crit chance on allies not under your Oath of Light.',
+ 'Holy Power':'Increases the critical strike healing bonus of your Holy spells by 50%.',
+ 'Light\'s Vigil':'A friendly target\'s next Holy Shock has no cooldown and heals them and their party.',
+ 'Divine Intellect':'Increases your Intellect by 10%.',
+ 'Redoubt':'Damaging melee attacks against you have a 10% chance to raise your block chance by 30%.',
+ 'Precision':'+3% chance to hit.',
+ 'Guardian\'s Favor':'Blessing of Protection\'s cooldown is 2 min shorter; Blessing of Freedom lasts 6 s longer.',
+ 'Sacred Duty':'Divine Shield, Divine Protection and Templar\'s Bulwark cooldowns are 60 s shorter; Forbearance lasts 10 s less.',
+ 'Templar\'s Bulwark':'An absorb shield equal to 100% of your maximum health for 8 s. Applies Forbearance.',
+ 'Improved Hammer of Justice':'Hammer of Justice\'s cooldown is 15 s shorter.',
+ 'Shield Specialization':'Your shield absorbs 30% more; blocks restore 4% of your mana (once every 3 s).',
+ 'Toughness':'Increases the armor from your items by 10%.',
+ 'Swift Judgement':'Unleashes the energy of a Seal on an enemy without consuming it, on a cooldown of its own (a second Judgement).',
+ 'Improved Righteous Fury':'While Righteous Fury is active, damage taken is reduced by 12%.',
+ 'Anticipation':'Increases your Defense Skill by 20.',
+ 'Stoicism':'Stun and Charm effects on you last 20% shorter.',
+ 'Holy Shield':'+30% block chance for 10 s and 62 Holy damage per blocked attack, 4 charges.',
+ 'Reckoning':'A 40% chance after a block, or 100% after a non-periodic crit against you, to gain an extra attack.',
+ 'Iron Creed':'Holy Strike generates 30% more threat and, with Righteous Fury, reduces your damage taken by 6% for 6 s.',
+ 'Shieldsworn':'Holy Strike\'s cooldown is 4 s shorter and it strikes with your shield. The shield effects need a shield.',
+ 'Deflection':'Increases your Parry chance by 5%.',
+ 'Benediction':'Reduces the mana cost of all instant-cast spells and abilities by 10%.',
+ 'Improved Judgement':'Judgement\'s cooldown is 2 s shorter.',
+ 'Conviction':'+6% crit chance with all spells and attacks.',
+ 'Sanctified Judgement':'Judgement returns 60% of the judged Seal\'s mana cost.',
+ 'Vindication':'Your damaging melee attacks can lower the target\'s Attack Power by 6 for 30 s.',
+ 'Unyielding Faith':'Fear and Disorient effects on you last 30% shorter.',
+ 'Seal of Command':'A Seal that adds Holy damage equal to 70% of weapon damage; judging it deals extra Holy damage (more on stunned targets).',
+ 'Pursuit of Justice':'Increases movement speed by 15%.',
+ 'Eye for an Eye':'Critical strikes against you deal 10% of the damage taken back to the attacker.',
+ 'Sacred Arbiter':'Holy Strike deals 20% more damage and refreshes every Judgement effect on the target.',
+ 'Two-Handed Weapon Specialization':'+6% Physical and Holy damage with a two-hander (and 20% less threat).',
+ 'Turn Evil':'Turn Undead has a 1 s shorter cast and a 10 s shorter cooldown, and works on Demons.',
+ 'Repentance':'Incapacitates a Humanoid for up to 6 s; damage breaks it.',
+ 'Vengeance':'A non-periodic crit gives +3% Physical and Holy damage for 30 s, stacking 5 times. Needs Seal of Command.',
+ 'Champion of the Light':'Your spell damage rises by 60% of your Intellect, and Hammer of Wrath casts 1 s faster.',
+ 'Unsealed Wrath':'Your melee attacks store a copy of the active Seal (up to 3 stacks); landing an attack with a different Seal spends them, giving the stored Seal its chance to activate once per stack.',
 };
 const TREES=[
- {n:'Retribution',c:'#dc2626',labels:['Mana sustain','Passive damage and Seals','Spell Power, mobility and gold medals'],t:[
-  [['Benediction',1,1,'Warcraft Tavern lists it first for mana sustain.'],['Sanctified Judgement',1,1,'Refunds mana every Judgement. It\'s also the requirement for Vengeance.'],['Holy Conduit',1,1,'Consecration and Exorcism are cheaper, so the filler buttons stay affordable.']],
-  [['Conviction',1,1,'Passive crit.'],['Two-Handed Weapon Specialization',1,1,'Passive damage with a two-hander.'],['Vengeance',1,1,'Passive damage that rises with crits.'],['Improved Judgement',1,1,'Warcraft Tavern: you reach Judgement more often.'],['Seal of Command',1,1,'The primary Seal.'],['Unsealed Wrath',1,1,'The burst-damage swap that gives the build its name.']],
-  [['Sacred Arbiter',1,1,'Keeps every Judgement effect on the target and adds 20% to Holy Strike.'],['Champion of the Light',1,1,'Spell Power from Intellect, and a usable Hammer of Wrath.'],['Pursuit of Justice',1,1,'Mobility mitigation.'],['Twist of Light',0,1,'The gold talent behind seal twisting. Warcraft Tavern\'s build uses Unsealed Wrath instead.'],['Instrument of the Law',0,1,'Needs Hammer of Wrath to matter, which is only usable in the last 20%.'],['Vindication',0,1,'A group buff that only matters when the raid has no other attack power reduction.'],['Eye for an Eye',0,1,'Reflect damage; not a damage talent.'],['Repentance',0,1,'Crowd control.'],['Deflection',0,1,'Parry, not damage.']]]},
- {n:'Holy',c:'#eab308',labels:['In the build','Shockadin option (not in this build)'],t:[
-  [['Divine Strength',1,1,'Strength is attack power for this build.'],['Divine Intellect',1,1,'Intellect feeds Champion of the Light.'],['Improved Seals',1,1,'Cheaper and stronger Seals and Judgements.']],
-  [['Holy Shock',0,1,'The Shockadin build\'s core; this build never casts it.'],['Consecrated Ground',0,1,'Holy damage on the first 4 enemies in Consecration.'],['Light\'s Vigil',0,1,'Holy/Ret hybrid utility.']]]}
+ {n:'Holy',c:'#eab308',t:[
+  [['Spiritual Focus',0,5,'Not in the trainer\'s build; no effect on the key order.'],['Divine Strength',5,5,'Census: 95% take it.']],
+  [['Healing Light',0,3,'Not in the trainer\'s build; no effect on the key order.'],['Reverence',0,2,'Not in the trainer\'s build; no effect on the key order.'],['Improved Seals',5,5,'Census: 95% take it.'],['Purifying Power',0,2,'Not in the trainer\'s build; no effect on the key order.']],
+  [['Divine Favor',0,1,'Not in the trainer\'s build; no effect on the key order.'],['Illumination',0,5,'Not in the trainer\'s build; no effect on the key order.'],['Holy Conduit',2,2,'Census: 85% take it.']],
+  [['Divine Precision',0,2,'Not in the trainer\'s build; no effect on the key order.'],['Infusion of Light',0,2,'Not in the trainer\'s build; no effect on the key order.'],['Oath of Light',0,1,'Not in the trainer\'s build; no effect on the key order.']],
+  [['Consecrated Ground',0,2,'+6% in the sim as a free point, but needs 22 Holy points: not affordable with Unsealed Wrath.'],['Holy Shock',0,1,'Shockadin splits press it (the sim switches to its Holy Shock list). Not modelled here yet.'],['Boundless Light',0,2,'Not in the trainer\'s build; no effect on the key order.']],
+  [['Holy Power',0,5,'Not in the trainer\'s build; no effect on the key order.']],
+  [['Light\'s Vigil',0,1,'Not in the trainer\'s build; no effect on the key order.']]]},
+ {n:'Protection',c:'#64748b',t:[
+  [['Divine Intellect',5,5,'Census: 89% take it.'],['Redoubt',0,5,'Not in the trainer\'s build; no effect on the key order.']],
+  [['Precision',3,3,'Census: 87% take it.'],['Guardian\'s Favor',0,2,'Not in the trainer\'s build; no effect on the key order.'],['Sacred Duty',0,2,'Not in the trainer\'s build; no effect on the key order.']],
+  [['Templar\'s Bulwark',0,1,'Not in the trainer\'s build; no effect on the key order.'],['Improved Hammer of Justice',0,3,'Not in the trainer\'s build; no effect on the key order.'],['Shield Specialization',0,2,'Not in the trainer\'s build; no effect on the key order.'],['Toughness',0,5,'Not in the trainer\'s build; no effect on the key order.']],
+  [['Swift Judgement',0,1,'No sim list uses it, so its value is unmeasured.'],['Improved Righteous Fury',0,3,'Not in the trainer\'s build; no effect on the key order.'],['Anticipation',0,5,'Not in the trainer\'s build; no effect on the key order.']],
+  [['Stoicism',0,2,'Not in the trainer\'s build; no effect on the key order.'],['Holy Shield',0,1,'Not in the trainer\'s build; no effect on the key order.'],['Reckoning',0,5,'Not in the trainer\'s build; no effect on the key order.']],
+  [['Iron Creed',0,3,'Not in the trainer\'s build; no effect on the key order.']],
+  [['Shieldsworn',0,1,'Needs 30 Protection points; cannot sit beside Unsealed Wrath.']]]},
+ {n:'Retribution',c:'#dc2626',t:[
+  [['Deflection',0,5,'Not in the trainer\'s build; no effect on the key order.'],['Benediction',5,5,'Census: 92% take it.']],
+  [['Improved Judgement',2,2,'In the trainer\'s build.'],['Conviction',3,3,'In the trainer\'s build.'],['Sanctified Judgement',3,3,'In the trainer\'s build.']],
+  [['Vindication',0,3,'Not in the trainer\'s build; no effect on the key order.'],['Unyielding Faith',1,2,'In the trainer\'s build.'],['Seal of Command',1,1,'The main Seal; without it the sim loses 20%.'],['Pursuit of Justice',2,2,'In the trainer\'s build.']],
+  [['Eye for an Eye',0,2,'Not in the trainer\'s build; no effect on the key order.'],['Sacred Arbiter',1,1,'Census: everyone takes it.'],['Two-Handed Weapon Specialization',3,3,'Census: 99% take it.']],
+  [['Turn Evil',0,2,'Not in the trainer\'s build; no effect on the key order.'],['Repentance',1,1,'In the trainer\'s build.'],['Vengeance',3,3,'Census: everyone takes it.']],
+  [['Champion of the Light',5,5,'Census: everyone takes it.']],
+  [['Unsealed Wrath',1,1,'The twist the whole build is for: ignoring it costs about 12%.']]]}
 ];
 const ORDER=[];
 const LWHY={};
@@ -456,5 +514,5 @@ const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a
 const CLS={cls:'Paladin',col:'#F58CBA'},RESCLS='en',PRESSDMG={SOC:0,SOR:0,SOTC:0,JUD:1.0,HS:1.0,CON:0.8,HOW:1.3,EXO:1.3,HOJ:0,HL:0,MP:0,AA:0.7,DEF:0,MOVE:0},DMGSRC='Damage per press is from WoWSims Forever level 60 sims, in thousands. A few spells the sims never cast are scaled estimates.',NOPICK=true;
 /* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
 const CAST={SOC:0,SOR:0,SOTC:0,JUD:0,HS:0,CON:0,HOW:1,EXO:0,HOJ:0};
-return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
+return { WEAPONS, CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, NOGCD, NORES, NOUSE, OKTXT, onCd, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
 }
