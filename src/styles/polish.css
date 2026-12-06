@@ -25,3 +25,29 @@ select,.btn,.gopt{background:var(--panel2);border:1px solid color-mix(in srgb,va
 .slot .anm{color:#aeb7c8;font-weight:500}
 .actbar.cdutil{border-top-color:var(--line)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- tighter rhythm (second pass) ---- */
+.band{padding-block:clamp(10px,1.6vw,20px)}
+.card{padding:14px}
+header.top .band{padding-top:10px;padding-bottom:8px}
+#practice-v .card .row{gap:6px 8px;margin-block:0}
+.prog{height:3px;border-radius:2px;margin:2px 0 4px;border:0;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.autowrap:empty,.autowrap:not(:has(*)){display:none}
+.hudtop{margin-top:8px;border-radius:var(--r)}
+.grid2{gap:12px}
+/* page footer: one quiet line, disclaimer muted, aligned with the page */
+footer.pgfoot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px max(3vw,14px) 22px;font-size:0;color:var(--mut)}
+footer.pgfoot a{font-size:13px;color:var(--mut);text-decoration-color:color-mix(in srgb,var(--mut) 50%,transparent)}
+footer.pgfoot a:hover{color:var(--ink)}
+footer.pgfoot .disc{order:3;flex-basis:100%;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:12px!important;line-height:1.5;color:var(--mut)!important;max-width:80ch}
+@media(max-width:600px){
+ .band{padding-inline:12px}
+ .card{padding:12px;border-radius:10px}
+ header.top .band{gap:2px}
+ header.top h1{font-size:17px}
+ .pickrow{gap:6px}
+ .pickrow .specpick{min-height:0}
+ nav .scroll{padding-inline:8px}
+ #practice-v .card .row{gap:6px}
+ #practice-v .card .btn,#practice-v .card select{min-height:38px;padding-inline:12px}
+ .hudtop{padding:8px 6px 10px}
+}
