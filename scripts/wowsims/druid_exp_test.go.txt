@@ -1,0 +1,246 @@
+package zzexp
+
+// Talent-experiment harness for the Forever Druid research (third pass of the Mage pilot) (dev-time only).
+//
+// Copy to sim/druid/zzexp/zz_exp_test.go (a new directory) next to sim/core/zz_dump_actions.go (the
+// dump_actions.go.txt file), then run:
+//
+//   ZZ_EXP=exp.json ZZ_OUT=out.json go test -tags with_db ./sim/druid/zzexp -run TestZZExp -v
+//
+// exp.json is a list of {"label","spec","talents","gear","vars","aplSiml","iterations","duration","targets"}:
+//   spec     = "feral" (Feral Cat, default) or "balance"
+//   gear     = feral: name of a preset in ui/specs/druid/feralcat/gear_sets (cat, hybrid); balance: ignored (defaults.siml)
+//   vars     = {"Bite energy target":"80"}: overrides constant value variables of the APL
+//   aplSiml  = path of a doctored copy of the spec's APL (feral: apls/adaptive.apl.siml, balance: defaults.siml)
+//   targets  = number of targets (default 1)
+// out.json gets one entry per experiment: dps, stdev, iterations, and per-spell casts/iter and damage share.
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+
+	googleProto "google.golang.org/protobuf/proto"
+
+	"github.com/wowsims/forever/sim/common"
+	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/proto"
+	"github.com/wowsims/forever/sim/druid/balance"
+	"github.com/wowsims/forever/sim/druid/feralcat"
+	"github.com/wowsims/forever/sim/siml"
+)
+
+func init() {
+	balance.RegisterBalanceDruid()
+	feralcat.RegisterFeralCatDruid()
+	common.RegisterAllEffects()
+}
+
+type zzExp struct {
+	Label      string            `json:"label"`
+	Spec       string            `json:"spec"`
+	Talents    string            `json:"talents"`
+	Gear       string            `json:"gear"`
+	AplSiml    string            `json:"aplSiml"`
+	Iterations int32             `json:"iterations"`
+	Duration   float64           `json:"duration"`
+	Targets    int               `json:"targets"`
+	Vars       map[string]string `json:"vars"`
+}
+
+type zzSpell struct {
+	ID     string  `json:"id"`
+	Casts  float64 `json:"casts"`
+	Share  float64 `json:"share"`
+	PerCst float64 `json:"perCast"`
+}
+
+type zzOut struct {
+	Label      string    `json:"label"`
+	Talents    string    `json:"talents"`
+	Dps        float64   `json:"dps"`
+	Stdev      float64   `json:"stdev"`
+	Iterations int32     `json:"iterations"`
+	Error      string    `json:"error,omitempty"`
+	Spells     []zzSpell `json:"spells,omitempty"`
+}
+
+func TestZZExp(t *testing.T) {
+	path := os.Getenv("ZZ_EXP")
+	if path == "" {
+		t.Skip("ZZ_EXP not set")
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var exps []zzExp
+	if err := json.Unmarshal(raw, &exps); err != nil {
+		t.Fatal(err)
+	}
+	var outs []zzOut
+	for _, e := range exps {
+		outs = append(outs, runZZ(t, e))
+	}
+	b, _ := json.MarshalIndent(outs, "", " ")
+	if err := os.WriteFile(os.Getenv("ZZ_OUT"), b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+var feralConsumables = &proto.ConsumesSpec{
+	ResourcePotId: 13444, ElixirIds: []int32{13452, 13447}, FoodId: 250072, MhImbueId: 12643, ConjuredId: 7676,
+	ExtraIds: []int32{10646, 10310},
+}
+
+func runZZ(t *testing.T, e zzExp) (out zzOut) {
+	out = zzOut{Label: e.Label, Talents: e.Talents}
+	defer func() {
+		if r := recover(); r != nil {
+			out.Error = fmt.Sprint(r)
+		}
+	}()
+	var cfg core.CharacterSuiteConfig
+	if e.Spec == "balance" {
+		path := "../../../ui/specs/druid/balance/defaults.siml"
+		f, err := siml.ReadFile(path)
+		if err != nil {
+			panic(err)
+		}
+		settings, player := f.Settings, f.Settings.GetPlayer()
+		cfg = core.CharacterSuiteConfig{
+			Class: proto.Class_ClassDruid, Race: player.GetRace(),
+			Profession1: player.GetProfession1(), Profession2: player.GetProfession2(),
+			GearSet:     core.GearSetCombo{Label: "default", GearSet: f.Equipment()},
+			SpecOptions: core.SpecOptionsCombo{Label: "Standard", SpecOptions: player.GetSpec()},
+			Talents:     player.GetTalentsString(),
+			Rotation:    core.RotationCombo{Label: "default", Rotation: f.Rotation()},
+			Encounter:   core.EncounterCombo{Label: "default", Encounter: settings.GetEncounter()},
+			StartingDistance: player.GetDistanceFromTarget(), ReactionTimeMs: player.GetReactionTimeMs(),
+			ReactionTimeMaxMs: player.GetReactionTimeMaxMs(), ChannelClipDelayMs: player.GetChannelClipDelayMs(),
+			ChannelClipDelayMaxMs: player.GetChannelClipDelayMaxMs(), Consumables: player.GetConsumables(),
+			IndividualBuffs: player.GetBuffs(), PartyBuffs: settings.GetPartyBuffs(), RaidBuffs: settings.GetRaidBuffs(),
+			Debuffs: settings.GetDebuffs(), Cooldowns: player.GetCooldowns(), TargetDummies: settings.GetTargetDummies(),
+		}
+		cfg.Talents = e.Talents
+		if e.AplSiml != "" {
+			g, err := siml.ReadFile(e.AplSiml)
+			if err != nil {
+				panic(err)
+			}
+			cfg.Rotation = core.RotationCombo{Label: "x", Rotation: g.Rotation()}
+		}
+	} else {
+		gear := e.Gear
+		if gear == "" {
+			gear = "cat"
+		}
+		cfg = core.CharacterSuiteConfig{
+			Class: proto.Class_ClassDruid, Race: proto.Race_RaceTauren,
+			Profession1: proto.Profession_Engineering, Profession2: proto.Profession_Enchanting,
+			GearSet: core.GetGearSet("../../../ui/specs/druid/feralcat/gear_sets", gear),
+			Talents: e.Talents, Consumables: feralConsumables,
+			SpecOptions: core.SpecOptionsCombo{Label: "Standard", SpecOptions: &proto.Player_FeralCatDruid{
+				FeralCatDruid: &proto.FeralCatDruid{Options: &proto.FeralCatDruid_Options{AssumeBleedActive: true}}}},
+			Rotation:         core.GetAplRotation("../../../ui/specs/druid/feralcat/apls", "adaptive"),
+			StartingDistance: 25, ReactionTimeMs: 150, ReactionTimeMaxMs: 350,
+		}
+		if e.AplSiml != "" {
+			g, err := siml.ReadFile(e.AplSiml)
+			if err != nil {
+				panic(err)
+			}
+			cfg.Rotation = core.RotationCombo{Label: "x", Rotation: g.Rotation()}
+		}
+	}
+	if len(e.Vars) > 0 && cfg.Rotation.Rotation != nil {
+		rot := googleProto.Clone(cfg.Rotation.Rotation).(*proto.APLRotation)
+		for name, val := range e.Vars {
+			found := false
+			for _, v := range rot.ValueVariables {
+				if v.Name == name {
+					v.Value = &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: val}}}
+					found = true
+				}
+			}
+			if !found {
+				panic("no APL variable " + name)
+			}
+		}
+		cfg.Rotation = core.RotationCombo{Label: "vars", Rotation: rot}
+	}
+	iters := e.Iterations
+	if iters == 0 {
+		iters = 3000
+	}
+	dur := e.Duration
+	if dur == 0 {
+		dur = 180
+	}
+	_, raid := core.CharacterSuiteDefaultPlayerAndRaid(cfg)
+	enc := core.MakeSingleTargetEncounter(0)
+	if e.Targets > 1 {
+		enc = core.MakeSingleTargetEncounter(0)
+		for i := 1; i < e.Targets; i++ {
+			enc.Targets = append(enc.Targets, googleProto.Clone(enc.Targets[0]).(*proto.Target))
+		}
+	}
+	enc.Duration = dur
+	rsr := &proto.RaidSimRequest{
+		Raid:       raid,
+		Encounter:  enc,
+		SimOptions: &proto.SimOptions{Iterations: iters, RandomSeed: 101},
+	}
+	var res *proto.RaidSimResult
+	for attempt := 0; attempt < 40; attempt++ {
+		res = core.RunRaidSim(rsr)
+		if res.Error == nil {
+			break
+		}
+		var id int32
+		if _, err := fmt.Sscanf(res.Error.Message, "No item with id: %d", &id); err != nil {
+			panic(res.Error.Message[:min(len(res.Error.Message), 300)])
+		}
+		for _, it := range rsr.Raid.Parties[0].Players[0].Equipment.Items {
+			if it.Id == id {
+				it.Id = 0
+				it.Enchant = 0
+			}
+		}
+	}
+	if res.Error != nil {
+		panic(res.Error.Message[:min(len(res.Error.Message), 300)])
+	}
+	pm := res.RaidMetrics.Parties[0].Players[0]
+	out.Dps = pm.Dps.Avg
+	out.Stdev = pm.Dps.Stdev
+	out.Iterations = iters
+	var total float64
+	type row struct {
+		id    string
+		dmg   float64
+		casts int32
+	}
+	var rows []row
+	for _, a := range pm.Actions {
+		r := row{id: a.Id.String()}
+		for _, tg := range a.Targets {
+			r.dmg += tg.Damage
+			r.casts += tg.Casts
+		}
+		total += r.dmg
+		rows = append(rows, r)
+	}
+	for _, r := range rows {
+		if r.dmg == 0 && r.casts == 0 {
+			continue
+		}
+		s := zzSpell{ID: r.id, Casts: float64(r.casts) / float64(iters), Share: r.dmg / total}
+		if r.casts > 0 {
+			s.PerCst = r.dmg / float64(r.casts)
+		}
+		out.Spells = append(out.Spells, s)
+	}
+	return out
+}
