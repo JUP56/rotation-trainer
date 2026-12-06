@@ -1,0 +1,30 @@
+{
+  "class": "rogue",
+  "simBuild": "wowsims-forever 010d84c / 2026-12-06, default.apl.json",
+  "note": "Rogue has ONE sim rotation for every build. The only talent-driven choice outside it is the Use Backstab setting, so a pack is one rotation plus a builder rule, not a family choice.",
+  "inputs": ["talents", "daggers equipped in both hands"],
+  "builderRule": [
+    { "id": "mutilate", "when": { "talent": "mutilate" }, "needs": "daggers in both hands", "press": "Mutilate", "verified": true,
+      "evidence": "Mutilate is the builder of the Asn Muti preset; the sim cannot cast it without two daggers (-67% DPS on a slow main hand)." },
+    { "id": "hemorrhage", "when": { "talent": "hemorrhage" }, "press": "Hemorrhage", "verified": true,
+      "evidence": "Subtlety presets; turning Backstab on instead costs 28 to 36%." },
+    { "id": "backstab", "when": { "all": [ { "daggerMainHand": true } ], "none": [ { "talent": "mutilate" }, { "talent": "hemorrhage" } ], "any": [ { "talent": "puncturingWounds", "min": 3 }, { "talent": "opportunity", "min": 3 } ] },
+      "press": "Backstab", "setting": { "Use Backstab": true }, "verified": true,
+      "evidence": "regret 0.06% on the never-seen holdout (80 gear-and-build pairs); 0.07% on the tuning set" },
+    { "id": "sinister-strike", "when": "otherwise", "press": "Sinister Strike", "setting": { "Use Backstab": false }, "verified": true }
+  ],
+  "lines": [
+    { "id": "death-mark-finisher", "requires": ["deathMark"], "press": "Death Mark", "verified": true, "valueDps": 4.6 },
+    { "id": "dirty-deeds-garrote", "requires": ["dirtyDeeds"], "press": "Garrote without being behind the target", "verified": true, "valueDps": 12.7 },
+    { "id": "flawless-execution", "requires": ["flawlessExecution"], "press": "Eviscerate priority (cheaper)", "verified": true, "valueDps": 2.2 },
+    { "id": "hemorrhage-debuff", "requires": ["hemorrhage"], "press": "Hemorrhage to keep the Rupture and Garrote debuff", "verified": true, "valueDps": 2.3 },
+    { "id": "ghostly-ambush", "requires": ["ghostlyStrike"], "press": "Ghostly Strike, then Ambush or Garrote without stealth", "verified": "partial", "valueDps": 1.0 },
+    { "id": "boot-knife", "requires": ["bootKnife"], "press": "Shank first, cheaper finisher", "verified": true, "valueDps": 1.1 },
+    { "id": "cold-blood", "requires": ["coldBlood"], "press": "Cold Blood into Eviscerate at 5 combo points", "verified": "partial", "valueDps": 1.0 }
+  ],
+  "tiers": {
+    "verified": "the build is a census or preset build, or every talent that gates a line is in the sim-checked set; counts everywhere",
+    "approximate": "any valid build with the rule above; unverified-talent lines are notes, score flagged and kept off the Friends board",
+    "learnOnly": "Mutilate without two daggers, Hemorrhage or Backstab without a dagger main hand, or a build with no builder talent and a non-dagger weapon whose line the sim never tested"
+  }
+}
