@@ -7,6 +7,7 @@ import './styles/retail.css';
 import './styles/keybinds.css';
 import './styles/gamehud.css';
 import './styles/learn.css';
+import './styles/polish.css';
 import { labelStackTables } from './core/stackTables';
 import { lsGet, lsSet } from './core/storage';
 import { GAMES, SPECS, specTemplate } from './specs/registry';
