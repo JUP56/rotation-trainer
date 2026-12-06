@@ -23,7 +23,9 @@
    "id": 13033
   },
   "Cold Snap": {
-   "id": 12472
+   "id": 12472,
+   "file": 135865,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/135865.jpg"
   },
   "Blizzard": {
    "id": 10187
@@ -47,10 +49,12 @@
    "namespace": "static-us"
   },
   "Fingers of Frost": {
-   "id": 400669,
+   "id": 400647,
    "alt": [
     400647
-   ]
+   ],
+   "file": 236227,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/236227.jpg"
   },
   "Winter's Chill": {
    "id": 12579
