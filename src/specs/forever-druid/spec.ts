@@ -1,7 +1,7 @@
 import iconData from './icons.json';
 import { gameIcon } from '../../core/gameIcons';
 import { floatText, burst, bolt, power } from '../../render/domFx';
-import { loadForeverBuild } from '../../core/foreverTalents';
+import { loadForeverBuild, readSavedForever } from '../../core/foreverTalents';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
 import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
 /**
@@ -35,8 +35,9 @@ const SP={
 // Energy costs are the game files' numbers after this build's talents: Rake 40 and Claw 45 minus Ferocity's 5, Shred 60 minus Shredding
 // Attacks' 18; Rip 30 and Ferocious Bite 35 are unchanged. Faerie Fire costs nothing in Cat Form (Blizzard, Oct 16).
 /* The build in force (the trainer's own, or one imported on the Build tab). Shredding Attacks decides the builder: with it Shred costs 42, without it 60 and the sim builds with Claw (docs/forever-druid-research). */
-let _fb;const SA=()=>(_fb??=loadForeverBuild(NS,TREES)).has('Shredding Attacks');
-const COST={FF:0,RAKE:35,RIP:30,CLAW:40,SHRED:42,BITE:35,POW:0,MP:0,DEF:0,AA:0,MOVE:0};
+/* Re-read when the saved build changes: importing a build on the Build tab does not reload the page. */
+let _fb,_fc;const SA=()=>{const c=readSavedForever(NS)?.code??'';if(!_fb||c!==_fc){_fc=c;_fb=loadForeverBuild(NS,TREES)}return _fb.has('Shredding Attacks')};
+const COST={FF:0,RAKE:35,RIP:30,CLAW:40,get SHRED(){return SA()?42:60},BITE:35,POW:0,MP:0,DEF:0,AA:0,MOVE:0};
 // Shifting Power: 55% of base mana (game files). The mana bar is my assumption (about 3,000 with gear Intellect against a base of
 // roughly 1,200 at level 60), so it comes to about 22% of the model's bar.
 const MANA={POW:22};
@@ -450,7 +451,6 @@ const TREES=[
   [['Improved Regrowth',0,5,'Out of reach.']],
   [['Wild Growth',0,1,'Restoration capstone. Out of reach.']]]}
 ];
-COST.SHRED=SA()?42:60;
 /* leveling order: one point per level, 10–60 (my own order: the popular builds at levels 20, 30, 40 and 50 fix the first points, the rest follows the row requirements) */
 const ORDER=[...Array(5).fill('Ferocity'),...Array(3).fill('Furor'),...Array(2).fill('Feral Swiftness'),'Feral Charge',
  ...Array(2).fill('Savage Fury'),...Array(2).fill('Sharpened Claws'),...Array(3).fill('Predatory Strikes'),'Predatory Discipline','Blood Frenzy','Leader of the Pack',

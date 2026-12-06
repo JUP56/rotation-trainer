@@ -7,7 +7,7 @@ const file = path.resolve(process.argv[2] ?? 'dist/index.html');
 const browser = await chromium.launch({ ...(process.env.PW_CHROME_PATH ? { executablePath: process.env.PW_CHROME_PATH } : fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : { channel: 'chrome' }), args: ['--no-sandbox'] });
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.error('FAIL', m); } };
-async function shredTip(code) {
+async function shredTip(code, after) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -15,6 +15,7 @@ async function shredTip(code) {
   await page.addInitScript(c => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('spec', 'druid'); if (c) localStorage.setItem('ftal.dr.', JSON.stringify({ code: c })); sessionStorage.setItem('init', '1'); } }, code);
   await page.goto('file://' + file);
   await page.waitForSelector('#slot-SHRED');
+  if (after) { await page.evaluate(c => localStorage.setItem('ftal.dr.', JSON.stringify({ code: c })), after); await page.hover('#slot-BITE'); }
   await page.hover('#slot-SHRED');
   await page.waitForFunction(() => /Shred/.test(document.body.innerText) && [...document.querySelectorAll('[class*=tip],#tip,.tt')].some(e => /energy/.test(e.innerText)));
   const t = await page.evaluate(() => [...document.querySelectorAll('[class*=tip],#tip,.tt')].map(e => e.innerText).join('|'));
@@ -24,6 +25,7 @@ async function shredTip(code) {
 }
 ok(/Shred\s*5\s*42 energy/.test(await shredTip('')), 'trainer build: Shred costs 42');
 ok(/Shred\s*5\s*60 energy/.test(await shredTip('050022-5023030212310112501-055')), 'no Shredding Attacks: Shred costs 60');
+ok(/Shred\s*5\s*60 energy/.test(await shredTip('', '050022-5023030212310112501-055')), 'importing without a reload takes effect');
 await browser.close();
 if (fails) process.exit(1);
 console.log('druid gate page ok');
