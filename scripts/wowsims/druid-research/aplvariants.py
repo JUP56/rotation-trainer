@@ -55,7 +55,8 @@ def bal_variant(name, drop=(), extra_before_wrath=''):
         if not skip: out.append(ln)
     body = '\n'.join(out)
     if extra_before_wrath:
-        body = body.replace('  cast wrath\n', extra_before_wrath + '  cast wrath\n') if body.rstrip().endswith('cast wrath') else body
+        if not body.rstrip().endswith('cast wrath'): raise ValueError('the list does not end with cast wrath')
+        body = body.rstrip()[:-len('cast wrath')] + extra_before_wrath + '  cast wrath\n'
     return _w(f'bal_{name}', head + '\npriority:\n' + body)
 
 def feral_gated_rule(pd=False):
