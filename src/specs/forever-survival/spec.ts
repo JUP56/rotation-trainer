@@ -344,15 +344,14 @@ function genState(){
 }
 /* ---------- practice ---------- */
 const CAT: Record<string, {n:string;r:string[];f:string;tip:string}>={
- safe:{n:'Survival, pet care and moving',r:['def','mend','move','moveMul','moveSS','moveSh'],f:'world',tip:'Check the Situation row first. Under 35% while being hit with Feign Death ready: Feign Death. Pet under half health and you\'re standing still: Mend Pet. Have to move: only instants work (Multi-Shot on a pack, Serpent Sting, Summon Hawk or Arcane Shot), otherwise just move.'},
- open:{n:'Openers',r:['hm','pet','immOpen','exOpen','aimOpen','hmRe','petRe'],f:'raid',tip:'Before the pull: Hunter\'s Mark, then send the pet, then a trap on the ground (Explosive on a pack), then pre-cast Aimed Shot.'},
- hawks:{n:'Serpent Sting and hawks',r:['ss','hawk','arc'],f:'raid',tip:'Keep Serpent Sting up. Keep two hawks up: Summon Hawk when you have fewer than 2 or the older one has under 6 s left, Arcane Shot when both have 6 s or more. They share one cooldown.'},
- shots:{n:'Aimed Shot, Multi-Shot and traps',r:['aim','mul','imm','exp','vol'],f:'dungeon',tip:'Aimed Shot on cooldown on one target; on a pack Multi-Shot replaces it (they share a cooldown), then Explosive Trap, and Volley when nothing else is ready.'},
- cds:{n:'Cooldowns',r:['rf','vol'],f:'raid',tip:'Rapid Fire on a target that lives 15 s+ (the weave list holds it until 5 s in); it is off the global cooldown. Volley on five or more enemies.'},
+ safe:{n:'Survival, pet care and moving',r:['def','mend','move','moveMul','moveSS','moveSh'],f:'world',tip:'Check the Situation row first. Under 35% while being hit with Feign Death ready: Feign Death. Pet under half health and you\'re standing still and out of melee: Mend Pet. Have to move: only instants work (Multi-Shot on a pack, Serpent Sting, Arcane Shot), otherwise just move.'},
+ open:{n:'Openers',r:['hm','pet','svOpen','svOpenMul','nwOpen','hmRe','petRe'],f:'raid',tip:'Before the pull: Hunter\'s Mark, then send the pet, then Serpent Sting (Multi-Shot on a pack; Aimed Shot in normal_weave).'},
+ shots:{n:'Shots at range',r:['ss','arc','mul','wvMul','aim','arcNw','vol'],f:'dungeon',tip:'Keep Serpent Sting up, Arcane Shot and Multi-Shot on cooldown (Multi-Shot first on a pack), Aimed Shot first in normal_weave, Volley on five or more.'},
+ melee:{n:'Melee: Raptor Strike, kick, bite, traps',r:['wvRs','svKick','svBite','wvImm','wvExp','wvWc','hawk'],f:'raid',tip:'In melee: Raptor Strike first, then Strider Kick, Mongoose Bite when its window is open, a trap, Wing Clip to fill the global cooldown.'},
+ weave:{n:'Weaving: walk in, walk out',r:['wvIn','wvOut','nwIn','nwOut','nwWait','mlIn','mlWait'],f:'raid',tip:'Walk in once an Auto Shot has fired since your last swing and nothing at range is ready; walk out once the swing has landed (normal_weave stays while a melee press is about to come up; the melee list never walks out).'},
+ cds:{n:'Cooldowns',r:['rf'],f:'raid',tip:'Rapid Fire on a target that lives 15 s+ (the weave list holds it until 5 s in); it is off the global cooldown.'},
  mana:{n:'Mana',r:['mp','aa'],f:'raid',tip:'Under 20% mana: potion if it\'s ready. If the right button costs more than you have, let Auto Shot work instead of pressing something weaker.'}
 };
-if(WV){CAT.weave={n:'Weaving: walk in, swing, walk out',r:['wvIn','wvRs','wvImm','wvExp','wvWc','wvOut'],f:'raid',tip:'Shoot at range. When an Auto Shot has fired since your last swing and nothing at range is ready, walk in. In melee: Raptor Strike, a trap if one is ready, Wing Clip to fill. Once the swing lands, walk out.'};
- CAT.shots.r=['wvMul','mul','imm','exp','vol'];CAT.open.r=['hm','pet','wvOpen','hmRe','petRe'];CAT.shots.n='Multi-Shot, traps and Volley'}
 const catOf=r=>r.startsWith('low:')?'mana':Object.keys(CAT).find(k=>CAT[k].r.includes(r));
 function descState(s){const a=[];
  a.push(`${s.targets} ${s.targets===1?'enemy':'enemies'} (target lives ~${s.ttd} s)`);a.push(`mana ${s.mana}%`);
