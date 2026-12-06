@@ -1,0 +1,226 @@
+package hunter
+
+// Talent-experiment harness for the Forever Hunter research (third pass of the Mage pilot template) (dev-time only).
+//
+// Copy next to the sim's hunter package as sim/hunter/zz_exp_test.go and sim/core/zz_dump_actions.go (the
+// dump_actions.go.txt file, renamed to a non-test .go file), then run:
+//
+//   ZZ_EXP=exp.json ZZ_OUT=out.json go test -tags with_db ./sim/hunter -run TestZZExp -v
+//
+// exp.json is a list of {"label","talents","apl","gear","iterations","duration","aplJson"}:
+//   apl     = name of a preset in ui/specs/hunter/dps/apls (without .apl.siml, default "default")
+//   vars    = {"Melee weave":"false"}: overrides constant value variables of the APL (the knobs the in-game Simple rotation sets)
+//   aplJson = path of an APL json file instead (wins over apl)
+//   gear    = name of a preset in ui/specs/hunter/dps/gear_sets (default "prebis_weave"); pet = pet family name (default Cat); dist = starting distance (default 12); aplJson is unused for siml lists
+// out.json gets one entry per experiment: dps, stdev, iterations, and per-spell casts/iter and damage share.
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+
+	googleProto "google.golang.org/protobuf/proto"
+
+	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/proto"
+	"github.com/wowsims/forever/sim/core/spelldata"
+)
+
+type zzExp struct {
+	Label      string            `json:"label"`
+	Talents    string            `json:"talents"`
+	Apl        string            `json:"apl"`
+	AplJson    string            `json:"aplJson"`
+	Gear       string            `json:"gear"`
+	Iterations int32             `json:"iterations"`
+	Duration   float64           `json:"duration"`
+	Vars       map[string]string `json:"vars"`
+	Pet        string            `json:"pet"`
+	Dist       float64           `json:"dist"`
+	Reaction   bool              `json:"reaction"`
+}
+
+type zzSpell struct {
+	ID     string  `json:"id"`
+	Name   string  `json:"name"`
+	Casts  float64 `json:"casts"`
+	Share  float64 `json:"share"`
+	PerCst float64 `json:"perCast"`
+}
+
+type zzOut struct {
+	Label      string    `json:"label"`
+	Talents    string    `json:"talents"`
+	Apl        string    `json:"apl"`
+	Dps        float64   `json:"dps"`
+	Stdev      float64   `json:"stdev"`
+	Iterations int32     `json:"iterations"`
+	Error      string    `json:"error,omitempty"`
+	Spells     []zzSpell `json:"spells,omitempty"`
+}
+
+func TestZZExp(t *testing.T) {
+	path := os.Getenv("ZZ_EXP")
+	if path == "" {
+		t.Skip("ZZ_EXP not set")
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var exps []zzExp
+	if err := json.Unmarshal(raw, &exps); err != nil {
+		t.Fatal(err)
+	}
+	var outs []zzOut
+	for _, e := range exps {
+		outs = append(outs, runZZ(t, e))
+	}
+	b, _ := json.MarshalIndent(outs, "", " ")
+	if err := os.WriteFile(os.Getenv("ZZ_OUT"), b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func runZZ(t *testing.T, e zzExp) (out zzOut) {
+	out = zzOut{Label: e.Label, Talents: e.Talents, Apl: e.Apl}
+	defer func() {
+		if r := recover(); r != nil {
+			out.Error = fmt.Sprint(r)
+		}
+	}()
+	apl := e.Apl
+	if apl == "" {
+		apl = "default"
+	}
+	pet := proto.HunterOptions_Cat
+	if e.Pet != "" {
+		v, ok := proto.HunterOptions_PetType_value[e.Pet]
+		if !ok {
+			panic("no pet " + e.Pet)
+		}
+		pet = proto.HunterOptions_PetType(v)
+	}
+	dist := e.Dist
+	if dist == 0 {
+		dist = 12
+	}
+	cfg := core.CharacterSuiteConfig{
+		Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc,
+		Talents: e.Talents, Consumables: DefaultConsumables,
+		SpecOptions: core.SpecOptionsCombo{Label: "Hunter", SpecOptions: &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{ClassOptions: &proto.HunterOptions{
+			Ammo: proto.HunterOptions_ThoriumHeadedArrow, QuiverBonus: proto.HunterOptions_AncientSinewWrappedLamina,
+			PetType: pet, PetUptime: 1, PetAttackSpeed: proto.HunterOptions_FasterAttackII,
+		}}}}},
+		StartingDistance: dist, ReactionTimeMs: 150, ReactionTimeMaxMs: 350, ChannelClipDelayMs: 100, ChannelClipDelayMaxMs: 250,
+		Profession1: proto.Profession_Engineering, Profession2: proto.Profession_Blacksmithing,
+		Rotation: core.GetAplRotation("../../ui/specs/hunter/dps/apls", apl),
+	}
+	if e.AplJson != "" {
+		b, err := os.ReadFile(e.AplJson)
+		if err != nil {
+			panic(err)
+		}
+		cfg.Rotation = core.RotationCombo{Label: "x", Rotation: core.APLRotationFromJsonString(string(b))}
+	}
+	if len(e.Vars) > 0 && cfg.Rotation.Rotation != nil {
+		rot := googleProto.Clone(cfg.Rotation.Rotation).(*proto.APLRotation)
+		for name, val := range e.Vars {
+			found := false
+			for _, v := range rot.ValueVariables {
+				if v.Name == name {
+					v.Value = &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: val}}}
+					found = true
+				}
+			}
+			if !found {
+				panic("no APL variable " + name)
+			}
+		}
+		cfg.Rotation = core.RotationCombo{Label: "vars", Rotation: rot}
+	}
+	gear := e.Gear
+	if gear == "" {
+		gear = "prebis_weave"
+	}
+	cfg.GearSet = core.GetGearSet("../../ui/specs/hunter/dps/gear_sets", gear)
+	iters := e.Iterations
+	if iters == 0 {
+		iters = 3000
+	}
+	dur := e.Duration
+	if dur == 0 {
+		dur = 180
+	}
+	_, raid := core.CharacterSuiteDefaultPlayerAndRaid(cfg)
+	enc := core.MakeSingleTargetEncounter(0)
+	enc.Duration = dur
+	rsr := &proto.RaidSimRequest{
+		Raid:       raid,
+		Encounter:  enc,
+		SimOptions: &proto.SimOptions{Iterations: iters, RandomSeed: 101},
+	}
+	var res *proto.RaidSimResult
+	for attempt := 0; attempt < 40; attempt++ {
+		res = core.RunRaidSim(rsr)
+		if res.Error == nil {
+			break
+		}
+		var id int32
+		if _, err := fmt.Sscanf(res.Error.Message, "No item with id: %d", &id); err != nil {
+			panic(res.Error.Message[:min(len(res.Error.Message), 300)])
+		}
+		for _, it := range rsr.Raid.Parties[0].Players[0].Equipment.Items {
+			if it.Id == id {
+				it.Id = 0
+				it.Enchant = 0
+			}
+		}
+	}
+	if res.Error != nil {
+		panic(res.Error.Message[:min(len(res.Error.Message), 300)])
+	}
+	pm := res.RaidMetrics.Parties[0].Players[0]
+	out.Dps = pm.Dps.Avg
+	out.Stdev = pm.Dps.Stdev
+	out.Iterations = iters
+	var total float64
+	type row struct {
+		id    string
+		dmg   float64
+		casts int32
+	}
+	var rows []row
+	for _, a := range pm.Actions {
+		r := row{id: a.Id.String()}
+		for _, tg := range a.Targets {
+			r.dmg += tg.Damage
+			r.casts += tg.Casts
+		}
+		total += r.dmg
+		rows = append(rows, r)
+	}
+	for _, r := range rows {
+		if r.dmg == 0 && r.casts == 0 {
+			continue
+		}
+		s := zzSpell{ID: r.id, Name: zzName(r.id), Casts: float64(r.casts) / float64(iters), Share: r.dmg / total}
+		if r.casts > 0 {
+			s.PerCst = r.dmg / float64(r.casts)
+		}
+		out.Spells = append(out.Spells, s)
+	}
+	return out
+}
+
+// "spell_id:14266 rank:8" -> the spell's name from the sim's data; other ids come back as given.
+func zzName(id string) string {
+	var n int32
+	if _, err := fmt.Sscanf(id, "spell_id:%d", &n); err == nil {
+		if sp := spelldata.Find(n); sp != spelldata.Nil {
+			return sp.Name
+		}
+	}
+	return id
+}
