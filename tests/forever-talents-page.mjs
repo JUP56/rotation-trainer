@@ -26,6 +26,16 @@ await page.waitForSelector('#ftCode', { state: 'visible' });
 ok((await page.inputValue('#ftCode')).startsWith('0502052031'), 'kept after reload');
 await page.click('#ftReset');
 ok(await page.evaluate(() => localStorage.getItem('ftal.mf.')) === null, 'reset clears it');
+
+// The Paladin's own build is the documented one: pasting it shows no difference from the trainer's build (guards the ranks in its trees).
+await page.evaluate(() => { localStorage.setItem('spec', 'paladin'); });
+await page.reload();
+await page.evaluate(() => (location.hash = 'build'));
+await page.waitForSelector('#ftCode', { state: 'visible' });
+await page.fill('#ftCode', '050050002-503-05233011201301351');
+const pal = await page.textContent('#ftSum');
+ok(/Holy 12 \/ Protection 8 \/ Retribution 31/.test(pal), 'Paladin build splits 12/8/31: ' + pal);
+ok(!/\d\/\d/.test(pal), 'Paladin trainer build equals 050050002-503-05233011201301351: ' + pal);
 // A spec with build tiers (Frost) names the tier of the build in force on the card.
 await page.evaluate(() => { localStorage.setItem('spec', 'frost'); location.hash = 'build'; });
 await page.reload();

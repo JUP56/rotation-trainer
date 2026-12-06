@@ -40,8 +40,7 @@ export const learn: LearnContent = {
     { name: 'Unsealed Wrath (buff)', kind: 'buff', short: 'Stacks toward your Seal swap. They glow at 3.', needs: ['Unsealed Wrath'], where: 'Pips under your mana bar.' },
     { name: 'Judgement of the Crusader', kind: 'debuff', short: 'Put on the target before a long fight. Raises your Holy damage.', basis: 'unchecked' },
     { name: 'Consecration (debuff)', kind: 'debuff', short: 'Burning under the target. Shows seconds left on the nameplate.', where: 'The target\'s nameplate.' },
-    { name: 'Champion of the Light', kind: 'passive', short: 'Turns up to 30% of your Intellect into spell power.', needs: ['Champion of the Light'] },
-    { name: 'Twist of Light', kind: 'passive', short: 'A talent that replaces baseline seal twisting. Not in this build.', needs: ['Twist of Light'] },
+    { name: 'Champion of the Light', kind: 'passive', short: 'Turns up to 60% of your Intellect into spell power.', needs: ['Champion of the Light'] },
   ],
   interactions: [
     { title: 'Unsealed Wrath and the Seal swap', short: 'Command builds stacks; at 3, swap to Righteousness for one swing.', more: 'Then Command goes back up. Warcraft Tavern calls it the burst step; wowtbc.gg calls the same trick "twisting".', involves: ['Seal of Command', 'Seal of Righteousness', 'Unsealed Wrath (buff)'], needs: ['Unsealed Wrath'], basis: 'assumed' },
@@ -91,5 +90,5 @@ export const learn: LearnContent = {
     { name: 'wowtbc.gg Retribution Paladin guide', url: 'https://wowtbc.gg/warcraftforever/class-guides/retribution-paladin/', usedFor: 'Second opinion, seal twisting wording' },
     { name: 'Icy Veins Retribution Paladin guide', url: 'https://www.icy-veins.com/wow-forever/retribution-paladin-melee-dps-pve-guide', usedFor: 'Leveling and mana advice' },
   ],
-  talentAssumption: 'The two-handed Seal of Command + Unsealed Wrath build, roughly 12 Holy / 8 Protection / 31 Retribution. The exact point split is not in any source. Forever\'s hybrid trees cannot be imported yet.',
+  talentAssumption: 'The two-handed Seal of Command + Unsealed Wrath build, 12 Holy / 8 Protection / 31 Retribution (050050002-503-05233011201301351): the #1 build in thott.bot\'s 2026-12-05 count (72% of Retribution Paladins) and WoWSims\' Unsealed Wrath preset. You can import your own build on the Build tab; practice still follows the trainer\'s build.',
 };
