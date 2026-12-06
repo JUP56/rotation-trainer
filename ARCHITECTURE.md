@@ -161,7 +161,7 @@ keys because the reference page never wrote them.
 note is cut to fit and the UI says so), post to Jeff when the page has the artifact database, or save as a file. Saved progress is
 attached only if the player ticks the box (off by default), newest sessions first, with no free text. The preview shows exactly
 what the code holds. The post route writes `feedback/<account id>` as `{ v: 1, items: [{ t, code }] }`, newest 10 notes. The
-importer, the board and the `npm run inbox` digest are a later thread.
+board import is a later thread. Reading codes: `npm run feedback` (scripts/feedback/read.ts, outside the page; see docs/leaderboard.md).
 
 ## Where planned features go
 
@@ -247,6 +247,15 @@ keeps the page small:
   `dist/spec-packs.json` (sizes per pack and group) for `tests/size.mjs`, and
   `tests/icons-page.mjs` checks that every spec's icons decode and the first
   screen shows quickly on a 4x slower CPU.
+- **Hosted build (Cloudflare).** `npm run build` makes two outputs: `dist/index.html`, the single file (everything above, what
+  tests replay and what the artifact link serves), and `dist-host/`, the same page with each group blob written as
+  `packs/<group>.<hash>.bin` (raw LZMA, hash in the name so caches never go stale) instead of stored in the page
+  (`--mode host` in `specPacks`). `main.ts` calls `preloadPack` (core/specPack.ts) to download the picked spec's group file,
+  then starts the spec as before, so `loadPack` stays synchronous; the single-file build has nothing to download and starts
+  at once. A visitor downloads the page (about 358 kB) plus one group file (Forever 187 kB, retail 162 kB). Smaller groups
+  (e.g. one per class, in `groups.json`) cost a little compression but make a visit lighter. `tests/host-page.mjs` serves
+  `dist-host/`, starts every spec, checks it asks for only its own group file, loads nothing from elsewhere, and keeps a visit
+  under its budget. `wrangler.jsonc` publishes `dist-host/`; see docs/cloudflare.md.
 - **Grouping is a knob.** Compression only finds repeats inside a group, so
   fewer, larger groups are smaller but unpack more at startup. Measured on
   2026-12-04, before icons: separate packs 218 kB, per class about 203 kB (only
