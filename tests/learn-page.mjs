@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const file = path.resolve(process.argv[2] ?? 'dist/index.html');
-const SPECS = (process.env.SPECS || 'mage,frost,rogue,paladin,hunter,druid,assassination,arM,arR,elM,elR,dvM,dvR,dmM,dmR').split(',');
+const SPECS = (process.env.SPECS || 'mage,frost,rogue,paladin,hunter,survival,druid,assassination,arM,arR,elM,elR,dvM,dvR,dmM,dmR').split(',');
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.error('FAIL', m); } };
 const browser = await chromium.launch({ ...(process.env.PW_CHROME_PATH ? { executablePath: process.env.PW_CHROME_PATH } : fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : { channel: 'chrome' }), args: ['--no-sandbox'] });
