@@ -7,6 +7,6 @@
   "preview_urls": true,
   "previews": {},
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist-host"
   }
 }
