@@ -28,9 +28,14 @@ def score(res, version, builds=None):
 BUILDS = {}
 if __name__ == '__main__':
     from census import CENSUS
-    for k, v in PRESETS.items(): BUILDS[k] = parse(v[0])
-    BUILDS.update(CENSUS)
-    R = json.load(open(f'{WORK}/matrix.res.json'))
+    seed = sys.argv[1] if len(sys.argv) > 1 else None
+    if seed:  # python3 rule.py 22: score the random builds of that spread seed
+        BUILDS.update(json.load(open(f'{WORK}/spread{seed}.builds.json')))
+        R = json.load(open(f'{WORK}/spread{seed}.res.json'))
+    else:  # no seed: presets + census (matrix.res.json)
+        for k, v in PRESETS.items(): BUILDS[k] = parse(v[0])
+        BUILDS.update(CENSUS)
+        R = json.load(open(f'{WORK}/matrix.res.json'))
     for v in ('fixed', 'v3'):
         l = score(R, v); print(v, 'mean %.2f max %.2f over1%% %d of %d' % (sum(x[0] for x in l) / len(l), max(l)[0], sum(x[0] > 1 for x in l), len(l)))
         print('  worst', sorted(l, reverse=True)[:5])
