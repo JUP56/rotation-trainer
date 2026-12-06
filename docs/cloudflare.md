@@ -1,10 +1,11 @@
-# Cloudflare hosting (step 1)
+# Cloudflare hosting
 
 The built page (`dist/index.html`) is served by Cloudflare as static assets. Every pull request gets its own preview link
 and `main` deploys to the real link. The page itself does not change, and the single-file build still works offline.
 Plan and later steps (packs as separate files, Friends board and feedback on D1): see the project plan doc.
 
-`wrangler.jsonc` is the only repo change: it names the project (`rotation-trainer`) and points at `dist/`.
+`wrangler.jsonc` names the project (`rotation-trainer`), points at `dist-host/` and has the `previews` block preview builds need.
+`npm run build` makes both `dist/index.html` (single file) and `dist-host/` (the page plus one pack file per game, fetched when a spec is picked; step 2).
 Wrangler is not a project dependency; Cloudflare's build runs it with `npx`.
 
 ## One-time setup (Jeff, about 10 minutes, free account)

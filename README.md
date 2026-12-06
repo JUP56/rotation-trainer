@@ -27,3 +27,10 @@ meant to alter what the page shows, look over the diff, then copy the new
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is laid out and where
 new features go.
+
+## Disclaimer
+
+This is a free, non-commercial fan project. It is not affiliated with, endorsed by or sponsored by Blizzard
+Entertainment. World of Warcraft and its names, spells and artwork are trademarks or registered trademarks of
+Blizzard Entertainment, Inc. Spell icons come from Blizzard's official Game Data API and stay Blizzard's property.
+See Blizzard's [fan content policy](https://www.blizzard.com/en-us/legal/fan-content-policy).
