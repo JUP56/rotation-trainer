@@ -51,7 +51,7 @@ export const learn: LearnContent = {
       { title: 'Always check first', steps: [
         { when: 'Health is under 35% while you are hit', press: 'Frost Nova, Blink, Mana Shield, potion', why: 'Staying alive comes first.', key: 'DEF' },
         { when: 'You must move and have a Fingers of Frost charge', press: 'Ice Lance', why: 'It is instant.', key: 'IL', basis: 'assumed' },
-        { when: 'You must move, Winter\'s Chill is up and Cone is ready', press: 'Cone of Cold', why: 'It is instant too.', key: 'CC', basis: 'assumed' },
+        { when: 'You must move, Winter\'s Chill is at 5 and Cone is ready', press: 'Cone of Cold', why: 'It is instant too.', key: 'CC', basis: 'assumed' },
         { when: 'Mana is under 20% and Evocation is ready', press: 'Evocation', why: 'Do not cast on fumes.', key: 'EV', basis: 'unchecked' },
         { when: 'Under 60% mana and a Mana Gem is ready', press: 'Mana Gem', why: 'Use it early so its cooldown starts.', key: 'GEM', basis: 'unchecked' },
       ] },
@@ -75,7 +75,7 @@ export const learn: LearnContent = {
     { title: 'Why wait for 5 stacks', text: 'In the simulator, casting Cone of Cold at the stack count a build can reach (even with Winter\'s Chill at 1 to 4 ranks) lost 3 to 7% against waiting for 5. Frostbolt fills the stacks fast enough.' },
     { title: 'Why Ice Lance goes in during a Frostbolt cast', text: 'The lance is off the GCD and the Frostbolt that is casting also benefits from the charge. Pressing the lance any time Fingers is up was about 2% worse than this timing.' },
     { title: 'Why the build barely matters', text: 'All of the top Frost builds carry Ice Lance, Fingers of Frost, Winter\'s Chill, Ice Barrier and Cold Snap. They differ in utility talents only, so they share this rotation. On 120 builds picked in proportion to what players run, the list was never more than 3.6% from the best variant I could build.' },
-    { title: 'Missile Barrage in a Frost build', text: 'Frostbolt can proc it. Method\'s guide says to cast Arcane Missiles on every proc. In the simulator that loses about 4% when mana is comfortable and gains up to 8% on long fights when mana is short. The trainer does not require it: if you use it, do it at 60% mana or lower.', basis: 'unchecked', needs: ['Missile Barrage'] },
+    { title: 'Missile Barrage in a Frost build', text: 'Frostbolt can proc it. Method\'s guide says to cast Arcane Missiles on every proc. In the simulator that loses 4 to 5% when mana is comfortable, and gains 8 to 14% on a 6-minute fight when mana is short. The trainer does not require it: if you use it, do it at 60% mana or lower.', basis: 'unchecked', needs: ['Missile Barrage'] },
   ],
   terms: [
     { term: 'Chill', meaning: 'A slow from a Frost spell. Chill hits can give you Fingers of Frost.' },

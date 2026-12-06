@@ -25,7 +25,7 @@ const SP={
 const RULE={
  def:'Health under 35% while you\'re being hit: survive first. Frost Nova, Blink out, Mana Shield if still targeted, Healthstone or potion off the GCD.',
  moveIL:'Moving with Fingers of Frost up: Ice Lance is instant, so it is your move-and-shoot button.',
- moveCC:'Moving with Winter\'s Chill on the target and Cone of Cold ready: it is instant too, so spend the stacks on the move.',
+ moveCC:'Moving with Winter\'s Chill at 5 stacks and Cone of Cold ready: it is instant too, so spend the stacks on the move. (The trainer\'s own rule; below 5 stacks it is better to wait.)',
  moveNone:'Moving with nothing instant worth pressing: finish the move (Blink if it saves time) and get back to Frostbolt.',
  evo:'Mana nearly empty: channel Evocation now so you are not casting on fumes.',
  gem:'Under 60% mana with a Mana Gem ready: use it now (off the GCD) so its cooldown starts rolling.',
@@ -44,7 +44,7 @@ function decide(o){
  const s={...o};
  const aoe=s.targets>=3;
  if(s.hp<35&&s.hit) return['DEF','def'];
- if(s.moving){ if(s.fof>0&&s.il) return['IL','moveIL']; if(s.wc>=1&&s.coneT<=0) return['CC','moveCC']; return['MOVE','moveNone']; }
+ if(s.moving){ if(s.fof>0&&s.il) return['IL','moveIL']; if(s.wc===5&&s.coneT<=0) return['CC','moveCC']; return['MOVE','moveNone']; }
  if(s.mana<20&&s.evo) return['EV','evo'];
  if(s.mana<60&&s.gem) return['GEM','gem'];
  if(aoe){
@@ -63,7 +63,7 @@ function decide(o){
 const NUDGE={
  def:'Your health is under 35% and you\'re being hit. Damage can wait.',
  moveIL:'You\'re moving, and a proc has made one of your spells instant and strong.',
- moveCC:'You\'re moving, and the debuff on the target is stacked. Which instant spends it?',
+ moveCC:'You\'re moving, and the debuff on the target is at its 5-stack cap. Which instant spends it?',
  moveNone:'You\'re moving and no instant is worth casting. Is anything?',
  evo:'Mana is nearly empty. Which long cooldown refills it?',
  gem:'You\'re under 60% mana and a consumable that restores mana is ready. It\'s off the GCD.',
@@ -251,8 +251,8 @@ function tutorSteps(o){
  const done=()=>L;
  const danger=s.hp<35&&s.hit;
  add(['hpBar','chips'],'Are you in danger?',`Health ${s.hp}%, ${s.hit?'taking damage':'not being hit'}. `+(danger?'Under 35% while being hit: survive first.':'Not under 35% while being hit, so keep going.'),danger?'y':'n',danger?'DEF':null);if(danger)return done();
- const mIL=s.fof>0&&s.il,mCC=s.wc>=1&&s.coneT<=0;
- add(['chips'],'Are you moving?',s.moving?(mIL?'Yes: Ice Lance is instant and you have a Fingers of Frost charge.':mCC?'Yes: Cone of Cold is instant and ready with Winter\'s Chill up.':'Yes, and no instant is worth pressing.'):'No, so you can cast normally.',s.moving?'y':'n',s.moving?(mIL?'IL':mCC?'CC':'MOVE'):null);if(s.moving)return done();
+ const mIL=s.fof>0&&s.il,mCC=s.wc===5&&s.coneT<=0;
+ add(['chips'],'Are you moving?',s.moving?(mIL?'Yes: Ice Lance is instant and you have a Fingers of Frost charge.':mCC?'Yes: Cone of Cold is instant and ready with Winter\'s Chill at 5.':'Yes, and no instant is worth pressing.'):'No, so you can cast normally.',s.moving?'y':'n',s.moving?(mIL?'IL':mCC?'CC':'MOVE'):null);if(s.moving)return done();
  const evo=s.mana<20&&s.evo,gem=!evo&&s.mana<60&&s.gem;
  add(['mpBar','slot-EV','slot-GEM'],'Is mana an emergency?',evo?`Mana ${s.mana}% and Evocation ready: channel it.`:gem?`Mana ${s.mana}% is under 60% and the Mana Gem is ready: use it (off the GCD).`:`Mana ${s.mana}%. `+(s.mana<20?'Nearly empty, but Evocation isn\'t ready.':s.mana<60?'Under 60%, but the Mana Gem is on cooldown.':'No emergency.'),evo||gem?'y':'n',evo?'EV':gem?'GEM':null,s.mana<20?`mana ${s.mana}%, Evocation not ready`:s.mana<60?`mana ${s.mana}%, Mana Gem on cooldown`:`mana ${s.mana}%`);if(evo||gem)return done();
  add(['tgtF'],'How many enemies?',aoe?`${s.targets}: 3 or more, so the AoE rules apply.`:`${s.targets}: the single-target rules apply.`,'i',null,aoe?null:`${s.targets} ${s.targets===1?'enemy':'enemies'}, single target`);
@@ -267,7 +267,7 @@ function tutorSteps(o){
  return done();
 }
 /* ---------- cycle timeline ---------- */
-const WL=16;
+const WL=17;
 const WIN={
  std:[['IB',0,1.5,'Ice Barrier first: +15% Frost damage for a minute, and a shield'],['FB',1.5,4,'Frostbolt: Winter\'s Chill 1'],['FB',4,6.5,'Winter\'s Chill 2 · in this example, Fingers of Frost procs'],['IL',6.5,6.5,'Ice Lance with the last charge, during the next Frostbolt cast (off the GCD) · Winter\'s Chill 3','<b>Only with a Fingers of Frost proc.</b> Without it, skip the lance and keep casting Frostbolt: the next Frostbolt is simply one stack behind.'],['FB',6.5,9,'This cast uses one Fingers of Frost charge · Winter\'s Chill 4'],['FB',9,11.5,'Winter\'s Chill 5'],['CC',11.5,13,'Cone of Cold at 5 stacks: your second-biggest hit'],['FB',13,15.5,'The next cycle starts: Winter\'s Chill 1']],
  snap:[['FB',0,2.5,'Frostbolt: Winter\'s Chill 1'],['FB',2.5,5,'Winter\'s Chill 2'],['FB',5,7.5,'Winter\'s Chill 3'],['FB',7.5,10,'Winter\'s Chill 4'],['FB',10,12.5,'Winter\'s Chill 5'],['CC',12.5,14,'Cone of Cold at 5 stacks'],['CS',14,14,'Cold Snap, right after Cone (it has 7+ s left): Cone is ready again'],['FB',14,16.5,'Frostbolt again: Cone needs 5 new stacks, so Cold Snap pays most when stacks are high']]
