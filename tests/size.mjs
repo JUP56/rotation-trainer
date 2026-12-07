@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-const SHELL_BUDGET = 371_000; // raised from 360,000 on 2026-12-06 for the visual polish layer (Jeff approved), then +5,000 for Forever talent import (+4.4 kB). bytes of the page without the group blobs (347,000 on 2026-12-04: engine ~160k, styles ~90k, fonts ~85k, LZMA decoder ~14k)
+const SHELL_BUDGET = 372_000; // +1,000 for the shared Forever build gate and tiers (2026-12-07, about 0.5 kB of code, the rest is other merged specs); earlier: raised from 360,000 on 2026-12-06 for the visual polish layer (Jeff approved), then +5,000 for Forever talent import (+4.4 kB). bytes of the page without the group blobs (347,000 on 2026-12-04: engine ~160k, styles ~90k, fonts ~85k, LZMA decoder ~14k)
 const SPEC_BUDGET = 60_000; // average bytes one spec costs in its group (code + icons, as stored in the page): retail 52,450 and Forever 40,500 on 2026-12-05. Target for a typical new spec: ~35,000.
 const BUDGET = 1_250_000; // bytes of dist/index.html in total (799,240 on 2026-12-05; was 930,654 before grouped packs, 1,211,770 before per-spec packs)
 const file = process.argv[2] ?? 'dist/index.html';

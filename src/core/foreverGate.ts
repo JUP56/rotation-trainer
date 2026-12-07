@@ -14,9 +14,9 @@ export interface TierRules { verified: unknown; learnOnly: unknown }
 
 export const TIER_LABEL: Record<Tier, string> = { verified: 'Verified build', approximate: 'Approximate build', 'learn-only': 'Learn-only build' };
 export const TIER_NOTE: Record<Tier, string> = {
-  verified: 'Simmed with WoWSims Forever. Scored in full, and it counts on the Friends board.',
-  approximate: 'Close to the verified build but with talents the sim never covered. Practice scores you against the verified rotation and these runs stay off the Friends board.',
-  'learn-only': 'Not a build this trainer can check. The Learn page still teaches it; practice runs stay off the Friends board.',
+  verified: 'Simmed with WoWSims Forever. Scored in full and counted on the Friends board.',
+  approximate: 'Close to the verified build but with talents the sim never covered. Scored against the verified rotation; kept off the Friends board.',
+  'learn-only': 'Not a build this trainer can check. Learn teaches it; runs stay off the Friends board.',
 };
 
 /** A condition with no gate (undefined or null) is open. */
