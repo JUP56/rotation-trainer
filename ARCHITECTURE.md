@@ -339,6 +339,6 @@ Chill 20% a rank, Fingers of Frost 7.5% a rank), and the build gets a tier. A sp
 `TIER()` built from `TierRules { verified, learnOnly }` (conditions; learn-only is checked first, then verified, else
 approximate). The Build tab's card shows the tier, and `trainer.ts` stamps `approx: true` on a run record whose tier is
 not verified; `statOf` skips those records, so they never reach the Friends board (they still count on the local Review
-tab). Frost is the first user; Rogue Subtlety and Feral Druid (its Shredding Attacks check) adopt the same module.
+tab). Frost is the first user; Feral Druid, Survival Hunter (`forever-survival/tiers.ts`) and others adopt the same module.
 With the default build every gate is open and nothing in the golden replay changes, which `tests/foreverGate.test.ts`
 and the golden compare both check.

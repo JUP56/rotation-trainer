@@ -4,7 +4,8 @@ import { floatText, burst, bolt, drop, patch, power } from '../../render/domFx';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
 import type { Fight, FightState, EnergyPath, SpecModule } from '../../engine/types';
 import { readWeapons, twoHanded, dualWield, WEAPON_LABEL, type Weapons } from '../../core/weapons';
-import { loadForeverBuild, readSavedForever } from '../../core/foreverTalents';
+import { buildGate } from '../../core/foreverGate';
+import { TIER_RULES } from './tiers';
 /**
  * WoW Forever Survival Hunter (0/20/31: Strider Kick, Expose Prey and Mongoose Bite, a Marksmanship core and a pet):
  * what the shared engine needs to know about this spec (spells, priority rules, combat model, HUD pieces and tab content).
@@ -29,8 +30,8 @@ const WEAPONS={key:'forever-survival',def:WDEF,w:W,note:(w:Weapons)=>twoHanded(w
  dualWield(w)?`You hold ${wName(w.mh)} and ${wName(w.oh)}. With Strider Kick and Expose Prey the sim stays in melee (the melee list with Summon Hawk, normal_weave without it); with fewer talents it still weaves. The Build tab's talent card shows which applies.`:
  `You hold ${wName(w.mh)}${w.oh==='none'?'':' and '+wName(w.oh)}. The trainer weaves as it does with a two-hander, which is the sim's default list; Survival needs a melee weapon in the main hand.`};
 /* The build in force (the trainer's own, or one imported on the Build tab). Importing does not reload the page, so these re-read it each time. */
-let _fb,_fc;const FB=()=>{const c=readSavedForever(NS)?.code??'';if(!_fb||c!==_fc){_fc=c;_fb=loadForeverBuild(NS,TREES as any)}return _fb};
-const has=n=>FB().has(n);
+let G;const has=n=>(G??=buildGate(NS,TREES as any)).has(n); // shared build gate (core/foreverGate.ts), built on first use because TREES is declared below
+const TIER=()=>(G??=buildGate(NS,TREES as any)).tier(TIER_RULES);
 const KICK=()=>has('Strider Kick'),EXPOSE=()=>has('Expose Prey'),HAWKT=()=>has('Summon Hawk'),LACER=()=>has('Lacerating Strikes');
 /** weave = the sim's default list, nweave = normal_weave, melee = the melee list */
 const STY=()=>twoHanded(W)?'weave':(KICK()&&EXPOSE()?(HAWKT()?'melee':'nweave'):'weave');
@@ -730,5 +731,5 @@ const WP={ marks: false, inst: () => false, bar: (t, a, b) => Math.min(1, (t - a
 const CLS={cls:'Hunter',col:'#ABD473'},RESCLS='en',PRESSDMG={HM:0,PET:0.6,SS:2.0,HAWK:0,AIM:1.3,ARC:1.0,MUL:0.9,IMM:0.9,EXP:1.0,VOL:2.0,RF:0,SK:1.1,MB:1.4,MEND:0,MP:0,AA:0.8,DEF:0,MOVE:0,RS:1.2,WC:0.3,IN:0,OUT:0},DMGSRC='Damage per press is from WoWSims Forever level 60 sims, in thousands. A few spells the sims never cast are scaled estimates.',NOPICK=true;
 /* cast times in seconds, from the game files via thott.bot (build 1.60.1, 2026-12-03); 0 = instant */
 const CAST={HM:0,SS:0,HAWK:0,AIM:2,ARC:0,MUL:0,IMM:0,EXP:0,VOL:0,RF:0,SK:0,MB:0,RS:0,WC:0,IN:0,OUT:0};
-return { WEAPONS, CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
+return { TIER, WEAPONS, CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, NOGCD, NORES, NOUSE, OKTXT, glowOf, errOf, renderRes, MAPSTEP: { mana: 5, hp: 5, pethp: 5 }, ICONS, tag, NS, SP, COST, MELEE, RULE, ruleTx, decide, NUDGE, nudge, VARS, BOOL, MX, MY, DEF_ST, CDMAX, EV_RATE, newFight, rateOf, sec, view, SC_B, SC_D, SC_W, DMG, simStep, genState, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, DEB, CDK, cdTimes, blockOf, ERR, spellFx, tutorSteps, MAPN, manaPath, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, SRC };
 }
