@@ -1,0 +1,47 @@
+{
+ "namespace": "static-forever-us",
+ "fallback": [
+  "static-us"
+ ],
+ "icons": {
+  "Hunter's Mark": {
+   "id": 1130
+  },
+  "Serpent Sting": {
+   "id": 1978
+  },
+  "Arcane Shot": {
+   "id": 185358,
+   "file": 132218,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132218.jpg",
+   "namespace": "static-us"
+  },
+  "Aimed Shot": {
+   "id": 19434
+  },
+  "Sniper Shot": {
+   "id": 1310687
+  },
+  "Multi-Shot": {
+   "id": 2643,
+   "namespace": "static-us",
+   "file": 132330,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132330.jpg"
+  },
+  "Volley": {
+   "id": 1510
+  },
+  "Rapid Fire": {
+   "id": 3045
+  },
+  "Survive: Feign Death": {
+   "id": 5384,
+   "file": 132293,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132293.jpg",
+   "namespace": "static-us"
+  },
+  "Aspect of the Hawk": {
+   "id": 13165
+  }
+ }
+}

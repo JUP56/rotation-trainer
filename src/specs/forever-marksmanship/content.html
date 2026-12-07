@@ -1,0 +1,61 @@
+<!-- WoW Forever Marksmanship Hunter: the page text that fills each slot of src/specs/forever-template.html. -->
+<!--@title-->
+  <div><h1>Marksmanship Hunter Rotation Trainer</h1>
+  <p class="sub">WoW Forever · level 60 · the popular 5/41/5 Sniper Shot build, no pet · checked against WoWSims Forever · see Sources in the footer</p></div>
+<!--@buildtag-->
+  <div class="buildtag"><span class="ta">5</span> Beast Mastery · <b>41</b> Marksmanship · <span class="tc">5</span> Survival</div></div>
+<!--@sbIntro-->
+  <h2>Abilities: what to buy at the trainer</h2>
+  <p>Every ability this build needs while leveling, in the order you get it, then the optional ones to pick up when it suits you. <b>Buy every new rank of the abilities marked Required.</b> Sniper Shot comes from your talent points (it needs 30 points in Marksmanship; level 46 in the leveling order here).</p>
+<!--@sbExtra-->
+<!--@sbSource-->
+  <p class="lbl" style="margin-top:14px">Levels come from the Forever game files. Your trainer's list is the final word.</p>
+<!--@srcIntro-->
+  <p>Everything on this page came from the sources below or from my own theorycrafting on top of them. The rotation is WoWSims Forever's own priority list for this build, and the numbers come from the game files. Blizzard says Hunter details may still change. Where two guides disagree, the page says so.</p>
+<!--@srcOwn-->
+  <div class="card" style="margin-top:16px"><h3>My own theorycraft (not from a source)</h3><ul class="tight"><li>The size of the mana bar (about 3,000 points, to turn each cost into a percentage), mana regeneration, and the Mana Potion's size and 2 minute cooldown.</li><li>Every damage number in the simulator except the per-press figures taken from the WoWSims runs, and how often enemies make you move or hit you.</li><li>The decision thresholds behind Practice and the Ability map: Rapid Fire on a target living 15 s+, Serpent Sting on 8 s+, Hunter's Mark on 15 s+, Sniper Shot on 5 s+, the potion under 20% mana.</li><li>The leveling order on the Talent build tab (built to fit the popular build and the talent row rules) and the reasons given for talents being out.</li><li>That this build goes without a pet: Lone Wolf is in the popular build and gives +20% damage only with no pet. WoWSims shows a pet adds about 1% to this build.</li></ul></div>
+<!--@resBars-->
+          <div class="rbar en" id="mpBar"><i id="mpI"></i><span id="mpT"></span></div>
+<!--@mapIntro-->
+  <h2>The ability map</h2>
+  <p>Every cell is a game state; its colour is the ability to press there. Pick the two conditions you want on the axes, set everything else with the sliders and toggles, and watch the regions move. Tap a cell to read why.</p>
+<!--@winIntro-->
+  <h2>The shot cycle</h2>
+  <div class="disc" role="note"><b>An illustration, not a measurement.</b> The cooldowns (Arcane Shot 4.5 s with Improved Arcane Shot, Aimed Shot 6 s, Sniper Shot 15 s, 15 s Serpent Sting) and cast times (Aimed Shot 2 s, Sniper Shot 4 s) are the game files'. The mana costs and regeneration are my model, and Auto Shot waits are drawn as 1 s blocks. The order of the buttons is WoWSims Forever's list for this build.</div>
+  <p><b>You stand still.</b> This build is the sim's turret: Hunter's Mark, Serpent Sting, Arcane Shot, Aimed Shot, and Sniper Shot when nothing else is ready. Multi-Shot is off for one target and comes first from two; Volley from five. Auto Shot keeps firing while you cast Aimed Shot or Sniper Shot, so the casts cost you nothing, and it is about 40% of your damage. Rapid Fire goes in when it is ready (it is off the global cooldown, so it is not drawn here).</p>
+  <div class="row" style="align-items:center;gap:12px"><div class="tg" id="winPick" style="margin:0"><button aria-pressed="true" data-w="std">One target</button><button aria-pressed="false" data-w="aoe">5+ enemies</button></div><button class="btn pri" id="winPlay">▶ Play cycle</button></div>
+<!--@winCastbar-->
+    <div class="castbar" id="castbar"><i id="cbI"></i><span id="cbT">Press Play to watch the cycle</span></div>
+<!--@winNote-->
+    <p class="lbl" id="tlNote" style="margin:6px 0 0">Each block is one 1 s global cooldown, a 2 s Aimed Shot cast, a 4 s Sniper Shot cast or a wait for Auto Shot. Mana assumes 70 at the start and the model's rough costs.</p>
+    <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Time</th><th>Press</th><th>Mana before</th><th>Why here</th></tr></thead><tbody id="wtab"></tbody></table></div>
+<!--@winSteps-->
+    <div class="card" style="--c:#4d7c0f"><h3>1 · Sting and the two instants</h3><p>Serpent Sting, Arcane Shot, then Aimed Shot while Arcane Shot's 4.5 s cooldown runs.</p></div>
+    <div class="card" style="--c:#0e7490"><h3>2 · Sniper Shot in the gap</h3><p>When neither shot is ready, a 4 s Sniper Shot fills the time, and Auto Shot keeps firing underneath it.</p></div>
+    <div class="card" style="--c:#7c3aed"><h3>3 · Back to the top</h3><p>Every time you finish, start again from the top of the list: Arcane Shot first, then Aimed Shot, and Serpent Sting when it runs out.</p></div>
+<!--@buildIntro-->
+  <h2>The build: 5 / 41 / 5</h2>
+  <div class="disc" role="note"><b>The most popular build, with an order I made.</b> At level 60, 37% of Marksmanship Hunters run exactly this split (Blizzard's character data, counted by thott.bot on 2026-12-05); the next two are 14% and 5%. WoWSims Forever's own Marksmanship preset is within three points of it. The ranks are theirs. The leveling order is mine: it fits that build and the talent row rules.</div>
+  <p><strong>Deadly Aspects</strong> from Beast Mastery, <strong>41</strong> points down the Marksmanship tree to <strong>Sniper Shot</strong> (with <strong>Improved Stings</strong>, <strong>Efficiency</strong>, <strong>Careful Aim</strong>, <strong>Improved Arcane Shot</strong>, <strong>Mortal Shots</strong> and <strong>Ranged Weapon Specialization</strong> on the way), and five points of <strong>Improved Tracking</strong>. <strong>Lone Wolf</strong> is taken, so you have no pet. Hover a talent for a quick summary, or tap it for what it does and why.</p>
+  <p class="lbl">Weapons do not change this build's rotation: in the sims the stand-still list is the best one for a two-hander, and a weaving list does 3 to 5% less.</p>
+  <div class="card lvl">
+    <div class="lvlhead"><label for="lvl"><span class="lbl">Leveling: drag to a level</span><b id="lvlT">Level 60</b></label>
+      <div class="row"><button class="btn" id="lvlPrev" aria-label="Previous level">◀</button><button class="btn" id="lvlNext" aria-label="Next level">▶</button><button class="btn" id="lvlFull">Full build</button></div></div>
+    <input type="range" id="lvl" min="10" max="60" step="1" value="60" aria-describedby="lvlNew">
+    <div class="lvlticks"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div>
+    <div class="lvlnew" id="lvlNew"></div>
+  </div>
+  
+<!--@buildLevelOrder-->
+  <details class="card" style="margin-top:14px" open><summary>Full leveling order (tap a row to jump the slider there)</summary><div class="lvlorder" id="lvlList"></div></details>
+<!--@buildCompare-->
+  <h3 style="margin-top:22px">How this compares with the published builds</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Source</th><th>Split</th><th>What differs</th></tr></thead><tbody>
+    <tr><td><a href="https://thott.bot">Blizzard's character data</a></td><td class="n">5/41/5 (37%)</td><td>The build this trainer teaches. The second most popular (14%) drops Improved Arcane Shot for Hawk Eye and two more ranks of Barrage; the third (5%) goes 5/46/0, with Improved Arcane Shot and three Barrage ranks, and no Improved Tracking.</td></tr>
+    <tr><td><a href="https://github.com/wowsims/forever">WoWSims Forever</a></td><td class="n">7/39/5</td><td>The sim's own Marksmanship preset: Focused Fire instead of Lone Wolf and Barrage, and it keeps a pet. It keeps a pet and does about 3% more than this build in the sims (898 against 870 DPS); the same build with a pet and no Lone Wolf does 887.</td></tr>
+  </tbody></table></div>
+<!--@buildAssumptions-->
+      <li>Confirmed by the game files: every talent's text and rank count on this tab, the level each ability is learned, and the cooldowns, cast times and mana costs the Practice tab uses.</li>
+      <li>Confirmed by Blizzard's character data: the ranks (5/41/5) at level 60.</li>
+      <li>Confirmed by WoWSims Forever: the priority list on the Learn page, and what each switch (Aimed Shot, Arcane Shot, Sniper Shot) is worth.</li>
+      <li>Mine: the leveling order, the reasons given for talents being out, and every number in the simulator that is not a game-file or sim figure.</li>

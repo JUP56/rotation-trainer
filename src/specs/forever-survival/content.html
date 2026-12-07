@@ -1,0 +1,61 @@
+<!-- WoW Forever Survival Hunter: the page text that fills each slot of src/specs/forever-template.html. -->
+<!--@title-->
+  <div><h1>Survival Hunter Rotation Trainer</h1>
+  <p class="sub">WoW Forever · level 60 · the popular 0/20/31 Strider Kick and Expose Prey build · beta-era sim lists, see Sources in the footer</p></div>
+<!--@buildtag-->
+  <div class="buildtag"><b>0</b> Beast Mastery · <span class="ta">20</span> Marksmanship · <span class="tc">31</span> Survival</div></div>
+<!--@sbIntro-->
+  <h2>Abilities: what to buy at the trainer</h2>
+  <p>Every ability this build needs while leveling, in the order you get it, then the optional ones to pick up when it suits you. <b>Buy every new rank of the abilities marked Required.</b> Strider Kick comes from your talent points, and Mongoose Bite works only after a dodge or an Expose Prey window.</p>
+<!--@sbExtra-->
+<!--@sbSource-->
+  <p class="lbl" style="margin-top:14px">Levels come from the Forever game files. Your trainer's list is the final word.</p>
+<!--@srcIntro-->
+  <p>Everything on this page came from the sources below or from my own theorycrafting on top of them. They are Forever guides written around the beta and early launch, and Blizzard says Hunter details may still change. Where two guides disagree, the page says so.</p>
+<!--@srcOwn-->
+  <div class="card" style="margin-top:16px"><h3>My own theorycraft (not from a source)</h3><ul class="tight"><li>The size of the mana bar (about 3,000 points, to turn each cost into a percentage), mana regeneration, and the Mana Potion's size and 2 minute cooldown.</li><li>Every damage number in the simulator: Auto Shot, the pet, Serpent Sting, the traps, the swing, and how often enemies make you move or hit you. How often Expose Prey opens a Mongoose Bite window is modelled at a flat 6% a second, not by counting attacks.</li><li>The decision thresholds behind Practice and the Ability map: Rapid Fire on a target living 15 s+, Serpent Sting on 8 s+, Hunter's Mark on 15 s+, a trap on 8 s+, Mend Pet under half health, the potion under 20% mana.</li><li>The leveling order (built to fit the popular build and the talent row rules) and every reason given for a talent being out.</li><li>That one walk in is one swing, one Raptor Strike and a trap or kick (the sim's lists press about 1.3 melee buttons per walk), and that Wing Clip is pressed once and not repeated.</li></ul></div>
+<!--@resBars-->
+          <div class="rbar en" id="mpBar"><i id="mpI"></i><span id="mpT"></span></div>
+<!--@mapIntro-->
+  <h2>The ability map</h2>
+  <p>Every cell is a game state; its colour is the ability to press there. Pick the two conditions you want on the axes, set everything else with the sliders and toggles, and watch the regions move. Tap a cell to read why.</p>
+<!--@winIntro-->
+  <h2>The weave cycle</h2>
+  <div class="disc" role="note"><b>An illustration, not a measurement.</b> The cooldowns (6 s Multi-Shot window, 8 s Strider Kick window shared with it, 6 s Raptor Strike, 15 s Serpent Sting) are the game files'. The mana costs and regeneration are my model, and Auto Shot waits are drawn as 1 s blocks. The order of the buttons is the sim's default list for a two-hander, without Summon Hawk (this build has no Beast Mastery points).</div>
+  <p><b>With a two-hander (the default) you weave.</b> Aimed Shot is left out, because its 2 s cast does not fit a walk. Multi-Shot takes its place, and once an Auto Shot has fired and nothing at range is ready you walk in for one swing: Raptor Strike first, then Strider Kick, Mongoose Bite if Expose Prey has opened a window, a trap, Wing Clip to fill. Then you walk out. With two one-handers and Strider Kick plus Expose Prey, the sim plays a different list instead: <b>normal_weave</b> (Aimed Shot first, walk in only when both shots are cooling, stay while a melee press is about to come up) or, if you also know Summon Hawk, the <b>melee</b> list (shoot only on the way in, then stay in melee). Set what you hold on the Build tab. Rapid Fire goes in whenever it is ready; it is off the global cooldown, so it is not drawn here.</p>
+  <div class="row" style="align-items:center;gap:12px"><div class="tg" id="winPick" style="margin:0"><button aria-pressed="true" data-w="std">One target</button><button aria-pressed="false" data-w="aoe">5+ enemies</button></div><button class="btn pri" id="winPlay">▶ Play cycle</button></div>
+<!--@winCastbar-->
+    <div class="castbar" id="castbar"><i id="cbI"></i><span id="cbT">Press Play to watch the cycle</span></div>
+<!--@winNote-->
+    <p class="lbl" id="tlNote" style="margin:6px 0 0">Each block is one 1 s global cooldown or a wait for Auto Shot. Mana assumes 70 at the start and the model's rough costs.</p>
+    <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Time</th><th>Press</th><th>Mana before</th><th>Why here</th></tr></thead><tbody id="wtab"></tbody></table></div>
+<!--@winSteps-->
+    <div class="card" style="--c:#4d7c0f"><h3>1 · Shoot</h3><p>Serpent Sting, Arcane Shot and Multi-Shot while Auto Shot fires. Multi-Shot holds Strider Kick back, because they share a cooldown.</p></div>
+    <div class="card" style="--c:#0369a1"><h3>2 · Walk in</h3><p>Once an Auto Shot has fired and nothing at range is ready: Raptor Strike on the swing, then a trap, Strider Kick or Mongoose Bite, whichever is ready.</p></div>
+    <div class="card" style="--c:#b45309"><h3>3 · Walk out</h3><p>Once the swing has landed, back out and shoot. Every second in melee is a second without Auto Shots.</p></div>
+<!--@buildIntro-->
+  <h2>The build: 0 / 20 / 31</h2>
+  <div class="disc" role="note"><b>The most popular build, with an order I made.</b> At level 60, 23% of Survival Hunters run exactly this build (Blizzard's character data, counted by thott.bot on 2026-12-05), and WoWSims' own Survival weave preset is within two points of it. The ranks are theirs. The leveling order is mine: it fits the build and the talent row rules.</div>
+  <p>31 points in <strong>Survival</strong>: <strong>Predator's Edge</strong>, <strong>Resourcefulness</strong>, <strong>Expose Prey</strong>, <strong>Strider Kick</strong>, <strong>Lightning Reflexes</strong> and <strong>Lacerating Strikes</strong>. 20 in <strong>Marksmanship</strong> for <strong>Lethal Attacks</strong>, <strong>Careful Aim</strong>, <strong>Improved Stings</strong>, <strong>Trueshot Aura</strong> and <strong>Mortal Shots</strong>. None in Beast Mastery, so no Summon Hawk and no Bestial Wrath. Hover a talent for a quick summary, or tap it for what it does and why.</p>
+  <div class="card lvl">
+    <div class="lvlhead"><label for="lvl"><span class="lbl">Leveling: drag to a level</span><b id="lvlT">Level 60</b></label>
+      <div class="row"><button class="btn" id="lvlPrev" aria-label="Previous level">◀</button><button class="btn" id="lvlNext" aria-label="Next level">▶</button><button class="btn" id="lvlFull">Full build</button></div></div>
+    <input type="range" id="lvl" min="10" max="60" step="1" value="60" aria-describedby="lvlNew">
+    <div class="lvlticks"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div>
+    <div class="lvlnew" id="lvlNew"></div>
+  </div>
+<!--@buildLevelOrder-->
+  <details class="card" style="margin-top:14px" open><summary>Full leveling order (tap a row to jump the slider there)</summary><div class="lvlorder" id="lvlList"></div></details>
+<!--@buildCompare-->
+  <h3 style="margin-top:22px">How this compares with the other popular builds</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Source</th><th>Split</th><th>What differs</th></tr></thead><tbody>
+    <tr><td><a href="https://thott.bot">Blizzard's character data</a></td><td class="n">0/20/31 (23%)</td><td>The build this trainer teaches.</td></tr>
+    <tr><td><a href="https://thott.bot">Blizzard's character data</a></td><td class="n">16/10/25 (22%)</td><td>Takes Summon Hawk and drops to 25 Survival points: no Lacerating Strikes. With two one-handers it plays the melee list (Summon Hawk on); with a two-hander it weaves the default list with hawks.</td></tr>
+    <tr><td><a href="https://thott.bot">Blizzard's character data</a></td><td class="n">5/13/33 (10%)</td><td>Five Beast Mastery points, two in Survivalist's Discipline (shorter trap cooldowns) and Lightning Reflexes and Lacerating Strikes as here. Same list as this build. Import it on this tab to see the changes.</td></tr>
+    <tr><td><a href="https://github.com/wowsims/forever/tree/master/ui/specs/hunter/dps/builds">WoWSims presets</a></td><td class="n">0/20/31 and 11/5/35</td><td>The weave preset differs from this build by a point (Survivalist's Discipline instead of Strider Kick). The melee preset has Summon Hawk and Raptor as its pet.</td></tr>
+  </tbody></table></div>
+<!--@buildAssumptions-->
+      <li>Confirmed by the game files: every talent's text and rank count on this tab, the level each ability is learned, and the cooldowns, cast times and mana costs the Practice tab uses.</li>
+      <li>Confirmed by Blizzard's character data: the ranks (0/20/31) at level 60 and the share of players on this build.</li>
+      <li>Confirmed by WoWSims' lists: the priority orders on the Learn page, and which of its lists a weapon and talent setup picks (docs/forever-hunter-research).</li>
+      <li>Mine: the leveling order, the reasons given for talents being out, and every number in the simulator.</li>

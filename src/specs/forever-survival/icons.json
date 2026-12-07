@@ -1,0 +1,50 @@
+{
+ "namespace": "static-forever-us",
+ "fallback": [
+  "static-us"
+ ],
+ "icons": {
+  "Summon Hawk": {
+   "id": 1293241,
+   "file": 132158,
+   "url": "https://render.worldofwarcraft.com/forever-us/icons/56/132158.jpg"
+  },
+  "Arcane Shot": {
+   "id": 185358,
+   "file": 132218,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132218.jpg",
+   "namespace": "static-us"
+  },
+  "Multi-Shot": {
+   "id": 2643,
+   "namespace": "static-us",
+   "file": 132330,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132330.jpg"
+  },
+  "Mend Pet": {
+   "id": 136,
+   "file": 132179,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132179.jpg",
+   "namespace": "static-us"
+  },
+  "Survive: Feign Death": {
+   "id": 5384,
+   "file": 132293,
+   "url": "https://render.worldofwarcraft.com/us/icons/56/132293.jpg",
+   "namespace": "static-us"
+  },
+  "Hunter's Mark": {},
+  "Serpent Sting": {},
+  "Aimed Shot": {},
+  "Raptor Strike": {},
+  "Mongoose Bite": {},
+  "Wing Clip": {},
+  "Immolation Trap": {},
+  "Explosive Trap": {},
+  "Volley": {},
+  "Rapid Fire": {},
+  "Strider Kick": {
+   "id": 1317257
+  }
+ }
+}
