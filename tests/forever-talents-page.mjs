@@ -42,6 +42,17 @@ await page.reload();
 await page.evaluate(() => (location.hash = 'build'));
 await page.waitForSelector('#ftTier', { state: 'visible' });
 ok(/Verified build/.test(await page.textContent('#ftTier')), 'the trainer\'s own Frost build shows as verified');
+// Survival: its own build is verified; a build with an unsimulated talent (Improved Wing Clip in place of Survivalist) is approximate.
+await page.evaluate(() => { localStorage.setItem('spec', 'survival'); location.hash = 'build'; });
+await page.reload();
+await page.evaluate(() => (location.hash = 'build'));
+await page.waitForSelector('#ftTier', { state: 'visible' });
+ok(/Verified build/.test(await page.textContent('#ftTier')), 'the trainer\'s own Survival build shows as verified');
+await page.evaluate(() => localStorage.setItem('ftal.sv.', JSON.stringify({ code: '-00530501114-500203230050220151' })));
+await page.reload();
+await page.evaluate(() => (location.hash = 'build'));
+await page.waitForSelector('#ftTier', { state: 'visible' });
+ok(/Approximate build/.test(await page.textContent('#ftTier')), 'a build with Improved Wing Clip shows as approximate: ' + await page.textContent('#ftTier'));
 ok(errors.length === 0, 'page errors: ' + errors);
 await browser.close();
 if (fails) process.exit(1);
