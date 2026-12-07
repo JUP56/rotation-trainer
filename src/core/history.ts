@@ -59,6 +59,8 @@ export interface RunRecord {
   mistakes: Mistake[];
   /** Absent on older records, see KEEP_TIMELINES. */
   timeline?: TimelineEntry[];
+  /** True when the run used a build that is not verified (see core/foreverGate.ts): kept off the Friends board. */
+  approx?: true;
 }
 
 /** A raw session log entry as the engine keeps it (extra fields such as the state are ignored). */
@@ -73,6 +75,7 @@ export interface RunInput {
   /** Maps a rule id to its category id (the spec's `catOf`). */
   catOf: (rule: string) => string | undefined;
   now?: number;
+  approx?: boolean;
 }
 
 const key = (spec: string, mode: string) => `hist.v1.${spec}.${mode}`;
@@ -107,6 +110,7 @@ export function buildRecord(inp: RunInput): RunRecord {
     best, cats,
     mistakes: [...folded.values()].sort((a, b) => b.count - a.count),
     timeline: L.map(x => ({ pick: x.pick ?? '', right: x.right, rule: x.rule, ok: x.ok, hints: x.hints ?? 0, ms: x.ms })),
+    ...(inp.approx ? { approx: true as const } : {}),
   };
 }
 

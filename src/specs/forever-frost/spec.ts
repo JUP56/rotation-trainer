@@ -1,6 +1,8 @@
 import iconData from './icons.json';
 import { floatText, burst, bolt, nova, patch, power } from '../../render/domFx';
 import { $, store, rnd, ch, pick, R, rr, RM } from '../../core/util';
+import { buildGate } from '../../core/foreverGate';
+import { TIER_RULES } from './tiers';
 import type { Fight, FightState, SpecModule } from '../../engine/types';
 
 /**
@@ -44,20 +46,20 @@ function decide(o){
  const s={...o};
  const aoe=s.targets>=3;
  if(s.hp<35&&s.hit) return['DEF','def'];
- if(s.moving){ if(s.fof>0&&s.il) return['IL','moveIL']; if(s.wc===5&&s.coneT<=0) return['CC','moveCC']; return['MOVE','moveNone']; }
+ if(s.moving){ if(s.fof>0&&s.il) return['IL','moveIL']; if(s.wc===5&&s.coneT<=0&&G.has("Winter's Chill",5)) return['CC','moveCC']; return['MOVE','moveNone']; }
  if(s.mana<20&&s.evo) return['EV','evo'];
  if(s.mana<60&&s.gem) return['GEM','gem'];
  if(aoe){
-  if(s.wc>=1&&s.coneT<=0) return['CC','aoeCC'];
+  if(s.wc>=1&&s.coneT<=0&&G.has("Winter's Chill")) return['CC','aoeCC'];
   if(s.fof>=1&&s.il) return['IL','aoeIL'];
   if(s.cs&&s.coneT>=5) return['CS','aoeCS'];
-  if(s.ib<=0) return['IB','aoeIB'];
+  if(s.ib<=0&&G.has('Ice Barrier')) return['IB','aoeIB'];
   return['BZ','aoeBZ'];
  }
  if(s.cs&&s.coneT>=7) return['CS','cs'];
- if(s.wc===5&&s.coneT<=0) return['CC','cone'];
+ if(s.wc===5&&s.coneT<=0&&G.has("Winter's Chill",5)) return['CC','cone'];
  if(s.fof>=1&&s.fbc&&s.il) return['IL','il'];
- if(s.ib<=3) return['IB','ib'];
+ if(s.ib<=3&&G.has('Ice Barrier')) return['IB','ib'];
  return['FB','fb'];
 }
 const NUDGE={
@@ -107,9 +109,13 @@ function newFight(focus){
  x.targets=x.mobs.length;f.x=x;return f;
 }
 function view(f){const x=f.x;return{wc:x.wc,fof:x.fof,coneT:Math.max(0,Math.round(x.cd.CC)),ib:Math.max(0,Math.round(x.ib)),mana:Math.max(0,Math.round(x.mana)),hp:Math.round(x.hp),targets:x.targets,
- fbc:x.fbc,il:x.cd.IL<=0,cs:x.cd.CS<=0,evo:x.cd.EV<=0,gem:x.cd.GEM<=0,moving:x.moving,hit:x.hit,
+ fbc:x.fbc,il:x.cd.IL<=0&&G.has('Ice Lance'),cs:x.cd.CS<=0&&G.has('Cold Snap'),evo:x.cd.EV<=0,gem:x.cd.GEM<=0,moving:x.moving,hit:x.hit,
  cdT:Object.fromEntries(Object.entries(x.cd as Record<string, number>).map(([k,v])=>[k,Math.max(0,v)])),fid:f.id,mobs:x.mobs.map(m=>({...m,hp:Math.max(3,Math.round(m.hp))}))}}
 const DMG=['FB','IL','CC','BZ'];
+/* Winter's Chill lands 20% per rank on a Frostbolt or a frozen Ice Lance (WoWSims Forever); at 5 ranks it always lands and takes no roll. */
+/* With fewer than 5 ranks the debuff tops out at 4 stacks (none with 0 ranks), so Cone of Cold's 5-stack line stays closed, as the rules file says. */
+const wcMax=()=>{const r=G.rank("Winter's Chill");return r>=5?5:r>0?4:0};
+const wcLands=()=>{const r=G.rank("Winter's Chill");return r>=5||R()<.2*r};
 function simStep(f,a){
  const x=f.x,ev=E.ev(EV_RATE[f.focus]||EV_RATE.raid),notes=[];
  const lance=a==='IL'&&x.fbc;
@@ -127,12 +133,12 @@ function simStep(f,a){
  if(a==='EV'){tick(dt);x.mana=Math.min(100,x.mana+60);x.cd.EV=CDMAX.EV}else tick(dt);
  // effects on landing
  if(a==='FB'){
-  x.wc=Math.min(5,x.wc+1);x.wcT=15;
+  if(wcLands()){x.wc=Math.min(wcMax(),x.wc+1);x.wcT=15}
   if(x.fof>0)x.fof--;                       // the cast uses one charge: the target counts as frozen
-  if(R()<.15){x.fof=2;x.fofT=15;notes.push('Fingers of Frost procced')}
+  if(R()<.075*G.rank('Fingers of Frost')){x.fof=2;x.fofT=15;notes.push('Fingers of Frost procced')}
   x.fbc=x.fof>0;                           // Ice Lance can go in while this Frostbolt is casting
  }else if(a==='IL'){
-  if(lance||fofBefore>0){x.fof=Math.max(0,x.fof-1);x.wc=Math.min(5,x.wc+1);x.wcT=15;notes.push('Ice Lance hit a "frozen" target')}
+  if(lance||fofBefore>0){x.fof=Math.max(0,x.fof-1);if(wcLands()){x.wc=Math.min(wcMax(),x.wc+1);x.wcT=15}notes.push('Ice Lance hit a "frozen" target')}
   x.fbc=false;
  }else x.fbc=false;
  if(a==='CC'){x.wc=0;x.wcT=0}
@@ -172,11 +178,11 @@ function simStep(f,a){
 }
 function genState(focus){
  const s={...DEF_ST};
- s.wc=pick([0,1,2,3,4,5,5,5]); s.fof=pick([0,0,0,1,2]); s.fbc=s.fof>0&&ch(.6);
+ s.wc=Math.min(pick([0,1,2,3,4,5,5,5]),wcMax()); s.fof=pick([0,0,0,1,2]); s.fbc=s.fof>0&&ch(.6);
  s.coneT=pick([0,0,0,3,5,7,10]); s.ib=ch(.2)?0:pick([2,3,10,30,60]);
  s.mana=pick([8,15,25,35,45,55,65,75,85,95]); s.hp=ch(.15)?pick([15,25,30]):pick([50,70,85,100]);
  s.targets=ch(.78)?pick([1,1,1,2]):rnd(3,8);
- s.il=ch(.8);s.cs=ch(.35);s.evo=ch(.5);s.gem=ch(.3);
+ s.il=ch(.8)&&G.has('Ice Lance');s.cs=ch(.35)&&G.has('Cold Snap');s.evo=ch(.5);s.gem=ch(.3);
  s.moving=ch(.1);s.hit=ch(.3);
  if(focus==='st'){s.targets=pick([1,1,2]);s.moving=false;s.hp=Math.max(s.hp,60);if(s.mana<40)s.gem=false}
  if(focus==='aoe'){s.targets=rnd(3,8);s.hp=Math.max(s.hp,40)}
@@ -472,5 +478,10 @@ const SB={ ranks: 'spells', note: '<span class="lbl"> · Faded rows are above yo
 const CLS={cls:'Mage',col:'#3FC7EB'},RESCLS='mp',PRESSDMG={FB:1.85,IL:2.1,CC:3.45,IB:0,CS:0,BZ:0.5,EV:0,GEM:0,DEF:0,MOVE:0},DMGSRC='Damage per press is the average per cast in a WoWSims Forever level 60 Frost sim, in thousands (Cone of Cold at full stacks is about 3.4). Blizzard is a scaled estimate.',NOPICK=false;
 /* cast times in seconds: Frostbolt 3.0 s base minus Improved Frostbolt 5/5, from the game files via thott.bot (build 1.60.1, 2026-12-05); 0 = instant */
 const CAST={FB:2.5,IL:0,CC:0,IB:0,CS:0,BZ:8,GEM:0};
-return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { wc: 1, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, VARS, BOOL, DEF_ST, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, renderWin, EFF, TREES, ORDER, LWHY, PUR, REQ, OPT, TRAV, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, SRC };
+/* ---------- build gates and tiers (core/foreverGate.ts; rules mirror docs/forever-mage-frost/frost-rules.json) ----------
+   The build in force (the trainer's own, or one imported on the Build tab) decides which spells exist, how often
+   Winter's Chill and Fingers of Frost land, and the build's tier. */
+const G=buildGate(NS,TREES as any);
+const TIER=()=>G.tier(TIER_RULES);
+return { CAST, CLS, RESCLS, PRESSDMG, DMGSRC, NOPICK, WP, WL, WIN, SB, whyOf, NOGCD, SWEEP_SKIP, SWEEP_BLOCKED, GCD_MS, GLOWTXT, blockOf, ERR, glowOf, renderRes, MAPSTEP: { wc: 1, mana: 5, hp: 5 }, SPELL: 'spell', RESTXT: { sharp: 'switch to All situations', harder: 'All situations with the GCD timer on' }, ICONS, tag, tlv, NS, SP, MX, MY, RULE, decide, NUDGE, VARS, BOOL, DEF_ST, CDMAX, EV_RATE, newFight, view, DMG, simStep, genState, SESSION_N, CAT, catOf, descState, AGL, BAR1, BAR2, GLY, CDK, cdTimes, spellFx, tutorSteps, MAPN, renderWin, EFF, TREES, TIER, ORDER, LWHY, PUR, REQ, OPT, TRAV, get FAC() { return FAC; }, set FAC(v) { FAC = v; }, SRC };
 }

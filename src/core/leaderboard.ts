@@ -39,7 +39,8 @@ export const statKey = (spec: string, mode: string) => `${spec}.${mode}`;
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
 /** The shared totals for one spec and mode, or null with no answers. */
-export function statOf(list: readonly RunRecord[]): Stat | null {
+export function statOf(all: readonly RunRecord[]): Stat | null {
+  const list = all.filter(r => !r.approx); // runs on approximate or learn-only builds stay off the board
   const sum = summarize(list, RECENT_SESSIONS);
   if (!sum.answers) return null;
   const n = list.reduce((a, r) => a + r.n, 0);

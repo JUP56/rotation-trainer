@@ -14,6 +14,12 @@ assert.equal(B.statOf([]), null);
 const st = B.statOf([mk(5, 1), mk(5, 2), mk(10, 3, 1000)])!;
 assert.equal(st.sessions, 3); assert.equal(st.answers, 30); assert.equal(st.acc, 0.667);
 assert.equal(st.best, 10); assert.equal(st.avgMs, 667); assert.equal(st.t, 3);
+// runs on an approximate or learn-only build never reach the board
+const mkA = (t: number) => H.buildRecord({ spec: 's', mode: 'practice', focus: '', finished: true, catOf: () => 'c', now: t, approx: true,
+  log: Array.from({ length: 10 }, (_, i) => ({ right: 'a', rule: 'r', pick: 'a', ok: true, ms: 500 })) });
+assert.equal(mkA(9).approx, true); assert.equal(mk(5, 1).approx, undefined);
+assert.equal(B.statOf([mkA(4), mkA(5)]), null, 'only approximate runs: nothing to share');
+assert.deepEqual(B.statOf([mk(5, 1), mkA(2)]), B.statOf([mk(5, 1)]), 'an approximate run changes nothing on the board');
 // the shared stat carries only numbers: no timeline, mistakes or text
 assert.ok(Object.values(st).every(v => typeof v === 'number'));
 

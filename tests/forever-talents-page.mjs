@@ -36,6 +36,12 @@ await page.fill('#ftCode', '050050002-503-05233011201301351');
 const pal = await page.textContent('#ftSum');
 ok(/Holy 12 \/ Protection 8 \/ Retribution 31/.test(pal), 'Paladin build splits 12/8/31: ' + pal);
 ok(!/\d\/\d/.test(pal), 'Paladin trainer build equals 050050002-503-05233011201301351: ' + pal);
+// A spec with build tiers (Frost) names the tier of the build in force on the card.
+await page.evaluate(() => { localStorage.setItem('spec', 'frost'); location.hash = 'build'; });
+await page.reload();
+await page.evaluate(() => (location.hash = 'build'));
+await page.waitForSelector('#ftTier', { state: 'visible' });
+ok(/Verified build/.test(await page.textContent('#ftTier')), 'the trainer\'s own Frost build shows as verified');
 ok(errors.length === 0, 'page errors: ' + errors);
 await browser.close();
 if (fails) process.exit(1);
